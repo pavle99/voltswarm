@@ -74,9 +74,10 @@ test('critical hits multiply damage and stay under the cap', () => {
   Object.assign(e, { kind: 'drifter', hp: 100, dead: false });
   w.stats.critChance = 1;
   w.stats.critMul = 3;
-  damageEnemy(w, e, 10);
+  damageEnemy(w, e, 10, 'arc');
   assert.equal(e.hp, 70);
-  damageEnemy(w, e, 10, 0, 0, false);
+  damageEnemy(w, e, 10, 'arc', 0, 0, false);
+  assert.equal(w.damageBy.arc, 40);
   assert.equal(e.hp, 60);
   w.power = { targeting: 99 };
   assert.equal(computeStats(w).critChance, MAX_CRIT_CHANCE);

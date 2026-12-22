@@ -1266,3 +1266,41 @@ body {
 .vs-cards > .vs-card {
   animation-delay: calc(var(--n, 0) * 45ms);
 }
+
+/* Summary: damage per source. */
+.vs-damage {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  text-align: left;
+}
+
+.vs-damage li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.vs-damage-bar {
+  height: 6px;
+  background: rgb(143 169 189 / 0.18);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.vs-damage-bar i {
+  display: block;
+  height: 100%;
+  background: var(--vs-cyan);
+  transform-origin: left;
+}
+
+.vs-damage-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

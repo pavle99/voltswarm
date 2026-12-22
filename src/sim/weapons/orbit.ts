@@ -15,7 +15,7 @@ function hit(world: World, e: Enemy, damage: number, rehit: number): void {
   const dx = e.x - world.player.x;
   const dy = e.y - world.player.y;
   const d = Math.hypot(dx, dy) || 1;
-  damageEnemy(world, e, damage, (dx / d) * 10, (dy / d) * 10);
+  damageEnemy(world, e, damage, 'orbit', (dx / d) * 10, (dy / d) * 10);
 }
 
 /** Blades circling the player, cutting whatever they touch. */

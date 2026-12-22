@@ -33,7 +33,7 @@ export function tryRevive(world: World): boolean {
   world.phoenixSpent = true;
   p.hp = p.maxHp;
   p.invuln = 2.5;
-  world.blasts.push({ x: p.x, y: p.y, radius: PHOENIX_RADIUS, damage: PHOENIX_DAMAGE });
+  world.blasts.push({ x: p.x, y: p.y, radius: PHOENIX_RADIUS, damage: PHOENIX_DAMAGE, source: 'phoenix' });
   world.events.push('revive', p.x, p.y);
   return true;
 }
@@ -52,11 +52,11 @@ export function updateMythics(world: World): void {
     for (let k = 0; k < n; k++) {
       const e = enemies.items[grid.found[k]!]!;
       if (e.kind !== 'boss' && !e.dead && Math.hypot(e.x - b.x, e.y - b.y) <= b.radius + e.radius) {
-        damageEnemy(world, e, b.damage, 0, 0, false);
+        damageEnemy(world, e, b.damage, b.source, 0, 0, false);
       }
     }
     if (boss && !boss.dead && Math.hypot(boss.x - b.x, boss.y - b.y) <= b.radius + boss.radius) {
-      damageEnemy(world, boss, b.damage, 0, 0, false);
+      damageEnemy(world, boss, b.damage, b.source, 0, 0, false);
     }
   }
   blasts.length = 0;
@@ -69,7 +69,7 @@ export function updateMythics(world: World): void {
       if (e.dead || e.id === s.from || Math.hypot(e.x - s.x, e.y - s.y) > SPARK_RANGE) continue;
       left--;
       world.events.push('arc', s.x, s.y, 0, 'arc', e.x, e.y);
-      damageEnemy(world, e, s.damage, 0, 0, false);
+      damageEnemy(world, e, s.damage, 'conductor', 0, 0, false);
     }
   }
   sparks.length = 0;

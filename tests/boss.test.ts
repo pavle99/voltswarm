@@ -35,7 +35,7 @@ test('the boss arrives on time and uses both telegraphed attacks', () => {
 
 test('killing the boss wins the run', () => {
   const w = beforeBoss();
-  damageEnemy(w, w.boss!, 1e9);
+  damageEnemy(w, w.boss!, 1e9, 'arc');
   step(w, still);
   assert.equal(w.status, 'won');
 });

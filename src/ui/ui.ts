@@ -4,7 +4,7 @@ import type { Profile, RunResult, UpgradeId } from '../sim/meta.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import { RARITIES } from '../sim/rarity.ts';
 import type { ModifierId, Offer, PickupKind, World } from '../sim/types.ts';
-import { buildList, modifierList, pips } from './build.ts';
+import { buildList, damageList, modifierList, pips } from './build.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
 import { createHud } from './hud.ts';
 import { icon } from './icons.ts';
@@ -593,6 +593,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
           payout(result, world.cheated),
           stats,
           section('Build', buildList(world)),
+          section('Damage dealt', damageList(world)),
           ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
           el('div', 'vs-seed-line', 'Seed ', code, copy),
           el(

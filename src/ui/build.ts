@@ -1,7 +1,7 @@
 /** The build and modifier chips shared by the HUD, pause and summary screens. */
 import { MODIFIERS } from '../sim/modifiers.ts';
 import { MYTHIC_IDS, MYTHIC_INFO } from '../sim/mythics.ts';
-import type { ModifierId, PassiveId, WeaponId, World } from '../sim/types.ts';
+import type { DamageSource, ModifierId, PassiveId, WeaponId, World } from '../sim/types.ts';
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
 import { el } from './dom.ts';
 import { icon } from './icons.ts';
@@ -62,5 +62,32 @@ export function modifierList(modifiers: readonly ModifierId[]): HTMLElement {
   const list = el('ul', 'vs-mods-active');
   list.setAttribute('aria-label', 'Active modifiers');
   for (const id of modifiers) list.append(el('li', 'vs-chip vs-mod-chip', icon(id), MODIFIERS[id].name));
+  return list;
+}
+
+const SOURCE_NAMES: Partial<Record<DamageSource, string>> = { bomb: 'Overload', dash: 'Dash' };
+
+function sourceName(id: DamageSource): string {
+  return WEAPON_INFO[id as WeaponId]?.name ?? MYTHIC_INFO[id as keyof typeof MYTHIC_INFO]?.name ?? SOURCE_NAMES[id]!;
+}
+
+/** Damage dealt by each source, biggest first, each bar measured against the biggest. */
+export function damageList(world: World): HTMLElement {
+  const rows = (Object.entries(world.damageBy) as [DamageSource, number][]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const total = rows.reduce((sum, [, v]) => sum + v, 0);
+  const list = el('ul', 'vs-damage');
+  for (const [id, value] of rows) {
+    const bar = el('i');
+    bar.style.transform = `scaleX(${value / rows[0]![1]})`;
+    list.append(
+      el(
+        'li',
+        '',
+        el('span', '', sourceName(id)),
+        el('span', 'vs-damage-bar', bar),
+        el('span', 'vs-damage-value', `${Math.round(value).toLocaleString('en-US')} · ${Math.round((100 * value) / total)}%`),
+      ),
+    );
+  }
   return list;
 }

@@ -7,6 +7,8 @@ import type { Rng } from './rng.ts';
 export type WeaponId = 'arc' | 'orbit' | 'pulse' | 'lance';
 export type PassiveId = 'thrusters' | 'plating' | 'magnet' | 'capacitor' | 'overcharge' | 'splitter' | 'targeting' | 'breaker';
 export type MythicId = 'chain' | 'conductor' | 'phoenix' | 'twin' | 'reactor';
+/** What dealt a hit, for the damage breakdown on the summary. */
+export type DamageSource = WeaponId | MythicId | 'bomb' | 'dash';
 export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss';
 /**
  * heal: restores HP. magnet: pulls every gem. surge: double damage for a while.
@@ -195,7 +197,7 @@ export interface World {
   mythics: MythicId[];
   phoenixSpent: boolean;
   /** Explosions and arcs waiting for the end of the tick. */
-  blasts: { x: number; y: number; radius: number; damage: number }[];
+  blasts: { x: number; y: number; radius: number; damage: number; source: DamageSource }[];
   sparks: { x: number; y: number; damage: number; from: number }[];
   /** A debug tool was used, so the run earns nothing. */
   cheated: boolean;
@@ -222,6 +224,8 @@ export interface World {
   offers: Offer[];
   pendingLevels: number;
   kills: number;
+  /** Health actually removed, per source. */
+  damageBy: Partial<Record<DamageSource, number>>;
   boss: Enemy | null;
   bossSpawned: boolean;
   /** The boss alternates attacks: true when a ring of shots is due. */

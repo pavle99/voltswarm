@@ -43,7 +43,7 @@ function strike(world: World, ring: Ring, e: Enemy): void {
   if (d > ring.radius + e.radius || d < ring.prevRadius - e.radius) return;
   ring.hits.add(e.id);
   const k = d > 0 ? KNOCKBACK / d : 0;
-  damageEnemy(world, e, ring.damage, dx * k, dy * k);
+  damageEnemy(world, e, ring.damage, 'pulse', dx * k, dy * k);
 }
 
 export function updateRings(world: World): void {

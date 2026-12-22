@@ -75,7 +75,7 @@ function bomb(world: World): void {
   const damage = BOMB_DAMAGE * hpScale(world.time) * world.rules.enemyHp;
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i]!;
-    if (inBlast(e.x, e.y)) damageEnemy(world, e, e.kind === 'boss' ? BOMB_BOSS_DAMAGE : damage, 0, 0, false);
+    if (inBlast(e.x, e.y)) damageEnemy(world, e, e.kind === 'boss' ? BOMB_BOSS_DAMAGE : damage, 'bomb', 0, 0, false);
   }
   for (let i = world.shots.count - 1; i >= 0; i--) {
     const s = world.shots.items[i]!;

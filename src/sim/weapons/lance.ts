@@ -37,7 +37,7 @@ function fire(world: World, angle: number, damage: number, width: number): void 
     if (e.dead) continue;
     const along = Math.min(LENGTH, Math.max(0, (e.x - x) * dx + (e.y - y) * dy));
     if (Math.hypot(e.x - x - dx * along, e.y - y - dy * along) > e.radius + width) continue;
-    damageEnemy(world, e, damage, dx * 12, dy * 12);
+    damageEnemy(world, e, damage, 'lance', dx * 12, dy * 12);
   }
 }
 

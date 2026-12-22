@@ -2,16 +2,18 @@ import { DT } from './constants.ts';
 import { dropGem } from './gems.ts';
 import { CHAIN_RADIUS, CHAIN_SHARE, SPARK_SHARE } from './mythics.ts';
 import { maybeDrop } from './pickups.ts';
-import type { Enemy, World } from './types.ts';
+import type { DamageSource, Enemy, World } from './types.ts';
 
 const HIT_FLASH = 0.09;
 
 /** All player damage goes through here: flash, events, death and drops. */
-export function damageEnemy(world: World, e: Enemy, baseDamage: number, knockX = 0, knockY = 0, canCrit = true): void {
+export function damageEnemy(world: World, e: Enemy, baseDamage: number, source: DamageSource, knockX = 0, knockY = 0, canCrit = true): void {
   if (e.dead) return;
   // Its own stream, one roll per hit, so crits never shift spawns or offers.
   const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
   const amount = baseDamage * world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * (crit ? world.stats.critMul : 1);
+  // Overkill doesn't count.
+  world.damageBy[source] = (world.damageBy[source] ?? 0) + Math.min(amount, Math.max(e.hp, 0));
   e.hp -= amount;
   if (crit && world.mythics.includes('conductor')) world.sparks.push({ x: e.x, y: e.y, damage: baseDamage * SPARK_SHARE, from: e.id });
   e.flash = HIT_FLASH;
@@ -26,7 +28,7 @@ export function damageEnemy(world: World, e: Enemy, baseDamage: number, knockX =
   e.dead = true;
   world.kills++;
   if (e.kind !== 'boss' && world.mythics.includes('chain')) {
-    world.blasts.push({ x: e.x, y: e.y, radius: CHAIN_RADIUS, damage: e.maxHp * CHAIN_SHARE });
+    world.blasts.push({ x: e.x, y: e.y, radius: CHAIN_RADIUS, damage: e.maxHp * CHAIN_SHARE, source: 'chain' });
   }
   world.events.push('kill', e.x, e.y, 0, e.kind);
   if (e.xp > 0) dropGem(world, e.x, e.y, e.xp);
