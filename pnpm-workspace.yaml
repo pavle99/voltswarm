@@ -1,0 +1,11 @@
+# Supply-chain hardening: only resolve versions published at least 14 days ago.
+# Off until 2026-12-31: some versions already locked here are newer than that, and pnpm would reject them.
+# minimumReleaseAge: 20160
+# Never run install scripts unless explicitly allowed below.
+ignoreScripts: true
+onlyBuiltDependencies: []
+strictDepBuilds: true
+# Refuse versions whose publish trust is weaker than earlier versions.
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+saveExact: true
