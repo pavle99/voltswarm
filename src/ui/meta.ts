@@ -18,6 +18,7 @@ import {
   type StartWeapon,
   type UpgradeId,
 } from '../sim/meta.ts';
+import type { StageId } from '../sim/types.ts';
 import { WEAPON_INFO } from '../sim/upgrades.ts';
 import { pips } from './build.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
@@ -28,6 +29,8 @@ export interface Equip {
   ship?: ShipId;
   weapon?: StartWeapon;
   boss?: BossId;
+  stage?: StageId;
+  threat?: number;
 }
 
 const number = (n: number): string => n.toLocaleString('en-US');

@@ -25,6 +25,8 @@ export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss' | 'spitter' | 'c
  * bomb: heavy damage to everything nearby, at once. stasis: enemies and shots freeze for a while.
  */
 export type PickupKind = 'heal' | 'magnet' | 'surge' | 'bomb' | 'stasis';
+/** grid: the first arena. rift: the second, with its own enemies and boss. */
+export type StageId = 'grid' | 'rift';
 /** Optional difficulty switches, chosen before a run. */
 export type ModifierId = 'overclock' | 'hardened' | 'swarm' | 'frenzy' | 'fragile' | 'famine';
 
@@ -109,6 +111,10 @@ export interface Rules {
   playerHp: number;
   pickupRate: number;
   healDrops: boolean;
+  /** Multiplies the boss's health, on top of enemyHp. */
+  bossHp: number;
+  /** Multiplies the time between elites. */
+  eliteGap: number;
 }
 
 /** Seconds left on timed pickup effects; 0 when inactive. */

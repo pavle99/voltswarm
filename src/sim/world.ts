@@ -17,6 +17,7 @@ import { Pool } from './pool.ts';
 import { createRng } from './rng.ts';
 import { computeStats } from './stats.ts';
 import { createSwarm } from './swarms.ts';
+import { applyThreat } from './threat.ts';
 import type { Enemy, ModifierId, World } from './types.ts';
 
 export function xpForLevel(level: number): number {
@@ -56,6 +57,7 @@ export function createWorld(
   loadout: Loadout = defaultLoadout(),
 ): World {
   const rules = rulesFor(modifiers);
+  applyThreat(rules, loadout.threat);
   const stats = computeStats({ loadout, rules, power: {}, passives: {}, mythics: [] });
   const { maxHp } = stats;
   const swarmRng = createRng(seed, 'swarm');

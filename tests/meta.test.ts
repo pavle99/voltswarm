@@ -80,7 +80,7 @@ test('a finished run pays Charge and unlocks; a debugged one pays nothing', () =
   const result = settleRun(emptyProfile(), w);
   expect(result.earned).toBeGreaterThan(0);
   expect(result.profile.charge).toBe(result.earned);
-  expect(result.unlocked).toStrictEqual(['wisp', 'bastion', 'lance']);
+  expect(result.unlocked).toStrictEqual(['wisp', 'bastion', 'lance', 'rift']);
   expect(result.profile.records.fastestBoss).toBe(20);
   expect(loadoutFor(result.profile).lance).toBe(true);
 

@@ -1,3 +1,4 @@
+import { THREAT_BONUS } from './threat.ts';
 import type { ModifierId, Rules, World } from './types.ts';
 
 interface ModifierInfo {
@@ -65,18 +66,20 @@ export function rulesFor(modifiers: readonly ModifierId[]): Rules {
     playerHp: 1,
     pickupRate: 1,
     healDrops: true,
+    bossHp: 1,
+    eliteGap: 1,
   };
   for (const id of modifiers) MODIFIERS[id].apply(rules);
   return rules;
 }
 
-export function scoreMultiplier(modifiers: readonly ModifierId[]): number {
-  return modifiers.reduce((sum, id) => sum + MODIFIERS[id].bonus, 1);
+export function scoreMultiplier(modifiers: readonly ModifierId[], threat = 0): number {
+  return modifiers.reduce((sum, id) => sum + MODIFIERS[id].bonus, 1) + threat * THREAT_BONUS;
 }
 
 /** For the run summary. Nothing is saved between runs. */
 export function runScore(world: World): number {
   const base =
     world.kills * 10 + world.player.level * 100 + Math.floor(world.time) * 5 + (world.status === 'won' ? 20000 : 0);
-  return Math.round(base * scoreMultiplier(world.modifiers));
+  return Math.round(base * scoreMultiplier(world.modifiers, world.loadout.threat));
 }

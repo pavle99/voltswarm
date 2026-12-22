@@ -28,6 +28,7 @@ export function spawnBoss(world: World): void {
     boss.hp = boss.maxHp = boss.maxHp * 0.75;
     boss.speed = 50;
   }
+  boss.hp = boss.maxHp = boss.maxHp * world.rules.bossHp;
   setPhase(boss, 'chase', 3);
   world.boss = boss;
   world.bossNova = false;

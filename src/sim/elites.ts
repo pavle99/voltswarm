@@ -20,7 +20,7 @@ export function updateElites(world: World): void {
   const rng = world.rng.elite;
   const angle = rng.range(0, Math.PI * 2);
   const kind = pickKind(world.time + KIND_LEAD, rng.next());
-  const gap = rng.range(ELITE_GAP_MIN, ELITE_GAP_MAX);
+  const gap = rng.range(ELITE_GAP_MIN, ELITE_GAP_MAX) * world.rules.eliteGap;
   const { x, y } = world.player;
   let dx = Math.cos(angle) * SPAWN_DISTANCE;
   let dy = Math.sin(angle) * SPAWN_DISTANCE;

@@ -5,7 +5,8 @@
 import { ACHIEVEMENT_IDS, ACHIEVEMENTS, type AchievementId } from './achievements.ts';
 import { BOSS_SECONDS } from './constants.ts';
 import { runScore, scoreMultiplier } from './modifiers.ts';
-import type { WeaponId, World } from './types.ts';
+import { MAX_THREAT } from './threat.ts';
+import type { StageId, WeaponId, World } from './types.ts';
 
 export type UpgradeId =
   | 'hull'
@@ -21,7 +22,7 @@ export type UpgradeId =
 export type ShipId = 'spark' | 'wisp' | 'bastion';
 export type BossId = 'core' | 'matriarch';
 export type StartWeapon = 'arc' | 'orbit' | 'pulse';
-export type UnlockId = 'orbit' | 'pulse' | 'wisp' | 'bastion' | 'lance' | 'matriarch';
+export type UnlockId = 'orbit' | 'pulse' | 'wisp' | 'bastion' | 'lance' | 'matriarch' | 'rift';
 
 export type Ranks = Record<UpgradeId, number>;
 
@@ -33,6 +34,9 @@ export interface Loadout {
   boss: BossId;
   /** The fourth weapon has to be unlocked before it is offered. */
   lance: boolean;
+  stage: StageId;
+  /** 0 is the unchanged game. */
+  threat: number;
 }
 
 export interface Records {
@@ -55,6 +59,11 @@ export interface Profile {
   weapon: StartWeapon;
   boss: BossId;
   achievements: AchievementId[];
+  stage: StageId;
+  /** The level picked on the start screen. */
+  threat: number;
+  /** The highest level open on each stage. */
+  threats: Record<StageId, number>;
   /** Best score of the latest daily run played; day is '' before the first. */
   daily: { day: string; score: number };
 }
@@ -92,6 +101,12 @@ export const BOSSES: Record<BossId, { name: string; description: string }> = {
   matriarch: { name: 'Matriarch', description: 'Births broods and sprays spirals of shots.' },
 };
 
+export const STAGES: Record<StageId, { name: string; description: string }> = {
+  grid: { name: 'The Grid', description: 'The first arena.' },
+  rift: { name: 'The Rift', description: 'New enemies and a new boss.' },
+};
+export const STAGE_IDS = Object.keys(STAGES) as StageId[];
+
 const level = (world: World, id: WeaponId): number => world.weapons.find((w) => w.id === id)?.level ?? 0;
 const wonWith = (world: World, modifiers: number): boolean =>
   world.status === 'won' && world.modifiers.length >= modifiers;
@@ -103,6 +118,7 @@ export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: 
   bastion: { name: 'Bastion', how: 'Destroy 3,000 enemies in one run.', done: (w) => w.kills >= 3000 },
   lance: { name: 'Lance', how: 'Win with a modifier on.', done: (w) => wonWith(w, 1) },
   matriarch: { name: 'Matriarch', how: 'Win with two modifiers on.', done: (w) => wonWith(w, 2) },
+  rift: { name: 'The Rift', how: 'Win a run.', done: (w) => wonWith(w, 0) },
 };
 export const UNLOCK_IDS = Object.keys(UNLOCKS) as UnlockId[];
 
@@ -125,6 +141,8 @@ export const defaultLoadout = (): Loadout => ({
   weapon: 'arc',
   boss: 'core',
   lance: false,
+  stage: 'grid',
+  threat: 0,
 });
 
 export const emptyProfile = (): Profile => ({
@@ -137,6 +155,9 @@ export const emptyProfile = (): Profile => ({
   weapon: 'arc',
   boss: 'core',
   achievements: [],
+  stage: 'grid',
+  threat: 0,
+  threats: { grid: 0, rift: 0 },
   daily: { day: '', score: 0 },
 });
 
@@ -145,6 +166,9 @@ export function canUseShip(p: Profile, ship: ShipId): boolean {
 }
 export function canUseWeapon(p: Profile, weapon: StartWeapon): boolean {
   return weapon === 'arc' || p.unlocked.includes(weapon);
+}
+export function canUseStage(p: Profile, stage: StageId): boolean {
+  return stage === 'grid' || p.unlocked.includes(stage);
 }
 export function canUseBoss(p: Profile, boss: BossId): boolean {
   return boss === 'core' || p.unlocked.includes(boss);
@@ -166,6 +190,14 @@ export function parseProfile(saved: unknown): Profile {
   if (typeof s.ship === 'string' && s.ship in SHIPS && canUseShip(out, s.ship as ShipId)) out.ship = s.ship as ShipId;
   if (s.weapon === 'orbit' || s.weapon === 'pulse') out.weapon = canUseWeapon(out, s.weapon) ? s.weapon : 'arc';
   if (s.boss === 'matriarch' && canUseBoss(out, s.boss)) out.boss = s.boss;
+  // Profiles from before stages: a past win counts for the first stage.
+  const won = out.records.wins > 0;
+  if (won && !out.unlocked.includes('rift')) out.unlocked.push('rift');
+  const threats = (s.threats ?? {}) as Partial<Profile['threats']>;
+  for (const id of STAGE_IDS) out.threats[id] = Math.floor(count(threats[id], MAX_THREAT));
+  if (won) out.threats.grid = Math.max(out.threats.grid, 1);
+  if (s.stage === 'rift' && canUseStage(out, s.stage)) out.stage = s.stage;
+  out.threat = Math.floor(count(s.threat, out.threats[out.stage]));
   if (Array.isArray(s.achievements))
     out.achievements = ACHIEVEMENT_IDS.filter((id) => (s.achievements as unknown[]).includes(id));
   const daily = (s.daily ?? {}) as Partial<Profile['daily']>;
@@ -194,7 +226,15 @@ export function refund(p: Profile): Profile {
 }
 
 export function loadoutFor(p: Profile): Loadout {
-  return { ranks: { ...p.ranks }, ship: p.ship, weapon: p.weapon, boss: p.boss, lance: p.unlocked.includes('lance') };
+  return {
+    ranks: { ...p.ranks },
+    ship: p.ship,
+    weapon: p.weapon,
+    boss: p.boss,
+    lance: p.unlocked.includes('lance'),
+    stage: p.stage,
+    threat: Math.min(p.threat, p.threats[p.stage]),
+  };
 }
 
 export type RecordKey = 'bestScore' | 'fastestBoss' | 'topMultiplier' | 'dailyBest';
@@ -215,6 +255,7 @@ export function settleRun(p: Profile, world: World): RunResult {
   const earned = achieved.reduce((sum, id) => sum + ACHIEVEMENTS[id].reward, Math.floor(score / 1000));
   const unlocked = UNLOCK_IDS.filter((id) => !p.unlocked.includes(id) && UNLOCKS[id].done(world));
   const records = { ...p.records };
+  const threats = { ...p.threats };
   const beaten: RecordKey[] = [];
   records.runs++;
   if (score > records.bestScore) {
@@ -228,7 +269,10 @@ export function settleRun(p: Profile, world: World): RunResult {
       records.fastestBoss = kill;
       beaten.push('fastestBoss');
     }
-    const multiplier = scoreMultiplier(world.modifiers);
+    const { stage, threat } = world.loadout;
+    // A daily is always level 0, so it opens level 1 like any first win.
+    threats[stage] = Math.max(threats[stage], Math.min(threat + 1, MAX_THREAT));
+    const multiplier = scoreMultiplier(world.modifiers, threat);
     if (multiplier > records.topMultiplier) {
       records.topMultiplier = multiplier;
       beaten.push('topMultiplier');
@@ -247,6 +291,7 @@ export function settleRun(p: Profile, world: World): RunResult {
     achievements: [...p.achievements, ...achieved],
     daily,
     records,
+    threats,
   };
   return { profile, earned, unlocked, records: beaten, achieved };
 }
