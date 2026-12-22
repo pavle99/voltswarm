@@ -1,8 +1,11 @@
+import { removeDeadEnemies } from './combat.ts';
 import { DT } from './constants.ts';
 import { damagePlayerOnContact, updateEnemies } from './enemies.ts';
 import { movePlayer } from './player.ts';
+import { updateGems } from './gems.ts';
 import { updateSpawner } from './spawner.ts';
 import type { Input, World } from './types.ts';
+import { updateWeapons } from './weapons/index.ts';
 
 /** Advances the simulation by one fixed tick. Does nothing unless playing. */
 export function step(world: World, input: Input): void {
@@ -12,5 +15,9 @@ export function step(world: World, input: Input): void {
   movePlayer(world, input);
   updateSpawner(world);
   updateEnemies(world);
+  updateWeapons(world);
   damagePlayerOnContact(world);
+  updateGems(world);
+  // Last, because the grid holds indexes into the enemy pool.
+  removeDeadEnemies(world);
 }
