@@ -305,6 +305,7 @@ body {
 .vs-weapon { --vs-accent: var(--vs-cyan); }
 .vs-passive { --vs-accent: var(--vs-violet); }
 .vs-mod-chip { --vs-accent: var(--vs-pink); }
+.vs-evolved { --vs-accent: var(--vs-gold); }
 
 .vs-chip-body {
   display: flex;
@@ -760,6 +761,61 @@ body {
   transform: translateY(-5px);
 }
 
+/* Evolution: gold on violet, with a slow shimmer round the edge. */
+#ui .vs-card.vs-card-evolution {
+  --vs-accent: #ffd35c;
+  background:
+    linear-gradient(180deg, rgb(255 211 92 / 0.3), rgb(177 140 255 / 0.22) 55%, transparent),
+    var(--vs-panel);
+  border: 2px solid var(--vs-accent);
+  animation:
+    vs-rise 0.35s var(--vs-ease) backwards,
+    vs-shimmer 1.6s ease-in-out 0.4s infinite;
+  animation-delay: calc(var(--n) * 60ms), 0.4s;
+}
+
+.vs-recipe {
+  margin-top: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vs-dim);
+}
+
+.vs-recipe.vs-ready {
+  color: var(--vs-gold);
+}
+
+.vs-recipes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  font-size: 12px;
+  text-align: left;
+}
+
+.vs-recipes li {
+  display: grid;
+  grid-template-columns: auto 6.5em 1fr 1fr;
+  align-items: center;
+  column-gap: 8px;
+  color: var(--vs-dim);
+}
+
+.vs-recipes b {
+  color: var(--vs-text);
+}
+
+.vs-recipes small {
+  grid-column: 2 / -1;
+}
+
+.vs-recipes .vs-met,
+.vs-recipes .vs-done,
+.vs-recipes .vs-done b {
+  color: var(--vs-gold);
+}
+
 .vs-card-kind {
   align-self: flex-start;
   font-size: 10px;
@@ -944,6 +1000,11 @@ body {
 @keyframes vs-charge {
   0%, 16%, 100% { stroke: var(--vs-cyan); }
   8% { stroke: #e8feff; }
+}
+
+@keyframes vs-shimmer {
+  0%, 100% { box-shadow: 0 0 14px rgb(255 211 92 / 0.4); }
+  50% { box-shadow: 0 0 34px rgb(255 211 92 / 0.85); }
 }
 
 @keyframes vs-blink {

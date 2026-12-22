@@ -33,9 +33,44 @@ function nearest(world: World, x: number, y: number, range: number, hit: Set<num
 
 const hit = new Set<number>();
 
+/** Stormweb: how many enemies it can reach, and how many ways it forks at each. */
+export const WEB = { targets: 13, forks: 2, cooldown: 0.9 };
+/** Struck enemies still waiting to fork. */
+const web: Enemy[] = [];
+
+/** Every struck enemy passes the charge on, so the bolt spreads as a tree. */
+function updateWeb(world: World, weapon: WeaponState): void {
+  const targets = WEB.targets + 2 * world.stats.extraProjectiles;
+  const damage = arcStats(weapon.level).damage * weapon.boost;
+  const { x, y } = world.player;
+  hit.clear();
+  web.length = 0;
+  const strike = (fromX: number, fromY: number, e: Enemy) => {
+    world.events.push('arc', fromX, fromY, 0, 'stormweb', e.x, e.y);
+    hit.add(e.id);
+    web.push(e);
+    damageEnemy(world, e, damage, 'arc');
+  };
+  const first = nearest(world, x, y, RANGE, hit);
+  if (first) {
+    world.events.push('fire', x, y, 0, 'arc');
+    strike(x, y, first);
+  }
+  for (let i = 0; i < web.length; i++) {
+    const from = web[i]!;
+    for (let f = 0; f < WEB.forks && hit.size < targets; f++) {
+      const e = nearest(world, from.x, from.y, JUMP, hit);
+      if (!e) break;
+      strike(from.x, from.y, e);
+    }
+  }
+  weapon.timer = first ? cooldown(world, WEB.cooldown) : 0.1;
+}
+
 /** Chain lightning: strikes the nearest enemy, then jumps between neighbours. */
 export function updateArc(world: World, weapon: WeaponState): void {
   if (weapon.timer > 0) return;
+  if (weapon.evolved) return updateWeb(world, weapon);
   const stats = arcStats(weapon.level);
   const targets = stats.targets + world.stats.extraProjectiles;
   hit.clear();

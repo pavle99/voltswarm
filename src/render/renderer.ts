@@ -1,5 +1,7 @@
 import { Application, Container, Sprite } from 'pixi.js';
 import { BOMB_RADIUS, DT, MAX_BLADES, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS, VIEW_HEIGHT } from '../sim/constants.ts';
+import { DAYBREAK, DAYBREAK_TURN, LENGTH as BEAM_LENGTH } from '../sim/weapons/lance.ts';
+import { MAELSTROM } from '../sim/weapons/orbit.ts';
 import type { Enemy, PickupKind, World } from '../sim/types.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
 import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
@@ -38,8 +40,12 @@ const PICKUP_WARN = 5;
 /** Distance of the off-screen arrows from the view edge; vertical also clears the HUD. */
 const ARROW_INSET_X = 46;
 const ARROW_INSET_Y = 74;
+/** Fading copies behind each Daybreak beam. */
+const DAYBREAK_GHOSTS = 6;
+/** Room for eight beams. */
+const DAYBREAK_PARTICLES = 8 * (DAYBREAK_GHOSTS + 3);
 /** Particles in the additive layer besides effects and weapon rings: glows, trail, aura. */
-const FX_EXTRA = MAX_PICKUPS + TRAIL_POINTS + AURA_SPOKES + 8;
+const FX_EXTRA = MAX_PICKUPS + TRAIL_POINTS + AURA_SPOKES + 8 + MAX_BLADES + DAYBREAK_PARTICLES;
 
 const KILL_COLORS = {
   drifter: bgr(0xff7a45),
@@ -58,6 +64,11 @@ const PLAYER_COLOR = bgr(0x6af0ff);
 const WARN_COLOR = bgr(0xff3355);
 const WARN_HOT = bgr(0xffb13d);
 const RING_COLOR = bgr(0x4fc3ff);
+const UNDERTOW_COLOR = bgr(0x3dffd0);
+const UNDERTOW_BACK = bgr(0xffd35c);
+const STORM_COLOR = bgr(0xd04bff);
+const DAY_COLOR = bgr(0xffc23d);
+const DAY_CORE = bgr(0xfff6d6);
 const SURGE_COLOR = bgr(PICKUP_COLORS.surge);
 const ICE_COLOR = bgr(PICKUP_COLORS.stasis);
 const TRAIL_COLOR = bgr(0x2fb8ff);
@@ -136,7 +147,7 @@ class PixiRenderer implements Renderer {
     // One aim line per winding-up dart, plus the boss telegraph.
     this.warnings = new Layer(MAX_ENEMIES + 256, base);
     this.boss = new Layer(4, base);
-    this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS + FX_EXTRA, base, 'add');
+    this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA, base, 'add');
     this.pickups = new Layer(MAX_PICKUPS * 2, base);
     this.top = new Layer(MAX_BLADES + MAX_SHOTS + 4, base);
     this.arrows = new Layer(MAX_PICKUPS * 2, base);
@@ -208,6 +219,7 @@ class PixiRenderer implements Renderer {
     this.drawGems(world, alpha);
     this.drawEnemies(world, alpha);
     this.drawRings(world, alpha);
+    this.drawDaybreak(world, alpha);
     this.drawTrail(world, alpha, dt);
     this.drawAura(world, alpha, dt);
     this.effects.draw(dt, this.fx, this.atlas);
@@ -228,7 +240,12 @@ class PixiRenderer implements Renderer {
       const e = events.items[i]!;
       switch (e.type) {
         case 'arc':
-          fx.arc(e.x, e.y, e.x2, e.y2);
+          fx.arc(e.x, e.y, e.x2, e.y2, e.kind === 'stormweb');
+          break;
+        case 'evolve':
+          fx.burst(e.x, e.y, 90, 520, 0.9, 5, UNDERTOW_BACK, true);
+          fx.wave(e.x, e.y, 10, 320, 0.7, 10, UNDERTOW_BACK);
+          fx.wave(e.x, e.y, 10, 220, 0.5, 5, WHITE);
           break;
         case 'blast':
           fx.wave(e.x, e.y, 8, e.value, 0.28, 3, MYTHIC_COLOR);
@@ -529,7 +546,43 @@ class PixiRenderer implements Renderer {
       const radius = r.prevRadius + (r.radius - r.prevRadius) * alpha;
       if (radius <= 1) continue;
       const fade = 1 - 0.65 * Math.min(1, radius / Math.max(1, r.maxRadius));
-      this.fx.circle(this.atlas.line, r.x, r.y, radius, 4, RING_COLOR, 0.75 * fade);
+      if (!r.undertow) {
+        this.fx.circle(this.atlas.line, r.x, r.y, radius, 4, RING_COLOR, 0.75 * fade);
+        continue;
+      }
+      // A double crest, gold on the way back.
+      const color = r.returning ? UNDERTOW_BACK : UNDERTOW_COLOR;
+      this.fx.circle(this.atlas.line, r.x, r.y, radius, 7, color, 0.8);
+      this.fx.circle(this.atlas.line, r.x, r.y, Math.max(1, radius + (r.returning ? 18 : -18)), 3, color, 0.4);
+    }
+  }
+
+  /** Drawn from the weapon's state, as the beam lasts many frames. */
+  private drawDaybreak(world: World, alpha: number): void {
+    for (const w of world.weapons) {
+      if (w.id !== 'lance' || !w.sweep || world.status === 'lost') continue;
+      const p = world.player;
+      const x = p.px + (p.x - p.px) * alpha;
+      const y = p.py + (p.y - p.py) * alpha;
+      const beams = 1 + world.stats.extraProjectiles;
+      // The stored angle is where the sweep goes next.
+      const head = w.sweepAngle! - DAYBREAK_TURN * (2 - alpha);
+      const turned = (DAYBREAK.ticks - w.sweep) * DAYBREAK_TURN;
+      const { line } = this.atlas;
+      for (let i = 0; i < beams; i++) {
+        const angle = head + (i / beams) * TAU;
+        for (let g = 0; g <= DAYBREAK_GHOSTS; g++) {
+          const back = g * 0.09;
+          if (back > turned) break;
+          const ex = x + Math.cos(angle - back) * BEAM_LENGTH;
+          const ey = y + Math.sin(angle - back) * BEAM_LENGTH;
+          const k = 1 - g / (DAYBREAK_GHOSTS + 1);
+          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 1.6 * k, DAY_COLOR, 0.45 * k * k);
+          if (g > 0) continue;
+          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width, DAY_COLOR, 0.9);
+          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 0.3, DAY_CORE, 1);
+        }
+      }
     }
   }
 
@@ -653,12 +706,17 @@ class PixiRenderer implements Renderer {
 
   private drawBlades(world: World, alpha: number): void {
     const { items, count } = world.blades;
-    const scale = BLADE_RADIUS / BASE.blade;
+    let storm = false;
+    for (const w of world.weapons) if (w.id === 'orbit') storm = w.evolved === true;
+    const scale = (storm ? MAELSTROM.size : BLADE_RADIUS) / BASE.blade;
+    const texture = storm ? this.atlas.stormBlade : this.atlas.blade;
+    const glow = 44 / BASE.glow;
     for (let i = 0; i < count; i++) {
       const b = items[i]!;
       const x = b.px + (b.x - b.px) * alpha;
       const y = b.py + (b.y - b.py) * alpha;
-      this.top.push(this.atlas.blade, x, y, scale, scale, b.angle + Math.PI / 2, WHITE, 1);
+      if (storm) this.fx.push(this.atlas.glow, x, y, glow, glow, 0, STORM_COLOR, 0.55);
+      this.top.push(texture, x, y, scale, scale, b.angle + Math.PI / 2, WHITE, 1);
     }
   }
 

@@ -12,9 +12,14 @@ export function pulseStats(level: number) {
   return { damage: 14 + 7 * (level - 1), radius: 190 + 34 * level, cooldown: 3.2 - 0.25 * (level - 1) };
 }
 
+/** Undertow: the ring goes out and comes back to the player. */
+export const UNDERTOW = { damage: 36, radius: 390, cooldown: 2.5 };
+/** Share of the gap to the player a returning ring closes each tick. */
+const HOMING = 0.12;
+
 export function updatePulse(world: World, weapon: WeaponState): void {
   if (weapon.timer > 0) return;
-  const stats = pulseStats(weapon.level);
+  const stats = weapon.evolved ? UNDERTOW : pulseStats(weapon.level);
   const { x, y } = world.player;
   for (let i = 0; i <= world.stats.extraProjectiles; i++) {
     const ring = world.rings.acquire();
@@ -28,6 +33,8 @@ export function updatePulse(world: World, weapon: WeaponState): void {
     ring.damage = stats.damage * weapon.boost;
     ring.id = world.nextId++;
     ring.hits.clear();
+    ring.undertow = weapon.evolved === true;
+    ring.returning = false;
     ring.dead = false;
   }
   world.events.push('fire', x, y, 0, 'pulse');
@@ -40,10 +47,22 @@ function strike(world: World, ring: Ring, e: Enemy): void {
   const dy = e.y - ring.y;
   const d = Math.hypot(dx, dy);
   // Inside the band the ring swept through this tick.
-  if (d > ring.radius + e.radius || d < ring.prevRadius - e.radius) return;
+  if (d > Math.max(ring.radius, ring.prevRadius) + e.radius || d < Math.min(ring.radius, ring.prevRadius) - e.radius) return;
   ring.hits.add(e.id);
   const k = d > 0 ? KNOCKBACK / d : 0;
   damageEnemy(world, e, ring.damage, 'pulse', dx * k, dy * k);
+}
+
+/** Removes enemy shots the ring swept over this tick. */
+function eraseShots(world: World, ring: Ring): void {
+  const { shots } = world;
+  const inner = Math.min(ring.radius, ring.prevRadius);
+  const outer = Math.max(ring.radius, ring.prevRadius);
+  for (let i = shots.count - 1; i >= 0; i--) {
+    const s = shots.items[i]!;
+    const d = Math.hypot(s.x - ring.x, s.y - ring.y);
+    if (d <= outer + s.radius && d >= inner - s.radius) shots.release(i);
+  }
 }
 
 export function updateRings(world: World): void {
@@ -51,7 +70,11 @@ export function updateRings(world: World): void {
   for (let i = rings.count - 1; i >= 0; i--) {
     const ring = rings.items[i]!;
     ring.prevRadius = ring.radius;
-    ring.radius = Math.min(ring.maxRadius, ring.radius + ring.speed * DT);
+    if (ring.returning) {
+      ring.x += (world.player.x - ring.x) * HOMING;
+      ring.y += (world.player.y - ring.y) * HOMING;
+      ring.radius = Math.max(0, ring.radius - ring.speed * DT);
+    } else ring.radius = Math.min(ring.maxRadius, ring.radius + ring.speed * DT);
     if (ring.radius > 0) {
       const n = grid.query(ring.x, ring.y, ring.radius + MAX_ENEMY_RADIUS);
       for (let k = 0; k < n; k++) {
@@ -59,7 +82,16 @@ export function updateRings(world: World): void {
         if (e.kind !== 'boss') strike(world, ring, e);
       }
       if (boss) strike(world, ring, boss);
+      if (ring.undertow) eraseShots(world, ring);
     }
-    if (ring.radius >= ring.maxRadius) rings.release(i);
+    if (ring.returning) {
+      if (ring.radius <= 0) rings.release(i);
+    } else if (ring.radius >= ring.maxRadius) {
+      // It may strike everything once more on the way back.
+      if (ring.undertow) {
+        ring.returning = true;
+        ring.hits.clear();
+      } else rings.release(i);
+    }
   }
 }

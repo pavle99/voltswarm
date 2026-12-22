@@ -32,6 +32,8 @@ interface Arc {
   /** x, y pairs, jittered once at spawn. */
   points: Float32Array;
   life: number;
+  /** Stormweb bolts are heavier and violet. */
+  web: boolean;
 }
 
 /** A soft glow that swells and fades. */
@@ -59,6 +61,7 @@ interface Wave {
 
 const ARC_GLOW = bgr(0x3d8bff);
 const ARC_CORE = bgr(0xe6fbff);
+const WEB_GLOW = bgr(0xb46bff);
 const BEAM_GLOW = bgr(0x35ffb0);
 
 /** Pooled cosmetic effects. All pools are rings: a new effect overwrites the oldest. */
@@ -69,6 +72,7 @@ export class Effects {
   private readonly arcs: Arc[] = Array.from({ length: MAX_ARCS }, () => ({
     points: new Float32Array(ARC_POINTS * 2),
     life: 0,
+    web: false,
   }));
   private readonly pops: Pop[] = Array.from({ length: MAX_POPS }, () => ({
     x: 0, y: 0, radius: 0, life: 0, dur: 1, color: 0, alpha: 0,
@@ -132,7 +136,7 @@ export class Effects {
     Object.assign(b, { x1, y1, x2, y2, width, life: BEAM_LIFE });
   }
 
-  arc(x1: number, y1: number, x2: number, y2: number): void {
+  arc(x1: number, y1: number, x2: number, y2: number, web = false): void {
     const arc = this.arcs[this.nextArc]!;
     this.nextArc = (this.nextArc + 1) % MAX_ARCS;
     const dx = x2 - x1;
@@ -148,6 +152,7 @@ export class Effects {
       arc.points[i * 2 + 1] = y1 + dy * t + ny * off;
     }
     arc.life = ARC_LIFE;
+    arc.web = web;
   }
 
   clear(): void {
@@ -192,8 +197,8 @@ export class Effects {
       const fade = Math.min(1, (arc.life / ARC_LIFE) * 1.6);
       const p = arc.points;
       for (let i = 0; i + 3 < p.length; i += 2) {
-        layer.segment(line, p[i]!, p[i + 1]!, p[i + 2]!, p[i + 3]!, 4.5, ARC_GLOW, fade * 0.8);
-        layer.segment(line, p[i]!, p[i + 1]!, p[i + 2]!, p[i + 3]!, 1.6, ARC_CORE, fade);
+        layer.segment(line, p[i]!, p[i + 1]!, p[i + 2]!, p[i + 3]!, arc.web ? 9 : 4.5, arc.web ? WEB_GLOW : ARC_GLOW, fade * 0.8);
+        layer.segment(line, p[i]!, p[i + 1]!, p[i + 2]!, p[i + 3]!, arc.web ? 2.6 : 1.6, ARC_CORE, fade);
       }
       arc.life -= dt;
     }

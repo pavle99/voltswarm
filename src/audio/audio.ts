@@ -50,6 +50,8 @@ function soundFor(e: GameEvent): SfxId | -1 {
       return SFX.kill;
     case 'revive':
       return SFX.collectBomb;
+    case 'evolve':
+      return SFX.levelup;
     case 'collect':
       return COLLECT[e.kind] ?? -1;
     default:

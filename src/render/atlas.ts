@@ -65,6 +65,8 @@ export interface Atlas {
   glow: Texture;
   arrow: Texture;
   blade: Texture;
+  /** Maelstrom's blade. */
+  stormBlade: Texture;
   spark: Texture;
   line: Texture;
   solid: Texture;
@@ -395,6 +397,10 @@ export function createAtlas(): Atlas {
     glowShape(c, (g, r) => polygon(g, [1.25, 0, 0, 0.42, -1.25, 0, 0, -0.42], r), BASE.blade, '#5aa8ff', '#d6ecff', 4);
   });
 
+  const stormBlade = bake(112, 112, (c) => {
+    glowShape(c, (g, r) => polygon(g, [1.25, 0, 0.1, 0.55, -1.25, 0.3, -0.3, 0, -1.25, -0.3, 0.1, -0.55], r), BASE.blade, '#d04bff', '#ffd6fb', 4);
+  });
+
   const spark = bake(32, 32, (c) => {
     c.shadowColor = '#ffffff';
     c.shadowBlur = 8;
@@ -464,6 +470,7 @@ export function createAtlas(): Atlas {
     glow,
     arrow,
     blade,
+    stormBlade,
     spark,
     line,
     solid,

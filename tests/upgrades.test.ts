@@ -44,7 +44,9 @@ test('everything can be maxed, after which only a repair is offered', () => {
   step(w, still);
   const { lance: _, ...unlocked } = WEAPON_INFO;
   const total = [...Object.values(unlocked), ...Object.values(PASSIVE_INFO)].reduce((n, i) => n + i.maxLevel, 0);
-  for (let i = 1; i < total; i++) chooseUpgrade(w, 0);
+  // Arc, Orbit and Pulse also get an evolution pick each.
+  for (let i = 1; i < total + 3; i++) chooseUpgrade(w, 0);
+  assert.ok(w.weapons.every((weapon) => weapon.evolved));
   assert.deepEqual(w.offers.map((o) => o.id), ['heal']);
   assert.equal(w.stats.extraProjectiles, 3);
   const { plating } = w.power;
