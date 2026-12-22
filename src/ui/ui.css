@@ -1304,3 +1304,40 @@ body {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Volume sliders, pill-shaped like the toggles beside them. */
+.vs-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 11px;
+  font-size: 12px;
+  background: rgb(53 242 255 / 0.07);
+  border: 1px solid rgb(53 242 255 / 0.45);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.vs-volume span {
+  min-width: 4.2em;
+  text-align: left;
+}
+
+.vs-volume b {
+  min-width: 3em;
+  font-size: 11px;
+  text-align: right;
+  color: var(--vs-cyan);
+}
+
+#ui .vs-volume input {
+  width: 120px;
+  margin: 0;
+  accent-color: var(--vs-cyan);
+  cursor: pointer;
+}
+
+#ui .vs-volume input:focus-visible {
+  outline: 2px solid var(--vs-gold);
+  outline-offset: 3px;
+}

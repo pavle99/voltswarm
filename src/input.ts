@@ -12,6 +12,8 @@ export function createInput() {
   const held = new Set<string>();
   const vector: Input = { x: 0, y: 0 };
   window.addEventListener('keydown', (e) => {
+    // A focused volume slider keeps its arrow keys.
+    if (e.code.startsWith('Arrow') && e.target instanceof HTMLInputElement && e.target.type === 'range') return;
     if (e.code in AXES) {
       e.preventDefault();
       held.add(e.code);

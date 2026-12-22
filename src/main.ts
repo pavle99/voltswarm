@@ -1,7 +1,7 @@
 import { createAudio } from './audio/audio.ts';
 import { createInput } from './input.ts';
 import { startLoop } from './loop.ts';
-import { clearRun, loadProfile, loadRun, saveProfile, saveRun } from './profile.ts';
+import { clearRun, loadProfile, loadRun, loadSettings, saveProfile, saveRun, saveSettings } from './profile.ts';
 import { createRenderer } from './render/renderer.ts';
 import { nextSpeed } from './speed.ts';
 import { BOSS_SECONDS, DT } from './sim/constants.ts';
@@ -13,7 +13,6 @@ import type { ModifierId, Offer, World } from './sim/types.ts';
 import { banishOffer, chooseUpgrade, rerollOffers, toggleLock } from './sim/upgrades.ts';
 import { createWorld } from './sim/world.ts';
 import { createUi } from './ui/ui.ts';
-import type { Settings } from './ui/ui.ts';
 
 /** Lets the death or victory effects play before the summary covers them. */
 const SUMMARY_DELAY = 1;
@@ -28,10 +27,10 @@ async function main(): Promise<void> {
   const gameEl = document.getElementById('game')!;
   const uiEl = document.getElementById('ui')!;
   const renderer = await createRenderer(gameEl);
-  const audio = createAudio();
+  const settings = loadSettings();
+  const audio = createAudio(settings);
   const input = createInput();
 
-  const settings: Settings = { shake: true, flash: true, numbers: true, bars: true, muted: audio.muted };
   let profile = loadProfile();
   let result: RunResult | null = null;
   let world: World = createWorld(randomSeed());
@@ -43,7 +42,7 @@ async function main(): Promise<void> {
   let unsaved = 0;
 
   /** Player-chosen fast-forward; kept across runs. */
-  let speed = 1;
+  let speed = settings.speed;
   let debug = false;
   let frames = 0;
   let fpsTime = 0;
@@ -115,10 +114,13 @@ async function main(): Promise<void> {
 
   const setSpeed = (next: number): void => {
     speed = next;
+    settings.speed = next;
+    saveSettings(settings);
     ui.setSpeed(speed);
   };
 
   const applySettings = (): void => {
+    saveSettings(settings);
     renderer.setOptions(settings);
     if (screen === 'start') ui.showStart(settings, profile);
     else if (screen === 'paused') ui.showPause(settings, world);
@@ -184,7 +186,18 @@ async function main(): Promise<void> {
     onToggleMute: toggleMute,
     onToggleNumbers: () => toggle('numbers'),
     onToggleBars: () => toggle('bars'),
+    onVolume: (kind, value) => {
+      settings[kind] = value;
+      audio.setVolume(kind, value);
+      saveSettings(settings);
+    },
+    onToggleStats: (open) => {
+      settings.stats = open;
+      saveSettings(settings);
+    },
   });
+  renderer.setOptions(settings);
+  ui.setSpeed(speed);
   showStart();
 
   window.addEventListener('keydown', (e) => {

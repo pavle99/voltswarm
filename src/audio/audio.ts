@@ -1,4 +1,5 @@
 /** All game audio, synthesized with the Web Audio API. */
+import type { Settings, VolumeKind } from '../settings.ts';
 import type { EventQueue, GameEvent } from '../sim/events.ts';
 import { Combo, VoiceLimiter } from './limiter.ts';
 import { Music } from './music.ts';
@@ -16,12 +17,17 @@ export interface GameAudio {
   setIntensity(value: number): void;
   /** Suspends or resumes everything. Events handled while paused are dropped. */
   setPaused(paused: boolean): void;
+  /** 0..1. Mute still silences both. */
+  setVolume(kind: VolumeKind, value: number): void;
   /** Returns the new muted state. */
   toggleMute(): boolean;
   readonly muted: boolean;
 }
 
 const VOLUME = 0.6;
+const SFX_GAIN = 0.8;
+/** Squared, so the lower half of a slider isn't still loud. */
+const gainFor = (volume: number): number => volume * volume;
 const MAX_VOICES = 24;
 
 const COLLECT: Readonly<Record<string, SfxId>> = {
@@ -57,15 +63,17 @@ function soundFor(e: GameEvent): SfxId | -1 {
   }
 }
 
-export function createAudio(): GameAudio {
+export function createAudio(initial: Pick<Settings, 'muted' | VolumeKind>): GameAudio {
   const limiter = new VoiceLimiter(SFX_RULES, MAX_VOICES, 8, 3);
   const combo = new Combo(0.35, Infinity);
   let ctx: AudioContext | null = null;
   let output: GainNode | null = null;
   let sfxBus: GainNode | null = null;
+  let musicBus: GainNode | null = null;
   let noiseBuffer: AudioBuffer | null = null;
   let music: Music | null = null;
-  let muted = false;
+  let muted = initial.muted;
+  const volume: Record<VolumeKind, number> = { music: initial.music, sfx: initial.sfx };
   let paused = false;
   let musicWanted = false;
   let intensity = 0;
@@ -85,14 +93,17 @@ export function createAudio(): GameAudio {
     compressor.connect(output);
     output.connect(ctx.destination);
     sfxBus = ctx.createGain();
-    sfxBus.gain.value = 0.8;
+    sfxBus.gain.value = SFX_GAIN * gainFor(volume.sfx);
     sfxBus.connect(compressor);
+    musicBus = ctx.createGain();
+    musicBus.gain.value = gainFor(volume.music);
+    musicBus.connect(compressor);
 
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = noiseBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
-    music = new Music(ctx, compressor, noiseBuffer);
+    music = new Music(ctx, musicBus, noiseBuffer);
     music.intensity = intensity;
     if (musicWanted) music.start();
     if (paused) void ctx.suspend();
@@ -142,6 +153,13 @@ export function createAudio(): GameAudio {
       paused = value;
       if (!ctx) return;
       void (value ? ctx.suspend() : ctx.resume());
+    },
+
+    setVolume(kind, value) {
+      volume[kind] = value;
+      const bus = kind === 'music' ? musicBus : sfxBus;
+      const gain = gainFor(value) * (kind === 'sfx' ? SFX_GAIN : 1);
+      if (ctx && bus) bus.gain.setTargetAtTime(gain, ctx.currentTime, 0.02);
     },
 
     toggleMute() {

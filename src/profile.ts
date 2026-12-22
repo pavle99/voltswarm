@@ -1,4 +1,5 @@
 /** Saves progress in the browser. Storage can be blocked or full: the game then just forgets. */
+import { parseSettings, type Settings } from './settings.ts';
 import { parseProfile, type Profile } from './sim/meta.ts';
 import { restoreRun, serializeRun } from './sim/save.ts';
 import type { World } from './sim/types.ts';
@@ -18,6 +19,24 @@ export function saveProfile(profile: Profile): void {
     localStorage.setItem(KEY, JSON.stringify(profile));
   } catch {
     // Nothing to do: the profile stays in memory for this visit.
+  }
+}
+
+const SETTINGS_KEY = 'voltswarm.settings';
+
+export function loadSettings(): Settings {
+  try {
+    return parseSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null'));
+  } catch {
+    return parseSettings(null);
+  }
+}
+
+export function saveSettings(settings: Settings): void {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // They then last for this visit only.
   }
 }
 

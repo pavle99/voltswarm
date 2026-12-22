@@ -1,0 +1,54 @@
+/** Player preferences kept between visits. Pure, so it runs under `node --test`. */
+import { SPEEDS } from './speed.ts';
+
+export interface Settings {
+  shake: boolean;
+  flash: boolean;
+  numbers: boolean;
+  bars: boolean;
+  muted: boolean;
+  /** The Tab stats card. */
+  stats: boolean;
+  speed: number;
+  /** Volumes, 0..1. */
+  music: number;
+  sfx: number;
+}
+
+export type VolumeKind = 'music' | 'sfx';
+
+export const DEFAULT_SETTINGS: Readonly<Settings> = {
+  shake: true,
+  flash: true,
+  numbers: true,
+  bars: true,
+  muted: false,
+  stats: false,
+  speed: 1,
+  music: 1,
+  sfx: 1,
+};
+
+/** Anything missing or unreadable falls back to its default, one field at a time. */
+export function parseSettings(data: unknown): Settings {
+  const raw = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>;
+  const flag = (key: 'shake' | 'flash' | 'numbers' | 'bars' | 'muted' | 'stats'): boolean => {
+    const value = raw[key];
+    return typeof value === 'boolean' ? value : DEFAULT_SETTINGS[key];
+  };
+  const volume = (key: VolumeKind): number => {
+    const value = raw[key];
+    return typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : DEFAULT_SETTINGS[key];
+  };
+  return {
+    shake: flag('shake'),
+    flash: flag('flash'),
+    numbers: flag('numbers'),
+    bars: flag('bars'),
+    muted: flag('muted'),
+    stats: flag('stats'),
+    speed: SPEEDS.find((s) => s === raw.speed) ?? DEFAULT_SETTINGS.speed,
+    music: volume('music'),
+    sfx: volume('sfx'),
+  };
+}

@@ -1,4 +1,5 @@
 import './ui.css';
+import { DEFAULT_SETTINGS, type Settings, type VolumeKind } from '../settings.ts';
 import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
 import type { Profile, RunResult, UpgradeId } from '../sim/meta.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
@@ -35,20 +36,14 @@ export interface UiCallbacks {
   onToggleMute(): void;
   onToggleNumbers(): void;
   onToggleBars(): void;
+  onVolume(kind: VolumeKind, value: number): void;
+  onToggleStats(open: boolean): void;
 }
 
 export interface Charges {
   rerolls: number;
   banishes: number;
   locks: number;
-}
-
-export interface Settings {
-  shake: boolean;
-  flash: boolean;
-  numbers: boolean;
-  bars: boolean;
-  muted: boolean;
 }
 
 export interface Ui {
@@ -132,7 +127,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   const statsCard = el('aside', 'vs-statcard');
   statsCard.hidden = true;
   root.replaceChildren(hud.root, overlay, statsCard, debug);
-  /** Tab toggles it; stays that way from run to run. */
+  /** Tab toggles it; stays that way from run to run and across visits. */
   let statsOpen = false;
   let shownStats = '';
   let latest: World | null = null;
@@ -167,7 +162,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   const chosen = new Set<ModifierId>();
   let seedText = '';
   let profile: Profile | null = null;
-  let lastSettings: Settings = { shake: true, flash: true, numbers: true, bars: true, muted: false };
+  let lastSettings: Settings = DEFAULT_SETTINGS;
   /** What clicking a card does instead of taking it. */
   let tool: 'banish' | 'lock' | null = null;
   let charges: Charges = { rerolls: 0, banishes: 0, locks: 0 };
@@ -186,6 +181,36 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     refreshStats();
   }
 
+  function volumeSlider(name: string, kind: VolumeKind) {
+    const input = el('input');
+    input.type = 'range';
+    input.min = '0';
+    input.max = '100';
+    input.step = '5';
+    input.setAttribute('aria-label', `${name} volume`);
+    const value = el('b');
+    const show = () => {
+      value.textContent = `${input.value}%`;
+      input.setAttribute('aria-valuetext', value.textContent);
+    };
+    input.addEventListener('input', () => {
+      show();
+      callbacks.onVolume(kind, Number(input.value) / 100);
+    });
+    // Space does nothing to a slider, but would scroll the screen under it.
+    input.addEventListener('keydown', (e) => {
+      if (e.key === ' ') e.preventDefault();
+    });
+    return {
+      label: el('label', 'vs-volume', el('span', '', name), input, value),
+      set(volume: number) {
+        input.value = String(Math.round(volume * 100));
+        show();
+      },
+    };
+  }
+
+  /** The on/off buttons and the volume sliders. */
   function toggles(settings: Settings): HTMLElement {
     const make = (name: string, key: string, onClick: () => void) => {
       const state = el('b');
@@ -203,7 +228,11 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     const sound = make('Sound', 'M', () => callbacks.onToggleMute());
     const numbers = make('Damage numbers', 'N', () => callbacks.onToggleNumbers());
     const bars = make('Health bars', 'H', () => callbacks.onToggleBars());
+    const music = volumeSlider('Music', 'music');
+    const effects = volumeSlider('Effects', 'sfx');
     refreshToggles = (s) => {
+      music.set(s.music);
+      effects.set(s.sfx);
       numbers.set(s.numbers);
       bars.set(s.bars);
       shake.set(s.shake);
@@ -211,7 +240,12 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       sound.set(!s.muted);
     };
     refreshToggles(settings);
-    return el('div', 'vs-row', numbers.b, bars.b, shake.b, flash.b, sound.b);
+    return el(
+      'div',
+      'vs-section',
+      el('div', 'vs-row', numbers.b, bars.b, shake.b, flash.b, sound.b),
+      el('div', 'vs-row', music.label, effects.label),
+    );
   }
 
   function continueButton(): HTMLButtonElement {
@@ -444,6 +478,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     if (e.code === 'Tab' && !e.shiftKey && (mode === 'none' || mode === 'levelup')) {
       e.preventDefault();
       statsOpen = !statsOpen;
+      callbacks.onToggleStats(statsOpen);
       refreshStats();
       return;
     }
@@ -475,6 +510,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     showStart(settings, current) {
       profile = current;
       lastSettings = settings;
+      statsOpen = settings.stats;
       if (mode === 'start') {
         refreshToggles(settings);
         return;
