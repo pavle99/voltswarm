@@ -188,6 +188,22 @@ body {
   box-shadow: 0 0 12px rgb(255 79 163 / 0.6);
 }
 
+/* The ship's Space ability: fills up, then lights when ready. */
+.vs-dash {
+  --vs-accent: var(--vs-dim);
+  position: absolute;
+  top: 56px;
+  left: 8px;
+  width: min(180px, 30vw);
+  color: var(--vs-dim);
+}
+
+.vs-dash.vs-ready {
+  --vs-accent: var(--vs-cyan);
+  color: var(--vs-text);
+  box-shadow: 0 0 10px rgb(53 242 255 / 0.45);
+}
+
 .vs-timer {
   position: absolute;
   top: 34px;

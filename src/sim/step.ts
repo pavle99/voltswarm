@@ -1,5 +1,6 @@
 import { checkRunEnd, updateBoss } from './boss.ts';
 import { removeDeadEnemies } from './combat.ts';
+import { updateDash } from './dash.ts';
 import { DT } from './constants.ts';
 import { damagePlayerOnContact, updateEnemies } from './enemies.ts';
 import { tickBuffs, updatePickups } from './pickups.ts';
@@ -23,6 +24,7 @@ export function step(world: World, input: Input): void {
   updateEnemies(world);
   updateBoss(world);
   updateWeapons(world);
+  updateDash(world);
   damagePlayerOnContact(world);
   updateShots(world);
   updatePickups(world);

@@ -78,6 +78,7 @@ const ENTER_DELAY_MS = 700;
 
 const CONTROLS = [
   [['WASD', 'Arrows'], 'Move'],
+  [['Space'], 'Dash, blink or leap'],
   [['Esc', 'P'], 'Pause'],
   [['1', '2', '3'], 'Pick upgrade'],
   [['R', 'B', 'C'], 'Reroll / banish / lock'],

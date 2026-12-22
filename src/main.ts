@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   const uiEl = document.getElementById('ui')!;
   const renderer = await createRenderer(gameEl);
   const audio = createAudio();
-  const input = createInput();
+  const input = createInput(() => screen === 'run' && world.status === 'playing');
 
   const settings: Settings = { shake: true, flash: true, numbers: true, bars: true, muted: audio.muted };
   let profile = loadProfile();
@@ -236,9 +236,11 @@ async function main(): Promise<void> {
   window.addEventListener('pagehide', persist);
 
   const update = (): void => {
+    // Read even when frozen, so a dash pressed just before a pause doesn't fire after it.
+    const controls = input.read();
     if (screen !== 'run' || world.status !== 'playing') return;
     const t0 = performance.now();
-    step(world, input.read());
+    step(world, controls);
     simMs += (performance.now() - t0 - simMs) * 0.05;
   };
 
