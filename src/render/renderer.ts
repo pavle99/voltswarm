@@ -29,6 +29,8 @@ export interface Renderer {
   /** Clear transient effects (particles, shake, flashes) for a new run. */
   reset(): void;
   setOptions(options: RenderOptions): void;
+  /** The canvas in device pixels, which is what the GPU has to fill. */
+  canvasSize(): string;
 }
 
 export interface RenderOptions {
@@ -224,6 +226,10 @@ class PixiRenderer implements Renderer {
       layer.begin();
       layer.end();
     }
+  }
+
+  canvasSize(): string {
+    return `${this.app.canvas.width}x${this.app.canvas.height}`;
   }
 
   setOptions(options: RenderOptions): void {

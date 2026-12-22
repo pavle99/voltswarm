@@ -49,6 +49,7 @@ async function main(): Promise<void> {
   let fpsTime = 0;
   let worstFrame = 0;
   let simMs = 0;
+  let drawMs = 0;
 
   /** Stores the run in progress. A finished one is dealt with when it is paid out. */
   const persist = (): void => {
@@ -276,10 +277,13 @@ async function main(): Promise<void> {
   const render = (alpha: number, frameDt: number): void => {
     // A frozen world must not be interpolated, or it jitters between two ticks.
     const moving = screen === 'run' && world.status === 'playing';
+    const t0 = performance.now();
     renderer.draw(world, moving ? alpha : 1, screen === 'paused' ? 0 : frameDt);
     audio.handle(world.events);
     world.events.clear();
     if (screen !== 'start') ui.updateHud(world);
+    // CPU time only: the GPU finishes the frame later.
+    drawMs += (performance.now() - t0 - drawMs) * 0.05;
 
     if (screen === 'run') {
       audio.setIntensity(world.bossSpawned ? 1 : world.time / BOSS_SECONDS);
@@ -321,6 +325,7 @@ async function main(): Promise<void> {
         ui.setDebug(
           `FPS ${(frames / fpsTime).toFixed(0)}  worst ${(worstFrame * 1000).toFixed(1)} ms\n` +
             `sim ${simMs.toFixed(2)} ms / ${(DT * 1000).toFixed(1)} ms tick\n` +
+            `draw ${drawMs.toFixed(2)} ms cpu  canvas ${renderer.canvasSize()}\n` +
             `enemies ${world.enemies.count}  gems ${world.gems.count}  shots ${world.shots.count}\n` +
             `seed ${world.seed}${world.godMode ? '  GOD MODE' : ''}`,
         );
