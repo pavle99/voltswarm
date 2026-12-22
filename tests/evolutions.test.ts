@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { addEnemy } from '../src/sim/enemies.ts';
 import { availableEvolution, EVOLUTIONS, evolve } from '../src/sim/evolutions.ts';
 import { restoreRun, serializeRun } from '../src/sim/save.ts';
@@ -21,13 +20,13 @@ function ready(id: WeaponId, seed = 'evo'): World {
 
 test('an evolution needs a maxed weapon and its passive', () => {
   const w = ready('arc');
-  assert.equal(availableEvolution(w)?.name, 'Stormweb');
+  expect(availableEvolution(w)?.name).toBe('Stormweb');
   w.weapons[0]!.level = 4;
-  assert.equal(availableEvolution(w), null);
+  expect(availableEvolution(w)).toBe(null);
   w.weapons[0]!.level = 5;
   w.passives = { magnet: 1 };
-  assert.equal(availableEvolution(w), null);
-  assert.equal(evolve(w, 'arc'), false);
+  expect(availableEvolution(w)).toBe(null);
+  expect(evolve(w, 'arc')).toBe(false);
 });
 
 test('a ready evolution is always offered, and survives reroll, banish and lock', () => {
@@ -35,17 +34,17 @@ test('a ready evolution is always offered, and survives reroll, banish and lock'
     const w = ready('pulse', `s${seed}`);
     w.pendingLevels = 1;
     openLevelUp(w);
-    assert.equal(w.offers[0]!.kind, 'evolution');
+    expect(w.offers[0]!.kind).toBe('evolution');
     rerollOffers(w);
-    assert.equal(w.offers[0]!.kind, 'evolution');
+    expect(w.offers[0]!.kind).toBe('evolution');
     const { banishes, locks } = w;
     banishOffer(w, 0);
     toggleLock(w, 0);
-    assert.deepEqual([w.banishes, w.locks, w.offers[0]!.kind], [banishes, locks, 'evolution']);
+    expect([w.banishes, w.locks, w.offers[0]!.kind]).toStrictEqual([banishes, locks, 'evolution']);
     toggleLock(w, 1);
     chooseUpgrade(w, 0);
-    assert.equal(w.weapons[0]!.evolved, true);
-    assert.equal(availableEvolution(w), null);
+    expect(w.weapons[0]!.evolved).toBe(true);
+    expect(availableEvolution(w)).toBe(null);
   }
 });
 
@@ -58,8 +57,8 @@ test('locked cards keep their place and the evolution takes a free one', () => {
   const locked = w.offers[0]!.id;
   w.passives.magnet = 1;
   chooseUpgrade(w, 1);
-  assert.equal(w.offers[0]!.id, locked);
-  assert.equal(w.offers[1]!.kind, 'evolution');
+  expect(w.offers[0]!.id).toBe(locked);
+  expect(w.offers[1]!.kind).toBe('evolution');
 });
 
 test('Stormweb forks to far more enemies than Arc', () => {
@@ -70,8 +69,8 @@ test('Stormweb forks to far more enemies than Arc', () => {
     step(w, still);
     return w.enemies.items.slice(0, w.enemies.count).filter((e) => e.hp < e.maxHp).length;
   };
-  assert.equal(struck(false), 7);
-  assert.equal(struck(true), 13);
+  expect(struck(false)).toBe(7);
+  expect(struck(true)).toBe(13);
 });
 
 test('Maelstrom blades reach both near and far', () => {
@@ -87,7 +86,7 @@ test('Maelstrom blades reach both near and far', () => {
       far = Math.max(far, d);
     }
   }
-  assert.ok(near < 70 && far > 220);
+  expect(near < 70 && far > 220).toBeTruthy();
 });
 
 test('an Undertow ring strikes twice, comes home and erases shots', () => {
@@ -99,9 +98,9 @@ test('an Undertow ring strikes twice, comes home and erases shots', () => {
   e.hp = e.maxHp = 1e6;
   Object.assign(w.shots.acquire()!, { x: 0, y: 300, px: 0, py: 300, vx: 0, vy: 0, radius: 6, damage: 1, life: 100, dead: false });
   for (let i = 0; i < 120; i++) step(w, still);
-  assert.equal(w.damageBy.pulse, 72);
-  assert.equal(w.shots.count, 0);
-  assert.equal(w.rings.count, 0);
+  expect(w.damageBy.pulse).toBe(72);
+  expect(w.shots.count).toBe(0);
+  expect(w.rings.count).toBe(0);
 });
 
 test('Daybreak hits all around once per sweep', () => {
@@ -115,7 +114,7 @@ test('Daybreak hits all around once per sweep', () => {
     e.hp = e.maxHp = 1e6;
   }
   for (let i = 0; i < 60; i++) step(w, still);
-  assert.equal(w.damageBy.lance, 90 * at.length);
+  expect(w.damageBy.lance).toBe(90 * at.length);
 });
 
 test('evolved weapons resume exactly, mid-sweep and mid-ring', () => {
@@ -138,6 +137,6 @@ test('evolved weapons resume exactly, mid-sweep and mid-ring', () => {
   const copy = restoreRun(serializeRun(w))!;
   play(w, 600);
   play(copy, 600);
-  assert.ok(w.kills > 0);
-  assert.equal(serializeRun(copy), serializeRun(w));
+  expect(w.kills).toBeGreaterThan(0);
+  expect(serializeRun(copy)).toBe(serializeRun(w));
 });

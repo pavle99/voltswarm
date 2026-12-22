@@ -1,4 +1,4 @@
-/** Player preferences kept between visits. Pure, so it runs under `node --test`. */
+/** Player preferences kept between visits. Pure, so it can be tested in Node. */
 import { SPEEDS } from './speed.ts';
 
 export interface Settings {

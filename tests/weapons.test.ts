@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { addEnemy } from '../src/sim/enemies.ts';
 import { step } from '../src/sim/step.ts';
 import { createWorld } from '../src/sim/world.ts';
@@ -12,9 +11,9 @@ test('orbit blades hit enemies on their circle', () => {
   w.godMode = true;
   addEnemy(w, 'bulwark', 101, 0);
   for (let i = 0; i < 180; i++) step(w, still);
-  assert.equal(w.blades.count, 2);
+  expect(w.blades.count).toBe(2);
   const e = w.enemies.items[0]!;
-  assert.ok(e.hp < e.maxHp);
+  expect(e.hp).toBeLessThan(e.maxHp);
 });
 
 test('a pulse ring hits each enemy once, and its echo hits again', () => {
@@ -30,9 +29,9 @@ test('a pulse ring hits each enemy once, and its echo hits again', () => {
       for (let k = 0; k < w.events.count; k++) if (w.events.items[k]!.type === 'hit') hits++;
       w.events.clear();
     }
-    assert.equal(hits, 1 + extra);
-    assert.ok(e.hp < e.maxHp);
-    assert.equal(w.rings.count, 0);
+    expect(hits).toBe(1 + extra);
+    expect(e.hp).toBeLessThan(e.maxHp);
+    expect(w.rings.count).toBe(0);
   }
 });
 
@@ -52,5 +51,5 @@ test('overlapping echo rings cannot re-hit a large enemy every tick', () => {
     for (let k = 0; k < w.events.count; k++) if (w.events.items[k]!.type === 'hit') hits++;
     w.events.clear();
   }
-  assert.equal(hits, 4);
+  expect(hits).toBe(4);
 });

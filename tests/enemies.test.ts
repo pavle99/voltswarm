@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { SpatialGrid } from '../src/sim/grid.ts';
 import { Pool } from '../src/sim/pool.ts';
 import { spawnStress } from '../src/sim/spawner.ts';
@@ -10,10 +9,10 @@ test('pool recycles released objects without allocating', () => {
   const pool = new Pool(2, () => ({ n: 0 }));
   const a = pool.acquire()!;
   const b = pool.acquire()!;
-  assert.equal(pool.acquire(), null);
+  expect(pool.acquire()).toBe(null);
   pool.release(0);
-  assert.equal(pool.items[0], b);
-  assert.equal(pool.acquire(), a);
+  expect(pool.items[0]).toBe(b);
+  expect(pool.acquire()).toBe(a);
 });
 
 test('grid query returns everything inside the circle', () => {
@@ -24,8 +23,8 @@ test('grid query returns everything inside the circle', () => {
   grid.insert(3, 500, 500); // outside the area: clamped to a corner cell
   const n = grid.query(0, 0, 15);
   const found = [...grid.found.subarray(0, n)].sort();
-  assert.deepEqual(found, [0, 1]);
-  assert.ok(grid.query(95, 95, 4) >= 1);
+  expect(found).toStrictEqual([0, 1]);
+  expect(grid.query(95, 95, 4)).toBeGreaterThanOrEqual(1);
 });
 
 test('enemies spawn out of view and close in on the player', () => {
@@ -35,9 +34,9 @@ test('enemies spawn out of view and close in on the player', () => {
   while (w.enemies.count === 0) step(w, { x: 0, y: 0 });
   const e = w.enemies.items[0]!;
   const before = Math.hypot(e.x, e.y);
-  assert.ok(before > 500);
+  expect(before).toBeGreaterThan(500);
   for (let i = 0; i < 120; i++) step(w, { x: 0, y: 0 });
-  assert.ok(Math.hypot(e.x, e.y) < before - 100);
+  expect(Math.hypot(e.x, e.y)).toBeLessThan(before - 100);
 });
 
 test('a seed reproduces the spawn sequence', () => {
@@ -47,13 +46,13 @@ test('a seed reproduces the spawn sequence', () => {
     for (let i = 0; i < 900; i++) step(w, { x: 0, y: 0 });
     return w.enemies.items.slice(0, w.enemies.count).map((e) => `${e.kind}:${e.x.toFixed(3)},${e.y.toFixed(3)}`);
   };
-  assert.deepEqual(run(), run());
+  expect(run()).toStrictEqual(run());
 });
 
 test('stress spawn adds enemies and protects the player', () => {
   const w = createWorld('stress');
   spawnStress(w, 2000);
-  assert.equal(w.enemies.count, 2000);
+  expect(w.enemies.count).toBe(2000);
   for (let i = 0; i < 120; i++) step(w, { x: 0, y: 0 });
-  assert.equal(w.player.hp, w.player.maxHp);
+  expect(w.player.hp).toBe(w.player.maxHp);
 });

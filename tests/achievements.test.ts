@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { ACHIEVEMENTS } from '../src/sim/achievements.ts';
 import { damageEnemy } from '../src/sim/combat.ts';
 import { emptyProfile, parseProfile, settleRun } from '../src/sim/meta.ts';
@@ -11,11 +10,11 @@ test('an achievement pays its Charge once', () => {
   w.kills = 600;
   w.status = 'lost';
   const first = settleRun(emptyProfile(), w);
-  assert.deepEqual(first.achieved, ['static']);
+  expect(first.achieved).toStrictEqual(['static']);
   const second = settleRun(first.profile, w);
-  assert.deepEqual(second.achieved, []);
-  assert.equal(first.earned - second.earned, ACHIEVEMENTS.static.reward);
-  assert.deepEqual(second.profile.achievements, ['static']);
+  expect(second.achieved).toStrictEqual([]);
+  expect(first.earned - second.earned).toBe(ACHIEVEMENTS.static.reward);
+  expect(second.profile.achievements).toStrictEqual(['static']);
 });
 
 test('elites destroyed and caches opened are counted', () => {
@@ -26,8 +25,8 @@ test('elites destroyed and caches opened are counted', () => {
   w.status = 'chest';
   w.pendingChests = 1;
   claimChest(w);
-  assert.equal(w.eliteKills, 1);
-  assert.equal(w.chestsOpened, 1);
+  expect(w.eliteKills).toBe(1);
+  expect(w.chestsOpened).toBe(1);
 });
 
 test('a debugged run earns no achievements', () => {
@@ -35,13 +34,13 @@ test('a debugged run earns no achievements', () => {
   w.kills = 9999;
   w.status = 'won';
   w.cheated = true;
-  assert.deepEqual(settleRun(emptyProfile(), w).achieved, []);
+  expect(settleRun(emptyProfile(), w).achieved).toStrictEqual([]);
 });
 
 test('profiles from before achievements still load', () => {
   const old = parseProfile({ version: 1, charge: 7, unlocked: ['wisp'] });
-  assert.equal(old.charge, 7);
-  assert.deepEqual(old.achievements, []);
-  assert.deepEqual(old.daily, { day: '', score: 0 });
-  assert.deepEqual(parseProfile({ achievements: ['breaker', 'bogus'] }).achievements, ['breaker']);
+  expect(old.charge).toBe(7);
+  expect(old.achievements).toStrictEqual([]);
+  expect(old.daily).toStrictEqual({ day: '', score: 0 });
+  expect(parseProfile({ achievements: ['breaker', 'bogus'] }).achievements).toStrictEqual(['breaker']);
 });

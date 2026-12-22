@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { restoreRun, serializeRun } from '../src/sim/save.ts';
 import { spawnStress } from '../src/sim/spawner.ts';
 import { step } from '../src/sim/step.ts';
@@ -24,14 +23,14 @@ test('a restored run carries on exactly like the original', () => {
   spawnStress(original, 200);
   play(original, 45);
   const copy = restoreRun(serializeRun(original))!;
-  assert.equal(serializeRun(copy), serializeRun(original));
+  expect(serializeRun(copy)).toBe(serializeRun(original));
   play(original, 900);
   play(copy, 900);
-  assert.ok(original.kills > 0);
-  assert.equal(serializeRun(copy), serializeRun(original));
+  expect(original.kills).toBeGreaterThan(0);
+  expect(serializeRun(copy)).toBe(serializeRun(original));
 });
 
 test('unreadable saves are dropped', () => {
-  assert.equal(restoreRun('nonsense'), null);
-  assert.equal(restoreRun('{"version":0}'), null);
+  expect(restoreRun('nonsense')).toBe(null);
+  expect(restoreRun('{"version":0}')).toBe(null);
 });

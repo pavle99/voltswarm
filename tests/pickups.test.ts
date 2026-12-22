@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { DT, STASIS_SECONDS } from '../src/sim/constants.ts';
 import { addEnemy } from '../src/sim/enemies.ts';
 import { dropGem } from '../src/sim/gems.ts';
@@ -21,8 +20,8 @@ test('walking onto a pickup collects and applies it', () => {
   w.player.hp = 10;
   addPickup(w, 'heal', 10, 0);
   step(w, still);
-  assert.equal(w.pickups.count, 0);
-  assert.equal(w.player.hp, 40);
+  expect(w.pickups.count).toBe(0);
+  expect(w.player.hp).toBe(40);
 });
 
 test('uncollected pickups expire', () => {
@@ -30,7 +29,7 @@ test('uncollected pickups expire', () => {
   addPickup(w, 'bomb', 900, 0);
   w.pickups.items[0]!.life = DT / 2;
   step(w, still);
-  assert.equal(w.pickups.count, 0);
+  expect(w.pickups.count).toBe(0);
 });
 
 test('magnet pulls in distant gems', () => {
@@ -38,7 +37,7 @@ test('magnet pulls in distant gems', () => {
   dropGem(w, 1200, 0, 3);
   applyPickup(w, 'magnet');
   for (let i = 0; i < 200 && w.gems.count > 0; i++) step(w, still);
-  assert.equal(w.player.xp, 3);
+  expect(w.player.xp).toBe(3);
 });
 
 test('surge doubles damage and bomb kills the nearby swarm but not far enemies', () => {
@@ -48,8 +47,8 @@ test('surge doubles damage and bomb kills the nearby swarm but not far enemies',
   applyPickup(w, 'surge');
   applyPickup(w, 'bomb');
   step(w, still);
-  assert.equal(w.kills, 1);
-  assert.equal(w.enemies.count >= 1, true);
+  expect(w.kills).toBe(1);
+  expect(w.enemies.count >= 1).toBe(true);
 });
 
 test('stasis freezes enemies until it runs out', () => {
@@ -57,9 +56,9 @@ test('stasis freezes enemies until it runs out', () => {
   const e = addEnemy(w, 'drifter', 400, 0)!;
   applyPickup(w, 'stasis');
   for (let i = 0; i < 60; i++) step(w, still);
-  assert.equal(e.x, 400);
+  expect(e.x).toBe(400);
   for (let i = 0; i < STASIS_SECONDS / DT; i++) step(w, still);
-  assert.ok(e.x < 400);
+  expect(e.x).toBeLessThan(400);
 });
 
 test('a seed reproduces the timed drops, and famine drops no repairs', () => {
@@ -80,8 +79,8 @@ test('a seed reproduces the timed drops, and famine drops no repairs', () => {
     }
     return seen;
   };
-  assert.deepEqual(drops([]), drops([]));
-  assert.ok(drops([]).length >= 4);
-  assert.ok(drops(['famine']).length < drops([]).length);
-  for (let i = 0; i < 100; i++) assert.notEqual(pickKind(i / 100, false), 'heal' satisfies PickupKind);
+  expect(drops([])).toStrictEqual(drops([]));
+  expect(drops([]).length).toBeGreaterThanOrEqual(4);
+  expect(drops(['famine']).length).toBeLessThan(drops([]).length);
+  for (let i = 0; i < 100; i++) expect(pickKind(i / 100, false)).not.toBe('heal' satisfies PickupKind);
 });

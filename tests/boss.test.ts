@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { damageEnemy } from '../src/sim/combat.ts';
 import { BOSS_SECONDS, DT, RUN_SECONDS } from '../src/sim/constants.ts';
 import { step } from '../src/sim/step.ts';
@@ -20,24 +19,24 @@ function beforeBoss() {
 
 test('the boss arrives on time and uses both telegraphed attacks', () => {
   const w = beforeBoss();
-  assert.ok(w.boss);
+  expect(w.boss).toBeTruthy();
   const phases = new Set<string>();
   let shots = 0;
   for (let i = 0; i < 1500; i++) {
     step(w, still);
-    phases.add(w.boss.phase);
+    phases.add(w.boss!.phase);
     shots = Math.max(shots, w.shots.count);
     w.events.clear();
   }
-  assert.ok(phases.has('chargeWindup') && phases.has('charge') && phases.has('novaWindup'));
-  assert.ok(shots >= 20);
+  expect(phases.has('chargeWindup') && phases.has('charge') && phases.has('novaWindup')).toBeTruthy();
+  expect(shots).toBeGreaterThanOrEqual(20);
 });
 
 test('killing the boss wins the run', () => {
   const w = beforeBoss();
   damageEnemy(w, w.boss!, 1e9, 'arc');
   step(w, still);
-  assert.equal(w.status, 'won');
+  expect(w.status).toBe('won');
 });
 
 test('the run is lost if the boss outlives the clock', () => {
@@ -46,5 +45,5 @@ test('the run is lost if the boss outlives the clock', () => {
   w.player.hp = w.player.maxHp = 1e9;
   w.tick = Math.floor(RUN_SECONDS / DT);
   step(w, still);
-  assert.equal(w.status, 'lost');
+  expect(w.status).toBe('lost');
 });

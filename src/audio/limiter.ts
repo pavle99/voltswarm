@@ -1,4 +1,4 @@
-/** Pure voice and rate limiting. No WebAudio here, so it runs under `node --test`. */
+/** Pure voice and rate limiting. No WebAudio here, so it can be tested in Node. */
 
 export interface SoundRule {
   /** Minimum seconds between two starts of this sound. */

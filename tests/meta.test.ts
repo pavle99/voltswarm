@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import {
   buy, defaultLoadout, emptyProfile, loadoutFor, parseProfile, refund, settleRun, UPGRADE_IDS, UPGRADES,
 } from '../src/sim/meta.ts';
@@ -13,20 +12,20 @@ test('buying costs Charge, stops at the last rank and refunds in full', () => {
   let p = { ...emptyProfile(), charge: 10_000 };
   for (const id of UPGRADE_IDS) {
     for (let i = 0; i < UPGRADES[id].max; i++) p = buy(p, id)!;
-    assert.equal(buy(p, id), null);
+    expect(buy(p, id)).toBe(null);
   }
-  assert.equal(refund(p).charge, 10_000);
-  assert.equal(buy(emptyProfile(), 'hull'), null);
+  expect(refund(p).charge).toBe(10_000);
+  expect(buy(emptyProfile(), 'hull')).toBe(null);
 });
 
 test('a broken or edited save is cleaned up', () => {
-  assert.deepEqual(parseProfile('nonsense'), emptyProfile());
+  expect(parseProfile('nonsense')).toStrictEqual(emptyProfile());
   const p = parseProfile({ charge: -5, ranks: { hull: 99 }, unlocked: ['wisp', 'bogus'], ship: 'bastion', weapon: 'orbit' });
-  assert.equal(p.charge, 0);
-  assert.equal(p.ranks.hull, 5);
-  assert.deepEqual(p.unlocked, ['wisp']);
-  assert.equal(p.ship, 'spark');
-  assert.equal(p.weapon, 'arc');
+  expect(p.charge).toBe(0);
+  expect(p.ranks.hull).toBe(5);
+  expect(p.unlocked).toStrictEqual(['wisp']);
+  expect(p.ship).toBe('spark');
+  expect(p.weapon).toBe('arc');
 });
 
 test('ship, weapon and Workshop ranks shape the run', () => {
@@ -34,9 +33,9 @@ test('ship, weapon and Workshop ranks shape the run', () => {
   loadout.ranks.hull = 5;
   loadout.ranks.reroll = 2;
   const w = createWorld('meta', [], loadout);
-  assert.equal(w.player.maxHp, Math.round(100 * 1.25 * 1.5));
-  assert.equal(w.weapons[0]!.id, 'pulse');
-  assert.equal(w.rerolls, 3);
+  expect(w.player.maxHp).toBe(Math.round(100 * 1.25 * 1.5));
+  expect(w.weapons[0]!.id).toBe('pulse');
+  expect(w.rerolls).toBe(3);
 });
 
 test('reroll deals new cards, banish removes an upgrade for good', () => {
@@ -46,15 +45,15 @@ test('reroll deals new cards, banish removes an upgrade for good', () => {
   openLevelUp(w);
   const first = w.offers;
   rerollOffers(w);
-  assert.notEqual(w.offers, first);
-  assert.equal(w.rerolls, 0);
+  expect(w.offers).not.toBe(first);
+  expect(w.rerolls).toBe(0);
   const gone = w.offers[0]!.id;
   banishOffer(w, 0);
-  assert.equal(w.offers.length, 3);
-  assert.ok(w.offers.every((o) => o.id !== gone));
+  expect(w.offers.length).toBe(3);
+  expect(w.offers.every((o) => o.id !== gone)).toBeTruthy();
   for (let i = 0; i < 50; i++) {
     openLevelUp(w);
-    assert.ok(w.offers.every((o) => o.id !== gone && o.id !== 'lance'));
+    expect(w.offers.every((o) => o.id !== gone && o.id !== 'lance')).toBeTruthy();
   }
 });
 
@@ -64,14 +63,14 @@ test('a finished run pays Charge and unlocks; a debugged one pays nothing', () =
   w.kills = 3500;
   w.status = 'won';
   const result = settleRun(emptyProfile(), w);
-  assert.ok(result.earned > 0);
-  assert.equal(result.profile.charge, result.earned);
-  assert.deepEqual(result.unlocked, ['wisp', 'bastion', 'lance']);
-  assert.equal(result.profile.records.fastestBoss, 20);
-  assert.equal(loadoutFor(result.profile).lance, true);
+  expect(result.earned).toBeGreaterThan(0);
+  expect(result.profile.charge).toBe(result.earned);
+  expect(result.unlocked).toStrictEqual(['wisp', 'bastion', 'lance']);
+  expect(result.profile.records.fastestBoss).toBe(20);
+  expect(loadoutFor(result.profile).lance).toBe(true);
 
   spawnStress(w, 1);
-  assert.equal(settleRun(emptyProfile(), w).earned, 0);
+  expect(settleRun(emptyProfile(), w).earned).toBe(0);
 });
 
 test('the Lance pierces a whole line', () => {
@@ -82,7 +81,7 @@ test('the Lance pierces a whole line', () => {
     Object.assign(e, { id: i, kind: 'drifter', x: i * 120, y: 0, px: 0, py: 0, radius: 13, hp: 10, speed: 0, damage: 0, xp: 1, dead: false });
   }
   step(w, { x: 0, y: 0 });
-  assert.equal(w.kills, 3);
+  expect(w.kills).toBe(3);
 });
 
 test('the Matriarch births a brood and sprays a spiral', () => {
@@ -90,8 +89,8 @@ test('the Matriarch births a brood and sprays a spiral', () => {
   w.time = 540;
   spawnBoss(w);
   for (let i = 0; i < 60 * 12; i++) updateBoss(w);
-  assert.ok(w.enemies.count > 1);
-  assert.ok(w.shots.count > 0);
+  expect(w.enemies.count).toBeGreaterThan(1);
+  expect(w.shots.count).toBeGreaterThan(0);
 });
 
 test('a locked card survives rerolls and picking another card', () => {
@@ -100,17 +99,17 @@ test('a locked card survives rerolls and picking another card', () => {
   openLevelUp(w);
   const kept = w.offers[1]!;
   toggleLock(w, 1);
-  assert.equal(w.locks, 0);
+  expect(w.locks).toBe(0);
   toggleLock(w, 1);
-  assert.equal(w.locks, 1, 'taking it back on the same screen is free');
+  expect(w.locks, 'taking it back on the same screen is free').toBe(1);
   toggleLock(w, 1);
   toggleLock(w, 0);
-  assert.equal(w.offers[0]!.locked, undefined, 'no charge left');
+  expect(w.offers[0]!.locked, 'no charge left').toBe(undefined);
   rerollOffers(w);
-  assert.equal(w.offers[1], kept);
+  expect(w.offers[1]).toBe(kept);
   chooseUpgrade(w, 0);
-  assert.ok(w.offers.includes(kept));
-  assert.equal(new Set(w.offers.map((o) => o.id)).size, w.offers.length);
+  expect(w.offers.includes(kept)).toBeTruthy();
+  expect(new Set(w.offers.map((o) => o.id)).size).toBe(w.offers.length);
   toggleLock(w, w.offers.indexOf(kept));
-  assert.equal(w.locks, 0, 'a held card gives nothing back');
+  expect(w.locks, 'a held card gives nothing back').toBe(0);
 });

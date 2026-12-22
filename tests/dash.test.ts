@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { dashCooldown, DASHES } from '../src/sim/dash.ts';
 import { addEnemy } from '../src/sim/enemies.ts';
 import { defaultLoadout, type ShipId } from '../src/sim/meta.ts';
@@ -24,29 +23,29 @@ function wait(w: World, ticks: number): void {
 test('Spark rushes forward, safely, and then has to recharge', () => {
   const w = ship('spark');
   step(w, press);
-  assert.ok(w.player.invuln > 0);
+  expect(w.player.invuln).toBeGreaterThan(0);
   wait(w, DASHES.spark.ticks);
-  assert.ok(Math.abs(w.player.x - DASHES.spark.distance) < 1e-6);
+  expect(Math.abs(w.player.x - DASHES.spark.distance)).toBeLessThan(1e-6);
   step(w, press);
-  assert.ok(Math.abs(w.player.x - DASHES.spark.distance) < 1e-6, 'still cooling down');
+  expect(Math.abs(w.player.x - DASHES.spark.distance), 'still cooling down').toBeLessThan(1e-6);
   wait(w, 60 * 4);
   step(w, press);
-  assert.ok(w.player.x > DASHES.spark.distance);
+  expect(w.player.x).toBeGreaterThan(DASHES.spark.distance);
 });
 
 test('the dash follows the movement keys, not the old facing', () => {
   const w = ship('spark');
   step(w, { x: 0, y: -1, dash: true });
   wait(w, DASHES.spark.ticks);
-  assert.equal(w.player.x, 0);
-  assert.ok(w.player.y < -150);
+  expect(w.player.x).toBe(0);
+  expect(w.player.y).toBeLessThan(-150);
 });
 
 test('Wisp blinks at once, with nothing to interpolate', () => {
   const w = ship('wisp');
   step(w, press);
-  assert.equal(w.player.x, DASHES.wisp.distance);
-  assert.equal(w.player.px, w.player.x);
+  expect(w.player.x).toBe(DASHES.wisp.distance);
+  expect(w.player.px).toBe(w.player.x);
 });
 
 test('Bastion leaps over the swarm and slams it on landing', () => {
@@ -56,19 +55,19 @@ test('Bastion leaps over the swarm and slams it on landing', () => {
   near.speed = heavy.speed = 0;
   step(w, press);
   wait(w, DASHES.bastion.ticks - 2);
-  assert.equal(w.damageBy.dash, undefined, 'still in the air');
+  expect(w.damageBy.dash, 'still in the air').toBe(undefined);
   wait(w, 1);
-  assert.equal(w.player.hp, w.player.maxHp);
-  assert.equal(w.kills, 1);
-  assert.ok((w.damageBy.dash ?? 0) > 14);
-  assert.ok(heavy.x < DASHES.bastion.distance - 60, 'knocked back');
+  expect(w.player.hp).toBe(w.player.maxHp);
+  expect(w.kills).toBe(1);
+  expect((w.damageBy.dash ?? 0)).toBeGreaterThan(14);
+  expect(heavy.x, 'knocked back').toBeLessThan(DASHES.bastion.distance - 60);
 });
 
 test('the Workshop shortens the cooldown', () => {
   const w = ship('spark');
   const base = dashCooldown(w);
   w.loadout.ranks.reflex = 3;
-  assert.ok(dashCooldown(w) < base);
+  expect(dashCooldown(w)).toBeLessThan(base);
 });
 
 test('a run saved mid-leap lands the same way', () => {
@@ -78,5 +77,5 @@ test('a run saved mid-leap lands the same way', () => {
   const copy = restoreRun(serializeRun(w))!;
   wait(w, 60);
   wait(copy, 60);
-  assert.equal(serializeRun(copy), serializeRun(w));
+  expect(serializeRun(copy)).toBe(serializeRun(w));
 });

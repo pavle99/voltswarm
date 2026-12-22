@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { damageEnemy, removeDeadEnemies } from '../src/sim/combat.ts';
 import { BOSS_SECONDS, DT } from '../src/sim/constants.ts';
 import { addEnemy } from '../src/sim/enemies.ts';
@@ -42,27 +41,27 @@ function swarms(seed: string): { tick: number; kind: string; side: string }[] {
 
 test('swarm events follow the seed and stop before the boss', () => {
   const first = swarms('events');
-  assert.equal(first.length, SWARM_TIMES.length);
-  assert.equal(new Set(first.map((s) => s.kind)).size, 3);
-  assert.ok(first.every((s) => s.tick * DT < BOSS_SECONDS - 60));
-  assert.deepEqual(swarms('events'), first);
+  expect(first.length).toBe(SWARM_TIMES.length);
+  expect(new Set(first.map((s) => s.kind)).size).toBe(3);
+  expect(first.every((s) => s.tick * DT < BOSS_SECONDS - 60)).toBeTruthy();
+  expect(swarms('events')).toStrictEqual(first);
 });
 
 test('a swarm arrives after its warning and marches before it chases', () => {
   const w = quiet('march');
   w.tick = w.swarm.next - 1;
   step(w, still);
-  assert.ok(w.swarm.strikeAt > w.tick);
+  expect(w.swarm.strikeAt).toBeGreaterThan(w.tick);
   w.enemies.clear();
   w.tick = w.swarm.strikeAt - 1;
   step(w, still);
   const marching = w.enemies.items.slice(0, w.enemies.count).filter((e) => e.phase === 'march');
-  assert.ok(marching.length >= 15);
-  for (const e of marching) assert.ok(Math.hypot(e.x, e.y) > 500, 'spawns out of the way');
+  expect(marching.length).toBeGreaterThanOrEqual(15);
+  for (const e of marching) expect(Math.hypot(e.x, e.y), 'spawns out of the way').toBeGreaterThan(500);
   const e = marching[0]!;
   for (let i = 0; i < 660; i++) step(w, still);
-  assert.equal(e.phase, 'chase');
-  assert.ok(e.speed < 130);
+  expect(e.phase).toBe('chase');
+  expect(e.speed).toBeLessThan(130);
 });
 
 test('a resumed run keeps a pending swarm', () => {
@@ -76,7 +75,7 @@ test('a resumed run keeps a pending swarm', () => {
     w.events.clear();
     copy.events.clear();
   }
-  assert.equal(serializeRun(copy), serializeRun(w));
+  expect(serializeRun(copy)).toBe(serializeRun(w));
 });
 
 test('a spitter holds its distance and telegraphs before firing', () => {
@@ -89,8 +88,8 @@ test('a spitter holds its distance and telegraphs before firing', () => {
     if (e.phase === 'aim') aimedAt ||= w.tick;
     if (w.shots.count > 0) firedAt = w.tick;
   }
-  assert.ok(aimedAt > 0 && (firedAt - aimedAt) * DT > 0.7);
-  assert.ok(Math.hypot(e.x, e.y) > 180, 'backed away');
+  expect(aimedAt > 0 && (firedAt - aimedAt) * DT > 0.7).toBeTruthy();
+  expect(Math.hypot(e.x, e.y), 'backed away').toBeGreaterThan(180);
 });
 
 test('a cluster breaks into shards when destroyed', () => {
@@ -98,8 +97,8 @@ test('a cluster breaks into shards when destroyed', () => {
   const e = addEnemy(w, 'cluster', 100, 0)!;
   damageEnemy(w, e, 1e9, 'arc');
   removeDeadEnemies(w);
-  assert.equal(w.enemies.count, CLUSTER_SHARDS);
-  assert.ok(w.enemies.items.slice(0, w.enemies.count).every((s) => s.kind === 'shard' && !s.dead && s.hp > 0));
+  expect(w.enemies.count).toBe(CLUSTER_SHARDS);
+  expect(w.enemies.items.slice(0, w.enemies.count).every((s) => s.kind === 'shard' && !s.dead && s.hp > 0)).toBeTruthy();
 });
 
 test('a herald speeds up its neighbours', () => {
@@ -111,14 +110,14 @@ test('a herald speeds up its neighbours', () => {
   const nearX = near.x;
   const farX = far.x;
   step(w, still);
-  assert.ok(Math.hypot(near.x - near.px, near.y - near.py) > Math.hypot(far.x - far.px, far.y - far.py) * 1.3);
-  assert.ok(near.x < nearX && far.x > farX);
+  expect(Math.hypot(near.x - near.px, near.y - near.py)).toBeGreaterThan(Math.hypot(far.x - far.px, far.y - far.py) * 1.3);
+  expect(near.x < nearX && far.x > farX).toBeTruthy();
 });
 
 test('the new kinds join over the run', () => {
   const kinds = (time: number) => new Set(Array.from({ length: 1000 }, (_, i) => pickKind(time, i / 1000)));
-  assert.ok(!kinds(170).has('spitter'));
-  assert.ok(kinds(200).has('spitter') && !kinds(200).has('cluster'));
-  assert.ok(kinds(250).has('cluster') && !kinds(250).has('herald'));
-  assert.ok(kinds(320).has('herald'));
+  expect(!kinds(170).has('spitter')).toBeTruthy();
+  expect(kinds(200).has('spitter') && !kinds(200).has('cluster')).toBeTruthy();
+  expect(kinds(250).has('cluster') && !kinds(250).has('herald')).toBeTruthy();
+  expect(kinds(320).has('herald')).toBeTruthy();
 });

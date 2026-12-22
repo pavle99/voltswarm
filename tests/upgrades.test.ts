@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import { damageEnemy } from '../src/sim/combat.ts';
 import { computeStats, MAX_CRIT_CHANCE } from '../src/sim/stats.ts';
 import { gainXp } from '../src/sim/gems.ts';
@@ -14,13 +13,13 @@ test('level up pauses the game with three distinct offers', () => {
   const w = createWorld('lv');
   gainXp(w, w.player.xpToNext);
   step(w, still);
-  assert.equal(w.status, 'levelup');
-  assert.equal(new Set(w.offers.map((o) => o.id)).size, 3);
+  expect(w.status).toBe('levelup');
+  expect(new Set(w.offers.map((o) => o.id)).size).toBe(3);
   const tick = w.tick;
   step(w, still);
-  assert.equal(w.tick, tick);
+  expect(w.tick).toBe(tick);
   chooseUpgrade(w, 0);
-  assert.equal(w.status, 'playing');
+  expect(w.status).toBe('playing');
 });
 
 test('the same seed and picks give the same offers', () => {
@@ -35,7 +34,7 @@ test('the same seed and picks give the same offers', () => {
     }
     return seen;
   };
-  assert.deepEqual(run(), run());
+  expect(run()).toStrictEqual(run());
 });
 
 test('everything can be maxed, after which only a repair is offered', () => {
@@ -46,12 +45,12 @@ test('everything can be maxed, after which only a repair is offered', () => {
   const total = [...Object.values(unlocked), ...Object.values(PASSIVE_INFO)].reduce((n, i) => n + i.maxLevel, 0);
   // Arc, Orbit and Pulse also get an evolution pick each.
   for (let i = 1; i < total + 3; i++) chooseUpgrade(w, 0);
-  assert.ok(w.weapons.every((weapon) => weapon.evolved));
-  assert.deepEqual(w.offers.map((o) => o.id), ['heal']);
-  assert.equal(w.stats.extraProjectiles, 3);
+  expect(w.weapons.every((weapon) => weapon.evolved)).toBeTruthy();
+  expect(w.offers.map((o) => o.id)).toStrictEqual(['heal']);
+  expect(w.stats.extraProjectiles).toBe(3);
   const { plating } = w.power;
-  assert.ok(plating! >= 5);
-  assert.equal(w.player.maxHp, 100 + 20 * plating!);
+  expect(plating!).toBeGreaterThanOrEqual(5);
+  expect(w.player.maxHp).toBe(100 + 20 * plating!);
 });
 
 test('a rarer pick is worth more of the same upgrade', () => {
@@ -64,10 +63,10 @@ test('a rarer pick is worth more of the same upgrade', () => {
     chooseUpgrade(w, 0);
   };
   take('overcharge', 'legendary');
-  assert.equal(w.passives.overcharge, 2);
-  assert.ok(Math.abs(w.stats.damageMul - 1.36) < 1e-9);
+  expect(w.passives.overcharge).toBe(2);
+  expect(Math.abs(w.stats.damageMul - 1.36)).toBeLessThan(1e-9);
   take('arc', 'legendary');
-  assert.ok(Math.abs(w.weapons[0]!.boost - 1.6) < 1e-9);
+  expect(Math.abs(w.weapons[0]!.boost - 1.6)).toBeLessThan(1e-9);
 });
 
 test('critical hits multiply damage and stay under the cap', () => {
@@ -77,16 +76,16 @@ test('critical hits multiply damage and stay under the cap', () => {
   w.stats.critChance = 1;
   w.stats.critMul = 3;
   damageEnemy(w, e, 10, 'arc');
-  assert.equal(e.hp, 70);
+  expect(e.hp).toBe(70);
   damageEnemy(w, e, 10, 'arc', 0, 0, false);
-  assert.equal(w.damageBy.arc, 40);
-  assert.equal(e.hp, 60);
+  expect(w.damageBy.arc).toBe(40);
+  expect(e.hp).toBe(60);
   w.power = { targeting: 99 };
-  assert.equal(computeStats(w).critChance, MAX_CRIT_CHANCE);
+  expect(computeStats(w).critChance).toBe(MAX_CRIT_CHANCE);
 });
 
 test('rarity odds cover the whole roll', () => {
-  assert.equal(rarityFor(0), 'legendary');
-  assert.equal(rarityFor(0.999999), 'common');
-  assert.ok(Math.abs(Object.values(RARITIES).reduce((n, r) => n + r.chance, 0) - 1) < 1e-9);
+  expect(rarityFor(0)).toBe('legendary');
+  expect(rarityFor(0.999999)).toBe('common');
+  expect(Math.abs(Object.values(RARITIES).reduce((n, r) => n + r.chance, 0) - 1)).toBeLessThan(1e-9);
 });
