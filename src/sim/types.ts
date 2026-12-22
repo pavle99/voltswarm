@@ -42,8 +42,6 @@ export interface Enemy extends Body {
   dirY: number;
   /** Time before an orbit blade can hit this enemy again. */
   bladeCd: number;
-  /** Id of the last pulse ring that hit this enemy. */
-  ringHit: number;
   dead: boolean;
 }
 
@@ -75,6 +73,8 @@ export interface Ring {
   speed: number;
   damage: number;
   id: number;
+  /** Enemy ids this ring has already hit. */
+  hits: Set<number>;
   dead: boolean;
 }
 

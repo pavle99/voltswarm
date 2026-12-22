@@ -35,3 +35,22 @@ test('a pulse ring hits each enemy once, and its echo hits again', () => {
     assert.equal(w.rings.count, 0);
   }
 });
+
+test('overlapping echo rings cannot re-hit a large enemy every tick', () => {
+  const w = createWorld('echo');
+  w.weapons = [{ id: 'pulse', level: 5, timer: 0 }];
+  w.stats.extraProjectiles = 3;
+  w.godMode = true;
+  addEnemy(w, 'boss', 200, 0);
+  w.boss = w.enemies.items[0]!;
+  w.bossSpawned = true;
+  w.boss.phaseT = 1e9;
+  w.boss.speed = 0;
+  let hits = 0;
+  for (let i = 0; i < 110; i++) {
+    step(w, still);
+    for (let k = 0; k < w.events.count; k++) if (w.events.items[k]!.type === 'hit') hits++;
+    w.events.clear();
+  }
+  assert.equal(hits, 4);
+});

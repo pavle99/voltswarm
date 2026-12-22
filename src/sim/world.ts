@@ -21,7 +21,7 @@ export function xpForLevel(level: number): number {
 function createEnemy(): Enemy {
   return {
     id: 0, kind: 'drifter', x: 0, y: 0, px: 0, py: 0, radius: 0, hp: 0, maxHp: 0, speed: 0, damage: 0, xp: 0,
-    flash: 0, phase: 'chase', phaseT: 0, phaseDur: 0, dirX: 1, dirY: 0, bladeCd: 0, ringHit: 0, dead: false,
+    flash: 0, phase: 'chase', phaseT: 0, phaseDur: 0, dirX: 1, dirY: 0, bladeCd: 0, dead: false,
   };
 }
 
@@ -42,7 +42,7 @@ export function createWorld(seed: string): World {
     enemies: new Pool(MAX_ENEMIES, createEnemy),
     shots: new Pool(MAX_SHOTS, () => ({ x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, radius: 0, damage: 0, life: 0, dead: false })),
     gems: new Pool(MAX_GEMS, () => ({ x: 0, y: 0, px: 0, py: 0, value: 0, pulled: false, speed: 0, dead: false })),
-    rings: new Pool(MAX_RINGS, () => ({ x: 0, y: 0, radius: 0, prevRadius: 0, maxRadius: 0, speed: 0, damage: 0, id: 0, dead: false })),
+    rings: new Pool(MAX_RINGS, () => ({ x: 0, y: 0, radius: 0, prevRadius: 0, maxRadius: 0, speed: 0, damage: 0, id: 0, hits: new Set<number>(), dead: false })),
     blades: new Pool(MAX_BLADES, () => ({ x: 0, y: 0, px: 0, py: 0, angle: 0 })),
     grid: new SpatialGrid(ARENA_HALF, 40, MAX_ENEMIES),
     events: new EventQueue(),

@@ -27,6 +27,7 @@ export function updatePulse(world: World, weapon: WeaponState): void {
     ring.speed = SPEED;
     ring.damage = stats.damage;
     ring.id = world.nextId++;
+    ring.hits.clear();
     ring.dead = false;
   }
   world.events.push('fire', x, y, 0, 'pulse');
@@ -34,13 +35,13 @@ export function updatePulse(world: World, weapon: WeaponState): void {
 }
 
 function strike(world: World, ring: Ring, e: Enemy): void {
-  if (e.dead || e.ringHit === ring.id) return;
+  if (e.dead || ring.hits.has(e.id)) return;
   const dx = e.x - ring.x;
   const dy = e.y - ring.y;
   const d = Math.hypot(dx, dy);
   // Inside the band the ring swept through this tick.
   if (d > ring.radius + e.radius || d < ring.prevRadius - e.radius) return;
-  e.ringHit = ring.id;
+  ring.hits.add(e.id);
   const k = d > 0 ? KNOCKBACK / d : 0;
   damageEnemy(world, e, ring.damage, dx * k, dy * k);
 }
