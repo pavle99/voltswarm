@@ -56,6 +56,10 @@ Then open http://localhost:5173.
   - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
 
+## Critical hits
+
+Every weapon hit can be critical: 10% chance for double damage to start with. Targeting adds 8% chance per level and Breaker adds 30% damage, both scaled by rarity; the Optics Workshop upgrade adds 2% chance per rank. Chance stops at 75%. Crit numbers are pink with a `!`. The Overload pickup can't crit.
+
 ## Rarities
 
 Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, and a rarer weapon pick adds damage. Splitter adds whole projectiles, so it is always Epic.
@@ -71,7 +75,7 @@ Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, a
 
 Every finished run, won or lost, pays 1 Charge per 1,000 score. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
 
-**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Luck (rarity odds), Reroll and Banish. Everything can be refunded at full price.
+**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds), Reroll and Banish. Everything can be refunded at full price.
 
 | Unlock | How |
 | --- | --- |

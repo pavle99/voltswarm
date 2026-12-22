@@ -38,6 +38,10 @@ export function playSfx(
       tone(ctx, out, 'sawtooth', 1900 * jitter, 220, t, 0.24, 0.07, 0.002, 4200);
       noise(ctx, out, buf, 'highpass', 3000, 900, t, 0.16, 0.07);
       break;
+    case SFX.crit: // a sharper crack with a high ping
+      noise(ctx, out, buf, 'highpass', 3600 * jitter, 1500, t, 0.06, 0.12, 1.2);
+      tone(ctx, out, 'square', 1500 * jitter, 700, t, 0.09, 0.05, 0.002, 5000);
+      break;
     case SFX.hit:
       noise(ctx, out, buf, 'bandpass', 2200 * jitter, 900, t, 0.045, 0.09, 1.5);
       break;

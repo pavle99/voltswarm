@@ -68,7 +68,7 @@ export interface Atlas {
   spark: Texture;
   line: Texture;
   solid: Texture;
-  /** 0 to 9, white with a dark outline so they read over anything. */
+  /** 0 to 9 and then '!', white with a dark outline so they read over anything. */
   digits: Texture[];
   disc: Texture;
 }
@@ -429,7 +429,7 @@ export function createAtlas(): Atlas {
 
   const disc = bake(248, 248, (c) => dot(c, BASE.disc, '#ffffff'));
 
-  const digits = Array.from({ length: 10 }, (_, d) =>
+  const digits = Array.from('0123456789!', (glyph) =>
     bake(32, 44, (c) => {
       c.font = '800 38px ui-sans-serif, system-ui, sans-serif';
       c.textAlign = 'center';
@@ -437,9 +437,9 @@ export function createAtlas(): Atlas {
       c.lineJoin = 'round';
       c.lineWidth = 7;
       c.strokeStyle = '#05070f';
-      c.strokeText(String(d), 0, 1);
+      c.strokeText(glyph, 0, 1);
       c.fillStyle = '#ffffff';
-      c.fillText(String(d), 0, 1);
+      c.fillText(glyph, 0, 1);
     }),
   );
 

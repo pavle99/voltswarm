@@ -38,6 +38,8 @@ export const PASSIVE_INFO: Record<PassiveId, Info> = {
   magnet: { name: 'Magnet', maxLevel: 5, describe: (_, m) => `+${Math.round(40 * m)}% pickup radius.` },
   capacitor: { name: 'Capacitor', maxLevel: 5, describe: (_, m) => `Weapons recharge ${Math.round(100 * (1 - 0.92 ** m))}% faster.` },
   overcharge: { name: 'Overcharge', maxLevel: 5, describe: (_, m) => `+${Math.round(12 * m)}% damage.` },
+  targeting: { name: 'Targeting', maxLevel: 5, describe: (_, m) => `+${Math.round(8 * m)}% critical hit chance.` },
+  breaker: { name: 'Breaker', maxLevel: 5, describe: (_, m) => `+${Math.round(30 * m)}% critical hit damage.` },
   splitter: { name: 'Splitter', maxLevel: 3, describe: () => '+1 Arc jump, Orbit blade, Pulse ring and Lance beam.' },
 };
 

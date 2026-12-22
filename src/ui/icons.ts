@@ -18,6 +18,8 @@ const ICONS: Record<IconName, string> = {
   magnet: '<path d="M5 3v9a7 7 0 0 0 14 0V3h-4.500v9a2.500 2.500 0 0 1-5 0V3zM5 7h4.500M14.500 7H19"/>',
   capacitor: '<path d="M2 12h7M15 12h7M9 5v14M15 5v14"/>',
   overcharge: '<path d="M13 2 4 14h6l-1 8 10-13h-6z"/>',
+  targeting: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+  breaker: '<path d="M12 2l2.500 6.500L21 6l-3 6 4 4-7-.500L12 22l-2.500-6.500L2 17l4.500-4.500L3 6l6.500 2.500z"/>',
   splitter: '<path d="M12 21v-8L5 5M12 13l7-8M5 10V5h5M14 5h5v5"/>',
   // Pickups
   heal: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',

@@ -2,12 +2,17 @@
 import { SHIPS, type Loadout } from './meta.ts';
 import type { PassiveId, Rules, Stats, World } from './types.ts';
 
+/** However much is stacked, some hits stay ordinary. */
+export const MAX_CRIT_CHANCE = 0.75;
+
 export const BASE_STATS: Readonly<Stats> = {
   moveSpeed: 220,
   maxHp: 100,
   pickupRadius: 80,
   cooldownMul: 1,
   damageMul: 1,
+  critChance: 0.1,
+  critMul: 2,
   extraProjectiles: 0,
 };
 
@@ -26,6 +31,8 @@ export function computeStats(world: Pick<World, 'loadout' | 'rules' | 'power' | 
     pickupRadius: BASE_STATS.pickupRadius * (1 + 0.1 * ranks.collector) * (1 + 0.4 * power('magnet')),
     cooldownMul: BASE_STATS.cooldownMul * 0.92 ** power('capacitor'),
     damageMul: BASE_STATS.damageMul * (1 + 0.03 * ranks.coils) * (1 + 0.12 * power('overcharge')),
+    critChance: Math.min(MAX_CRIT_CHANCE, BASE_STATS.critChance + 0.02 * ranks.optics + 0.08 * power('targeting')),
+    critMul: BASE_STATS.critMul + 0.3 * power('breaker'),
     extraProjectiles: world.passives.splitter ?? 0,
   };
 }

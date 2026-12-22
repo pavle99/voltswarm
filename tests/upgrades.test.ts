@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { damageEnemy } from '../src/sim/combat.ts';
+import { computeStats, MAX_CRIT_CHANCE } from '../src/sim/stats.ts';
 import { gainXp } from '../src/sim/gems.ts';
 import { RARITIES, rarityFor } from '../src/sim/rarity.ts';
 import { step } from '../src/sim/step.ts';
@@ -64,6 +66,20 @@ test('a rarer pick is worth more of the same upgrade', () => {
   assert.ok(Math.abs(w.stats.damageMul - 1.36) < 1e-9);
   take('arc', 'legendary');
   assert.ok(Math.abs(w.weapons[0]!.boost - 1.6) < 1e-9);
+});
+
+test('critical hits multiply damage and stay under the cap', () => {
+  const w = createWorld('crit');
+  const e = w.enemies.acquire()!;
+  Object.assign(e, { kind: 'drifter', hp: 100, dead: false });
+  w.stats.critChance = 1;
+  w.stats.critMul = 3;
+  damageEnemy(w, e, 10);
+  assert.equal(e.hp, 70);
+  damageEnemy(w, e, 10, 0, 0, false);
+  assert.equal(e.hp, 60);
+  w.power = { targeting: 99 };
+  assert.equal(computeStats(w).critChance, MAX_CRIT_CHANCE);
 });
 
 test('rarity odds cover the whole roll', () => {

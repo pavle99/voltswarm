@@ -400,7 +400,15 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
             button('vs-button', () => callbacks.onRestart(''), 'Restart'),
             button('vs-button', () => callbacks.onMenu(), 'Main menu'),
           ),
-          section('Build', buildList(world)),
+          section(
+            'Build',
+            buildList(world),
+            el(
+              'p',
+              'vs-muted',
+              `Critical hits: ${Math.round(world.stats.critChance * 100)}% chance, ${formatMultiplier(world.stats.critMul)} damage`,
+            ),
+          ),
           ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
           el('p', 'vs-seed-line', 'Seed ', el('code', '', world.seed)),
           toggles(settings),

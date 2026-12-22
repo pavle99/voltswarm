@@ -49,6 +49,7 @@ const KILL_COLORS = {
 };
 const BAR_BACK = bgr(0x05070f);
 const BAR_FILL = bgr(0xff4f7d);
+const CRIT_COLOR = bgr(0xff5ce1);
 const HIT_COLOR = bgr(0xfff1d0);
 const HURT_COLOR = bgr(0xff4a4a);
 const PICKUP_COLOR = bgr(0x9dff5c);
@@ -231,9 +232,13 @@ class PixiRenderer implements Renderer {
         case 'beam':
           fx.beam(e.x, e.y, e.x2, e.y2, e.value);
           break;
+        case 'crit':
+          if (this.numbersEnabled && this.visible(e.x, e.y, 0)) this.damage.add(e.x, e.y, e.value, 'crit');
+          fx.burst(e.x, e.y, 5, 320, 0.22, 3.4, CRIT_COLOR, true);
+          break;
         case 'hit':
           // Numbers only for what is on screen, or they'd crowd out the visible ones.
-          if (this.numbersEnabled && this.visible(e.x, e.y, 0)) this.damage.add(e.x, e.y, e.value, world.buffs.surge > 0);
+          if (this.numbersEnabled && this.visible(e.x, e.y, 0)) this.damage.add(e.x, e.y, e.value, world.buffs.surge > 0 ? 'surge' : 'normal');
           fx.burst(e.x, e.y, 2, 190, 0.2, 2.6, HIT_COLOR, true);
           break;
         case 'kill':

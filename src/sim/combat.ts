@@ -6,12 +6,14 @@ import type { Enemy, World } from './types.ts';
 const HIT_FLASH = 0.09;
 
 /** All player damage goes through here: flash, events, death and drops. */
-export function damageEnemy(world: World, e: Enemy, baseDamage: number, knockX = 0, knockY = 0): void {
+export function damageEnemy(world: World, e: Enemy, baseDamage: number, knockX = 0, knockY = 0, canCrit = true): void {
   if (e.dead) return;
-  const amount = baseDamage * world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1);
+  // Its own stream, one roll per hit, so crits never shift spawns or offers.
+  const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
+  const amount = baseDamage * world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * (crit ? world.stats.critMul : 1);
   e.hp -= amount;
   e.flash = HIT_FLASH;
-  world.events.push('hit', e.x, e.y, amount, e.kind);
+  world.events.push(crit ? 'crit' : 'hit', e.x, e.y, amount, e.kind);
   if (e.kind !== 'boss') {
     // Heavy enemies barely budge.
     const give = e.kind === 'bulwark' ? 0.25 : 1;

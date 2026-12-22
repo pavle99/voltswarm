@@ -6,7 +6,7 @@ import { BOSS_SECONDS } from './constants.ts';
 import { runScore, scoreMultiplier } from './modifiers.ts';
 import type { WeaponId, World } from './types.ts';
 
-export type UpgradeId = 'hull' | 'coils' | 'drive' | 'collector' | 'luck' | 'reroll' | 'banish';
+export type UpgradeId = 'hull' | 'coils' | 'drive' | 'collector' | 'optics' | 'luck' | 'reroll' | 'banish';
 export type ShipId = 'spark' | 'wisp' | 'bastion';
 export type BossId = 'core' | 'matriarch';
 export type StartWeapon = 'arc' | 'orbit' | 'pulse';
@@ -58,6 +58,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
   coils: { name: 'Coils', description: '+3% damage', max: 5, cost: 20 },
   drive: { name: 'Drive', description: '+2% move speed', max: 5, cost: 15 },
   collector: { name: 'Collector', description: '+10% pickup radius', max: 3, cost: 10 },
+  optics: { name: 'Optics', description: '+2% critical hit chance', max: 5, cost: 20 },
   luck: { name: 'Luck', description: 'Better rarity odds', max: 5, cost: 25 },
   reroll: { name: 'Reroll', description: '+1 reroll of level-up cards per run', max: 3, cost: 40 },
   banish: { name: 'Banish', description: '+1 upgrade removed from the run', max: 3, cost: 40 },
@@ -88,7 +89,7 @@ export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: 
 };
 export const UNLOCK_IDS = Object.keys(UNLOCKS) as UnlockId[];
 
-const noRanks = (): Ranks => ({ hull: 0, coils: 0, drive: 0, collector: 0, luck: 0, reroll: 0, banish: 0 });
+const noRanks = (): Ranks => ({ hull: 0, coils: 0, drive: 0, collector: 0, optics: 0, luck: 0, reroll: 0, banish: 0 });
 
 export const defaultLoadout = (): Loadout => ({ ranks: noRanks(), ship: 'spark', weapon: 'arc', boss: 'core', lance: false });
 

@@ -5,7 +5,7 @@ import type { Pool } from './pool.ts';
 import type { Rng } from './rng.ts';
 
 export type WeaponId = 'arc' | 'orbit' | 'pulse' | 'lance';
-export type PassiveId = 'thrusters' | 'plating' | 'magnet' | 'capacitor' | 'overcharge' | 'splitter';
+export type PassiveId = 'thrusters' | 'plating' | 'magnet' | 'capacitor' | 'overcharge' | 'splitter' | 'targeting' | 'breaker';
 export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss';
 /**
  * heal: restores HP. magnet: pulls every gem. surge: double damage for a while.
@@ -148,6 +148,10 @@ export interface Stats {
   pickupRadius: number;
   cooldownMul: number;
   damageMul: number;
+  /** Chance in [0, 1] that a weapon hit is critical. */
+  critChance: number;
+  /** What a critical hit multiplies the damage by. */
+  critMul: number;
   extraProjectiles: number;
 }
 
@@ -176,7 +180,7 @@ export interface Input {
 export interface World {
   seed: string;
   /** Separate streams, so upgrade choices never shift the spawn sequence. */
-  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng };
+  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng; crit: Rng };
   modifiers: readonly ModifierId[];
   rules: Rules;
   loadout: Loadout;
