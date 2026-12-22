@@ -1,0 +1,170 @@
+import { DT } from './constants.ts';
+import { clampToArena, hurtPlayer } from './player.ts';
+import type { Enemy, EnemyKind, World } from './types.ts';
+
+interface KindInfo {
+  radius: number;
+  hp: number;
+  speed: number;
+  damage: number;
+  xp: number;
+}
+
+export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
+  drifter: { radius: 13, hp: 14, speed: 75, damage: 8, xp: 1 },
+  dart: { radius: 11, hp: 9, speed: 115, damage: 12, xp: 2 },
+  bulwark: { radius: 26, hp: 90, speed: 46, damage: 18, xp: 6 },
+  boss: { radius: 70, hp: 5000, speed: 65, damage: 28, xp: 0 },
+};
+
+/** Largest non-boss radius, used to size neighbour queries. */
+export const MAX_ENEMY_RADIUS = ENEMY_KINDS.bulwark.radius;
+
+export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hpScale = 1): Enemy | null {
+  const e = world.enemies.acquire();
+  if (!e) return null;
+  const info = ENEMY_KINDS[kind];
+  e.id = world.nextId++;
+  e.kind = kind;
+  e.x = e.px = clampToArena(x, info.radius);
+  e.y = e.py = clampToArena(y, info.radius);
+  e.radius = info.radius;
+  e.hp = e.maxHp = info.hp * hpScale;
+  e.speed = info.speed;
+  e.damage = info.damage;
+  e.xp = info.xp;
+  e.flash = 0;
+  e.phase = 'chase';
+  // Darts wait a little before their first lunge.
+  e.phaseT = 1;
+  e.phaseDur = 1;
+  e.dirX = 1;
+  e.dirY = 0;
+  e.bladeCd = 0;
+  e.ringHit = 0;
+  e.dead = false;
+  return e;
+}
+
+export function setPhase(e: Enemy, phase: Enemy['phase'], seconds: number): void {
+  e.phase = phase;
+  e.phaseT = e.phaseDur = seconds;
+}
+
+const LUNGE_RANGE = 260;
+const LUNGE_SPEED = 520;
+
+function updateDart(e: Enemy, dx: number, dy: number, dist: number): void {
+  e.phaseT -= DT;
+  switch (e.phase) {
+    case 'chase':
+      moveAlong(e, dx / dist, dy / dist, e.speed);
+      if (e.phaseT <= 0 && dist < LUNGE_RANGE) {
+        e.dirX = dx / dist;
+        e.dirY = dy / dist;
+        setPhase(e, 'windup', 0.55);
+      }
+      break;
+    case 'windup':
+      if (e.phaseT <= 0) setPhase(e, 'lunge', 0.35);
+      break;
+    case 'lunge':
+      moveAlong(e, e.dirX, e.dirY, LUNGE_SPEED);
+      if (e.phaseT <= 0) setPhase(e, 'recover', 0.6);
+      break;
+    default:
+      if (e.phaseT <= 0) setPhase(e, 'chase', 1.2);
+  }
+}
+
+export function moveAlong(e: Enemy, nx: number, ny: number, speed: number): void {
+  e.x = clampToArena(e.x + nx * speed * DT, e.radius);
+  e.y = clampToArena(e.y + ny * speed * DT, e.radius);
+}
+
+/** Moves every enemy, then rebuilds the grid that the rest of the tick queries. */
+export function updateEnemies(world: World): void {
+  const { enemies, player, grid } = world;
+  for (let i = 0; i < enemies.count; i++) {
+    const e = enemies.items[i]!;
+    e.px = e.x;
+    e.py = e.y;
+    if (e.flash > 0) e.flash -= DT;
+    if (e.bladeCd > 0) e.bladeCd -= DT;
+    if (e.kind === 'boss') continue; // driven by updateBoss
+    const dx = player.x - e.x;
+    const dy = player.y - e.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    if (e.kind === 'dart') updateDart(e, dx, dy, dist);
+    else if (dist > 2) moveAlong(e, dx / dist, dy / dist, e.speed);
+  }
+  rebuildGrid(world);
+  separate(world);
+  grid.clear();
+  rebuildGrid(world);
+}
+
+export function rebuildGrid(world: World): void {
+  const { enemies, grid } = world;
+  grid.clear();
+  for (let i = 0; i < enemies.count; i++) {
+    const e = enemies.items[i]!;
+    grid.insert(i, e.x, e.y);
+  }
+}
+
+/** Overlap checks per enemy per tick, so a dense pile stays cheap. */
+const MAX_PUSHES = 8;
+
+/** Soft push so the swarm spreads out instead of stacking on one point. */
+function separate(world: World): void {
+  const { enemies, grid } = world;
+  for (let i = 0; i < enemies.count; i++) {
+    const a = enemies.items[i]!;
+    if (a.kind === 'boss') continue;
+    const n = grid.query(a.x, a.y, a.radius * 2);
+    let pushes = 0;
+    for (let k = 0; k < n && pushes < MAX_PUSHES; k++) {
+      const j = grid.found[k]!;
+      if (j === i) continue;
+      const b = enemies.items[j]!;
+      if (b.kind === 'boss') continue;
+      const dx = a.x - b.x;
+      const dy = a.y - b.y;
+      const min = a.radius + b.radius;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= min * min) continue;
+      pushes++;
+      const d = Math.sqrt(d2);
+      // Exactly stacked: split them along a direction that depends on the index.
+      const nx = d > 0 ? dx / d : Math.cos(i);
+      const ny = d > 0 ? dy / d : Math.sin(i);
+      const push = (min - d) * 0.25;
+      a.x = clampToArena(a.x + nx * push, a.radius);
+      a.y = clampToArena(a.y + ny * push, a.radius);
+    }
+  }
+}
+
+export function damagePlayerOnContact(world: World): void {
+  const { enemies, grid, player } = world;
+  if (player.invuln > 0) return;
+  const n = grid.query(player.x, player.y, player.radius + MAX_ENEMY_RADIUS);
+  for (let k = 0; k < n; k++) {
+    const e = enemies.items[grid.found[k]!]!;
+    if (e.dead || e.kind === 'boss') continue;
+    if (touches(e, player.x, player.y, player.radius)) {
+      hurtPlayer(world, e.damage);
+      return;
+    }
+  }
+  const boss = world.boss;
+  if (boss && !boss.dead && touches(boss, player.x, player.y, player.radius)) hurtPlayer(world, boss.damage);
+}
+
+export function touches(e: Enemy, x: number, y: number, radius: number): boolean {
+  const dx = e.x - x;
+  const dy = e.y - y;
+  const min = e.radius + radius;
+  return dx * dx + dy * dy < min * min;
+}

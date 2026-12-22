@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { SpatialGrid } from '../src/sim/grid.ts';
+import { Pool } from '../src/sim/pool.ts';
+import { spawnStress } from '../src/sim/spawner.ts';
+import { step } from '../src/sim/step.ts';
+import { createWorld } from '../src/sim/world.ts';
+
+test('pool recycles released objects without allocating', () => {
+  const pool = new Pool(2, () => ({ n: 0 }));
+  const a = pool.acquire()!;
+  const b = pool.acquire()!;
+  assert.equal(pool.acquire(), null);
+  pool.release(0);
+  assert.equal(pool.items[0], b);
+  assert.equal(pool.acquire(), a);
+});
+
+test('grid query returns everything inside the circle', () => {
+  const grid = new SpatialGrid(100, 10, 8);
+  grid.insert(0, 0, 0);
+  grid.insert(1, 14, 0);
+  grid.insert(2, 90, 90);
+  grid.insert(3, 500, 500); // outside the area: clamped to a corner cell
+  const n = grid.query(0, 0, 15);
+  const found = [...grid.found.subarray(0, n)].sort();
+  assert.deepEqual(found, [0, 1]);
+  assert.ok(grid.query(95, 95, 4) >= 1);
+});
+
+test('enemies spawn out of view and close in on the player', () => {
+  const w = createWorld('chase');
+  w.weapons.length = 0;
+  w.godMode = true;
+  while (w.enemies.count === 0) step(w, { x: 0, y: 0 });
+  const e = w.enemies.items[0]!;
+  const before = Math.hypot(e.x, e.y);
+  assert.ok(before > 900);
+  for (let i = 0; i < 120; i++) step(w, { x: 0, y: 0 });
+  assert.ok(Math.hypot(e.x, e.y) < before - 100);
+});
+
+test('a seed reproduces the spawn sequence', () => {
+  const run = () => {
+    const w = createWorld('repeat');
+    w.godMode = true;
+    for (let i = 0; i < 900; i++) step(w, { x: 0, y: 0 });
+    return w.enemies.items.slice(0, w.enemies.count).map((e) => `${e.kind}:${e.x.toFixed(3)},${e.y.toFixed(3)}`);
+  };
+  assert.deepEqual(run(), run());
+});
+
+test('stress spawn adds enemies and protects the player', () => {
+  const w = createWorld('stress');
+  spawnStress(w, 2000);
+  assert.equal(w.enemies.count, 2000);
+  for (let i = 0; i < 120; i++) step(w, { x: 0, y: 0 });
+  assert.equal(w.player.hp, w.player.maxHp);
+});
