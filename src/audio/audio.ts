@@ -41,12 +41,15 @@ function soundFor(e: GameEvent): SfxId | -1 {
       if (e.kind === 'lance') return SFX.fireLance;
       return -1;
     case 'beam':
+    case 'blast': // the kills it causes are heard
     case 'arc': // one segment of a chain; the 'fire' event already made the sound
       return -1;
     case 'hit':
       return SFX.hit;
     case 'kill':
       return SFX.kill;
+    case 'revive':
+      return SFX.collectBomb;
     case 'collect':
       return COLLECT[e.kind] ?? -1;
     default:

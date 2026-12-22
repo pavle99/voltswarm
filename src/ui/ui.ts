@@ -388,9 +388,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     set('lock', charges.locks, charges.locks > 0 || locked);
   }
 
-  /** Name plus one to five diamonds, so rarity doesn't rest on colour alone. */
+  /** Name plus one to six diamonds, so rarity doesn't rest on colour alone. */
   function rarityBadge(rarity: Offer['rarity']): HTMLElement {
-    const gems = ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(rarity) + 1;
+    const gems = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'].indexOf(rarity) + 1;
     return el('span', 'vs-rarity', `${'◆'.repeat(gems)} ${RARITIES[rarity].name}`);
   }
 
@@ -404,6 +404,16 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       make('banish', 'Banish', 'B', () => setTool(tool === 'banish' ? null : 'banish')),
       make('lock', 'Lock', 'C', () => setTool(tool === 'lock' ? null : 'lock')),
     );
+  }
+
+  /** The cards on screen, so that only the ones that change are redrawn. */
+  function swapCards(offers: Offer[]): boolean {
+    const cards = overlay.querySelectorAll('.vs-card');
+    if (mode !== 'levelup' || tool !== 'banish' || cards.length !== offers.length) return false;
+    offers.forEach((offer, i) => {
+      if (offer !== offered[i]) cards[i]!.replaceWith(offerCard(offer, i));
+    });
+    return true;
   }
 
   function offerCard(offer: Offer, index: number): HTMLButtonElement {
@@ -420,9 +430,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       el(
         'span',
         offer.isNew ? 'vs-card-level vs-new' : 'vs-card-level',
-        heal ? 'Instant' : offer.isNew ? `New ${offer.kind}` : `Level ${offer.level} of ${offer.maxLevel}`,
+        heal ? 'Instant' : offer.kind === 'mythic' ? 'One of a kind' : offer.isNew ? `New ${offer.kind}` : `Level ${offer.level} of ${offer.maxLevel}`,
       ),
-      ...(heal ? [] : [pips(offer.level, offer.maxLevel, true)]),
+      ...(heal || offer.kind === 'mythic' ? [] : [pips(offer.level, offer.maxLevel, true)]),
       el('span', 'vs-card-text', offer.description),
     );
     card.style.setProperty('--n', String(index));
@@ -510,6 +520,13 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
 
     showLevelUp(offers, left) {
       charges = left;
+      // After a banish, the two cards that stayed shouldn't move.
+      if (swapCards(offers)) {
+        offered = offers;
+        picked = false;
+        setTool(null);
+        return;
+      }
       offered = offers;
       tool = null;
       offerCount = Math.min(offers.length, 3);

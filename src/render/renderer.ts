@@ -49,6 +49,7 @@ const KILL_COLORS = {
 };
 const BAR_BACK = bgr(0x05070f);
 const BAR_FILL = bgr(0xff4f7d);
+const MYTHIC_COLOR = bgr(0xff4d5e);
 const CRIT_COLOR = bgr(0xff5ce1);
 const HIT_COLOR = bgr(0xfff1d0);
 const HURT_COLOR = bgr(0xff4a4a);
@@ -228,6 +229,13 @@ class PixiRenderer implements Renderer {
       switch (e.type) {
         case 'arc':
           fx.arc(e.x, e.y, e.x2, e.y2);
+          break;
+        case 'blast':
+          fx.wave(e.x, e.y, 8, e.value, 0.28, 3, MYTHIC_COLOR);
+          break;
+        case 'revive':
+          fx.burst(e.x, e.y, 120, 620, 1, 6, MYTHIC_COLOR, true);
+          fx.wave(e.x, e.y, 20, 420, 0.6, 8, MYTHIC_COLOR);
           break;
         case 'beam':
           fx.beam(e.x, e.y, e.x2, e.y2, e.value);

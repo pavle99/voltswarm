@@ -732,6 +732,7 @@ body {
 .vs-card.vs-rarity-rare { --vs-accent: #4da3ff; }
 .vs-card.vs-rarity-epic { --vs-accent: #c07bff; }
 .vs-card.vs-rarity-legendary { --vs-accent: #ffc23d; }
+.vs-card.vs-rarity-mythic { --vs-accent: #ff4d5e; }
 
 #ui .vs-card {
   position: relative;
@@ -1244,4 +1245,24 @@ body {
 
 #ui .vs-statcard[hidden] {
   display: none;
+}
+
+#ui .vs-card.vs-rarity-mythic {
+  border-width: 3px;
+  border-color: var(--vs-accent);
+  background:
+    linear-gradient(160deg, rgb(255 77 94 / 0.42), rgb(192 123 255 / 0.16) 55%, rgb(255 194 61 / 0.2)),
+    var(--vs-panel);
+  box-shadow: 0 0 44px color-mix(in srgb, var(--vs-accent) 80%, transparent);
+}
+
+.vs-mythic {
+  --vs-accent: #ff4d5e;
+  color: #ff8b96;
+  border-color: #ff4d5e;
+}
+
+/* A replacement card arrives on its own. */
+.vs-cards > .vs-card {
+  animation-delay: calc(var(--n, 0) * 45ms);
 }

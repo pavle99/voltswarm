@@ -1,5 +1,6 @@
 /** The build and modifier chips shared by the HUD, pause and summary screens. */
 import { MODIFIERS } from '../sim/modifiers.ts';
+import { MYTHIC_IDS, MYTHIC_INFO } from '../sim/mythics.ts';
 import type { ModifierId, PassiveId, WeaponId, World } from '../sim/types.ts';
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
 import { el } from './dom.ts';
@@ -37,6 +38,9 @@ export function buildList(world: World): HTMLElement {
     const level = world.passives[id];
     if (level) add('passive', id, level);
   }
+  for (const id of world.mythics) {
+    list.append(el('li', 'vs-chip vs-mythic', icon(id), el('span', 'vs-chip-name', MYTHIC_INFO[id].name)));
+  }
   return list;
 }
 
@@ -49,7 +53,9 @@ export function buildKey(world: World): number {
     key = key * 16 + level;
   }
   for (const id of PASSIVE_IDS) key = key * 16 + (world.passives[id] ?? 0);
-  return key;
+  let owned = 0;
+  MYTHIC_IDS.forEach((id, i) => (owned |= world.mythics.includes(id) ? 1 << i : 0));
+  return key * 32 + owned;
 }
 
 export function modifierList(modifiers: readonly ModifierId[]): HTMLElement {

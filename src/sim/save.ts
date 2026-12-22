@@ -11,7 +11,7 @@ import { createWorld } from './world.ts';
 const VERSION = 1;
 
 const POOLS = ['pickups', 'enemies', 'shots', 'gems', 'rings', 'blades'] as const;
-const STREAMS = ['spawn', 'offer', 'boss', 'supply', 'drop', 'rarity', 'crit'] as const;
+const STREAMS = ['spawn', 'offer', 'boss', 'supply', 'drop', 'rarity', 'crit', 'mythic'] as const;
 
 export function serializeRun(world: World): string {
   const { rng, rules, stats, grid, events, pickups, enemies, shots, gems, rings, blades, banished, boss, ...plain } = world;
@@ -39,7 +39,10 @@ export function restoreRun(text: string): World | null {
     const { plain } = data;
     const world = createWorld(plain.seed, plain.modifiers, plain.loadout);
     Object.assign(world, plain);
-    STREAMS.forEach((name, i) => (world.rng[name].state = data.rng[i]));
+    // A stream added since the save was made keeps its starting state.
+    STREAMS.forEach((name, i) => {
+      if (data.rng[i] !== undefined) world.rng[name].state = data.rng[i];
+    });
     POOLS.forEach((name, i) => {
       const pool = world[name] as Pool<object>;
       const saved = data.pools[i] as object[];

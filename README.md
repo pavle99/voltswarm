@@ -65,6 +65,18 @@ Every run starts with one reroll, one banish and one lock; the Workshop sells mo
 
 An unfinished run is saved in the browser every few seconds, on every level-up choice and when you leave. **Continue** on the start screen picks it up, paused. Starting a new run discards it. A game update that changes the save format drops old saved runs.
 
+## Mythic upgrades
+
+From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run.
+
+| Mythic | What it does |
+| --- | --- |
+| Chain Reaction | destroyed enemies explode, and those kills explode too |
+| Conductor | critical hits arc lightning to two more enemies |
+| Phoenix Core | once, come back at full HP and blast the swarm |
+| Twin Core | two more jumps, blades, rings and beams |
+| Glass Reactor | 2.5× damage, half max HP |
+
 ## Critical hits
 
 Every weapon hit can be critical: 10% chance for double damage to start with. Targeting adds 8% chance per level and Breaker adds 30% damage, both scaled by rarity; the Optics Workshop upgrade adds 2% chance per rank. Chance stops at 75%. Crit numbers are pink with a `!`. The Overload pickup can't crit.

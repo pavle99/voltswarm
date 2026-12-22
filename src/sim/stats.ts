@@ -21,18 +21,19 @@ export function hpMultiplier(loadout: Loadout, rules: Rules): number {
   return (1 + 0.05 * loadout.ranks.hull) * SHIPS[loadout.ship].hp * rules.playerHp;
 }
 
-export function computeStats(world: Pick<World, 'loadout' | 'rules' | 'power' | 'passives'>): Stats {
+export function computeStats(world: Pick<World, 'loadout' | 'rules' | 'power' | 'passives' | 'mythics'>): Stats {
   const { loadout, rules } = world;
   const { ranks } = loadout;
   const power = (id: PassiveId) => world.power[id] ?? 0;
+  const glass = world.mythics.includes('reactor');
   return {
     moveSpeed: BASE_STATS.moveSpeed * SHIPS[loadout.ship].speed * (1 + 0.02 * ranks.drive) * (1 + 0.08 * power('thrusters')),
-    maxHp: Math.round((BASE_STATS.maxHp + 20 * power('plating')) * hpMultiplier(loadout, rules)),
+    maxHp: Math.round((BASE_STATS.maxHp + 20 * power('plating')) * hpMultiplier(loadout, rules) * (glass ? 0.5 : 1)),
     pickupRadius: BASE_STATS.pickupRadius * (1 + 0.1 * ranks.collector) * (1 + 0.4 * power('magnet')),
     cooldownMul: BASE_STATS.cooldownMul * 0.92 ** power('capacitor'),
-    damageMul: BASE_STATS.damageMul * (1 + 0.03 * ranks.coils) * (1 + 0.12 * power('overcharge')),
+    damageMul: BASE_STATS.damageMul * (1 + 0.03 * ranks.coils) * (1 + 0.12 * power('overcharge')) * (glass ? 2.5 : 1),
     critChance: Math.min(MAX_CRIT_CHANCE, BASE_STATS.critChance + 0.02 * ranks.optics + 0.08 * power('targeting')),
     critMul: BASE_STATS.critMul + 0.3 * power('breaker'),
-    extraProjectiles: world.passives.splitter ?? 0,
+    extraProjectiles: (world.passives.splitter ?? 0) + (world.mythics.includes('twin') ? 2 : 0),
   };
 }

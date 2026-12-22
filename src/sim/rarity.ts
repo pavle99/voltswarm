@@ -12,6 +12,8 @@ interface RarityInfo {
 
 /** Rarest first, which is the order the roll is checked in. */
 export const RARITIES: Record<Rarity, RarityInfo> = {
+  // Never rolled: mythics are dealt on their own, see mythics.ts.
+  mythic: { name: 'Mythic', chance: 0, passive: 1, weapon: 0 },
   legendary: { name: 'Legendary', chance: 0.02, passive: 3, weapon: 0.6 },
   epic: { name: 'Epic', chance: 0.06, passive: 2, weapon: 0.3 },
   rare: { name: 'Rare', chance: 0.14, passive: 1.5, weapon: 0.15 },

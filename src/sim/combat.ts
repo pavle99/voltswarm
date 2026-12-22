@@ -1,5 +1,6 @@
 import { DT } from './constants.ts';
 import { dropGem } from './gems.ts';
+import { CHAIN_RADIUS, CHAIN_SHARE, SPARK_SHARE } from './mythics.ts';
 import { maybeDrop } from './pickups.ts';
 import type { Enemy, World } from './types.ts';
 
@@ -12,6 +13,7 @@ export function damageEnemy(world: World, e: Enemy, baseDamage: number, knockX =
   const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
   const amount = baseDamage * world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * (crit ? world.stats.critMul : 1);
   e.hp -= amount;
+  if (crit && world.mythics.includes('conductor')) world.sparks.push({ x: e.x, y: e.y, damage: baseDamage * SPARK_SHARE, from: e.id });
   e.flash = HIT_FLASH;
   world.events.push(crit ? 'crit' : 'hit', e.x, e.y, amount, e.kind);
   if (e.kind !== 'boss') {
@@ -23,6 +25,9 @@ export function damageEnemy(world: World, e: Enemy, baseDamage: number, knockX =
   if (e.hp > 0) return;
   e.dead = true;
   world.kills++;
+  if (e.kind !== 'boss' && world.mythics.includes('chain')) {
+    world.blasts.push({ x: e.x, y: e.y, radius: CHAIN_RADIUS, damage: e.maxHp * CHAIN_SHARE });
+  }
   world.events.push('kill', e.x, e.y, 0, e.kind);
   if (e.xp > 0) dropGem(world, e.x, e.y, e.xp);
   maybeDrop(world, e);

@@ -1,3 +1,4 @@
+import { tryRevive } from './mythics.ts';
 import { ARENA_HALF, DT } from './constants.ts';
 import type { Input, World } from './types.ts';
 
@@ -29,7 +30,7 @@ export function hurtPlayer(world: World, damage: number): void {
   p.hp -= damage;
   p.invuln = 0.6;
   world.events.push('hurt', p.x, p.y, damage);
-  if (p.hp <= 0) {
+  if (p.hp <= 0 && !tryRevive(world)) {
     p.hp = 0;
     world.status = 'lost';
     world.events.push('death', p.x, p.y);

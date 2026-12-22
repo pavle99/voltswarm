@@ -6,6 +6,7 @@ import type { Rng } from './rng.ts';
 
 export type WeaponId = 'arc' | 'orbit' | 'pulse' | 'lance';
 export type PassiveId = 'thrusters' | 'plating' | 'magnet' | 'capacitor' | 'overcharge' | 'splitter' | 'targeting' | 'breaker';
+export type MythicId = 'chain' | 'conductor' | 'phoenix' | 'twin' | 'reactor';
 export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss';
 /**
  * heal: restores HP. magnet: pulls every gem. surge: double damage for a while.
@@ -155,12 +156,12 @@ export interface Stats {
   extraProjectiles: number;
 }
 
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'mythic';
 
 export interface Offer {
-  kind: 'weapon' | 'passive' | 'heal';
+  kind: 'weapon' | 'passive' | 'mythic' | 'heal';
   rarity: Rarity;
-  id: WeaponId | PassiveId | 'heal';
+  id: WeaponId | PassiveId | MythicId | 'heal';
   name: string;
   description: string;
   /** Level the player will have after picking it. */
@@ -182,7 +183,7 @@ export interface Input {
 export interface World {
   seed: string;
   /** Separate streams, so upgrade choices never shift the spawn sequence. */
-  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng; crit: Rng };
+  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng; crit: Rng; mythic: Rng };
   modifiers: readonly ModifierId[];
   rules: Rules;
   loadout: Loadout;
@@ -190,7 +191,12 @@ export interface World {
   rerolls: number;
   banishes: number;
   locks: number;
-  banished: Set<WeaponId | PassiveId>;
+  banished: Set<WeaponId | PassiveId | MythicId>;
+  mythics: MythicId[];
+  phoenixSpent: boolean;
+  /** Explosions and arcs waiting for the end of the tick. */
+  blasts: { x: number; y: number; radius: number; damage: number }[];
+  sparks: { x: number; y: number; damage: number; from: number }[];
   /** A debug tool was used, so the run earns nothing. */
   cheated: boolean;
   pickups: Pool<Pickup>;

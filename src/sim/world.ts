@@ -21,7 +21,7 @@ function createEnemy(): Enemy {
 
 export function createWorld(seed: string, modifiers: readonly ModifierId[] = [], loadout: Loadout = defaultLoadout()): World {
   const rules = rulesFor(modifiers);
-  const stats = computeStats({ loadout, rules, power: {}, passives: {} });
+  const stats = computeStats({ loadout, rules, power: {}, passives: {}, mythics: [] });
   const { maxHp } = stats;
   return {
     seed,
@@ -33,10 +33,14 @@ export function createWorld(seed: string, modifiers: readonly ModifierId[] = [],
     banishes: 1 + loadout.ranks.banish,
     locks: 1 + loadout.ranks.lock,
     banished: new Set(),
+    mythics: [],
+    phoenixSpent: false,
+    blasts: [],
+    sparks: [],
     cheated: false,
     buffs: { surge: 0, stasis: 0 },
     pickups: new Pool(MAX_PICKUPS, () => ({ x: 0, y: 0, px: 0, py: 0, kind: 'heal' as const, life: 0, dead: false })),
-    rng: { spawn: createRng(seed, 'spawn'), offer: createRng(seed, 'offer'), boss: createRng(seed, 'boss'), supply: createRng(seed, 'supply'), drop: createRng(seed, 'drop'), rarity: createRng(seed, 'rarity'), crit: createRng(seed, 'crit') },
+    rng: { spawn: createRng(seed, 'spawn'), offer: createRng(seed, 'offer'), boss: createRng(seed, 'boss'), supply: createRng(seed, 'supply'), drop: createRng(seed, 'drop'), rarity: createRng(seed, 'rarity'), crit: createRng(seed, 'crit'), mythic: createRng(seed, 'mythic') },
     tick: 0,
     time: 0,
     status: 'playing',

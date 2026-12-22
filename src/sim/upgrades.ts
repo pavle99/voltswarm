@@ -1,5 +1,6 @@
+import { MYTHIC_CHANCE, MYTHIC_IDS, MYTHIC_INFO, MYTHIC_MIN_LEVEL } from './mythics.ts';
 import { RARITIES, rarityFor } from './rarity.ts';
-import type { Offer, PassiveId, Rarity, World, WeaponId } from './types.ts';
+import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from './types.ts';
 import { computeStats, hpMultiplier } from './stats.ts';
 
 interface Info {
@@ -91,6 +92,16 @@ function draw(world: World, candidates: Candidate[]): Offer {
   return offerFor(world, kind, id);
 }
 
+/** Now and then a card comes up mythic instead; never two at once. */
+function drawMythic(world: World, shown: Offer[]): Offer | null {
+  if (world.player.level < MYTHIC_MIN_LEVEL || shown.some((o) => o.kind === 'mythic')) return null;
+  if (world.rng.mythic.next() >= MYTHIC_CHANCE * (1 + 0.15 * world.loadout.ranks.luck)) return null;
+  const left = MYTHIC_IDS.filter((id) => !world.mythics.includes(id) && !world.banished.has(id));
+  if (left.length === 0) return null;
+  const id = left[world.rng.mythic.int(left.length)]!;
+  return { kind: 'mythic', id, rarity: 'mythic', ...MYTHIC_INFO[id], level: 1, maxLevel: 1, isNew: true };
+}
+
 /** Up to three distinct upgrades; a heal once there is nothing left. Locked cards stay where they are. */
 export function makeOffers(world: World): Offer[] {
   const previous = world.offers;
@@ -100,7 +111,10 @@ export function makeOffers(world: World): Offer[] {
   for (let i = 0; i < 3; i++) {
     const old = previous[i];
     if (old?.locked) offers.push(old);
-    else if (candidates.length > 0) offers.push(draw(world, candidates));
+    else if (candidates.length > 0) {
+      const shown = [...offers, ...previous.filter((o) => o.locked)];
+      offers.push(drawMythic(world, shown) ?? draw(world, candidates));
+    }
   }
   if (offers.length === 0) {
     offers.push({ kind: 'heal', id: 'heal', rarity: 'common', name: 'Repair', description: `Restore ${HEAL} HP.`, level: 1, maxLevel: 1, isNew: false });
@@ -134,11 +148,11 @@ export function banishOffer(world: World, index: number): void {
   const offer = world.offers[index];
   if (world.status !== 'levelup' || world.banishes <= 0 || !offer || offer.kind === 'heal') return;
   world.banishes--;
-  world.banished.add(offer.id as WeaponId | PassiveId);
+  world.banished.add(offer.id as WeaponId | PassiveId | MythicId);
   const shown = new Set(world.offers.map((o) => o.id));
   const spare = candidatesFor(world).filter((c) => !shown.has(c.id));
   const offers = [...world.offers];
-  if (spare.length > 0) offers[index] = draw(world, spare);
+  if (spare.length > 0) offers[index] = drawMythic(world, world.offers.filter((_, i) => i !== index)) ?? draw(world, spare);
   else offers.splice(index, 1);
   world.offers = offers.length > 0 ? offers : makeOffers(world);
 }
@@ -162,6 +176,10 @@ export function chooseUpgrade(world: World, index: number): void {
       owned.level = offer.level;
       owned.boost += weapon;
     } else world.weapons.push({ id, level: 1, boost: 1 + weapon, timer: 0 });
+  } else if (offer.kind === 'mythic') {
+    world.mythics.push(offer.id as MythicId);
+    recomputeStats(world);
+    p.hp = Math.min(p.hp, p.maxHp);
   } else if (offer.kind === 'passive') {
     const id = offer.id as PassiveId;
     world.passives[id] = offer.level;

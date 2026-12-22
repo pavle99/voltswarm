@@ -3,6 +3,7 @@ import { removeDeadEnemies } from './combat.ts';
 import { DT } from './constants.ts';
 import { damagePlayerOnContact, updateEnemies } from './enemies.ts';
 import { tickBuffs, updatePickups } from './pickups.ts';
+import { updateMythics } from './mythics.ts';
 import { movePlayer } from './player.ts';
 import { updateGems } from './gems.ts';
 import { updateShots } from './shots.ts';
@@ -26,6 +27,7 @@ export function step(world: World, input: Input): void {
   updateShots(world);
   updatePickups(world);
   updateGems(world);
+  updateMythics(world);
   checkRunEnd(world);
   // Last, because the grid holds indexes into the enemy pool.
   removeDeadEnemies(world);

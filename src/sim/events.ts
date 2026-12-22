@@ -18,6 +18,8 @@ export type EventType =
   | 'death' // player died
   | 'drop' // a pickup appeared; kind = pickup kind
   | 'collect' // a pickup was collected at (x, y); kind = pickup kind
+  | 'blast' // a mythic explosion at (x, y); value = radius
+  | 'revive' // the Phoenix Core went off
   | 'win';
 
 export interface GameEvent {
