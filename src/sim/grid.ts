@@ -48,7 +48,7 @@ export class SpatialGrid {
     let n = 0;
     for (let cy = y0; cy <= y1; cy++) {
       for (let cx = x0; cx <= x1; cx++) {
-        for (let i = this.head[cy * this.cols + cx]!; i >= 0; i = this.next[i]!) {
+        for (let i = this.head[cy * this.cols + cx]; i >= 0; i = this.next[i]!) {
           this.found[n++] = i;
         }
       }

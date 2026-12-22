@@ -91,8 +91,8 @@ const PAD = 4;
 function polygon(ctx: Ctx, points: readonly number[], r: number): void {
   ctx.beginPath();
   for (let i = 0; i < points.length; i += 2) {
-    const x = points[i]! * r;
-    const y = points[i + 1]! * r;
+    const x = points[i] * r;
+    const y = points[i + 1] * r;
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }

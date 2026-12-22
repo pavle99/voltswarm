@@ -34,7 +34,7 @@ test('ship, weapon and Workshop ranks shape the run', () => {
   loadout.ranks.reroll = 2;
   const w = createWorld('meta', [], loadout);
   expect(w.player.maxHp).toBe(Math.round(100 * 1.25 * 1.5));
-  expect(w.weapons[0]!.id).toBe('pulse');
+  expect(w.weapons[0].id).toBe('pulse');
   expect(w.rerolls).toBe(3);
 });
 
@@ -47,7 +47,7 @@ test('reroll deals new cards, banish removes an upgrade for good', () => {
   rerollOffers(w);
   expect(w.offers).not.toBe(first);
   expect(w.rerolls).toBe(0);
-  const gone = w.offers[0]!.id;
+  const gone = w.offers[0].id;
   banishOffer(w, 0);
   expect(w.offers.length).toBe(3);
   expect(w.offers.every((o) => o.id !== gone)).toBeTruthy();
@@ -97,14 +97,14 @@ test('a locked card survives rerolls and picking another card', () => {
   const w = createWorld('lock');
   w.pendingLevels = 3;
   openLevelUp(w);
-  const kept = w.offers[1]!;
+  const kept = w.offers[1];
   toggleLock(w, 1);
   expect(w.locks).toBe(0);
   toggleLock(w, 1);
   expect(w.locks, 'taking it back on the same screen is free').toBe(1);
   toggleLock(w, 1);
   toggleLock(w, 0);
-  expect(w.offers[0]!.locked, 'no charge left').toBe(undefined);
+  expect(w.offers[0].locked, 'no charge left').toBe(undefined);
   rerollOffers(w);
   expect(w.offers[1]).toBe(kept);
   chooseUpgrade(w, 0);

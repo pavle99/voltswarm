@@ -96,7 +96,7 @@ export function updateDash(world: World): void {
   const damage = SLAM_DAMAGE * hpScale(world.time) * world.rules.enemyHp;
   const n = grid.query(player.x, player.y, SLAM_RADIUS + MAX_ENEMY_RADIUS);
   for (let i = 0; i < n; i++) {
-    const e = enemies.items[grid.found[i]!]!;
+    const e = enemies.items[grid.found[i]];
     if (e.kind !== 'boss') slam(world, e, damage);
   }
   // Too big for the grid query's margin.

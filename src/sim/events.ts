@@ -55,7 +55,7 @@ export class EventQueue {
   /** Drops the event when full: these are cosmetic, never gameplay state. */
   push(type: EventType, x = 0, y = 0, value = 0, kind = '', x2 = 0, y2 = 0): void {
     if (this.count >= MAX_EVENTS) return;
-    const e = this.items[this.count++]!;
+    const e = this.items[this.count++];
     e.type = type;
     e.x = x;
     e.y = y;

@@ -14,7 +14,7 @@ function nearest(world: World, x: number, y: number, range: number, hit: Set<num
   let best: Enemy | null = null;
   let bestD = range * range;
   for (let k = 0; k < n; k++) {
-    const e = world.enemies.items[world.grid.found[k]!]!;
+    const e = world.enemies.items[world.grid.found[k]];
     if (e.dead || hit.has(e.id)) continue;
     const d = (e.x - x) ** 2 + (e.y - y) ** 2;
     if (d < bestD) {
@@ -57,7 +57,7 @@ function updateWeb(world: World, weapon: WeaponState): void {
     strike(x, y, first);
   }
   for (let i = 0; i < web.length; i++) {
-    const from = web[i]!;
+    const from = web[i];
     for (let f = 0; f < WEB.forks && hit.size < targets; f++) {
       const e = nearest(world, from.x, from.y, JUMP, hit);
       if (!e) break;

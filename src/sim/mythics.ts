@@ -46,11 +46,11 @@ export function updateMythics(world: World): void {
   const { blasts, sparks, grid, enemies, boss } = world;
   // Both lists can grow while being walked; each enemy dies only once, so it ends.
   for (let i = 0; i < blasts.length; i++) {
-    const b = blasts[i]!;
+    const b = blasts[i];
     world.events.push('blast', b.x, b.y, b.radius);
     const n = grid.query(b.x, b.y, b.radius);
     for (let k = 0; k < n; k++) {
-      const e = enemies.items[grid.found[k]!]!;
+      const e = enemies.items[grid.found[k]];
       if (e.kind !== 'boss' && !e.dead && Math.hypot(e.x - b.x, e.y - b.y) <= b.radius + e.radius) {
         damageEnemy(world, e, b.damage, b.source, 0, 0, false);
       }
@@ -65,7 +65,7 @@ export function updateMythics(world: World): void {
     const n = grid.query(s.x, s.y, SPARK_RANGE);
     let left = SPARK_TARGETS;
     for (let k = 0; k < n && left > 0; k++) {
-      const e = enemies.items[grid.found[k]!]!;
+      const e = enemies.items[grid.found[k]];
       if (e.dead || e.id === s.from || Math.hypot(e.x - s.x, e.y - s.y) > SPARK_RANGE) continue;
       left--;
       world.events.push('arc', s.x, s.y, 0, 'arc', e.x, e.y);

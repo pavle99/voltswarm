@@ -32,7 +32,7 @@ export function createSwarm(rng: Rng): SwarmState {
 }
 
 function swarmTick(rng: Rng, index: number): number {
-  return Math.round((SWARM_TIMES[index]! + rng.range(-JITTER, JITTER)) / DT);
+  return Math.round((SWARM_TIMES[index] + rng.range(-JITTER, JITTER)) / DT);
 }
 
 export function updateSwarms(world: World): void {

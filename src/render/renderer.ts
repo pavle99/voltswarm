@@ -262,7 +262,7 @@ class PixiRenderer implements Renderer {
     const { events } = world;
     const fx = this.effects;
     for (let i = 0; i < events.count; i++) {
-      const e = events.items[i]!;
+      const e = events.items[i];
       switch (e.type) {
         case 'arc':
           fx.arc(e.x, e.y, e.x2, e.y2, e.kind === 'stormweb');
@@ -374,7 +374,7 @@ class PixiRenderer implements Renderer {
   }
 
   private ghost(x: number, y: number, angle: number, life: number, color: number): void {
-    const g = this.ghosts[this.nextGhost]!;
+    const g = this.ghosts[this.nextGhost];
     this.nextGhost = (this.nextGhost + 1) % GHOSTS;
     g.x = x;
     g.y = y;
@@ -497,7 +497,7 @@ class PixiRenderer implements Renderer {
     const { items, count } = world.gems;
     const { gem, gemBig } = this.atlas;
     for (let i = 0; i < count; i++) {
-      const g = items[i]!;
+      const g = items[i];
       if (g.dead) continue;
       const x = g.px + (g.x - g.px) * alpha;
       const y = g.py + (g.y - g.py) * alpha;
@@ -524,7 +524,7 @@ class PixiRenderer implements Renderer {
     const frozen = world.buffs.stasis > 0;
     const player = world.player;
     for (let i = 0; i < count; i++) {
-      const e = items[i]!;
+      const e = items[i];
       if (e.dead) continue;
       const x = e.px + (e.x - e.px) * alpha;
       const y = e.py + (e.y - e.py) * alpha;
@@ -681,7 +681,7 @@ class PixiRenderer implements Renderer {
   private drawRings(world: World, alpha: number): void {
     const { items, count } = world.rings;
     for (let i = 0; i < count; i++) {
-      const r = items[i]!;
+      const r = items[i];
       if (r.dead) continue;
       const radius = r.prevRadius + (r.radius - r.prevRadius) * alpha;
       if (radius <= 1) continue;
@@ -734,11 +734,11 @@ class PixiRenderer implements Renderer {
     const m = this.moteData;
     for (let i = 0; i < MOTES * 5; i += 5) {
       // Scrolls slightly faster than the floor, wrapped around the view.
-      let x = (m[i]! + m[i + 2]! * this.drift - this.camX * 0.25) % spanX;
-      let y = (m[i + 1]! + m[i + 3]! * this.drift - this.camY * 0.25) % spanY;
+      let x = (m[i] + m[i + 2] * this.drift - this.camX * 0.25) % spanX;
+      let y = (m[i + 1] + m[i + 3] * this.drift - this.camY * 0.25) % spanY;
       if (x < 0) x += spanX;
       if (y < 0) y += spanY;
-      const scale = m[i + 4]! / BASE.spark;
+      const scale = m[i + 4] / BASE.spark;
       this.motes.push(this.atlas.spark, this.camX + x - spanX / 2, this.camY + y - spanY / 2, scale, scale, 0, color, frozen ? 0.6 : 0.35);
     }
   }
@@ -768,8 +768,8 @@ class PixiRenderer implements Renderer {
     let ay = y;
     for (let i = 0; i < TRAIL_POINTS; i++) {
       const j = (this.trailHead - i + TRAIL_POINTS) % TRAIL_POINTS;
-      const bx = t[j * 2]!;
-      const by = t[j * 2 + 1]!;
+      const bx = t[j * 2];
+      const by = t[j * 2 + 1];
       const k = 1 - i / TRAIL_POINTS;
       if (ax !== bx || ay !== by) this.fx.segment(this.atlas.line, ax, ay, bx, by, 9 * k, TRAIL_COLOR, 0.6 * k);
       ax = bx;
@@ -804,7 +804,7 @@ class PixiRenderer implements Renderer {
     const { items, count } = world.pickups;
     const atlas = this.atlas;
     for (let i = 0; i < count; i++) {
-      const p = items[i]!;
+      const p = items[i];
       if (p.dead) continue;
       const x = p.px + (p.x - p.px) * alpha;
       const y = p.py + (p.y - p.py) * alpha;
@@ -853,7 +853,7 @@ class PixiRenderer implements Renderer {
     const { items, count } = world.chests;
     const atlas = this.atlas;
     for (let i = 0; i < count; i++) {
-      const { x, y } = items[i]!;
+      const { x, y } = items[i];
       if (!this.visible(x, y, 30)) {
         const angle = Math.atan2(y - this.camY, x - this.camX);
         const { ax, ay } = this.edgePoint(x, y);
@@ -877,7 +877,7 @@ class PixiRenderer implements Renderer {
     const texture = storm ? this.atlas.stormBlade : this.atlas.blade;
     const glow = 44 / BASE.glow;
     for (let i = 0; i < count; i++) {
-      const b = items[i]!;
+      const b = items[i];
       const x = b.px + (b.x - b.px) * alpha;
       const y = b.py + (b.y - b.py) * alpha;
       if (storm) this.fx.push(this.atlas.glow, x, y, glow, glow, 0, STORM_COLOR, 0.55);
@@ -915,7 +915,7 @@ class PixiRenderer implements Renderer {
     const { items, count } = world.shots;
     const texture = world.buffs.stasis > 0 ? this.atlas.shotIce : this.atlas.shot;
     for (let i = 0; i < count; i++) {
-      const s = items[i]!;
+      const s = items[i];
       if (s.dead) continue;
       const x = s.px + (s.x - s.px) * alpha;
       const y = s.py + (s.y - s.py) * alpha;

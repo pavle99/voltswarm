@@ -13,6 +13,16 @@ const VERSION = 1;
 const POOLS = ['pickups', 'enemies', 'shots', 'gems', 'rings', 'blades', 'chests'] as const;
 const STREAMS = ['spawn', 'offer', 'boss', 'supply', 'drop', 'rarity', 'crit', 'mythic', 'elite', 'chest', 'swarm'] as const;
 
+/** The shape serializeRun writes. */
+interface SavedRun {
+  version: number;
+  plain: Pick<World, 'seed' | 'modifiers' | 'loadout'>;
+  banished: Parameters<World['banished']['add']>[0][];
+  boss: number;
+  rng: number[];
+  pools: object[][];
+}
+
 export function serializeRun(world: World): string {
   const { rng, rules, stats, grid, events, pickups, enemies, shots, gems, rings, blades, chests, banished, boss, ...plain } = world;
   const pools = { pickups, enemies, shots, gems, rings, blades, chests };
@@ -34,7 +44,7 @@ export function serializeRun(world: World): string {
 /** The saved run, or null if the text isn't one this version can resume. */
 export function restoreRun(text: string): World | null {
   try {
-    const data = JSON.parse(text);
+    const data = JSON.parse(text) as SavedRun | null;
     if (data?.version !== VERSION) return null;
     const { plain } = data;
     const world = createWorld(plain.seed, plain.modifiers, plain.loadout);
@@ -46,16 +56,16 @@ export function restoreRun(text: string): World | null {
     POOLS.forEach((name, i) => {
       const pool = world[name] as Pool<object>;
       // A pool added since the save was made starts empty.
-      const saved = (data.pools[i] ?? []) as object[];
-      saved.forEach((item, at) => Object.assign(pool.items[at]!, item));
+      const saved = data.pools[i] ?? [];
+      saved.forEach((item, at) => Object.assign(pool.items[at], item));
       pool.count = saved.length;
     });
     for (let i = 0; i < world.rings.count; i++) {
-      const ring = world.rings.items[i]!;
+      const ring = world.rings.items[i];
       ring.hits = new Set(ring.hits);
     }
     world.banished = new Set(data.banished);
-    world.boss = data.boss >= 0 ? world.enemies.items[data.boss]! : null;
+    world.boss = data.boss >= 0 ? world.enemies.items[data.boss] : null;
     world.stats = computeStats(world);
     return world;
   } catch {

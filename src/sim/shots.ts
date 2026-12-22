@@ -8,7 +8,7 @@ export function updateShots(world: World): void {
   // Stasis: shots hang in the air, and still hurt if walked into.
   const dt = world.buffs.stasis > 0 ? 0 : DT;
   for (let i = shots.count - 1; i >= 0; i--) {
-    const s = shots.items[i]!;
+    const s = shots.items[i];
     s.px = s.x;
     s.py = s.y;
     s.x += s.vx * dt;

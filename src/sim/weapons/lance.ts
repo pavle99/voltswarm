@@ -16,7 +16,7 @@ function aim(world: World): number | null {
   let best = LENGTH * LENGTH;
   let angle: number | null = null;
   for (let i = 0; i < world.enemies.count; i++) {
-    const e = world.enemies.items[i]!;
+    const e = world.enemies.items[i];
     if (e.dead) continue;
     const d = (e.x - x) ** 2 + (e.y - y) ** 2;
     if (d < best) {
@@ -34,7 +34,7 @@ function fire(world: World, angle: number, damage: number, width: number): void 
   const dy = Math.sin(angle);
   world.events.push('beam', x, y, width, 'lance', x + dx * LENGTH, y + dy * LENGTH);
   for (let i = 0; i < world.enemies.count; i++) {
-    const e = world.enemies.items[i]!;
+    const e = world.enemies.items[i];
     if (e.dead) continue;
     const along = Math.min(LENGTH, Math.max(0, (e.x - x) * dx + (e.y - y) * dy));
     if (Math.hypot(e.x - x - dx * along, e.y - y - dy * along) > e.radius + width) continue;
@@ -71,7 +71,7 @@ function sweep(world: World, weapon: WeaponState): void {
   const spacing = (Math.PI * 2) / beams;
   const damage = (DAYBREAK.damage * weapon.boost) / Math.sqrt(beams);
   for (let i = 0; i < world.enemies.count; i++) {
-    const e = world.enemies.items[i]!;
+    const e = world.enemies.items[i];
     if (e.dead) continue;
     const dx = e.x - x;
     const dy = e.y - y;
@@ -84,7 +84,7 @@ function sweep(world: World, weapon: WeaponState): void {
     damageEnemy(world, e, damage, 'lance', dx * k, dy * k);
   }
   weapon.sweepAngle = from + DAYBREAK_TURN;
-  weapon.sweep!--;
+  weapon.sweep--;
 }
 
 export function updateLance(world: World, weapon: WeaponState): void {

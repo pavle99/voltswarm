@@ -108,12 +108,12 @@ export class Music {
     const isB = section % 2 === 1;
     const alt = Math.floor(section / 2) % 2 === 1; // second pass of A+B
     const barInSection = bar % SECTION_BARS;
-    const c = (isB ? SECTION_B : SECTION_A)[barInSection >> 1]!;
+    const c = (isB ? SECTION_B : SECTION_A)[barInSection >> 1];
     const fill = barInSection === SECTION_BARS - 1 && s >= 12;
 
     if (s === 0 && barInSection % 2 === 0) {
       for (let i = 0; i < c.pad.length; i++) {
-        const f = c.pad[i]!;
+        const f = c.pad[i];
         const length = STEP * BAR_STEPS * 2;
         tone(ctx, bus, 'sawtooth', f, f, t, length, 0.022, 0.4, 600 + 1400 * level);
       }
@@ -129,9 +129,9 @@ export class Music {
     // Arpeggio: eighths when calm, sixteenths once things heat up.
     if (level >= 0.35 || s % 2 === 0) {
       const pattern = isB ? ARP_B : ARP_A;
-      const index = pattern[alt ? (s + 6) % BAR_STEPS : s]!;
+      const index = pattern[alt ? (s + 6) % BAR_STEPS : s];
       if (index >= 0) {
-        const f = c.arp[index]!;
+        const f = c.arp[index];
         const wave = isB === alt ? 'square' : 'triangle';
         const peak = (wave === 'square' ? 0.022 : 0.05) * (0.7 + 0.5 * level);
         tone(ctx, bus, wave, f, f, t, STEP * 1.5, peak, 0.004, 1800 + 3000 * level);
@@ -151,9 +151,9 @@ export class Music {
     }
 
     if (level >= 0.75 && s % 2 === 0) {
-      const index = LEAD[((barInSection % 2) * 8 + s / 2 + (alt ? 5 : 0)) % LEAD.length]!;
+      const index = LEAD[((barInSection % 2) * 8 + s / 2 + (alt ? 5 : 0)) % LEAD.length];
       if (index >= 0) {
-        const f = c.arp[index]!;
+        const f = c.arp[index];
         tone(ctx, bus, 'sawtooth', f, f, t, STEP * 3.5, 0.028, 0.02, 2600);
       }
     }

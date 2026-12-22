@@ -9,7 +9,7 @@ export function dropGem(world: World, x: number, y: number, value: number): void
   const g = world.gems.acquire();
   if (!g) {
     // Full: fold the XP into an existing gem so none is lost.
-    world.gems.items[world.nextId++ % world.gems.count]!.value += value;
+    world.gems.items[world.nextId++ % world.gems.count].value += value;
     return;
   }
   g.x = g.px = x;
@@ -36,7 +36,7 @@ export function updateGems(world: World): void {
   const { gems, player, stats } = world;
   const range2 = stats.pickupRadius * stats.pickupRadius;
   for (let i = gems.count - 1; i >= 0; i--) {
-    const g = gems.items[i]!;
+    const g = gems.items[i];
     g.px = g.x;
     g.py = g.y;
     const dx = player.x - g.x;

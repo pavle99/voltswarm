@@ -81,7 +81,7 @@ export function playSfx(
     }
     case SFX.pickup: {
       const top = PICKUP_SEMITONES.length - 1;
-      const f = 660 * 2 ** (PICKUP_SEMITONES[streakNote(step, top)]! / 12);
+      const f = 660 * 2 ** (PICKUP_SEMITONES[streakNote(step, top)] / 12);
       // A long streak (a magnet pull) turns into a quieter, purer shimmer.
       const long = step > top;
       tone(ctx, out, 'sine', f, f, t, 0.1, long ? 0.055 : 0.09);
@@ -98,7 +98,7 @@ export function playSfx(
       break;
     case SFX.levelup:
       for (let i = 0; i < LEVELUP_NOTES.length; i++) {
-        const f = LEVELUP_NOTES[i]!;
+        const f = LEVELUP_NOTES[i];
         tone(ctx, out, 'square', f, f, t + i * 0.08, 0.4, 0.07, 0.005, 3500);
         tone(ctx, out, 'sine', f * 2, f * 2, t + i * 0.08, 0.45, 0.04);
       }
@@ -123,7 +123,7 @@ export function playSfx(
       break;
     case SFX.win:
       for (let i = 0; i < WIN_NOTES.length; i++) {
-        const f = WIN_NOTES[i]!;
+        const f = WIN_NOTES[i];
         const length = i === WIN_NOTES.length - 1 ? 1 : 0.4;
         tone(ctx, out, 'square', f, f, t + i * 0.13, length, 0.08, 0.008, 3000);
         tone(ctx, out, 'triangle', f / 2, f / 2, t + i * 0.13, length, 0.09, 0.008);
@@ -136,7 +136,7 @@ export function playSfx(
       break;
     case SFX.collectHeal: // warm, slow-attack rising chord
       for (let i = 0; i < HEAL_NOTES.length; i++) {
-        const f = HEAL_NOTES[i]!;
+        const f = HEAL_NOTES[i];
         tone(ctx, out, 'sine', f, f, t + i * 0.07, 0.38, 0.13, 0.03);
         tone(ctx, out, 'triangle', f * 2, f * 2, t + i * 0.07, 0.3, 0.03, 0.03);
       }
@@ -149,7 +149,7 @@ export function playSfx(
       break;
     case SFX.collectSurge: // fast, gritty power-up run
       for (let i = 0; i < SURGE_NOTES.length; i++) {
-        const f = SURGE_NOTES[i]!;
+        const f = SURGE_NOTES[i];
         tone(ctx, out, 'square', f, f, t + i * 0.045, 0.2, 0.09, 0.004, 3200);
       }
       tone(ctx, out, 'sawtooth', 110, 440, t, 0.65, 0.17, 0.05, 1400);
@@ -164,7 +164,7 @@ export function playSfx(
       break;
     case SFX.collectStasis: // glassy descending crystals over a frosty hiss
       for (let i = 0; i < STASIS_NOTES.length; i++) {
-        const f = STASIS_NOTES[i]!;
+        const f = STASIS_NOTES[i];
         tone(ctx, out, 'sine', f, f, t + i * 0.09, 0.9, 0.06, 0.002);
         tone(ctx, out, 'sine', f * 1.007, f * 1.007, t + i * 0.09, 0.9, 0.035, 0.002);
       }

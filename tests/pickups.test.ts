@@ -27,7 +27,7 @@ test('walking onto a pickup collects and applies it', () => {
 test('uncollected pickups expire', () => {
   const w = quietWorld();
   addPickup(w, 'bomb', 900, 0);
-  w.pickups.items[0]!.life = DT / 2;
+  w.pickups.items[0].life = DT / 2;
   step(w, still);
   expect(w.pickups.count).toBe(0);
 });
@@ -70,7 +70,7 @@ test('a seed reproduces the timed drops, and famine drops no repairs', () => {
     for (let i = 0; i < 200 / DT; i++) {
       step(w, still);
       for (let k = 0; k < w.events.count; k++) {
-        const ev = w.events.items[k]!;
+        const ev = w.events.items[k];
         if (ev.type === 'drop') seen.push(`${ev.kind}@${ev.x.toFixed(1)}`);
       }
       w.events.clear();

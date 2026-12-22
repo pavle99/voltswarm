@@ -12,7 +12,7 @@ test('orbit blades hit enemies on their circle', () => {
   addEnemy(w, 'bulwark', 101, 0);
   for (let i = 0; i < 180; i++) step(w, still);
   expect(w.blades.count).toBe(2);
-  const e = w.enemies.items[0]!;
+  const e = w.enemies.items[0];
   expect(e.hp).toBeLessThan(e.maxHp);
 });
 
@@ -26,7 +26,7 @@ test('a pulse ring hits each enemy once, and its echo hits again', () => {
     let hits = 0;
     for (let i = 0; i < 90; i++) {
       step(w, still);
-      for (let k = 0; k < w.events.count; k++) if (w.events.items[k]!.type === 'hit') hits++;
+      for (let k = 0; k < w.events.count; k++) if (w.events.items[k].type === 'hit') hits++;
       w.events.clear();
     }
     expect(hits).toBe(1 + extra);
@@ -48,7 +48,7 @@ test('overlapping echo rings cannot re-hit a large enemy every tick', () => {
   let hits = 0;
   for (let i = 0; i < 110; i++) {
     step(w, still);
-    for (let k = 0; k < w.events.count; k++) if (w.events.items[k]!.type === 'hit') hits++;
+    for (let k = 0; k < w.events.count; k++) if (w.events.items[k].type === 'hit') hits++;
     w.events.clear();
   }
   expect(hits).toBe(4);

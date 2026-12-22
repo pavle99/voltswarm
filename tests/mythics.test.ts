@@ -20,7 +20,7 @@ test('banishing replaces only that card', () => {
   banishOffer(w, 1);
   expect(w.offers[0]).toBe(first);
   expect(w.offers[2]).toBe(third);
-  expect(w.offers[1]!.id).not.toBe(gone!.id);
+  expect(w.offers[1].id).not.toBe(gone.id);
 });
 
 test('mythics come up from level 5, one at a time, and never twice', () => {

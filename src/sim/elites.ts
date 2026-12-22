@@ -45,7 +45,7 @@ export function dropChest(world: World, x: number, y: number): void {
 export function updateChests(world: World): void {
   const { chests, player } = world;
   for (let i = chests.count - 1; i >= 0; i--) {
-    const chest = chests.items[i]!;
+    const chest = chests.items[i];
     if ((chest.x - player.x) ** 2 + (chest.y - player.y) ** 2 >= OPEN_DISTANCE ** 2) continue;
     world.events.push('chest', chest.x, chest.y);
     chests.release(i);

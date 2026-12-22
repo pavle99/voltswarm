@@ -121,7 +121,7 @@ export function updateEnemies(world: World): void {
   const { enemies, player } = world;
   const frozen = world.buffs.stasis > 0;
   for (let i = 0; i < enemies.count; i++) {
-    const e = enemies.items[i]!;
+    const e = enemies.items[i];
     e.px = e.x;
     e.py = e.y;
     if (e.flash > 0) e.flash -= DT;
@@ -158,7 +158,7 @@ export function rebuildGrid(world: World): void {
   const { enemies, grid } = world;
   grid.clear();
   for (let i = 0; i < enemies.count; i++) {
-    const e = enemies.items[i]!;
+    const e = enemies.items[i];
     grid.insert(i, e.x, e.y);
   }
 }
@@ -170,15 +170,15 @@ const MAX_PUSHES = 8;
 function separate(world: World): void {
   const { enemies, grid } = world;
   for (let i = 0; i < enemies.count; i++) {
-    const a = enemies.items[i]!;
+    const a = enemies.items[i];
     // Elites shoulder through the crowd rather than being shoved by it.
     if (a.kind === 'boss' || a.elite) continue;
     const n = grid.query(a.x, a.y, a.radius * 2);
     let pushes = 0;
     for (let k = 0; k < n && pushes < MAX_PUSHES; k++) {
-      const j = grid.found[k]!;
+      const j = grid.found[k];
       if (j === i) continue;
-      const b = enemies.items[j]!;
+      const b = enemies.items[j];
       if (b.kind === 'boss') continue;
       const dx = a.x - b.x;
       const dy = a.y - b.y;
@@ -202,7 +202,7 @@ export function damagePlayerOnContact(world: World): void {
   if (player.invuln > 0) return;
   const n = grid.query(player.x, player.y, player.radius + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) {
-    const e = enemies.items[grid.found[k]!]!;
+    const e = enemies.items[grid.found[k]];
     if (e.dead || e.kind === 'boss') continue;
     if (touches(e, player.x, player.y, player.radius)) {
       hurtPlayer(world, e.damage);

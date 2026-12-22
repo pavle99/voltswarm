@@ -45,7 +45,7 @@ export function damageEnemy(world: World, e: Enemy, baseDamage: number, source: 
 export function removeDeadEnemies(world: World): void {
   const { enemies } = world;
   for (let i = enemies.count - 1; i >= 0; i--) {
-    const e = enemies.items[i]!;
+    const e = enemies.items[i];
     if (!e.dead) continue;
     const { kind, x, y } = e;
     enemies.release(i);

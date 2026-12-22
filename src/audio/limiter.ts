@@ -34,11 +34,11 @@ export class VoiceLimiter {
   /** Claims a voice for sound `id` at time `now`. False means: don't play it. */
   tryPlay(id: number, now: number): boolean {
     const rule = this.rules[id];
-    if (!rule || now - this.lastStart[id]! < rule.interval) return false;
+    if (!rule || now - this.lastStart[id] < rule.interval) return false;
     let busy = 0;
     let free = -1;
     for (let i = 0; i < this.endsAt.length; i++) {
-      if (this.endsAt[i]! > now) busy++;
+      if (this.endsAt[i] > now) busy++;
       else free = i;
     }
     if (free < 0 || busy >= this.limits[rule.priority]) return false;
@@ -49,7 +49,7 @@ export class VoiceLimiter {
 
   activeCount(now: number): number {
     let busy = 0;
-    for (let i = 0; i < this.endsAt.length; i++) if (this.endsAt[i]! > now) busy++;
+    for (let i = 0; i < this.endsAt.length; i++) if (this.endsAt[i] > now) busy++;
     return busy;
   }
 
@@ -84,5 +84,5 @@ const RIPPLE = [7, 5, 8, 6, 9, 7];
 
 /** Scale step for the `count`th pickup of a streak: climbs to `top`, then ripples below it. */
 export function streakNote(count: number, top: number): number {
-  return count <= top ? count : Math.min(top, RIPPLE[count % RIPPLE.length]!);
+  return count <= top ? count : Math.min(top, RIPPLE[count % RIPPLE.length]);
 }

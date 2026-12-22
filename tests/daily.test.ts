@@ -18,7 +18,7 @@ test('dailies have zero to two different modifiers', () => {
     expect(new Set(mods).size).toBe(mods.length);
     counts.add(mods.length);
   }
-  expect([...counts].sort()).toStrictEqual([0, 1, 2]);
+  expect([...counts].toSorted((a, b) => a - b)).toStrictEqual([0, 1, 2]);
 });
 
 test('a saved daily is still a daily', () => {

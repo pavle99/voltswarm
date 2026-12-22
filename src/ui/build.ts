@@ -109,12 +109,12 @@ function sourceName(world: World, id: DamageSource): string {
 
 /** Damage dealt by each source, biggest first, each bar measured against the biggest. */
 export function damageList(world: World): HTMLElement {
-  const rows = (Object.entries(world.damageBy) as [DamageSource, number][]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const rows = (Object.entries(world.damageBy) as [DamageSource, number][]).filter(([, v]) => v > 0).toSorted((a, b) => b[1] - a[1]);
   const total = rows.reduce((sum, [, v]) => sum + v, 0);
   const list = el('ul', 'vs-damage');
   for (const [id, value] of rows) {
     const bar = el('i');
-    bar.style.transform = `scaleX(${value / rows[0]![1]})`;
+    bar.style.transform = `scaleX(${value / rows[0][1]})`;
     list.append(
       el(
         'li',

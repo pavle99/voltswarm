@@ -92,7 +92,7 @@ function candidatesFor(world: World): Candidate[] {
 }
 
 function draw(world: World, candidates: Candidate[]): Offer {
-  const { kind, id } = candidates.splice(world.rng.offer.int(candidates.length), 1)[0]!;
+  const { kind, id } = candidates.splice(world.rng.offer.int(candidates.length), 1)[0];
   return offerFor(world, kind, id);
 }
 
@@ -102,7 +102,7 @@ function drawMythic(world: World, shown: Offer[]): Offer | null {
   if (world.rng.mythic.next() >= MYTHIC_CHANCE * (1 + 0.15 * world.loadout.ranks.luck)) return null;
   const left = MYTHIC_IDS.filter((id) => !world.mythics.includes(id) && !world.banished.has(id));
   if (left.length === 0) return null;
-  const id = left[world.rng.mythic.int(left.length)]!;
+  const id = left[world.rng.mythic.int(left.length)];
   return { kind: 'mythic', id, rarity: 'mythic', ...MYTHIC_INFO[id], level: 1, maxLevel: 1, isNew: true };
 }
 
@@ -247,7 +247,7 @@ export function chestReward(world: World): Offer[] {
   const evolution = availableEvolution(world);
   const reward: Offer[] = evolution ? [evolution] : [];
   while (reward.length < count && candidates.length > 0) {
-    const { kind, id } = candidates.splice(rng.int(candidates.length), 1)[0]!;
+    const { kind, id } = candidates.splice(rng.int(candidates.length), 1)[0];
     const rolled = rarityFor(rng.next(), world.loadout.ranks.luck);
     reward.push(offerFor(world, kind, id, rolled === 'common' || rolled === 'uncommon' ? 'rare' : rolled));
   }

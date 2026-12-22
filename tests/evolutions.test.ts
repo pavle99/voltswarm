@@ -21,9 +21,9 @@ function ready(id: WeaponId, seed = 'evo'): World {
 test('an evolution needs a maxed weapon and its passive', () => {
   const w = ready('arc');
   expect(availableEvolution(w)?.name).toBe('Stormweb');
-  w.weapons[0]!.level = 4;
+  w.weapons[0].level = 4;
   expect(availableEvolution(w)).toBe(null);
-  w.weapons[0]!.level = 5;
+  w.weapons[0].level = 5;
   w.passives = { magnet: 1 };
   expect(availableEvolution(w)).toBe(null);
   expect(evolve(w, 'arc')).toBe(false);
@@ -34,16 +34,16 @@ test('a ready evolution is always offered, and survives reroll, banish and lock'
     const w = ready('pulse', `s${seed}`);
     w.pendingLevels = 1;
     openLevelUp(w);
-    expect(w.offers[0]!.kind).toBe('evolution');
+    expect(w.offers[0].kind).toBe('evolution');
     rerollOffers(w);
-    expect(w.offers[0]!.kind).toBe('evolution');
+    expect(w.offers[0].kind).toBe('evolution');
     const { banishes, locks } = w;
     banishOffer(w, 0);
     toggleLock(w, 0);
-    expect([w.banishes, w.locks, w.offers[0]!.kind]).toStrictEqual([banishes, locks, 'evolution']);
+    expect([w.banishes, w.locks, w.offers[0].kind]).toStrictEqual([banishes, locks, 'evolution']);
     toggleLock(w, 1);
     chooseUpgrade(w, 0);
-    expect(w.weapons[0]!.evolved).toBe(true);
+    expect(w.weapons[0].evolved).toBe(true);
     expect(availableEvolution(w)).toBe(null);
   }
 });
@@ -54,11 +54,11 @@ test('locked cards keep their place and the evolution takes a free one', () => {
   w.pendingLevels = 2;
   openLevelUp(w);
   toggleLock(w, 0);
-  const locked = w.offers[0]!.id;
+  const locked = w.offers[0].id;
   w.passives.magnet = 1;
   chooseUpgrade(w, 1);
-  expect(w.offers[0]!.id).toBe(locked);
-  expect(w.offers[1]!.kind).toBe('evolution');
+  expect(w.offers[0].id).toBe(locked);
+  expect(w.offers[1].kind).toBe('evolution');
 });
 
 test('Stormweb forks to far more enemies than Arc', () => {
@@ -81,7 +81,7 @@ test('Maelstrom blades reach both near and far', () => {
   for (let i = 0; i < 180; i++) {
     step(w, still);
     for (let k = 0; k < w.blades.count; k++) {
-      const d = Math.hypot(w.blades.items[k]!.x, w.blades.items[k]!.y);
+      const d = Math.hypot(w.blades.items[k].x, w.blades.items[k].y);
       near = Math.min(near, d);
       far = Math.max(far, d);
     }

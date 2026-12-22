@@ -502,7 +502,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     const cards = overlay.querySelectorAll('.vs-card');
     if (mode !== 'levelup' || tool !== 'banish' || cards.length !== offers.length) return false;
     offers.forEach((offer, i) => {
-      if (offer !== offered[i]) cards[i]!.replaceWith(offerCard(offer, i));
+      if (offer !== offered[i]) cards[i].replaceWith(offerCard(offer, i));
     });
     return true;
   }

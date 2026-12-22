@@ -14,8 +14,8 @@ function bar(className: string) {
   return { root: el('div', `vs-bar ${className}`, fill, label), fill, label };
 }
 
-function scale(fill: HTMLElement, permille: number): void {
-  fill.style.transform = `scaleX(${permille / 1000})`;
+function scale(fill: HTMLElement, thousandths: number): void {
+  fill.style.transform = `scaleX(${thousandths / 1000})`;
 }
 
 function permille(value: number, max: number): number {

@@ -40,7 +40,7 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
   while (blades.count < count) blades.acquire();
 
   for (let i = 0; i < blades.count; i++) {
-    const b = blades.items[i]!;
+    const b = blades.items[i];
     b.angle = base + (i / count) * Math.PI * 2;
     b.px = b.x;
     b.py = b.y;
@@ -53,7 +53,7 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
     }
     const n = grid.query(b.x, b.y, size + MAX_ENEMY_RADIUS);
     for (let k = 0; k < n; k++) {
-      const e = enemies.items[grid.found[k]!]!;
+      const e = enemies.items[grid.found[k]];
       if (!e.dead && e.bladeCd <= 0 && e.kind !== 'boss' && touches(e, b.x, b.y, size)) hit(world, e, damage, stats.rehit, evolved);
     }
     if (boss && !boss.dead && boss.bladeCd <= 0 && touches(boss, b.x, b.y, size)) hit(world, boss, damage, stats.rehit, evolved);

@@ -27,7 +27,7 @@ function swarms(seed: string): { tick: number; kind: string; side: string }[] {
   while (w.time < BOSS_SECONDS + 5) {
     step(w, still);
     for (let i = 0; i < w.events.count; i++) {
-      const e = w.events.items[i]!;
+      const e = w.events.items[i];
       if (e.type === 'swarm') seen.push({ tick: w.tick, kind: e.kind, side: `${w.swarm.dirX},${w.swarm.dirY}` });
     }
     w.events.clear();
@@ -58,7 +58,7 @@ test('a swarm arrives after its warning and marches before it chases', () => {
   const marching = w.enemies.items.slice(0, w.enemies.count).filter((e) => e.phase === 'march');
   expect(marching.length).toBeGreaterThanOrEqual(15);
   for (const e of marching) expect(Math.hypot(e.x, e.y), 'spawns out of the way').toBeGreaterThan(500);
-  const e = marching[0]!;
+  const e = marching[0];
   for (let i = 0; i < 660; i++) step(w, still);
   expect(e.phase).toBe('chase');
   expect(e.speed).toBeLessThan(130);

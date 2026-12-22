@@ -73,11 +73,11 @@ export function updateHerald(e: Enemy, dx: number, dy: number, dist: number, spe
 export function spreadHaste(world: World): void {
   const { enemies, grid } = world;
   for (let i = 0; i < enemies.count; i++) {
-    const herald = enemies.items[i]!;
+    const herald = enemies.items[i];
     if (herald.kind !== 'herald' || herald.dead) continue;
     const n = grid.query(herald.x, herald.y, HERALD_RADIUS);
     for (let k = 0; k < n; k++) {
-      const e = enemies.items[grid.found[k]!]!;
+      const e = enemies.items[grid.found[k]];
       if (e.kind === 'herald' || e.kind === 'boss') continue;
       if ((e.x - herald.x) ** 2 + (e.y - herald.y) ** 2 < HERALD_RADIUS * HERALD_RADIUS) e.haste = HASTE_SECONDS;
     }

@@ -59,7 +59,7 @@ function eraseShots(world: World, ring: Ring): void {
   const inner = Math.min(ring.radius, ring.prevRadius);
   const outer = Math.max(ring.radius, ring.prevRadius);
   for (let i = shots.count - 1; i >= 0; i--) {
-    const s = shots.items[i]!;
+    const s = shots.items[i];
     const d = Math.hypot(s.x - ring.x, s.y - ring.y);
     if (d <= outer + s.radius && d >= inner - s.radius) shots.release(i);
   }
@@ -68,7 +68,7 @@ function eraseShots(world: World, ring: Ring): void {
 export function updateRings(world: World): void {
   const { rings, grid, enemies, boss } = world;
   for (let i = rings.count - 1; i >= 0; i--) {
-    const ring = rings.items[i]!;
+    const ring = rings.items[i];
     ring.prevRadius = ring.radius;
     if (ring.returning) {
       ring.x += (world.player.x - ring.x) * HOMING;
@@ -78,7 +78,7 @@ export function updateRings(world: World): void {
     if (ring.radius > 0) {
       const n = grid.query(ring.x, ring.y, ring.radius + MAX_ENEMY_RADIUS);
       for (let k = 0; k < n; k++) {
-        const e = enemies.items[grid.found[k]!]!;
+        const e = enemies.items[grid.found[k]];
         if (e.kind !== 'boss') strike(world, ring, e);
       }
       if (boss) strike(world, ring, boss);

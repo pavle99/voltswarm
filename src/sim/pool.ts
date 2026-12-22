@@ -13,12 +13,12 @@ export class Pool<T> {
   /** Returns a recycled object (caller must reset every field), or null when full. */
   acquire(): T | null {
     if (this.count >= this.items.length) return null;
-    return this.items[this.count++]!;
+    return this.items[this.count++];
   }
 
   release(index: number): void {
     const last = --this.count;
-    const freed = this.items[index]!;
+    const freed = this.items[index];
     this.items[index] = this.items[last]!;
     this.items[last] = freed;
   }

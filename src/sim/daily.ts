@@ -14,7 +14,7 @@ export const dailySeed = (day: string): string => `daily-${day}`;
 export function dailyModifiers(day: string): ModifierId[] {
   const rng = createRng(dailySeed(day), 'daily');
   const left = [...MODIFIER_IDS];
-  return Array.from({ length: rng.int(3) }, () => left.splice(rng.int(left.length), 1)[0]!);
+  return Array.from({ length: rng.int(3) }, () => left.splice(rng.int(left.length), 1)[0]);
 }
 
 /** The profile has no say in it: base ship, Arc, default boss, no Workshop ranks. */

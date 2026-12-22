@@ -134,7 +134,7 @@ export function createAudio(initial: Pick<Settings, 'muted' | VolumeKind>): Game
       if (!ctx || !sfxBus || !noiseBuffer || paused || muted) return;
       const now = ctx.currentTime;
       for (let i = 0; i < events.count; i++) {
-        const e = events.items[i]!;
+        const e = events.items[i];
         const id = soundFor(e);
         if (id === -1) continue;
         // The streak counts every gem, including ones too close together to sound.

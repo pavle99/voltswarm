@@ -27,7 +27,7 @@ test('an elite arrives on time and then every 60 to 75 seconds', () => {
   updateElites(w);
   updateElites(w);
   expect(w.enemies.count).toBe(1);
-  const e = w.enemies.items[0]!;
+  const e = w.enemies.items[0];
   expect(e.elite && e.hp > 10 * ENEMY_KINDS[e.kind].hp).toBeTruthy();
   expect(w.nextElite >= FIRST_ELITE + 60 && w.nextElite <= FIRST_ELITE + 75).toBeTruthy();
 });
@@ -79,7 +79,7 @@ test('the chest comes before a pending level-up, and both are served', () => {
   expect(w.status).toBe('chest');
   const [first] = w.reward;
   claimChest(w);
-  expect(w.weapons[0]!.level).toBe(first!.level);
+  expect(w.weapons[0].level).toBe(first.level);
   expect(w.status).toBe('levelup');
   expect(w.offers.length).toBe(3);
 });
@@ -90,10 +90,10 @@ test('a locked card is brought up to date after a chest, or its lock returned', 
   w.offers = [{ ...card, level: 2 }];
   openChest(w);
   claimChest(w);
-  expect(w.offers[0]!.level).toBe(3);
-  expect(w.offers[0]!.rarity).toBe('epic');
-  expect(w.offers[0]!.locked).toBe('held');
-  w.weapons[0]!.level = 4;
+  expect(w.offers[0].level).toBe(3);
+  expect(w.offers[0].rarity).toBe('epic');
+  expect(w.offers[0].locked).toBe('held');
+  w.weapons[0].level = 4;
   w.offers = [{ ...card, level: 5 }];
   const locks = w.locks;
   openChest(w);
@@ -116,10 +116,10 @@ test('an open chest survives save and resume', () => {
 
 test('a ready evolution is always in the chest', () => {
   const w = createWorld('evolving chest');
-  w.weapons[0]!.level = 5;
+  w.weapons[0].level = 5;
   w.passives.capacitor = 1;
-  expect(chestReward(w)[0]!.kind).toBe('evolution');
+  expect(chestReward(w)[0].kind).toBe('evolution');
   openChest(w);
   claimChest(w);
-  expect(w.weapons[0]!.evolved).toBe(true);
+  expect(w.weapons[0].evolved).toBe(true);
 });

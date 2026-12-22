@@ -66,7 +66,7 @@ test('a rarer pick is worth more of the same upgrade', () => {
   expect(w.passives.overcharge).toBe(2);
   expect(Math.abs(w.stats.damageMul - 1.36)).toBeLessThan(1e-9);
   take('arc', 'legendary');
-  expect(Math.abs(w.weapons[0]!.boost - 1.6)).toBeLessThan(1e-9);
+  expect(Math.abs(w.weapons[0].boost - 1.6)).toBeLessThan(1e-9);
 });
 
 test('critical hits multiply damage and stay under the cap', () => {

@@ -38,7 +38,7 @@ export function createInput(playing: () => boolean) {
       let x = 0;
       let y = 0;
       for (const code of held) {
-        const [dx, dy] = AXES[code]!;
+        const [dx, dy] = AXES[code];
         x += dx;
         y += dy;
       }

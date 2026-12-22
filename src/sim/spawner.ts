@@ -93,7 +93,7 @@ function atCap(world: World, kind: EnemyKind): boolean {
   const cap = KIND_CAPS[kind];
   if (cap === undefined) return false;
   let alive = 0;
-  for (let i = 0; i < world.enemies.count; i++) if (world.enemies.items[i]!.kind === kind) alive++;
+  for (let i = 0; i < world.enemies.count; i++) if (world.enemies.items[i].kind === kind) alive++;
   return alive >= cap;
 }
 

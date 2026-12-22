@@ -32,7 +32,7 @@ export class DamageNumbers {
   private readonly digits = new Uint8Array(MAX_GLYPHS);
 
   add(x: number, y: number, value: number, style: NumberStyle): void {
-    const n = this.items[this.next]!;
+    const n = this.items[this.next];
     this.next = (this.next + 1) % MAX_NUMBERS;
     // Jitter, so repeated hits on one spot don't print on top of each other.
     n.x = x + (Math.random() - 0.5) * 22;
@@ -56,12 +56,12 @@ export class DamageNumbers {
       for (let v = n.value; v > 0; v = (v / 10) | 0) this.digits[count++] = v % 10;
       const { color, size } = STYLES[n.style];
       // Pops in slightly larger, then settles.
-      const scale = ((HEIGHT * size) / atlas.digits[0]!.height) * (1 + 0.4 * Math.max(0, k - 0.75) * 4);
+      const scale = ((HEIGHT * size) / atlas.digits[0].height) * (1 + 0.4 * Math.max(0, k - 0.75) * 4);
       const advance = DIGIT_ADVANCE * scale;
       const y = n.y - RISE * (1 - k * k);
       let x = n.x - (advance * (count - 1)) / 2;
       for (let i = count - 1; i >= 0; i--) {
-        layer.push(atlas.digits[this.digits[i]!]!, x, y, scale, scale, 0, color, Math.min(1, k * 2.5));
+        layer.push(atlas.digits[this.digits[i]], x, y, scale, scale, 0, color, Math.min(1, k * 2.5));
         x += advance;
       }
       n.life -= dt;

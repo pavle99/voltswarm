@@ -18,6 +18,8 @@ export function createArena(): Graphics {
   g.rect(-outer, ARENA_HALF, outer * 2, OUTSIDE);
   g.rect(-outer, -ARENA_HALF, OUTSIDE, size);
   g.rect(ARENA_HALF, -ARENA_HALF, OUTSIDE, size);
+  // Pixi's Graphics.fill, which the rule mistakes for Array#fill.
+  // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type
   g.fill({ color: 0x020308, alpha: 0.85 });
 
   for (const major of [false, true]) {
@@ -86,7 +88,7 @@ function scatter(count: number, minR: number, maxR: number, colors: readonly str
     x: Math.random() * TILE,
     y: Math.random() * TILE,
     r: minR + Math.random() * (maxR - minR),
-    color: colors[i % colors.length]!,
+    color: colors[i % colors.length],
   }));
 }
 

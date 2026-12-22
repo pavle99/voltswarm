@@ -41,7 +41,7 @@ export class Layer {
 
   push(texture: Texture, x: number, y: number, scaleX: number, scaleY: number, rotation: number, color: number, alpha: number): void {
     if (this.count >= this.all.length) return;
-    const p = this.all[this.count++]!;
+    const p = this.all[this.count++];
     p.texture = texture;
     p.x = x;
     p.y = y;
@@ -77,7 +77,7 @@ export class Layer {
 
   end(): void {
     const children = this.view.particleChildren;
-    while (children.length < this.count) children.push(this.all[children.length]!);
+    while (children.length < this.count) children.push(this.all[children.length]);
     children.length = this.count;
   }
 }

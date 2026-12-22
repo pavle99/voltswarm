@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json",
     "test": "vitest run --dir tests",
     "test:watch": "vitest --dir tests",
     "build": "pnpm typecheck && vite build",

@@ -22,7 +22,7 @@ test('grid query returns everything inside the circle', () => {
   grid.insert(2, 90, 90);
   grid.insert(3, 500, 500); // outside the area: clamped to a corner cell
   const n = grid.query(0, 0, 15);
-  const found = [...grid.found.subarray(0, n)].sort();
+  const found = [...grid.found.subarray(0, n)].toSorted((a, b) => a - b);
   expect(found).toStrictEqual([0, 1]);
   expect(grid.query(95, 95, 4)).toBeGreaterThanOrEqual(1);
 });
@@ -32,7 +32,7 @@ test('enemies spawn out of view and close in on the player', () => {
   w.weapons.length = 0;
   w.godMode = true;
   while (w.enemies.count === 0) step(w, { x: 0, y: 0 });
-  const e = w.enemies.items[0]!;
+  const e = w.enemies.items[0];
   const before = Math.hypot(e.x, e.y);
   expect(before).toBeGreaterThan(500);
   for (let i = 0; i < 120; i++) step(w, { x: 0, y: 0 });

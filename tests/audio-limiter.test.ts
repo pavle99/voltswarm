@@ -67,7 +67,7 @@ test('hits and kills cannot starve drop and collect sounds', () => {
   // Spam every priority 0 sound, far past the voice cap.
   for (let now = 0; now <= 2; now += 0.01) {
     for (let id = 0; id < SFX_RULES.length; id++) {
-      if (SFX_RULES[id]!.priority === 0) l.tryPlay(id, now);
+      if (SFX_RULES[id].priority === 0) l.tryPlay(id, now);
     }
   }
   const important = [

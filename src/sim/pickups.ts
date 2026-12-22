@@ -22,7 +22,7 @@ export function pickKind(roll: number, healAllowed: boolean): PickupKind {
     left -= WEIGHTS[kind];
     if (left < 0) return kind;
   }
-  return kinds[kinds.length - 1]!;
+  return kinds[kinds.length - 1];
 }
 
 export function addPickup(world: World, kind: PickupKind, x: number, y: number): void {
@@ -30,7 +30,7 @@ export function addPickup(world: World, kind: PickupKind, x: number, y: number):
   if (world.pickups.count >= world.pickups.items.length) {
     let oldest = 0;
     for (let i = 1; i < world.pickups.count; i++) {
-      if (world.pickups.items[i]!.life < world.pickups.items[oldest]!.life) oldest = i;
+      if (world.pickups.items[i].life < world.pickups.items[oldest].life) oldest = i;
     }
     world.pickups.release(oldest);
   }
@@ -74,11 +74,11 @@ function bomb(world: World): void {
   const inBlast = (tx: number, ty: number) => (tx - x) ** 2 + (ty - y) ** 2 < BOMB_RADIUS * BOMB_RADIUS;
   const damage = BOMB_DAMAGE * hpScale(world.time) * world.rules.enemyHp;
   for (let i = 0; i < world.enemies.count; i++) {
-    const e = world.enemies.items[i]!;
+    const e = world.enemies.items[i];
     if (inBlast(e.x, e.y)) damageEnemy(world, e, e.kind === 'boss' ? BOMB_BOSS_DAMAGE : damage, 'bomb', 0, 0, false);
   }
   for (let i = world.shots.count - 1; i >= 0; i--) {
-    const s = world.shots.items[i]!;
+    const s = world.shots.items[i];
     if (inBlast(s.x, s.y)) world.shots.release(i);
   }
 }
@@ -92,7 +92,7 @@ export function applyPickup(world: World, kind: PickupKind): void {
       break;
     case 'magnet':
       for (let i = 0; i < world.gems.count; i++) {
-        const g = world.gems.items[i]!;
+        const g = world.gems.items[i];
         g.pulled = true;
         g.speed = Math.max(g.speed, 500);
       }
@@ -119,7 +119,7 @@ export function updatePickups(world: World): void {
   supply(world);
   const { pickups, player } = world;
   for (let i = pickups.count - 1; i >= 0; i--) {
-    const item = pickups.items[i]!;
+    const item = pickups.items[i];
     item.px = item.x;
     item.py = item.y;
     item.life -= DT;
