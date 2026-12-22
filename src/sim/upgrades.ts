@@ -91,22 +91,42 @@ function draw(world: World, candidates: Candidate[]): Offer {
   return offerFor(world, kind, id);
 }
 
-/** Up to three distinct upgrades; a heal once there is nothing left. */
+/** Up to three distinct upgrades; a heal once there is nothing left. Locked cards stay where they are. */
 export function makeOffers(world: World): Offer[] {
-  const candidates = candidatesFor(world);
+  const previous = world.offers;
+  const kept = new Set(previous.filter((o) => o.locked).map((o) => o.id));
+  const candidates = candidatesFor(world).filter((c) => !kept.has(c.id));
   const offers: Offer[] = [];
-  while (offers.length < 3 && candidates.length > 0) offers.push(draw(world, candidates));
+  for (let i = 0; i < 3; i++) {
+    const old = previous[i];
+    if (old?.locked) offers.push(old);
+    else if (candidates.length > 0) offers.push(draw(world, candidates));
+  }
   if (offers.length === 0) {
     offers.push({ kind: 'heal', id: 'heal', rarity: 'common', name: 'Repair', description: `Restore ${HEAL} HP.`, level: 1, maxLevel: 1, isNew: false });
   }
   return offers;
 }
 
-/** Throws the cards away for new ones. */
+/** Throws the unlocked cards away for new ones. */
 export function rerollOffers(world: World): void {
   if (world.status !== 'levelup' || world.rerolls <= 0 || world.offers[0]?.kind === 'heal') return;
+  if (world.offers.every((o) => o.locked)) return;
   world.rerolls--;
   world.offers = makeOffers(world);
+}
+
+/** Keeps a card through rerolls and later level-ups until it is taken or unlocked. */
+export function toggleLock(world: World, index: number): void {
+  const offer = world.offers[index];
+  if (world.status !== 'levelup' || !offer || offer.kind === 'heal') return;
+  if (offer.locked) {
+    if (offer.locked === 'new') world.locks++;
+    delete offer.locked;
+  } else if (world.locks > 0) {
+    world.locks--;
+    offer.locked = 'new';
+  }
 }
 
 /** Removes one card's upgrade from the rest of the run and deals a replacement. */
@@ -153,9 +173,9 @@ export function chooseUpgrade(world: World, index: number): void {
   }
   world.events.push('choose', p.x, p.y);
   world.pendingLevels--;
+  // Locked cards wait for the next level-up.
+  world.offers = world.offers.filter((o) => o !== offer && o.locked);
+  for (const o of world.offers) o.locked = 'held';
   if (world.pendingLevels > 0) openLevelUp(world);
-  else {
-    world.offers = [];
-    world.status = 'playing';
-  }
+  else world.status = 'playing';
 }

@@ -6,7 +6,7 @@ import {
 import { spawnStress } from '../src/sim/spawner.ts';
 import { spawnBoss, updateBoss } from '../src/sim/boss.ts';
 import { step } from '../src/sim/step.ts';
-import { banishOffer, openLevelUp, rerollOffers } from '../src/sim/upgrades.ts';
+import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from '../src/sim/upgrades.ts';
 import { createWorld } from '../src/sim/world.ts';
 
 test('buying costs Charge, stops at the last rank and refunds in full', () => {
@@ -36,13 +36,11 @@ test('ship, weapon and Workshop ranks shape the run', () => {
   const w = createWorld('meta', [], loadout);
   assert.equal(w.player.maxHp, Math.round(100 * 1.25 * 1.5));
   assert.equal(w.weapons[0]!.id, 'pulse');
-  assert.equal(w.rerolls, 2);
+  assert.equal(w.rerolls, 3);
 });
 
 test('reroll deals new cards, banish removes an upgrade for good', () => {
   const loadout = defaultLoadout();
-  loadout.ranks.reroll = 1;
-  loadout.ranks.banish = 1;
   const w = createWorld('cards', [], loadout);
   w.pendingLevels = 1;
   openLevelUp(w);
@@ -94,4 +92,25 @@ test('the Matriarch births a brood and sprays a spiral', () => {
   for (let i = 0; i < 60 * 12; i++) updateBoss(w);
   assert.ok(w.enemies.count > 1);
   assert.ok(w.shots.count > 0);
+});
+
+test('a locked card survives rerolls and picking another card', () => {
+  const w = createWorld('lock');
+  w.pendingLevels = 3;
+  openLevelUp(w);
+  const kept = w.offers[1]!;
+  toggleLock(w, 1);
+  assert.equal(w.locks, 0);
+  toggleLock(w, 1);
+  assert.equal(w.locks, 1, 'taking it back on the same screen is free');
+  toggleLock(w, 1);
+  toggleLock(w, 0);
+  assert.equal(w.offers[0]!.locked, undefined, 'no charge left');
+  rerollOffers(w);
+  assert.equal(w.offers[1], kept);
+  chooseUpgrade(w, 0);
+  assert.ok(w.offers.includes(kept));
+  assert.equal(new Set(w.offers.map((o) => o.id)).size, w.offers.length);
+  toggleLock(w, w.offers.indexOf(kept));
+  assert.equal(w.locks, 0, 'a held card gives nothing back');
 });

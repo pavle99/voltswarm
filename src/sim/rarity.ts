@@ -13,9 +13,10 @@ interface RarityInfo {
 /** Rarest first, which is the order the roll is checked in. */
 export const RARITIES: Record<Rarity, RarityInfo> = {
   legendary: { name: 'Legendary', chance: 0.02, passive: 3, weapon: 0.6 },
-  epic: { name: 'Epic', chance: 0.08, passive: 2, weapon: 0.3 },
-  rare: { name: 'Rare', chance: 0.22, passive: 1.5, weapon: 0.15 },
-  common: { name: 'Common', chance: 0.68, passive: 1, weapon: 0 },
+  epic: { name: 'Epic', chance: 0.06, passive: 2, weapon: 0.3 },
+  rare: { name: 'Rare', chance: 0.14, passive: 1.5, weapon: 0.15 },
+  uncommon: { name: 'Uncommon', chance: 0.23, passive: 1.25, weapon: 0.08 },
+  common: { name: 'Common', chance: 0.55, passive: 1, weapon: 0 },
 };
 
 /** roll is uniform in [0, 1). Each rank of Luck adds 15% to the odds of anything above Common. */

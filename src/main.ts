@@ -1,7 +1,7 @@
 import { createAudio } from './audio/audio.ts';
 import { createInput } from './input.ts';
 import { startLoop } from './loop.ts';
-import { loadProfile, saveProfile } from './profile.ts';
+import { clearRun, loadProfile, loadRun, saveProfile, saveRun } from './profile.ts';
 import { createRenderer } from './render/renderer.ts';
 import { nextSpeed } from './speed.ts';
 import { BOSS_SECONDS, DT } from './sim/constants.ts';
@@ -10,7 +10,7 @@ import { spawnTestPickups } from './sim/pickups.ts';
 import { spawnStress } from './sim/spawner.ts';
 import { step } from './sim/step.ts';
 import type { ModifierId, Offer, World } from './sim/types.ts';
-import { banishOffer, chooseUpgrade, rerollOffers } from './sim/upgrades.ts';
+import { banishOffer, chooseUpgrade, rerollOffers, toggleLock } from './sim/upgrades.ts';
 import { createWorld } from './sim/world.ts';
 import { createUi } from './ui/ui.ts';
 import type { Settings } from './ui/ui.ts';
@@ -18,6 +18,8 @@ import type { Settings } from './ui/ui.ts';
 /** Lets the death or victory effects play before the summary covers them. */
 const SUMMARY_DELAY = 1;
 const STRESS_COUNT = 2000;
+/** Seconds between autosaves, for crashes; leaving the page saves too. */
+const AUTOSAVE_SECONDS = 5;
 
 /** Only picks the seed: everything after that comes from the seeded streams. */
 const randomSeed = (): string => Math.random().toString(36).slice(2, 8);
@@ -38,6 +40,7 @@ async function main(): Promise<void> {
   let overFor = 0;
   let summaryShown = false;
   let modifiers: readonly ModifierId[] = [];
+  let unsaved = 0;
 
   /** Player-chosen fast-forward; kept across runs. */
   let speed = 1;
@@ -47,8 +50,17 @@ async function main(): Promise<void> {
   let worstFrame = 0;
   let simMs = 0;
 
-  const startRun = (seed: string): void => {
-    world = createWorld(seed.trim() || randomSeed(), modifiers, loadoutFor(profile));
+  /** Stores the run in progress. A finished one is dealt with when it is paid out. */
+  const persist = (): void => {
+    if (screen !== 'run' && screen !== 'paused') return;
+    if (world.status !== 'playing' && world.status !== 'levelup') return;
+    unsaved = 0;
+    saveRun(world);
+  };
+
+  /** Puts `next` on screen as the run being played. */
+  const enterRun = (next: World): void => {
+    world = next;
     result = null;
     screen = 'run';
     shownOffers = null;
@@ -61,12 +73,38 @@ async function main(): Promise<void> {
     audio.startMusic();
   };
 
+  const startRun = (seed: string): void => {
+    enterRun(createWorld(seed.trim() || randomSeed(), modifiers, loadoutFor(profile)));
+    persist();
+  };
+
+  const continueRun = (): void => {
+    const run = loadRun();
+    if (!run) {
+      ui.setSaved(null);
+      ui.setProfile(profile);
+      return;
+    }
+    modifiers = run.modifiers;
+    enterRun(run);
+    // Paused, so the swarm doesn't pounce before the player is ready. A level-up is already a pause.
+    if (run.status === 'playing') setPaused(true);
+  };
+
+  /** The start screen, offering whatever run was left unfinished. */
+  const showStart = (): void => {
+    const run = loadRun();
+    ui.setSaved(run && { time: run.time, level: run.player.level });
+    ui.showStart(settings, profile);
+  };
+
   const setPaused = (paused: boolean): void => {
     if (screen !== (paused ? 'run' : 'paused') || world.status !== 'playing') return;
     screen = paused ? 'paused' : 'run';
     audio.setPaused(paused);
     if (paused) ui.showPause(settings, world);
     else ui.hide();
+    persist();
   };
 
   const updateProfile = (next: Profile): void => {
@@ -100,27 +138,41 @@ async function main(): Promise<void> {
       modifiers = [...chosen];
       startRun(seed);
     },
+    onContinue: continueRun,
     onMenu: () => {
+      persist();
       screen = 'start';
       world = createWorld(randomSeed());
       shownOffers = null;
       renderer.reset();
       audio.setPaused(false);
       audio.stopMusic();
-      ui.showStart(settings, profile);
+      showStart();
     },
     onRestart: startRun,
     onResume: () => setPaused(false),
     onChoose: (index) => {
       chooseUpgrade(world, index);
+      persist();
       if (world.status === 'playing') {
         shownOffers = null;
         ui.hide();
       }
     },
     onCycleSpeed: () => setSpeed(nextSpeed(speed)),
-    onReroll: () => rerollOffers(world),
-    onBanish: (index) => banishOffer(world, index),
+    // Saved at once, so a refresh can't undo a choice.
+    onReroll: () => {
+      rerollOffers(world);
+      persist();
+    },
+    onBanish: (index) => {
+      banishOffer(world, index);
+      persist();
+    },
+    onLock: (index) => {
+      toggleLock(world, index);
+      persist();
+    },
     onBuy: (id) => {
       const next = buy(profile, id);
       if (next) updateProfile(next);
@@ -133,7 +185,7 @@ async function main(): Promise<void> {
     onToggleNumbers: () => toggle('numbers'),
     onToggleBars: () => toggle('bars'),
   });
-  ui.showStart(settings, profile);
+  showStart();
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
@@ -177,8 +229,11 @@ async function main(): Promise<void> {
   });
   // Don't let a run carry on in a tab nobody is looking at.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) setPaused(true);
+    if (!document.hidden) return;
+    setPaused(true);
+    persist();
   });
+  window.addEventListener('pagehide', persist);
 
   const update = (): void => {
     if (screen !== 'run' || world.status !== 'playing') return;
@@ -200,8 +255,10 @@ async function main(): Promise<void> {
       if (world.status === 'levelup' && shownOffers !== world.offers) {
         shownOffers = world.offers;
         ui.showLevelUp(world.offers, world);
+        persist();
       } else if (world.status === 'won' || world.status === 'lost') {
         screen = 'over';
+        clearRun();
         audio.stopMusic();
         // Paid and saved at once, so closing the tab on the summary loses nothing.
         result = settleRun(profile, world);
@@ -214,6 +271,11 @@ async function main(): Promise<void> {
         summaryShown = true;
         ui.showSummary(world, result!);
       }
+    }
+
+    if (screen === 'run' && world.status === 'playing') {
+      unsaved += frameDt;
+      if (unsaved >= AUTOSAVE_SECONDS) persist();
     }
 
     frames++;

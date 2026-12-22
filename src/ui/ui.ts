@@ -9,6 +9,7 @@ import { button, el, formatMultiplier, formatTime } from './dom.ts';
 import { createHud } from './hud.ts';
 import { icon } from './icons.ts';
 import { lettering } from './lettering.ts';
+import { statList, statRows } from './stats.ts';
 import { chargeLabel, loadoutPicker, payout, workshopPanel, type Equip } from './meta.ts';
 
 export interface UiCallbacks {
@@ -17,11 +18,14 @@ export interface UiCallbacks {
   onResume(): void;
   /** '' = new random seed. Keeps the current modifiers. */
   onRestart(seed: string): void;
+  /** Resume the run saved from an earlier visit or from Save & quit. */
+  onContinue(): void;
   /** From pause or summary back to the start screen. */
   onMenu(): void;
   onChoose(index: number): void;
   onReroll(): void;
   onBanish(index: number): void;
+  onLock(index: number): void;
   onBuy(id: UpgradeId): void;
   onRefund(): void;
   onEquip(equip: Equip): void;
@@ -33,6 +37,12 @@ export interface UiCallbacks {
   onToggleBars(): void;
 }
 
+export interface Charges {
+  rerolls: number;
+  banishes: number;
+  locks: number;
+}
+
 export interface Settings {
   shake: boolean;
   flash: boolean;
@@ -42,12 +52,15 @@ export interface Settings {
 }
 
 export interface Ui {
+  /** The unfinished run the start screen offers to continue. */
+  setSaved(run: { time: number; level: number } | null): void;
   showStart(settings: Settings, profile: Profile): void;
   /** Redraws the start screen or Workshop after the profile changed. */
   setProfile(profile: Profile): void;
   /** Calling again refreshes toggle labels. */
   showPause(settings: Settings, world: World): void;
-  showLevelUp(offers: Offer[], charges: { rerolls: number; banishes: number }): void;
+  /** charges is read again after a lock, so pass the live object. */
+  showLevelUp(offers: Offer[], charges: Charges): void;
   /** world.status is 'won' or 'lost'. */
   showSummary(world: World, result: RunResult): void;
   /** Hides overlays, keeps the HUD. */
@@ -67,7 +80,8 @@ const CONTROLS = [
   [['WASD', 'Arrows'], 'Move'],
   [['Esc', 'P'], 'Pause'],
   [['1', '2', '3'], 'Pick upgrade'],
-  [['R', 'B'], 'Reroll / banish'],
+  [['R', 'B', 'C'], 'Reroll / banish / lock'],
+  [['Tab'], 'Stats'],
   [['F'], 'Game speed'],
   [['M'], 'Mute'],
   [['K'], 'Screen shake'],
@@ -115,7 +129,26 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   overlay.hidden = true;
   const debug = el('pre', 'vs-debug');
   debug.hidden = true;
-  root.replaceChildren(hud.root, overlay, debug);
+  const statsCard = el('aside', 'vs-statcard');
+  statsCard.hidden = true;
+  root.replaceChildren(hud.root, overlay, statsCard, debug);
+  /** Tab toggles it; stays that way from run to run. */
+  let statsOpen = false;
+  let shownStats = '';
+  let latest: World | null = null;
+  let saved: { time: number; level: number } | null = null;
+
+  /** Only over the arena and the level-up cards; menus keep Tab for moving focus. */
+  function refreshStats(): void {
+    const show = statsOpen && latest !== null && (mode === 'none' || mode === 'levelup');
+    statsCard.hidden = !show;
+    if (!show) return;
+    const rows = statRows(latest!);
+    const key = String(rows);
+    if (key === shownStats) return;
+    shownStats = key;
+    statsCard.replaceChildren(el('h3', '', 'Stats'), statList(rows), el('p', 'vs-muted', 'Tab to close'));
+  }
   // A click on the dimmed area closes the Workshop. The press must start there too,
   // so a drag that ends outside the panel doesn't.
   let pressedOutside = false;
@@ -135,8 +168,10 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   let seedText = '';
   let profile: Profile | null = null;
   let lastSettings: Settings = { shake: true, flash: true, numbers: true, bars: true, muted: false };
-  let banishing = false;
-  let charges = { rerolls: 0, banishes: 0 };
+  /** What clicking a card does instead of taking it. */
+  let tool: 'banish' | 'lock' | null = null;
+  let charges: Charges = { rerolls: 0, banishes: 0, locks: 0 };
+  let offered: Offer[] = [];
 
   function open(next: Mode, panel: HTMLElement): void {
     mode = next;
@@ -148,6 +183,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     overlay.hidden = false;
     overlay.scrollTop = 0;
     hud.root.hidden = next === 'start' || next === 'workshop';
+    refreshStats();
   }
 
   function toggles(settings: Settings): HTMLElement {
@@ -176,6 +212,12 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     };
     refreshToggles(settings);
     return el('div', 'vs-row', numbers.b, bars.b, shake.b, flash.b, sound.b);
+  }
+
+  function continueButton(): HTMLButtonElement {
+    const b = button('vs-button vs-primary', () => callbacks.onContinue(), `Continue · ${formatTime(saved!.time)} · Lv ${saved!.level}`);
+    b.dataset.choice = 'continue';
+    return b;
   }
 
   function workshopButton(): HTMLButtonElement {
@@ -210,7 +252,8 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   function showMenu(): void {
     const { panel, start } = startPanel(lastSettings);
     open('start', panel);
-    start.focus({ preventScroll: true });
+    // Continue, when there is one.
+    (panel.querySelector<HTMLElement>('[data-choice="continue"]') ?? start).focus({ preventScroll: true });
   }
 
   function startPanel(settings: Settings): { panel: HTMLElement; start: HTMLButtonElement } {
@@ -223,13 +266,22 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     seed.value = seedText;
     seed.addEventListener('input', () => (seedText = seed.value));
     const selected = () => MODIFIER_IDS.filter((id) => chosen.has(id));
-    const begin = () => callbacks.onStart(seed.value.trim(), selected());
+    // A new run replaces the saved one, so that takes a second press.
+    let confirmed = false;
+    const begin = () => {
+      if (saved && !confirmed) {
+        confirmed = true;
+        start.textContent = 'Discard saved run?';
+        return;
+      }
+      callbacks.onStart(seed.value.trim(), selected());
+    };
     seed.addEventListener('keydown', (e) => {
       e.stopPropagation();
       if (e.key === 'Enter' && !e.repeat) begin();
       else if (e.key === 'Escape') seed.blur();
     });
-    const start = button('vs-button vs-primary vs-start', begin, 'Start');
+    const start = button(saved ? 'vs-button vs-start' : 'vs-button vs-primary vs-start', begin, saved ? 'New run' : 'Start');
 
     const total = el('output', 'vs-total');
     const refreshTotal = () => {
@@ -273,7 +325,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         start,
         el('div', 'vs-total-wrap', el('span', '', 'Score'), total),
       ),
-      el('div', 'vs-row', workshopButton()),
+      el('div', 'vs-row', ...(saved ? [continueButton()] : []), workshopButton()),
       loadoutPicker(profile!, (equip) => callbacks.onEquip(equip)),
       section('Modifiers: harder run, higher score', cards),
       el('div', 'vs-info', section('Controls', controlsList()), section('Pickups', pickupLegend())),
@@ -282,51 +334,86 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     return { panel, start };
   }
 
+  const HINTS = {
+    take: 'Click a card or press its number',
+    banish: 'Pick the upgrade to remove from this run',
+    lock: 'Pick a card to keep for later, or a locked one to release it',
+  };
+
   function pick(index: number): void {
     if (mode !== 'levelup' || picked || index >= offerCount) return;
     if (performance.now() - openedAt < PICK_DELAY_MS) return;
+    if (tool === 'lock') {
+      callbacks.onLock(index);
+      setTool(null);
+      return;
+    }
     picked = true;
-    if (banishing) callbacks.onBanish(index);
+    if (tool === 'banish') callbacks.onBanish(index);
     else callbacks.onChoose(index);
   }
 
   function reroll(): void {
-    if (mode !== 'levelup' || picked || charges.rerolls <= 0) return;
+    if (mode !== 'levelup' || picked || charges.rerolls <= 0 || offered.every((o) => o.locked)) return;
     if (performance.now() - openedAt < PICK_DELAY_MS) return;
     picked = true;
     callbacks.onReroll();
   }
 
-  function toggleBanish(): void {
-    if (mode !== 'levelup' || charges.banishes <= 0) return;
-    banishing = !banishing;
-    overlay.querySelector('.vs-levelup-wrap')?.classList.toggle('vs-banishing', banishing);
-    overlay.querySelector('.vs-banish')?.setAttribute('aria-pressed', String(banishing));
+  function setTool(next: typeof tool): void {
+    if (mode !== 'levelup') return;
+    if (next === 'banish' && charges.banishes <= 0) return;
+    if (next === 'lock' && charges.locks <= 0 && !offered.some((o) => o.locked)) return;
+    tool = next;
+    const wrap = overlay.querySelector('.vs-levelup-wrap');
+    wrap?.classList.toggle('vs-banishing', tool === 'banish');
+    wrap?.classList.toggle('vs-locking', tool === 'lock');
     const hint = overlay.querySelector('.vs-hint');
-    if (hint) hint.textContent = banishing ? 'Pick the upgrade to remove from this run' : 'Click a card or press its number';
+    if (hint) hint.textContent = HINTS[tool ?? 'take'];
+    refreshTools();
+    overlay.querySelectorAll('.vs-card').forEach((card, i) => card.classList.toggle('vs-locked', !!offered[i]?.locked));
   }
 
-  /** Name plus one to four diamonds, so rarity doesn't rest on colour alone. */
+  function refreshTools(): void {
+    const locked = offered.some((o) => o.locked);
+    const set = (name: string, count: number, usable: boolean) => {
+      const b = overlay.querySelector<HTMLButtonElement>(`.vs-tool-${name}`);
+      if (!b) return;
+      b.disabled = !usable;
+      b.setAttribute('aria-pressed', String(tool === name));
+      b.querySelector('b')!.textContent = String(count);
+    };
+    set('reroll', charges.rerolls, charges.rerolls > 0 && !offered.every((o) => o.locked));
+    set('banish', charges.banishes, charges.banishes > 0);
+    set('lock', charges.locks, charges.locks > 0 || locked);
+  }
+
+  /** Name plus one to five diamonds, so rarity doesn't rest on colour alone. */
   function rarityBadge(rarity: Offer['rarity']): HTMLElement {
-    const gems = ['common', 'rare', 'epic', 'legendary'].indexOf(rarity) + 1;
+    const gems = ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(rarity) + 1;
     return el('span', 'vs-rarity', `${'◆'.repeat(gems)} ${RARITIES[rarity].name}`);
   }
 
-  /** Only shows what the Workshop has bought. */
   function tools(): HTMLElement {
-    const row = el('div', 'vs-row');
-    if (charges.rerolls > 0) row.append(button('vs-toggle', reroll, `Reroll · ${charges.rerolls}`, el('kbd', '', 'R')));
-    if (charges.banishes > 0) row.append(button('vs-toggle vs-banish', toggleBanish, `Banish · ${charges.banishes}`, el('kbd', '', 'B')));
-    return row;
+    const make = (name: string, label: string, key: string, onClick: () => void) =>
+      button(`vs-toggle vs-tool-${name}`, onClick, el('span', '', label), el('b'), el('kbd', '', key));
+    return el(
+      'div',
+      'vs-row',
+      make('reroll', 'Reroll', 'R', reroll),
+      make('banish', 'Banish', 'B', () => setTool(tool === 'banish' ? null : 'banish')),
+      make('lock', 'Lock', 'C', () => setTool(tool === 'lock' ? null : 'lock')),
+    );
   }
 
   function offerCard(offer: Offer, index: number): HTMLButtonElement {
     const heal = offer.kind === 'heal';
     const card = button(
-      `vs-card vs-card-${offer.kind}${heal ? '' : ` vs-rarity-${offer.rarity}`}`,
+      `vs-card vs-card-${offer.kind}${heal ? '' : ` vs-rarity-${offer.rarity}`}${offer.locked ? ' vs-locked' : ''}`,
       () => pick(index),
       el('span', 'vs-card-kind', heal ? 'Repair' : offer.kind),
       el('kbd', 'vs-key', String(index + 1)),
+      el('span', 'vs-lock-mark', icon('lock'), 'Locked'),
       icon(offer.id, 'vs-card-icon'),
       ...(heal ? [] : [rarityBadge(offer.rarity)]),
       el('span', 'vs-card-name', offer.name),
@@ -344,14 +431,21 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Tab' && !e.shiftKey && (mode === 'none' || mode === 'levelup')) {
+      e.preventDefault();
+      statsOpen = !statsOpen;
+      refreshStats();
+      return;
+    }
     if (mode === 'levelup') {
       const match = /^(?:Digit|Numpad)([123])$/.exec(e.code);
       if (match) {
         e.preventDefault();
         pick(Number(match[1]) - 1);
       } else if (e.code === 'KeyR') reroll();
-      else if (e.code === 'KeyB') toggleBanish();
-      else if (e.code === 'Escape' && banishing) toggleBanish();
+      else if (e.code === 'KeyB') setTool(tool === 'banish' ? null : 'banish');
+      else if (e.code === 'KeyC') setTool(tool === 'lock' ? null : 'lock');
+      else if (e.code === 'Escape' && tool) setTool(null);
     } else if (mode === 'workshop' && e.code === 'Escape') {
       showMenu();
     } else if (mode === 'summary' && e.key === 'Enter') {
@@ -364,6 +458,10 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   });
 
   return {
+    setSaved(run) {
+      saved = run;
+    },
+
     showStart(settings, current) {
       profile = current;
       lastSettings = settings;
@@ -398,17 +496,10 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
             'vs-row',
             resume,
             button('vs-button', () => callbacks.onRestart(''), 'Restart'),
-            button('vs-button', () => callbacks.onMenu(), 'Main menu'),
+            button('vs-button', () => callbacks.onMenu(), 'Save & quit'),
           ),
-          section(
-            'Build',
-            buildList(world),
-            el(
-              'p',
-              'vs-muted',
-              `Critical hits: ${Math.round(world.stats.critChance * 100)}% chance, ${formatMultiplier(world.stats.critMul)} damage`,
-            ),
-          ),
+          section('Build', buildList(world)),
+          section('Stats', statList(statRows(world))),
           ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
           el('p', 'vs-seed-line', 'Seed ', el('code', '', world.seed)),
           toggles(settings),
@@ -419,7 +510,8 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
 
     showLevelUp(offers, left) {
       charges = left;
-      banishing = false;
+      offered = offers;
+      tool = null;
       offerCount = Math.min(offers.length, 3);
       picked = false;
       const cards = el('div', 'vs-cards', ...offers.slice(0, offerCount).map(offerCard));
@@ -430,10 +522,11 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
           'vs-levelup-wrap',
           heading('h2', 'Level up'),
           cards,
-          el('p', 'vs-hint', 'Click a card or press its number'),
+          el('p', 'vs-hint', HINTS.take),
           ...(offers[0]?.kind === 'heal' ? [] : [tools()]),
         ),
       );
+      refreshTools();
     },
 
     showSummary(world, result) {
@@ -501,9 +594,14 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       overlay.hidden = true;
       overlay.replaceChildren();
       hud.root.hidden = false;
+      refreshStats();
     },
 
-    updateHud: hud.update,
+    updateHud(world) {
+      hud.update(world);
+      latest = world;
+      refreshStats();
+    },
     setSpeed: hud.setSpeed,
 
     setDebug(text) {

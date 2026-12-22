@@ -1,7 +1,7 @@
 /** Inline icons on a 24×24 grid, drawn with the current text colour. */
 import type { ModifierId, PassiveId, PickupKind, WeaponId } from '../sim/types.ts';
 
-export type IconName = WeaponId | PassiveId | PickupKind | ModifierId | 'copy';
+export type IconName = WeaponId | PassiveId | PickupKind | ModifierId | 'copy' | 'lock';
 
 // Passive "magnet" and pickup "magnet" share a name, and a drawing.
 const ICONS: Record<IconName, string> = {
@@ -20,6 +20,7 @@ const ICONS: Record<IconName, string> = {
   overcharge: '<path d="M13 2 4 14h6l-1 8 10-13h-6z"/>',
   targeting: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   breaker: '<path d="M12 2l2.500 6.500L21 6l-3 6 4 4-7-.500L12 22l-2.500-6.500L2 17l4.500-4.500L3 6l6.500 2.500z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   splitter: '<path d="M12 21v-8L5 5M12 13l7-8M5 10V5h5M14 5h5v5"/>',
   // Pickups
   heal: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',

@@ -1,0 +1,60 @@
+/**
+ * A run in progress as plain data, so it can be stored and resumed exactly.
+ * The grid and event queue are left out: the next tick rebuilds them.
+ */
+import type { Pool } from './pool.ts';
+import { computeStats } from './stats.ts';
+import type { World } from './types.ts';
+import { createWorld } from './world.ts';
+
+/** Bump whenever World changes shape: older saves are then dropped. */
+const VERSION = 1;
+
+const POOLS = ['pickups', 'enemies', 'shots', 'gems', 'rings', 'blades'] as const;
+const STREAMS = ['spawn', 'offer', 'boss', 'supply', 'drop', 'rarity', 'crit'] as const;
+
+export function serializeRun(world: World): string {
+  const { rng, rules, stats, grid, events, pickups, enemies, shots, gems, rings, blades, banished, boss, ...plain } = world;
+  const pools = { pickups, enemies, shots, gems, rings, blades };
+  const bossAt = boss ? enemies.items.indexOf(boss) : -1;
+  return JSON.stringify(
+    {
+      version: VERSION,
+      plain,
+      banished: [...banished],
+      boss: bossAt < enemies.count ? bossAt : -1,
+      rng: STREAMS.map((name) => rng[name].state),
+      pools: POOLS.map((name) => pools[name].items.slice(0, pools[name].count)),
+    },
+    // Rings remember whom they hit in a Set.
+    (_, value: unknown) => (value instanceof Set ? [...value] : value),
+  );
+}
+
+/** The saved run, or null if the text isn't one this version can resume. */
+export function restoreRun(text: string): World | null {
+  try {
+    const data = JSON.parse(text);
+    if (data?.version !== VERSION) return null;
+    const { plain } = data;
+    const world = createWorld(plain.seed, plain.modifiers, plain.loadout);
+    Object.assign(world, plain);
+    STREAMS.forEach((name, i) => (world.rng[name].state = data.rng[i]));
+    POOLS.forEach((name, i) => {
+      const pool = world[name] as Pool<object>;
+      const saved = data.pools[i] as object[];
+      saved.forEach((item, at) => Object.assign(pool.items[at]!, item));
+      pool.count = saved.length;
+    });
+    for (let i = 0; i < world.rings.count; i++) {
+      const ring = world.rings.items[i]!;
+      ring.hits = new Set(ring.hits);
+    }
+    world.banished = new Set(data.banished);
+    world.boss = data.boss >= 0 ? world.enemies.items[data.boss]! : null;
+    world.stats = computeStats(world);
+    return world;
+  } catch {
+    return null;
+  }
+}

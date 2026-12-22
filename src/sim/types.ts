@@ -155,7 +155,7 @@ export interface Stats {
   extraProjectiles: number;
 }
 
-export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
 
 export interface Offer {
   kind: 'weapon' | 'passive' | 'heal';
@@ -167,6 +167,8 @@ export interface Offer {
   level: number;
   maxLevel: number;
   isNew: boolean;
+  /** 'new' can still be taken back for its charge; 'held' survived a level-up. */
+  locked?: 'new' | 'held';
 }
 
 export type Status = 'playing' | 'levelup' | 'won' | 'lost';
@@ -184,9 +186,10 @@ export interface World {
   modifiers: readonly ModifierId[];
   rules: Rules;
   loadout: Loadout;
-  /** Level-up rerolls and banishes left this run. */
+  /** Level-up rerolls, banishes and locks left this run. */
   rerolls: number;
   banishes: number;
+  locks: number;
   banished: Set<WeaponId | PassiveId>;
   /** A debug tool was used, so the run earns nothing. */
   cheated: boolean;

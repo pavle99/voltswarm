@@ -1,5 +1,7 @@
 /** Seeded PRNG (mulberry32). All gameplay randomness goes through this. */
 export interface Rng {
+  /** Where the stream is, for saving a run and picking it up again. */
+  state: number;
   /** [0, 1) */
   next(): number;
   range(min: number, max: number): number;
@@ -27,6 +29,12 @@ export function createRng(seed: string, stream = ''): Rng {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
   return {
+    get state() {
+      return state;
+    },
+    set state(value) {
+      state = value >>> 0;
+    },
     next,
     range: (min, max) => min + next() * (max - min),
     int: (n) => Math.floor(next() * n),

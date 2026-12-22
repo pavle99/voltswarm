@@ -728,6 +728,7 @@ body {
 .vs-card-heal { --vs-accent: var(--vs-green); }
 /* Rarity takes over the accent; the kind stays written in the corner. */
 .vs-card.vs-rarity-common { --vs-accent: #aebbd0; }
+.vs-card.vs-rarity-uncommon { --vs-accent: #4ee08a; }
 .vs-card.vs-rarity-rare { --vs-accent: #4da3ff; }
 .vs-card.vs-rarity-epic { --vs-accent: #c07bff; }
 .vs-card.vs-rarity-legendary { --vs-accent: #ffc23d; }
@@ -1160,4 +1161,87 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 12px;
+}
+
+/* A card kept for later. */
+.vs-lock-mark {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vs-gold);
+}
+
+.vs-lock-mark svg {
+  width: 13px;
+  height: 13px;
+}
+
+.vs-locked .vs-lock-mark {
+  display: inline-flex;
+}
+
+#ui .vs-card.vs-locked {
+  outline: 2px dashed var(--vs-gold);
+  outline-offset: 4px;
+}
+
+.vs-locking .vs-card {
+  cursor: copy;
+}
+
+#ui .vs-toggle:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Stats: the Tab card and the pause screen list. */
+.vs-statlist {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 18px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.vs-statlist dt {
+  color: var(--vs-dim);
+}
+
+.vs-statlist dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#ui .vs-statcard {
+  position: absolute;
+  top: 92px;
+  right: 8px;
+  min-width: 220px;
+  padding: 10px 14px;
+  background: var(--vs-panel);
+  border: 1px solid rgb(53 242 255 / 0.4);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.vs-statcard h3,
+.vs-statcard p {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.vs-statcard p {
+  margin: 8px 0 0;
+}
+
+#ui .vs-statcard[hidden] {
+  display: none;
 }
