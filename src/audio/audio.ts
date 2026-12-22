@@ -30,6 +30,8 @@ const SFX_GAIN = 0.8;
 const gainFor = (volume: number): number => volume * volume;
 const MAX_VOICES = 24;
 
+const DASH: Readonly<Record<string, SfxId>> = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap };
+
 const COLLECT: Readonly<Record<string, SfxId>> = {
   heal: SFX.collectHeal,
   magnet: SFX.collectMagnet,
@@ -56,6 +58,8 @@ function soundFor(e: GameEvent): SfxId | -1 {
       return SFX.kill;
     case 'revive':
       return SFX.collectBomb;
+    case 'dash':
+      return DASH[e.kind] ?? -1;
     case 'collect':
       return COLLECT[e.kind] ?? -1;
     default:

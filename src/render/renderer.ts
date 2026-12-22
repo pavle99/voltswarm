@@ -1,4 +1,5 @@
 import { Application, Container, Sprite } from 'pixi.js';
+import { airborne, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
 import { BOMB_RADIUS, DT, MAX_BLADES, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS, VIEW_HEIGHT } from '../sim/constants.ts';
 import type { Enemy, PickupKind, World } from '../sim/types.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
@@ -33,13 +34,18 @@ const TRAIL_POINTS = 18;
 const AURA_SPOKES = 6;
 /** World radius of a pickup badge. */
 const PICKUP_RADIUS = 19;
+/** Afterimages left by a dash or blink. */
+const GHOSTS = 16;
+const GHOST_LIFE = 0.35;
+/** World units a leap rises above its shadow. */
+const LEAP_HEIGHT = 90;
 /** Seconds of pickup life during which it blinks. */
 const PICKUP_WARN = 5;
 /** Distance of the off-screen arrows from the view edge; vertical also clears the HUD. */
 const ARROW_INSET_X = 46;
 const ARROW_INSET_Y = 74;
 /** Particles in the additive layer besides effects and weapon rings: glows, trail, aura. */
-const FX_EXTRA = MAX_PICKUPS + TRAIL_POINTS + AURA_SPOKES + 8;
+const FX_EXTRA = MAX_PICKUPS + TRAIL_POINTS + AURA_SPOKES + GHOSTS + 8;
 
 const KILL_COLORS = {
   drifter: bgr(0xff7a45),
@@ -58,6 +64,8 @@ const PLAYER_COLOR = bgr(0x6af0ff);
 const WARN_COLOR = bgr(0xff3355);
 const WARN_HOT = bgr(0xffb13d);
 const RING_COLOR = bgr(0x4fc3ff);
+const BLINK_COLOR = bgr(0xb98bff);
+const SLAM_COLOR = bgr(0xffb13d);
 const SURGE_COLOR = bgr(PICKUP_COLORS.surge);
 const ICE_COLOR = bgr(PICKUP_COLORS.stasis);
 const TRAIL_COLOR = bgr(0x2fb8ff);
@@ -109,6 +117,11 @@ class PixiRenderer implements Renderer {
   private trailHead = 0;
   private trailTimer = 0;
   private trailStale = true;
+  private readonly ghosts = Array.from({ length: GHOSTS }, () => ({ x: 0, y: 0, angle: 0, life: 0, color: 0 }));
+  private nextGhost = 0;
+  /** After a blink the camera starts where it was and catches up. */
+  private lagX = 0;
+  private lagY = 0;
 
   private shakeEnabled = true;
   private flashEnabled = true;
@@ -138,7 +151,7 @@ class PixiRenderer implements Renderer {
     this.boss = new Layer(4, base);
     this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS + FX_EXTRA, base, 'add');
     this.pickups = new Layer(MAX_PICKUPS * 2, base);
-    this.top = new Layer(MAX_BLADES + MAX_SHOTS + 4, base);
+    this.top = new Layer(MAX_BLADES + MAX_SHOTS + MAX_CIRCLE_SEGMENTS + 5, base);
     this.arrows = new Layer(MAX_PICKUPS * 2, base);
     // Background, fill per enemy.
     this.bars = new Layer(MAX_ENEMIES * 2, base);
@@ -182,6 +195,9 @@ class PixiRenderer implements Renderer {
   reset(): void {
     this.effects.clear();
     this.damage.clear();
+    for (const g of this.ghosts) g.life = 0;
+    this.lagX = 0;
+    this.lagY = 0;
     this.trauma = 0;
     this.hurt = 0;
     this.spin = 0;
@@ -209,6 +225,7 @@ class PixiRenderer implements Renderer {
     this.drawEnemies(world, alpha);
     this.drawRings(world, alpha);
     this.drawTrail(world, alpha, dt);
+    this.drawGhosts(world, alpha, dt);
     this.drawAura(world, alpha, dt);
     this.effects.draw(dt, this.fx, this.atlas);
     this.drawPickups(world, alpha);
@@ -236,6 +253,16 @@ class PixiRenderer implements Renderer {
         case 'revive':
           fx.burst(e.x, e.y, 120, 620, 1, 6, MYTHIC_COLOR, true);
           fx.wave(e.x, e.y, 20, 420, 0.6, 8, MYTHIC_COLOR);
+          break;
+        case 'dash':
+          this.dashed(e.x, e.y, e.x2, e.y2, e.kind, world);
+          break;
+        case 'land':
+          fx.wave(e.x, e.y, 20, e.value, 0.32, 12, SLAM_COLOR);
+          fx.wave(e.x, e.y, 10, e.value * 0.7, 0.45, 5, WHITE);
+          fx.burst(e.x, e.y, 34, 520, 0.45, 4.5, SLAM_COLOR, true);
+          fx.pop(e.x, e.y, e.value, 0.3, SLAM_COLOR, this.flashEnabled ? 0.8 : 0.25);
+          this.trauma = Math.min(1, this.trauma + 0.5);
           break;
         case 'beam':
           fx.beam(e.x, e.y, e.x2, e.y2, e.value);
@@ -309,6 +336,55 @@ class PixiRenderer implements Renderer {
     }
   }
 
+  private ghost(x: number, y: number, angle: number, life: number, color: number): void {
+    const g = this.ghosts[this.nextGhost]!;
+    this.nextGhost = (this.nextGhost + 1) % GHOSTS;
+    g.x = x;
+    g.y = y;
+    g.angle = angle;
+    g.life = life;
+    g.color = color;
+  }
+
+  private dashed(x: number, y: number, tx: number, ty: number, ship: string, world: World): void {
+    const fx = this.effects;
+    const angle = Math.atan2(world.player.faceY, world.player.faceX);
+    if (ship === 'wisp') {
+      // The afterimage stays where it was, fading out along the way to the new spot.
+      for (let i = 0; i < 5; i++) {
+        const k = i / 5;
+        this.ghost(x + (tx - x) * k, y + (ty - y) * k, angle, GHOST_LIFE * (1.4 - k), BLINK_COLOR);
+      }
+      fx.wave(x, y, 34, 4, 0.25, 4, BLINK_COLOR);
+      fx.wave(tx, ty, 4, 46, 0.3, 4, BLINK_COLOR);
+      fx.burst(tx, ty, 16, 240, 0.35, 3.2, BLINK_COLOR, true);
+      if (this.flashEnabled) fx.pop(tx, ty, 70, 0.25, BLINK_COLOR, 0.8);
+      this.lagX += x - tx;
+      this.lagY += y - ty;
+      this.trailStale = true;
+    } else if (ship === 'bastion') {
+      fx.wave(x, y, 10, 60, 0.3, 5, SLAM_COLOR);
+      fx.burst(x, y, 14, 220, 0.4, 3.5, SLAM_COLOR);
+    } else {
+      fx.burst(x, y, 12, 260, 0.3, 3, PLAYER_COLOR, true);
+    }
+  }
+
+  private drawGhosts(world: World, alpha: number, dt: number): void {
+    const p = world.player;
+    // Spark leaves copies of itself behind while it rushes.
+    if (dt > 0 && world.status === 'playing' && world.loadout.ship === 'spark' && world.dash.ticks > 0) {
+      this.ghost(p.px + (p.x - p.px) * alpha, p.py + (p.y - p.py) * alpha, Math.atan2(p.faceY, p.faceX), GHOST_LIFE * 0.6, PLAYER_COLOR);
+    }
+    const scale = (p.radius * 1.15) / BASE.player;
+    const strength = this.flashEnabled ? 1 : 0.6;
+    for (const g of this.ghosts) {
+      if (g.life <= 0) continue;
+      this.fx.push(this.atlas.player, g.x, g.y, scale, scale, g.angle, g.color, Math.min(1, g.life / GHOST_LIFE) * strength);
+      g.life -= dt;
+    }
+  }
+
   private collect(x: number, y: number, kind: PickupKind): void {
     const fx = this.effects;
     const color = PICKUP_BGR[kind] ?? WHITE;
@@ -342,8 +418,11 @@ class PixiRenderer implements Renderer {
     const { width, height } = this.app.screen;
     const scale = height / VIEW_HEIGHT;
     const p = world.player;
-    this.camX = p.px + (p.x - p.px) * alpha;
-    this.camY = p.py + (p.y - p.py) * alpha;
+    const catchUp = Math.exp(-14 * dt);
+    this.lagX *= catchUp;
+    this.lagY *= catchUp;
+    this.camX = p.px + (p.x - p.px) * alpha + this.lagX;
+    this.camY = p.py + (p.y - p.py) * alpha + this.lagY;
     this.halfW = width / scale / 2;
     this.halfH = VIEW_HEIGHT / 2;
 
@@ -667,13 +746,24 @@ class PixiRenderer implements Renderer {
     const p = world.player;
     const x = p.px + (p.x - p.px) * alpha;
     const y = p.py + (p.y - p.py) * alpha;
-    const scale = p.radius / BASE.player;
+    let scale = p.radius / BASE.player;
+    let lift = 0;
+    if (airborne(world)) {
+      const { ticks } = DASHES.bastion;
+      const arc = Math.sin(Math.PI * Math.min(1, Math.max(0, (ticks - world.dash.ticks - 1 + alpha) / ticks)));
+      lift = arc * LEAP_HEIGHT;
+      // The shadow stays on the ground, inside the reach of the slam to come.
+      const shadow = (p.radius * (1.4 - 0.5 * arc)) / BASE.disc;
+      this.top.push(this.atlas.disc, x, y, shadow, shadow * 0.6, 0, 0, 0.5);
+      this.top.circle(this.atlas.line, x, y, SLAM_RADIUS, 2.5, SLAM_COLOR, 0.25 + 0.35 * arc);
+      scale *= 1 + 0.45 * arc;
+    }
     let opacity = 1;
     if (p.invuln > 0) opacity = this.flashEnabled ? 0.7 + 0.3 * Math.cos(this.clock * TAU * 5) : 0.75;
     const tint = this.flashEnabled && this.hurt > 0.4 ? bgr(0xff9a9a) : WHITE;
     // The halo keeps the player findable inside a crowd.
-    this.top.push(this.atlas.halo, x, y, scale * 1.4, scale * 1.4, 0, WHITE, 0.9);
-    this.top.push(this.atlas.player, x, y, scale * 1.15, scale * 1.15, Math.atan2(p.faceY, p.faceX), tint, opacity);
+    this.top.push(this.atlas.halo, x, y - lift, scale * 1.4, scale * 1.4, 0, WHITE, 0.9);
+    this.top.push(this.atlas.player, x, y - lift, scale * 1.15, scale * 1.15, Math.atan2(p.faceY, p.faceX), tint, opacity);
   }
 
   /** Above all weapon effects: enemy shots must stay visible. */

@@ -180,6 +180,20 @@ export interface Input {
   /** Each in [-1, 1]; the sim normalises diagonals. */
   x: number;
   y: number;
+  /** True on the one tick a press of the dash key is delivered. */
+  dash?: boolean;
+}
+
+/** The ship's Space ability. */
+export interface DashState {
+  /** Seconds until it can be used again. */
+  cooldown: number;
+  /** Ticks of movement left, and its velocity. */
+  ticks: number;
+  vx: number;
+  vy: number;
+  /** A leap came down this tick and its shockwave is due. */
+  landed: boolean;
 }
 
 export interface World {
@@ -208,6 +222,7 @@ export interface World {
   time: number;
   status: Status;
   player: Player;
+  dash: DashState;
   stats: Stats;
   weapons: WeaponState[];
   passives: Partial<Record<PassiveId, number>>;

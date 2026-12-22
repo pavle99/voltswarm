@@ -1,3 +1,4 @@
+import { dashMove } from './dash.ts';
 import { tryRevive } from './mythics.ts';
 import { ARENA_HALF, DT } from './constants.ts';
 import type { Input, World } from './types.ts';
@@ -13,11 +14,13 @@ export function movePlayer(world: World, input: Input): void {
   p.py = p.y;
   if (p.invuln > 0) p.invuln -= DT;
   const len = Math.hypot(input.x, input.y);
-  if (len === 0) return;
-  const nx = input.x / len;
-  const ny = input.y / len;
-  p.faceX = nx;
-  p.faceY = ny;
+  const nx = len > 0 ? input.x / len : 0;
+  const ny = len > 0 ? input.y / len : 0;
+  if (len > 0) {
+    p.faceX = nx;
+    p.faceY = ny;
+  }
+  if (dashMove(world, input.dash === true) || len === 0) return;
   p.x = clampToArena(p.x + nx * world.stats.moveSpeed * DT, p.radius);
   p.y = clampToArena(p.y + ny * world.stats.moveSpeed * DT, p.radius);
 }

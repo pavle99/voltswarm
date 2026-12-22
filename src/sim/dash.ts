@@ -1,0 +1,104 @@
+/**
+ * The Space ability, one per ship. Spark dashes, Wisp blinks, Bastion leaps and lands in a
+ * shockwave. All of it is plain state in world.dash, so a saved run resumes mid-move.
+ */
+import { damageEnemy } from './combat.ts';
+import { DT } from './constants.ts';
+import { MAX_ENEMY_RADIUS } from './enemies.ts';
+import type { ShipId } from './meta.ts';
+import { clampToArena } from './player.ts';
+import { hpScale } from './scaling.ts';
+import type { Enemy, World } from './types.ts';
+
+interface DashInfo {
+  name: string;
+  /** Seconds, counted from the press. */
+  cooldown: number;
+  /** World units covered. */
+  distance: number;
+  /** Ticks the move takes; 0 is a teleport. */
+  ticks: number;
+  /** Seconds the player can't be hurt. */
+  invuln: number;
+}
+
+export const DASHES: Record<ShipId, DashInfo> = {
+  spark: { name: 'Dash', cooldown: 3.5, distance: 190, ticks: 10, invuln: 0.3 },
+  wisp: { name: 'Blink', cooldown: 4, distance: 230, ticks: 0, invuln: 0.35 },
+  // Safe for the whole flight and a moment after, so the landing isn't a trap.
+  bastion: { name: 'Leap', cooldown: 5, distance: 210, ticks: 33, invuln: 0.8 },
+};
+
+/** Cooldown taken off per Workshop rank. */
+export const REFLEX_CUT = 0.07;
+export const SLAM_RADIUS = 150;
+/** Before time and difficulty scaling: enough to clear drifters. */
+const SLAM_DAMAGE = 22;
+const SLAM_KNOCKBACK = 70;
+
+export function dashCooldown(world: World): number {
+  // Runs saved before the upgrade existed have no rank for it.
+  return DASHES[world.loadout.ship].cooldown * (1 - REFLEX_CUT * (world.loadout.ranks.reflex ?? 0));
+}
+
+/** In the air over the swarm: shots pass underneath. */
+export function airborne(world: World): boolean {
+  return world.loadout.ship === 'bastion' && world.dash.ticks > 0;
+}
+
+/** Starts and advances the move. True if it moved the player this tick, in place of walking. */
+export function dashMove(world: World, pressed: boolean): boolean {
+  const d = world.dash;
+  const p = world.player;
+  if (d.cooldown > 0) d.cooldown = Math.max(0, d.cooldown - DT);
+  if (pressed && d.cooldown <= 0 && d.ticks <= 0) {
+    const { ship } = world.loadout;
+    const info = DASHES[ship];
+    d.cooldown = dashCooldown(world);
+    p.invuln = Math.max(p.invuln, info.invuln);
+    const tx = clampToArena(p.x + p.faceX * info.distance, p.radius);
+    const ty = clampToArena(p.y + p.faceY * info.distance, p.radius);
+    world.events.push('dash', p.x, p.y, 0, ship, tx, ty);
+    if (info.ticks === 0) {
+      // Teleport: nothing to interpolate.
+      p.x = p.px = tx;
+      p.y = p.py = ty;
+      return true;
+    }
+    d.ticks = info.ticks;
+    d.vx = (p.faceX * info.distance) / (info.ticks * DT);
+    d.vy = (p.faceY * info.distance) / (info.ticks * DT);
+  }
+  if (d.ticks <= 0) return false;
+  d.ticks--;
+  p.x = clampToArena(p.x + d.vx * DT, p.radius);
+  p.y = clampToArena(p.y + d.vy * DT, p.radius);
+  if (d.ticks === 0 && world.loadout.ship === 'bastion') d.landed = true;
+  return true;
+}
+
+function slam(world: World, e: Enemy, damage: number): void {
+  const { x, y } = world.player;
+  const dx = e.x - x;
+  const dy = e.y - y;
+  const dist = Math.hypot(dx, dy);
+  if (e.dead || dist > SLAM_RADIUS + e.radius) return;
+  const push = dist > 0 ? SLAM_KNOCKBACK / dist : 0;
+  damageEnemy(world, e, damage, 'dash', dx * push, dy * push);
+}
+
+/** Lands the leap's shockwave. Needs this tick's enemy grid. */
+export function updateDash(world: World): void {
+  if (!world.dash.landed) return;
+  world.dash.landed = false;
+  const { grid, enemies, boss, player } = world;
+  world.events.push('land', player.x, player.y, SLAM_RADIUS);
+  const damage = SLAM_DAMAGE * hpScale(world.time) * world.rules.enemyHp;
+  const n = grid.query(player.x, player.y, SLAM_RADIUS + MAX_ENEMY_RADIUS);
+  for (let i = 0; i < n; i++) {
+    const e = enemies.items[grid.found[i]!]!;
+    if (e.kind !== 'boss') slam(world, e, damage);
+  }
+  // Too big for the grid query's margin.
+  if (boss) slam(world, boss, damage);
+}

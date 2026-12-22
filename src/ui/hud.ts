@@ -1,4 +1,5 @@
 import { STASIS_SECONDS, SURGE_SECONDS } from '../sim/constants.ts';
+import { dashCooldown, DASHES } from '../sim/dash.ts';
 import { BOSSES } from '../sim/meta.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import type { World } from '../sim/types.ts';
@@ -53,6 +54,9 @@ export function createHud(onCycleSpeed: () => void) {
   const boss = bar('vs-boss');
   boss.label.textContent = 'BOSS';
   boss.root.hidden = true;
+  const dash = bar('vs-dash');
+  const dashName = el('span');
+  dash.label.append(el('kbd', '', 'Space'), dashName);
   const surge = buff('surge', SURGE_SECONDS);
   const stasis = buff('stasis', STASIS_SECONDS);
   const clock = lettering('00:00');
@@ -78,6 +82,7 @@ export function createHud(onCycleSpeed: () => void) {
     'vs-hud',
     xp.root,
     hp.root,
+    dash.root,
     timer,
     kills,
     speed,
@@ -93,6 +98,7 @@ export function createHud(onCycleSpeed: () => void) {
   let xpFill = -1;
   let hpNow = -1;
   let hpMax = -1;
+  let dashFill = -1;
   let seconds = -1;
   let killCount = -1;
   let bossFill = -1;
@@ -103,6 +109,7 @@ export function createHud(onCycleSpeed: () => void) {
       shownWorld = world;
       mods.replaceChildren(modifierList(world.modifiers));
       boss.label.textContent = BOSSES[world.loadout.boss].name.toUpperCase();
+      dashName.textContent = DASHES[world.loadout.ship].name;
     }
 
     const p = world.player;
@@ -121,6 +128,14 @@ export function createHud(onCycleSpeed: () => void) {
       hp.label.textContent = `HP ${hpNow} / ${hpMax}`;
       scale(hp.fill, permille(hpNow, hpMax));
       hp.root.classList.toggle('vs-low', hpNow < hpMax * 0.3);
+    }
+
+    const total = dashCooldown(world);
+    const nextDash = permille(total - world.dash.cooldown, total);
+    if (nextDash !== dashFill) {
+      dashFill = nextDash;
+      scale(dash.fill, dashFill);
+      dash.root.classList.toggle('vs-ready', dashFill === 1000);
     }
 
     const nextSeconds = Math.floor(world.time);
