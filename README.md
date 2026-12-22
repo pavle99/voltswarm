@@ -16,7 +16,7 @@ pnpm dev
 
 Then open http://localhost:5173.
 
-For the optimized build, run `pnpm build`, then `pnpm preview`. `dist/` is static and uses relative paths, so any web server can host it from any folder. It has to be served over HTTP: opening `index.html` as a file won't work.
+For the optimized build, run `pnpm build`, then `pnpm start`. `dist/` is static and uses relative paths, so any web server can host it from any folder. It has to be served over HTTP: opening `index.html` as a file won't work.
 
 | Script                   | What it does                                  |
 | ------------------------ | --------------------------------------------- |
@@ -28,7 +28,7 @@ For the optimized build, run `pnpm build`, then `pnpm preview`. `dist/` is stati
 | `pnpm format`            | format with oxfmt                             |
 | `pnpm check`             | typecheck, lint, format check and tests       |
 | `pnpm build`             | typecheck, then production build into `dist/` |
-| `pnpm preview`           | serve the production build                    |
+| `pnpm start`             | serve the production build                    |
 
 ## Controls
 
