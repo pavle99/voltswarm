@@ -12,6 +12,7 @@ export type EventType =
   | 'pickup' // gem collected; value = xp
   | 'levelup'
   | 'choose' // upgrade picked
+  | 'evolve' // a weapon evolved; kind = evolution id
   | 'bossSpawn'
   | 'bossWindup' // boss starts telegraphing
   | 'bossAttack'

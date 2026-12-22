@@ -7,6 +7,8 @@ import type { Rng } from './rng.ts';
 export type WeaponId = 'arc' | 'orbit' | 'pulse' | 'lance';
 export type PassiveId = 'thrusters' | 'plating' | 'magnet' | 'capacitor' | 'overcharge' | 'splitter' | 'targeting' | 'breaker';
 export type MythicId = 'chain' | 'conductor' | 'phoenix' | 'twin' | 'reactor';
+/** The evolved form of a weapon; see evolutions.ts. */
+export type EvolutionId = 'stormweb' | 'maelstrom' | 'undertow' | 'daybreak';
 /** What dealt a hit, for the damage breakdown on the summary. */
 export type DamageSource = WeaponId | MythicId | 'bomb' | 'dash';
 export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss' | 'spitter' | 'cluster' | 'shard' | 'herald';
@@ -125,6 +127,9 @@ export interface Ring {
   id: number;
   /** Enemy ids this ring has already hit. */
   hits: Set<number>;
+  /** Undertow rings come back after reaching maxRadius. */
+  undertow: boolean;
+  returning: boolean;
   dead: boolean;
 }
 
@@ -139,6 +144,10 @@ export interface WeaponState {
   boost: number;
   /** Seconds until it fires next. */
   timer: number;
+  evolved?: boolean;
+  /** Daybreak: ticks left in the current sweep, and where its first beam points. */
+  sweep?: number;
+  sweepAngle?: number;
 }
 
 export interface Player extends Body {
@@ -172,7 +181,7 @@ export interface Stats {
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'mythic';
 
 export interface Offer {
-  kind: 'weapon' | 'passive' | 'mythic' | 'heal';
+  kind: 'weapon' | 'passive' | 'mythic' | 'evolution' | 'heal';
   rarity: Rarity;
   id: WeaponId | PassiveId | MythicId | 'heal';
   name: string;

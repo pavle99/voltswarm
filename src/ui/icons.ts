@@ -1,7 +1,7 @@
 /** Inline icons on a 24×24 grid, drawn with the current text colour. */
-import type { ModifierId, MythicId, PassiveId, PickupKind, WeaponId } from '../sim/types.ts';
+import type { EvolutionId, ModifierId, MythicId, PassiveId, PickupKind, WeaponId } from '../sim/types.ts';
 
-export type IconName = WeaponId | PassiveId | PickupKind | ModifierId | MythicId | 'copy' | 'lock';
+export type IconName = WeaponId | PassiveId | PickupKind | ModifierId | MythicId | EvolutionId | 'copy' | 'lock';
 
 // Passive "magnet" and pickup "magnet" share a name, and a drawing.
 const ICONS: Record<IconName, string> = {
@@ -27,6 +27,11 @@ const ICONS: Record<IconName, string> = {
   twin: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
   reactor: '<path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 2l-2 9 4 3-2 8"/>',
   splitter: '<path d="M12 21v-8L5 5M12 13l7-8M5 10V5h5M14 5h5v5"/>',
+  // Evolutions
+  stormweb: '<path d="M12 3v6l-6 5-2 7M12 9l6 5 2 7M6 14l5 3-1 4M18 14l-5 3 1 4"/><circle cx="12" cy="9" r="1.5"/>',
+  maelstrom: '<path d="M12 12c0-3 4-3 4 0 0 5-8 5-8 0 0-7 12-7 12 0 0 9-16 9-16 0C4 6 9 2 15 3"/>',
+  undertow: '<circle cx="12" cy="12" r="3"/><path d="M12 2v5M9.500 4.500 12 7l2.500-2.500M12 22v-5M9.500 19.500 12 17l2.500 2.500M2 12h5M4.500 9.500 7 12l-2.500 2.500M22 12h-5M19.500 9.500 17 12l2.500 2.500"/>',
+  daybreak: '<circle cx="12" cy="12" r="4"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5M4 4l4 4M16 16l4 4M20 4l-4 4M8 16l-4 4"/>',
   // Pickups
   heal: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
   surge: '<path d="M12 2l3 7h7l-6 4.500 2.500 8-6.500-5-6.500 5L8 13.500 2 9h7z"/>',

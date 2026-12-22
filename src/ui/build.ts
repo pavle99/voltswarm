@@ -1,4 +1,5 @@
 /** The build and modifier chips shared by the HUD, pause and summary screens. */
+import { EVOLUTIONS } from '../sim/evolutions.ts';
 import { MODIFIERS } from '../sim/modifiers.ts';
 import { MYTHIC_IDS, MYTHIC_INFO } from '../sim/mythics.ts';
 import type { DamageSource, ModifierId, PassiveId, WeaponId, World } from '../sim/types.ts';
@@ -33,7 +34,14 @@ export function buildList(world: World): HTMLElement {
       ),
     );
   };
-  for (const w of world.weapons) add('weapon', w.id, w.level);
+  for (const w of world.weapons) {
+    if (!w.evolved) {
+      add('weapon', w.id, w.level);
+      continue;
+    }
+    const { id, name } = EVOLUTIONS[w.id];
+    list.append(el('li', 'vs-chip vs-evolved', icon(id), el('span', 'vs-chip-name', name)));
+  }
   for (const id of PASSIVE_IDS) {
     const level = world.passives[id];
     if (level) add('passive', id, level);
@@ -49,13 +57,39 @@ export function buildKey(world: World): number {
   let key = 0;
   for (const id of WEAPON_IDS) {
     let level = 0;
-    for (const w of world.weapons) if (w.id === id) level = w.level;
+    // Evolved weapons count past the top level.
+    for (const w of world.weapons) if (w.id === id) level = w.level + (w.evolved ? 8 : 0);
     key = key * 16 + level;
   }
   for (const id of PASSIVE_IDS) key = key * 16 + (world.passives[id] ?? 0);
   let owned = 0;
   MYTHIC_IDS.forEach((id, i) => (owned |= world.mythics.includes(id) ? 1 << i : 0));
   return key * 32 + owned;
+}
+
+/** Every recipe the run can reach, and how far along it is. */
+export function recipeList(world: World): HTMLElement {
+  const list = el('ul', 'vs-recipes');
+  for (const id of WEAPON_IDS) {
+    if (id === 'lance' && !world.loadout.lance) continue;
+    const { name, passive, description, id: evolved } = EVOLUTIONS[id];
+    const weapon = world.weapons.find((w) => w.id === id);
+    const max = WEAPON_INFO[id].maxLevel;
+    const done = weapon?.evolved === true;
+    const part = (met: boolean, text: string) => el('span', met ? 'vs-met' : '', met ? `✓ ${text}` : text);
+    list.append(
+      el(
+        'li',
+        done ? 'vs-done' : '',
+        icon(evolved),
+        el('b', '', name),
+        part(done || (weapon?.level ?? 0) >= max, `${WEAPON_INFO[id].name} Lv ${max}`),
+        part(done || (world.passives[passive] ?? 0) > 0, PASSIVE_INFO[passive].name),
+        el('small', '', description),
+      ),
+    );
+  }
+  return list;
 }
 
 export function modifierList(modifiers: readonly ModifierId[]): HTMLElement {
@@ -67,7 +101,9 @@ export function modifierList(modifiers: readonly ModifierId[]): HTMLElement {
 
 const SOURCE_NAMES: Partial<Record<DamageSource, string>> = { bomb: 'Overload', dash: 'Dash' };
 
-function sourceName(id: DamageSource): string {
+function sourceName(world: World, id: DamageSource): string {
+  const evolved = world.weapons.find((w) => w.id === id && w.evolved);
+  if (evolved) return EVOLUTIONS[evolved.id].name;
   return WEAPON_INFO[id as WeaponId]?.name ?? MYTHIC_INFO[id as keyof typeof MYTHIC_INFO]?.name ?? SOURCE_NAMES[id]!;
 }
 
@@ -83,7 +119,7 @@ export function damageList(world: World): HTMLElement {
       el(
         'li',
         '',
-        el('span', '', sourceName(id)),
+        el('span', '', sourceName(world, id)),
         el('span', 'vs-damage-bar', bar),
         el('span', 'vs-damage-value', `${Math.round(value).toLocaleString('en-US')} · ${Math.round((100 * value) / total)}%`),
       ),

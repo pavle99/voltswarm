@@ -1,12 +1,14 @@
 import './ui.css';
 import { DEFAULT_SETTINGS, type Settings, type VolumeKind } from '../settings.ts';
 import { dailyKey, dailyModifiers } from '../sim/daily.ts';
+import { EVOLUTIONS } from '../sim/evolutions.ts';
 import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
 import type { Profile, RunResult, UpgradeId } from '../sim/meta.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import { RARITIES } from '../sim/rarity.ts';
-import type { ModifierId, Offer, PickupKind, World } from '../sim/types.ts';
-import { buildList, damageList, modifierList, pips } from './build.ts';
+import type { ModifierId, Offer, PassiveId, PickupKind, WeaponId, World } from '../sim/types.ts';
+import { buildList, damageList, modifierList, pips, recipeList } from './build.ts';
+import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
 import { createHud } from './hud.ts';
 import { icon } from './icons.ts';
@@ -430,17 +432,20 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     if (mode !== 'levelup' || picked || index >= offerCount) return;
     if (performance.now() - openedAt < PICK_DELAY_MS) return;
     if (tool === 'lock') {
+      if (offered[index]?.kind === 'evolution') return;
       callbacks.onLock(index);
       setTool(null);
       return;
     }
+    // An evolution can't be banished.
+    if (tool === 'banish' && offered[index]?.kind === 'evolution') return;
     picked = true;
     if (tool === 'banish') callbacks.onBanish(index);
     else callbacks.onChoose(index);
   }
 
   function reroll(): void {
-    if (mode !== 'levelup' || picked || charges.rerolls <= 0 || offered.every((o) => o.locked)) return;
+    if (mode !== 'levelup' || picked || charges.rerolls <= 0 || offered.every((o) => o.locked || o.kind === 'evolution')) return;
     if (performance.now() - openedAt < PICK_DELAY_MS) return;
     picked = true;
     callbacks.onReroll();
@@ -469,7 +474,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       b.setAttribute('aria-pressed', String(tool === name));
       b.querySelector('b')!.textContent = String(count);
     };
-    set('reroll', charges.rerolls, charges.rerolls > 0 && !offered.every((o) => o.locked));
+    set('reroll', charges.rerolls, charges.rerolls > 0 && !offered.every((o) => o.locked || o.kind === 'evolution'));
     set('banish', charges.banishes, charges.banishes > 0);
     set('lock', charges.locks, charges.locks > 0 || locked);
   }
@@ -502,24 +507,48 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     return true;
   }
 
+  /** The evolution a weapon or passive card leads to, lit once the other half is owned. */
+  function recipeLine(offer: Offer): HTMLElement | null {
+    const world = latest;
+    if (!world || (offer.kind !== 'weapon' && offer.kind !== 'passive')) return null;
+    const weapon = (Object.keys(EVOLUTIONS) as WeaponId[]).find((id) =>
+      offer.kind === 'weapon' ? id === offer.id : EVOLUTIONS[id].passive === (offer.id as PassiveId),
+    );
+    if (!weapon || (weapon === 'lance' && !world.loadout.lance)) return null;
+    const { name, passive } = EVOLUTIONS[weapon];
+    const owned = world.weapons.find((w) => w.id === weapon);
+    const max = WEAPON_INFO[weapon].maxLevel;
+    if (owned?.evolved) return null;
+    const [partner, ready] =
+      offer.kind === 'weapon'
+        ? [PASSIVE_INFO[passive].name, (world.passives[passive] ?? 0) > 0]
+        : [`${WEAPON_INFO[weapon].name} Lv ${max}`, (owned?.level ?? 0) >= max];
+    return el('span', ready ? 'vs-recipe vs-ready' : 'vs-recipe', `★ ${name}: with ${partner}`);
+  }
+
   function offerCard(offer: Offer, index: number): HTMLButtonElement {
     const heal = offer.kind === 'heal';
+    const evolution = offer.kind === 'evolution' ? EVOLUTIONS[offer.id as WeaponId] : null;
+    const recipe = recipeLine(offer);
     const card = button(
-      `vs-card vs-card-${offer.kind}${heal ? '' : ` vs-rarity-${offer.rarity}`}${offer.locked ? ' vs-locked' : ''}`,
+      `vs-card vs-card-${offer.kind}${heal || evolution ? '' : ` vs-rarity-${offer.rarity}`}${offer.locked ? ' vs-locked' : ''}`,
       () => pick(index),
       el('span', 'vs-card-kind', heal ? 'Repair' : offer.kind),
       el('kbd', 'vs-key', String(index + 1)),
       el('span', 'vs-lock-mark', icon('lock'), 'Locked'),
-      icon(offer.id, 'vs-card-icon'),
-      ...(heal ? [] : [rarityBadge(offer.rarity)]),
+      icon(evolution ? evolution.id : offer.id, 'vs-card-icon'),
+      ...(heal ? [] : [evolution ? el('span', 'vs-rarity', '★ Evolved form') : rarityBadge(offer.rarity)]),
       el('span', 'vs-card-name', offer.name),
       el(
         'span',
         offer.isNew ? 'vs-card-level vs-new' : 'vs-card-level',
-        heal ? 'Instant' : offer.kind === 'mythic' ? 'One of a kind' : offer.isNew ? `New ${offer.kind}` : `Level ${offer.level} of ${offer.maxLevel}`,
+        evolution
+          ? `${WEAPON_INFO[offer.id as WeaponId].name} + ${PASSIVE_INFO[evolution.passive].name}`
+          : heal ? 'Instant' : offer.kind === 'mythic' ? 'One of a kind' : offer.isNew ? `New ${offer.kind}` : `Level ${offer.level} of ${offer.maxLevel}`,
       ),
-      ...(heal || offer.kind === 'mythic' ? [] : [pips(offer.level, offer.maxLevel, true)]),
+      ...(heal || evolution || offer.kind === 'mythic' ? [] : [pips(offer.level, offer.maxLevel, true)]),
       el('span', 'vs-card-text', offer.description),
+      ...(recipe ? [recipe] : []),
     );
     card.style.setProperty('--n', String(index));
     return card;
@@ -600,6 +629,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
             button('vs-button', () => callbacks.onMenu(), 'Save & quit'),
           ),
           section('Build', buildList(world)),
+          section('Evolutions', recipeList(world)),
           section('Stats', statList(statRows(world))),
           ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
           el('p', 'vs-seed-line', 'Seed ', el('code', '', world.seed)),

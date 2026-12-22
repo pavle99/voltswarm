@@ -114,3 +114,13 @@ test('an open chest survives save and resume', () => {
   claimChest(copy);
   assert.equal(serializeRun(copy), serializeRun(w));
 });
+
+test('a ready evolution is always in the chest', () => {
+  const w = createWorld('evolving chest');
+  w.weapons[0]!.level = 5;
+  w.passives.capacitor = 1;
+  assert.equal(chestReward(w)[0]!.kind, 'evolution');
+  openChest(w);
+  claimChest(w);
+  assert.equal(w.weapons[0]!.evolved, true);
+});

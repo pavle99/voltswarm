@@ -65,6 +65,7 @@ function soundFor(e: GameEvent): SfxId | -1 {
     case 'eliteDown':
       return SFX.drop;
     case 'chest':
+    case 'evolve':
       return SFX.levelup;
     case 'collect':
       return COLLECT[e.kind] ?? -1;

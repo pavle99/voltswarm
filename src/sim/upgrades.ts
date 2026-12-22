@@ -1,3 +1,4 @@
+import { availableEvolution, evolutionOffers, evolve } from './evolutions.ts';
 import { MYTHIC_CHANCE, MYTHIC_IDS, MYTHIC_INFO, MYTHIC_MIN_LEVEL } from './mythics.ts';
 import { RARITIES, rarityFor } from './rarity.ts';
 import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from './types.ts';
@@ -109,15 +110,20 @@ function repairOffer(): Offer {
   return { kind: 'heal', id: 'heal', rarity: 'common', name: 'Repair', description: `Restore ${HEAL} HP.`, level: 1, maxLevel: 1, isNew: false };
 }
 
-/** Up to three distinct upgrades; a heal once there is nothing left. Locked cards stay where they are. */
+/**
+ * Up to three distinct upgrades; a heal once there is nothing left. Locked cards stay where they are.
+ * A ready evolution always takes a free card, without luck being involved.
+ */
 export function makeOffers(world: World): Offer[] {
   const previous = world.offers;
   const kept = new Set(previous.filter((o) => o.locked).map((o) => o.id));
   const candidates = candidatesFor(world).filter((c) => !kept.has(c.id));
   const offers: Offer[] = [];
+  const evolutions = evolutionOffers(world).filter((o) => !kept.has(o.id));
   for (let i = 0; i < 3; i++) {
     const old = previous[i];
     if (old?.locked) offers.push(old);
+    else if (evolutions.length > 0) offers.push(evolutions.shift()!);
     else if (candidates.length > 0) {
       const shown = [...offers, ...previous.filter((o) => o.locked)];
       offers.push(drawMythic(world, shown) ?? draw(world, candidates));
@@ -132,7 +138,7 @@ export function makeOffers(world: World): Offer[] {
 /** Throws the unlocked cards away for new ones. */
 export function rerollOffers(world: World): void {
   if (world.status !== 'levelup' || world.rerolls <= 0 || world.offers[0]?.kind === 'heal') return;
-  if (world.offers.every((o) => o.locked)) return;
+  if (world.offers.every((o) => o.locked || o.kind === 'evolution')) return;
   world.rerolls--;
   world.offers = makeOffers(world);
 }
@@ -140,7 +146,8 @@ export function rerollOffers(world: World): void {
 /** Keeps a card through rerolls and later level-ups until it is taken or unlocked. */
 export function toggleLock(world: World, index: number): void {
   const offer = world.offers[index];
-  if (world.status !== 'levelup' || !offer || offer.kind === 'heal') return;
+  // An evolution comes back by itself, so a lock would be wasted on it.
+  if (world.status !== 'levelup' || !offer || offer.kind === 'heal' || offer.kind === 'evolution') return;
   if (offer.locked) {
     if (offer.locked === 'new') world.locks++;
     delete offer.locked;
@@ -153,7 +160,7 @@ export function toggleLock(world: World, index: number): void {
 /** Removes one card's upgrade from the rest of the run and deals a replacement. */
 export function banishOffer(world: World, index: number): void {
   const offer = world.offers[index];
-  if (world.status !== 'levelup' || world.banishes <= 0 || !offer || offer.kind === 'heal') return;
+  if (world.status !== 'levelup' || world.banishes <= 0 || !offer || offer.kind === 'heal' || offer.kind === 'evolution') return;
   world.banishes--;
   world.banished.add(offer.id as WeaponId | PassiveId | MythicId);
   const shown = new Set(world.offers.map((o) => o.id));
@@ -180,6 +187,8 @@ function applyOffer(world: World, offer: Offer): void {
       owned.level = offer.level;
       owned.boost += weapon;
     } else world.weapons.push({ id, level: 1, boost: 1 + weapon, timer: 0 });
+  } else if (offer.kind === 'evolution') {
+    evolve(world, offer.id as WeaponId);
   } else if (offer.kind === 'mythic') {
     world.mythics.push(offer.id as MythicId);
     recomputeStats(world);
@@ -225,6 +234,7 @@ const CHEST_TWO = 0.2;
 /**
  * What a chest holds: one to three different upgrades, Rare or better, all of them
  * granted. They build on what the player already has, so none is unwanted.
+ * A ready evolution is always inside.
  * Every chest reward is decided here.
  */
 export function chestReward(world: World): Offer[] {
@@ -234,7 +244,8 @@ export function chestReward(world: World): Offer[] {
   const open = candidatesFor(world);
   const owned = open.filter((c) => levelOf(world, c.kind, c.id) > 0);
   const candidates = owned.length > 0 ? owned : open;
-  const reward: Offer[] = [];
+  const evolution = availableEvolution(world);
+  const reward: Offer[] = evolution ? [evolution] : [];
   while (reward.length < count && candidates.length > 0) {
     const { kind, id } = candidates.splice(rng.int(candidates.length), 1)[0]!;
     const rolled = rarityFor(rng.next(), world.loadout.ranks.luck);

@@ -3,7 +3,7 @@ import type { World } from './types.ts';
 
 export type AchievementId =
   | 'static' | 'clearance' | 'veteran' | 'cache' | 'hunter' | 'mythmaker'
-  | 'arsenal' | 'breaker' | 'featherweight' | 'immovable' | 'uphill' | 'daily';
+  | 'arsenal' | 'breaker' | 'featherweight' | 'immovable' | 'uphill' | 'daily' | 'ascended';
 
 interface AchievementInfo {
   name: string;
@@ -28,6 +28,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     reward: 40,
     done: (w) => w.weapons.filter((weapon) => weapon.level >= 5).length >= 3,
   },
+  ascended: { name: 'Ascension', description: 'Evolve a weapon.', reward: 30, done: (w) => w.weapons.some((weapon) => weapon.evolved) },
   breaker: { name: 'Swarm Breaker', description: 'Win a run.', reward: 40, done: won },
   featherweight: { name: 'Featherweight', description: 'Win with Wisp.', reward: 50, done: (w) => won(w) && w.loadout.ship === 'wisp' },
   immovable: { name: 'Immovable', description: 'Win with Bastion.', reward: 50, done: (w) => won(w) && w.loadout.ship === 'bastion' },
