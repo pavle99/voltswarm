@@ -100,7 +100,15 @@ async function main(): Promise<void> {
   /** The start screen, offering whatever run was left unfinished. */
   const showStart = (): void => {
     const run = loadRun();
-    ui.setSaved(run && { time: run.time, level: run.player.level, daily: run.daily !== null });
+    ui.setSaved(
+      run && {
+        time: run.time,
+        level: run.player.level,
+        daily: run.daily !== null,
+        stage: run.loadout.stage,
+        threat: run.loadout.threat,
+      },
+    );
     ui.showStart(settings, profile);
   };
 

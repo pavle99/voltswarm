@@ -4,8 +4,11 @@ import {
   BOSSES,
   canUseBoss,
   canUseShip,
+  canUseStage,
   canUseWeapon,
   SHIPS,
+  STAGE_IDS,
+  STAGES,
   UNLOCK_IDS,
   UNLOCKS,
   UPGRADE_IDS,
@@ -18,12 +21,14 @@ import {
   type StartWeapon,
   type UpgradeId,
 } from '../sim/meta.ts';
+import { MAX_THREAT, THREAT_BONUS, THREATS } from '../sim/threat.ts';
 import type { StageId } from '../sim/types.ts';
 import { WEAPON_INFO } from '../sim/upgrades.ts';
 import { pips } from './build.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
 import { icon } from './icons.ts';
 import { lettering } from './lettering.ts';
+import { pickedThreat } from './threat.ts';
 
 export interface Equip {
   ship?: ShipId;
@@ -61,10 +66,51 @@ function choices<T extends string>(
   return row;
 }
 
+/** What a threat level adds: its own line and every one below it. */
+export function threatList(level: number): HTMLElement {
+  const list = el('ol', 'vs-threat-list');
+  for (const info of THREATS.slice(0, level)) list.append(el('li', '', el('b', '', info.name), ` ${info.description}`));
+  return list;
+}
+
+function threatPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
+  const open = profile.threats[profile.stage];
+  const level = pickedThreat(profile);
+  const levels = el('div', 'vs-levels');
+  for (let n = 0; n <= MAX_THREAT; n++) {
+    const b = button('vs-choice', () => onEquip({ threat: n }), el('b', '', String(n)));
+    b.disabled = n > open;
+    b.dataset.choice = `Threat-${n}`;
+    b.setAttribute('aria-label', n > open ? `Threat ${n}, locked` : `Threat ${n}`);
+    b.setAttribute('aria-pressed', String(n === level));
+    levels.append(b);
+  }
+  const detail = el('div', 'vs-threat-detail');
+  if (level) {
+    detail.append(
+      threatList(level),
+      el('p', '', `+${(level * THREAT_BONUS).toFixed(2)} to the score and Charge multiplier`),
+    );
+  } else detail.append(el('p', '', 'The unchanged game.'));
+  if (open < MAX_THREAT) {
+    const goal = open ? `Win at Threat ${open}` : 'Win a run';
+    detail.append(el('p', 'vs-muted', `${goal} on ${STAGES[profile.stage].name} to open Threat ${open + 1}.`));
+  }
+  return el('div', 'vs-choices', el('span', 'vs-choices-title', 'Threat'), levels, detail);
+}
+
 export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
   return el(
     'div',
     'vs-loadout',
+    choices(
+      'Stage',
+      STAGE_IDS,
+      profile.stage,
+      (id) => canUseStage(profile, id),
+      (id) => ({ ...STAGES[id], how: id === 'grid' ? '' : UNLOCKS[id].how }),
+      (stage) => onEquip({ stage }),
+    ),
     choices(
       'Ship',
       Object.keys(SHIPS) as ShipId[],
@@ -85,14 +131,20 @@ export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void)
       }),
       (weapon) => onEquip({ weapon }),
     ),
-    choices(
-      'Boss',
-      Object.keys(BOSSES) as BossId[],
-      profile.boss,
-      (id) => canUseBoss(profile, id),
-      (id) => ({ ...BOSSES[id], how: id === 'core' ? '' : UNLOCKS[id].how }),
-      (boss) => onEquip({ boss }),
-    ),
+    // The other stages bring their own boss.
+    ...(profile.stage === 'grid'
+      ? [
+          choices(
+            'Boss',
+            Object.keys(BOSSES) as BossId[],
+            profile.boss,
+            (id) => canUseBoss(profile, id),
+            (id) => ({ ...BOSSES[id], how: id === 'core' ? '' : UNLOCKS[id].how }),
+            (boss) => onEquip({ boss }),
+          ),
+        ]
+      : []),
+    threatPicker(profile, onEquip),
   );
 }
 
@@ -187,7 +239,7 @@ export function achievementsPanel(profile: Profile, onBack: () => void): HTMLEle
 }
 
 /** Charge earned, unlocks, achievements and records, for the run summary. */
-export function payout(result: RunResult, cheated: boolean): HTMLElement {
+export function payout(result: RunResult, cheated: boolean, threatOpened: number): HTMLElement {
   if (cheated) return el('p', 'vs-muted', 'Debug tools used: this run earns no Charge or records.');
   const box = el(
     'div',
@@ -196,6 +248,7 @@ export function payout(result: RunResult, cheated: boolean): HTMLElement {
     el('span', 'vs-muted', `${number(result.profile.charge)} to spend`),
   );
   const news = [
+    ...(threatOpened ? [`Threat ${threatOpened} unlocked`] : []),
     ...result.unlocked.map((id) => `Unlocked: ${UNLOCKS[id].name}`),
     ...result.achieved.map((id) => `Achievement: ${ACHIEVEMENTS[id].name} (+${ACHIEVEMENTS[id].reward})`),
     ...result.records.map(

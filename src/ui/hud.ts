@@ -7,6 +7,7 @@ import { buildKey, buildList, modifierList } from './build.ts';
 import { button, el, formatTime } from './dom.ts';
 import { icon } from './icons.ts';
 import { lettering, setLettering } from './lettering.ts';
+import { runLabel } from './threat.ts';
 
 function bar(className: string) {
   const fill = el('div', 'vs-fill');
@@ -138,8 +139,12 @@ export function createHud(onCycleSpeed: () => void) {
   function update(world: World): void {
     if (world !== shownWorld) {
       shownWorld = world;
-      mods.replaceChildren(modifierList(world.modifiers));
-      boss.label.textContent = BOSSES[world.loadout.boss].name.toUpperCase();
+      const chips = modifierList(world.modifiers);
+      const { stage, threat } = world.loadout;
+      if (stage !== 'grid' || threat) chips.append(el('li', 'vs-chip vs-threat-chip', runLabel(stage, threat)));
+      mods.replaceChildren(chips);
+      // Only the first stage lets the boss be picked.
+      boss.label.textContent = stage === 'grid' ? BOSSES[world.loadout.boss].name.toUpperCase() : 'BOSS';
       dashName.textContent = DASHES[world.loadout.ship].name;
     }
 
