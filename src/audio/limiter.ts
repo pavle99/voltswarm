@@ -78,3 +78,11 @@ export class Combo {
     return this.step;
   }
 }
+
+// Where a long streak keeps rippling instead of sitting on its shrillest note.
+const RIPPLE = [7, 5, 8, 6, 9, 7];
+
+/** Scale step for the `count`th pickup of a streak: climbs to `top`, then ripples below it. */
+export function streakNote(count: number, top: number): number {
+  return count <= top ? count : Math.min(top, RIPPLE[count % RIPPLE.length]!);
+}

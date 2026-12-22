@@ -3,9 +3,10 @@ import { createInput } from './input.ts';
 import { startLoop } from './loop.ts';
 import { createRenderer } from './render/renderer.ts';
 import { BOSS_SECONDS, DT } from './sim/constants.ts';
+import { spawnTestPickups } from './sim/pickups.ts';
 import { spawnStress } from './sim/spawner.ts';
 import { step } from './sim/step.ts';
-import type { Offer, World } from './sim/types.ts';
+import type { ModifierId, Offer, World } from './sim/types.ts';
 import { chooseUpgrade } from './sim/upgrades.ts';
 import { createWorld } from './sim/world.ts';
 import { createUi } from './ui/ui.ts';
@@ -31,6 +32,7 @@ async function main(): Promise<void> {
   let shownOffers: Offer[] | null = null;
   let overFor = 0;
   let summaryShown = false;
+  let modifiers: readonly ModifierId[] = [];
 
   let debug = false;
   let frames = 0;
@@ -39,7 +41,7 @@ async function main(): Promise<void> {
   let simMs = 0;
 
   const startRun = (seed: string): void => {
-    world = createWorld(seed.trim() || randomSeed());
+    world = createWorld(seed.trim() || randomSeed(), modifiers);
     screen = 'run';
     shownOffers = null;
     overFor = 0;
@@ -75,7 +77,19 @@ async function main(): Promise<void> {
   };
 
   const ui = createUi(uiEl, {
-    onStart: startRun,
+    onStart: (seed, chosen) => {
+      modifiers = [...chosen];
+      startRun(seed);
+    },
+    onMenu: () => {
+      screen = 'start';
+      world = createWorld(randomSeed());
+      shownOffers = null;
+      renderer.reset();
+      audio.setPaused(false);
+      audio.stopMusic();
+      ui.showStart(settings);
+    },
     onRestart: startRun,
     onResume: () => setPaused(false),
     onChoose: (index) => {
@@ -115,6 +129,10 @@ async function main(): Promise<void> {
       case 'F4':
         e.preventDefault();
         if (screen === 'run') spawnStress(world, STRESS_COUNT);
+        break;
+      case 'F6':
+        e.preventDefault();
+        if (screen === 'run') spawnTestPickups(world);
         break;
     }
   });
@@ -184,7 +202,7 @@ async function main(): Promise<void> {
     });
   }
 
-  startLoop(update, render);
+  startLoop(update, render, () => (screen === 'run' ? world.rules.timeScale : 1));
 }
 
 void main();

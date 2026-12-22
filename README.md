@@ -36,6 +36,7 @@ Then open http://localhost:5173.
 | L | flashing on/off |
 | F3 | debug panel: FPS, sim time, entity counts, seed |
 | F4 | spawn 2,000 enemies (also makes you invulnerable for that run) |
+| F6 | debug: drop one of each pickup around you |
 
 ## The game
 
@@ -43,11 +44,30 @@ Then open http://localhost:5173.
 - **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade and ring).
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
 - **Boss**: a telegraphed dash and a telegraphed ring of shots.
+- **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
+  - Repair: 30% of max HP back.
+  - Magnet: pulls in every gem.
+  - Surge: double damage for 10 seconds.
+  - Overload: blasts everything nearby.
+  - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
+
+## Modifiers
+
+Pick any on the start screen. Each raises the score multiplier shown in the run summary. Scores are not saved.
+
+| Modifier | Effect | Bonus |
+| --- | --- | --- |
+| Overclock | the whole game runs 30% faster | +0.25 |
+| Hardened | enemies have 50% more health (boss 25%) | +0.25 |
+| Swarm | 50% more enemies | +0.25 |
+| Frenzy | enemies 25% faster and 25% harder-hitting (boss: damage only) | +0.30 |
+| Fragile | half max HP | +0.30 |
+| Famine | no Repair, half as many pickups | +0.20 |
 
 ## Seeds
 
-Type a seed on the start screen, or retry one from the run summary. A seed fixes the sequence of spawns (kind, angle, distance, timing) and the upgrade offers for the same picks. Spawns are placed around the player, so their positions also depend on how you move.
+Type a seed on the start screen, or retry one from the run summary. A seed fixes the sequence of spawns (kind, angle, distance, timing), the timed pickup drops and the upgrade offers for the same picks and modifiers. Spawns are placed around the player, so their positions also depend on how you move.
 
 ## Layout
 

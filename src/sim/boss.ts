@@ -41,7 +41,7 @@ function fireNova(world: World, boss: Enemy): void {
     s.x = s.px = boss.x + Math.cos(a) * boss.radius;
     s.y = s.py = boss.y + Math.sin(a) * boss.radius;
     s.radius = 8;
-    s.damage = SHOT_DAMAGE;
+    s.damage = SHOT_DAMAGE * world.rules.enemyDamage;
     s.life = 4;
     s.dead = false;
   }

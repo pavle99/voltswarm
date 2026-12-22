@@ -1,4 +1,5 @@
 import { CanvasSource, Rectangle, Texture } from 'pixi.js';
+import type { PickupKind } from '../sim/types.ts';
 
 /** Radius in atlas pixels of the shape inside each texture: particle scale = world radius / BASE. */
 export const BASE = {
@@ -10,7 +11,20 @@ export const BASE = {
   blade: 32,
   spark: 8,
   disc: 120,
+  pickup: 36,
+  pickupRing: 52,
+  glow: 60,
+  arrow: 24,
 } as const;
+
+/** 0xRRGGBB, used for the badge and every effect belonging to that pickup. */
+export const PICKUP_COLORS: Record<PickupKind, number> = {
+  heal: 0xf4fff8,
+  magnet: 0x3d7bff,
+  surge: 0xffd21f,
+  bomb: 0xff7a1a,
+  stasis: 0xa8f0ff,
+};
 
 /** Thickness in atlas pixels of the bright core of the `line` texture, and its drawn length. */
 export const LINE_CORE = 6;
@@ -23,6 +37,8 @@ export interface EnemyTextures {
   flash: Texture;
   /** Hit flash with flashing disabled. */
   soft: Texture;
+  /** Frozen by stasis. */
+  ice: Texture;
 }
 
 export interface Atlas {
@@ -31,11 +47,19 @@ export interface Atlas {
   dart: EnemyTextures;
   bulwark: EnemyTextures;
   boss: EnemyTextures;
+  /** Turns against the boss hull. */
+  bossCore: Texture;
   player: Texture;
   halo: Texture;
   gem: Texture;
   gemBig: Texture;
   shot: Texture;
+  shotIce: Texture;
+  pickups: Record<PickupKind, Texture>;
+  /** White; tinted per pickup. */
+  pickupRing: Texture;
+  glow: Texture;
+  arrow: Texture;
   blade: Texture;
   spark: Texture;
   line: Texture;
@@ -46,7 +70,8 @@ export interface Atlas {
 type Ctx = CanvasRenderingContext2D;
 type Path = (ctx: Ctx, r: number) => void;
 
-const SIZE = 1024;
+const WIDTH = 2048;
+const HEIGHT = 1024;
 const PAD = 4;
 
 function polygon(ctx: Ctx, points: readonly number[], r: number): void {
@@ -94,8 +119,8 @@ function dot(ctx: Ctx, r: number, color: string): void {
 
 export function createAtlas(): Atlas {
   const canvas = document.createElement('canvas');
-  canvas.width = SIZE;
-  canvas.height = SIZE;
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('2D canvas unavailable');
 
@@ -106,12 +131,12 @@ export function createAtlas(): Atlas {
 
   /** Shelf packer; draw() gets the origin at the centre of the cell. */
   function bake(w: number, h: number, draw: (ctx: Ctx) => void): Texture {
-    if (shelfX + w + PAD > SIZE) {
+    if (shelfX + w + PAD > WIDTH) {
       shelfX = PAD;
       shelfY += shelfH + PAD;
       shelfH = 0;
     }
-    if (shelfY + h + PAD > SIZE) throw new Error('texture atlas full');
+    if (shelfY + h + PAD > HEIGHT) throw new Error('texture atlas full');
     const x = shelfX;
     const y = shelfY;
     shelfX += w + PAD;
@@ -136,10 +161,18 @@ export function createAtlas(): Atlas {
       normal: make(color, dark, color),
       flash: make('#ffffff', '#ffe9d6', '#ffffff'),
       soft: make('#ffd9bd', dark, '#ffd9bd'),
+      ice: make('#8fdcff', '#0d2c4a', '#d6f6ff'),
     };
   }
 
-  const bossPoints = regular(10, 0.74);
+  function strokePath(c: Ctx, points: readonly number[], r: number, color: string, width: number): void {
+    polygon(c, points, r);
+    c.lineWidth = width;
+    c.strokeStyle = color;
+    c.stroke();
+  }
+
+  const bossPoints = regular(12, 0.7);
   const boss = enemy(
     336,
     BASE.boss,
@@ -147,30 +180,52 @@ export function createAtlas(): Atlas {
     '#ff2d5e',
     '#2a0614',
     (c, color) => {
-      glowShape(c, (g, r) => polygon(g, regular(6), r), BASE.boss * 0.46, color, '#4a0a20', 8);
-      glowShape(c, (g, r) => polygon(g, regular(3), r), BASE.boss * 0.24, '#ffb13d', '#ffb13d', 6);
+      strokePath(c, regular(24), BASE.boss * 0.6, color, 5);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        c.save();
+        c.translate(Math.cos(a) * BASE.boss * 0.8, Math.sin(a) * BASE.boss * 0.8);
+        dot(c, 7, color);
+        c.restore();
+      }
     },
   );
-
-  const hex = regular(6);
-  const drifter = enemy(96, BASE.enemy, (c, r) => polygon(c, hex, r), '#ff6a3d', '#2b0d08', (c, color) =>
-    dot(c, BASE.enemy * 0.26, color),
-  );
-  // Points along +x so rotation = heading.
-  const arrow = [1.3, 0, -0.9, 0.85, -0.4, 0, -0.9, -0.85];
-  const dart = enemy(112, BASE.enemy, (c, r) => polygon(c, arrow, r), '#ffc21f', '#2b1d02', () => {});
-  const square = [0.9, 0.9, -0.9, 0.9, -0.9, -0.9, 0.9, -0.9];
-  const bulwark = enemy(96, BASE.enemy, (c, r) => polygon(c, square, r), '#e8305a', '#300a18', (c, color) => {
-    c.lineWidth = 5;
-    c.strokeStyle = color;
-    polygon(c, square, BASE.enemy * 0.5);
-    c.stroke();
+  const bossCore = bake(160, 160, (c) => {
+    const r = BASE.boss * 0.5;
+    glowShape(c, (g, rr) => polygon(g, regular(3, 0.45), rr), r, '#ff2d5e', '#4a0a20', 8);
+    dot(c, r * 0.3, '#ffb13d');
+    dot(c, r * 0.12, '#2a0614');
   });
 
+  const hex = regular(6);
+  const drifter = enemy(96, BASE.enemy, (c, r) => polygon(c, hex, r), '#ff6a3d', '#2b0d08', (c, color) => {
+    strokePath(c, regular(3), BASE.enemy * 0.62, color, 3.5);
+    dot(c, BASE.enemy * 0.2, color);
+  });
+  // Points along +x so rotation = heading.
+  const arrowShape = [1.35, 0, -0.15, 0.45, -1, 0.95, -0.55, 0, -1, -0.95, -0.15, -0.45];
+  const dart = enemy(112, BASE.enemy, (c, r) => polygon(c, arrowShape, r), '#ffc21f', '#2b1d02', (c, color) => {
+    polygon(c, [0.7, 0, -0.2, 0.18, -0.2, -0.18], BASE.enemy);
+    c.fillStyle = color;
+    c.fill();
+  });
+  const slab = [0.6, 1, -0.6, 1, -1, 0.6, -1, -0.6, -0.6, -1, 0.6, -1, 1, -0.6, 1, 0.6];
+  const bulwark = enemy(96, BASE.enemy, (c, r) => polygon(c, slab, r), '#e8305a', '#300a18', (c, color) => {
+    strokePath(c, regular(4), BASE.enemy * 0.68, color, 5);
+    polygon(c, regular(4), BASE.enemy * 0.26);
+    c.fillStyle = color;
+    c.fill();
+  });
+
+  const hull = [1.2, 0, 0.1, 0.4, -0.75, 0.9, -0.45, 0.28, -0.75, 0, -0.45, -0.28, -0.75, -0.9, 0.1, -0.4];
   const player = bake(128, 128, (c) => {
     const r = BASE.player;
-    glowShape(c, (g, rr) => polygon(g, regular(16), rr), r, '#35e6ff', '#062a36', 7);
-    glowShape(c, (g, rr) => polygon(g, [0.95, 0, -0.5, 0.6, -0.18, 0, -0.5, -0.6], rr), r * 0.82, '#ffffff', '#ffffff', 3);
+    // The faint circle marks the real hit radius.
+    strokePath(c, regular(32), r, 'rgba(53,230,255,0.55)', 2.5);
+    glowShape(c, (g, rr) => polygon(g, hull, rr), r, '#35e6ff', '#0b5066', 6);
+    polygon(c, [0.75, 0, -0.1, 0.2, -0.3, 0, -0.1, -0.2], r);
+    c.fillStyle = '#ffffff';
+    c.fill();
   });
 
   const halo = bake(160, 160, (c) => {
@@ -182,23 +237,127 @@ export function createAtlas(): Atlas {
   });
 
   const diamond = [0, -1.2, 0.85, 0, 0, 1.2, -0.85, 0];
+  const facet = (c: Ctx, color: string): void => {
+    polygon(c, [0, -1.2, 0, 0, -0.85, 0], BASE.gem);
+    c.fillStyle = color;
+    c.fill();
+  };
   const gem = bake(56, 56, (c) => {
     glowShape(c, (g, r) => polygon(g, diamond, r), BASE.gem, '#8dff4a', '#2f9e22', 3);
+    facet(c, '#c6ff9a');
   });
   const gemBig = bake(56, 56, (c) => {
     glowShape(c, (g, r) => polygon(g, diamond, r), BASE.gem, '#d8ff5c', '#62d62a', 4);
+    facet(c, '#efffb0');
     polygon(c, diamond, BASE.gem * 0.4);
     c.fillStyle = '#ffffff';
     c.fill();
   });
 
-  const shot = bake(72, 72, (c) => {
-    c.shadowColor = '#ff3df0';
-    c.shadowBlur = 14;
-    dot(c, BASE.shot, '#ff3df0');
-    c.shadowBlur = 0;
-    dot(c, BASE.shot * 0.78, '#3a0030');
-    dot(c, BASE.shot * 0.48, '#ffffff');
+  const bakeShot = (rim: string, core: string): Texture =>
+    bake(72, 72, (c) => {
+      c.shadowColor = rim;
+      c.shadowBlur = 14;
+      dot(c, BASE.shot, rim);
+      c.shadowBlur = 0;
+      dot(c, BASE.shot * 0.78, core);
+      dot(c, BASE.shot * 0.48, '#ffffff');
+    });
+  const shot = bakeShot('#ff3df0', '#3a0030');
+  const shotIce = bakeShot('#8fdcff', '#0d2c4a');
+
+  /** A solid bright disc with a white rim: nothing else in the game is filled like this. */
+  const badge = (color: string, glyph: (c: Ctx, r: number) => void): Texture =>
+    bake(112, 112, (c) => {
+      const r = BASE.pickup;
+      c.shadowColor = color;
+      c.shadowBlur = 18;
+      dot(c, r, color);
+      c.shadowBlur = 0;
+      strokePath(c, regular(32), r, '#ffffff', 5);
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      glyph(c, r);
+    });
+  const fillPoly = (c: Ctx, points: readonly number[], r: number, color: string): void => {
+    polygon(c, points, r);
+    c.fillStyle = color;
+    c.fill();
+  };
+  const pickups: Record<PickupKind, Texture> = {
+    heal: badge('#f4fff8', (c, r) => {
+      const a = 0.22;
+      const b = 0.66;
+      fillPoly(c, [-a, -b, a, -b, a, -a, b, -a, b, a, a, a, a, b, -a, b, -a, a, -b, a, -b, -a, -a, -a], r, '#e81f45');
+    }),
+    magnet: badge('#3d7bff', (c, r) => {
+      // Horseshoe, open end up, with red poles.
+      c.lineCap = 'butt';
+      c.lineWidth = r * 0.3;
+      c.strokeStyle = '#ffffff';
+      c.beginPath();
+      c.moveTo(-r * 0.4, -r * 0.3);
+      c.lineTo(-r * 0.4, r * 0.1);
+      c.arc(0, r * 0.1, r * 0.4, Math.PI, 0, true);
+      c.lineTo(r * 0.4, -r * 0.3);
+      c.stroke();
+      c.fillStyle = '#ff3355';
+      c.fillRect(-r * 0.55, -r * 0.62, r * 0.3, r * 0.3);
+      c.fillRect(r * 0.25, -r * 0.62, r * 0.3, r * 0.3);
+    }),
+    surge: badge('#ffd21f', (c, r) => {
+      fillPoly(c, [0.12, -0.78, -0.44, 0.1, -0.04, 0.1, -0.16, 0.78, 0.46, -0.16, 0.05, -0.16, 0.34, -0.78], r, '#2b1600');
+    }),
+    bomb: badge('#ff7a1a', (c, r) => {
+      // Starburst blast.
+      fillPoly(c, regular(8, 0.46, -Math.PI / 2), r * 0.76, '#2b0d00');
+      dot(c, r * 0.2, '#ffffff');
+    }),
+    stasis: badge('#a8f0ff', (c, r) => {
+      c.strokeStyle = '#08324f';
+      c.lineWidth = r * 0.12;
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+        const ux = Math.cos(a);
+        const uy = Math.sin(a);
+        c.moveTo(0, 0);
+        c.lineTo(ux * r * 0.68, uy * r * 0.68);
+        for (const side of [-0.8, 0.8]) {
+          c.moveTo(ux * r * 0.4, uy * r * 0.4);
+          c.lineTo(ux * r * 0.4 + Math.cos(a + side) * r * 0.24, uy * r * 0.4 + Math.sin(a + side) * r * 0.24);
+        }
+      }
+      c.stroke();
+    }),
+  };
+
+  const pickupRing = bake(128, 128, (c) => {
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 5;
+    c.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      c.beginPath();
+      c.arc(0, 0, BASE.pickupRing, (i / 4) * Math.PI * 2, ((i + 0.6) / 4) * Math.PI * 2);
+      c.stroke();
+    }
+  });
+
+  const glow = bake(128, 128, (c) => {
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, BASE.glow);
+    g.addColorStop(0, 'rgba(255,255,255,0.85)');
+    g.addColorStop(0.4, 'rgba(255,255,255,0.3)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g;
+    c.fillRect(-64, -64, 128, 128);
+  });
+
+  // Off-screen pointer, along +x.
+  const arrow = bake(64, 64, (c) => {
+    const points = [1, 0, -0.6, 0.85, -0.2, 0, -0.6, -0.85];
+    c.lineJoin = 'round';
+    strokePath(c, points, BASE.arrow, '#000000', 9);
+    fillPoly(c, points, BASE.arrow, '#ffffff');
   });
 
   const blade = bake(112, 112, (c) => {
@@ -246,11 +405,17 @@ export function createAtlas(): Atlas {
     dart,
     bulwark,
     boss,
+    bossCore,
     player,
     halo,
     gem,
     gemBig,
     shot,
+    shotIce,
+    pickups,
+    pickupRing,
+    glow,
+    arrow,
     blade,
     spark,
     line,

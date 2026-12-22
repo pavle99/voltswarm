@@ -1,0 +1,44 @@
+/** Inline icons on a 24×24 grid, drawn with the current text colour. */
+import type { ModifierId, PassiveId, PickupKind, WeaponId } from '../sim/types.ts';
+
+export type IconName = WeaponId | PassiveId | PickupKind | ModifierId | 'copy';
+
+// Passive "magnet" and pickup "magnet" share a name, and a drawing.
+const ICONS: Record<IconName, string> = {
+  // Weapons
+  arc: '<path d="M4 19 10 9l3 6 7-10"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/>',
+  orbit:
+    '<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="8" stroke-dasharray="8 8.75"/><path d="M19 3l2 5-5 0zM5 21l-2-5 5 0z"/>',
+  pulse:
+    '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10" stroke-dasharray="3 3.24"/>',
+  // Passives
+  thrusters: '<path d="M5 12l7-8 7 8M5 19l7-8 7 8"/>',
+  plating: '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM12 8v8M8 12h8"/>',
+  magnet: '<path d="M5 3v9a7 7 0 0 0 14 0V3h-4.500v9a2.500 2.500 0 0 1-5 0V3zM5 7h4.500M14.500 7H19"/>',
+  capacitor: '<path d="M2 12h7M15 12h7M9 5v14M15 5v14"/>',
+  overcharge: '<path d="M13 2 4 14h6l-1 8 10-13h-6z"/>',
+  splitter: '<path d="M12 21v-8L5 5M12 13l7-8M5 10V5h5M14 5h5v5"/>',
+  // Pickups
+  heal: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  surge: '<path d="M12 2l3 7h7l-6 4.500 2.500 8-6.500-5-6.500 5L8 13.500 2 9h7z"/>',
+  bomb: '<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
+  stasis: '<path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500"/>',
+  // Modifiers
+  overclock: '<circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 2h6M12 2v3"/>',
+  hardened: '<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 7l4.500 2.500v5L12 17l-4.500-2.500v-5z"/>',
+  swarm: '<path d="M7 3l4 7H3zM17 3l4 7h-8zM12 13l4 7H8z"/>',
+  frenzy: '<path d="M3 5l8 7-8 7M13 5l8 7-8 7"/>',
+  fragile:
+    '<path d="M12 21C6 17 3 13.500 3 9a4.500 4.500 0 0 1 9-1.500A4.500 4.500 0 0 1 21 9c0 4.500-3 8-9 12z"/><path d="M12 7.500 9.500 12l5 2-2.500 6"/>',
+  famine: '<circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800M12 8v3M10.500 9.500h3"/>',
+  copy: '<path d="M9 9h11v11H9zM15 5V4H4v11h1"/>',
+};
+
+export function icon(name: IconName, className = ''): SVGSVGElement {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', `vs-icon ${className}`.trim());
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = ICONS[name];
+  return svg;
+}

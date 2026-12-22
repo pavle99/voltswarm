@@ -14,6 +14,8 @@ export type EventType =
   | 'bossWindup' // boss starts telegraphing
   | 'bossAttack'
   | 'death' // player died
+  | 'drop' // a pickup appeared; kind = pickup kind
+  | 'collect' // a pickup was collected at (x, y); kind = pickup kind
   | 'win';
 
 export interface GameEvent {

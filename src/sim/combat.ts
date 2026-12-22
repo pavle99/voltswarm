@@ -1,5 +1,6 @@
 import { DT } from './constants.ts';
 import { dropGem } from './gems.ts';
+import { maybeDrop } from './pickups.ts';
 import type { Enemy, World } from './types.ts';
 
 const HIT_FLASH = 0.09;
@@ -7,7 +8,7 @@ const HIT_FLASH = 0.09;
 /** All player damage goes through here: flash, events, death and drops. */
 export function damageEnemy(world: World, e: Enemy, baseDamage: number, knockX = 0, knockY = 0): void {
   if (e.dead) return;
-  const amount = baseDamage * world.stats.damageMul;
+  const amount = baseDamage * world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1);
   e.hp -= amount;
   e.flash = HIT_FLASH;
   world.events.push('hit', e.x, e.y, amount, e.kind);
@@ -22,6 +23,7 @@ export function damageEnemy(world: World, e: Enemy, baseDamage: number, knockX =
   world.kills++;
   world.events.push('kill', e.x, e.y, 0, e.kind);
   if (e.xp > 0) dropGem(world, e.x, e.y, e.xp);
+  maybeDrop(world, e);
 }
 
 /** Run at the end of a tick: the grid stores indexes into the enemy pool. */

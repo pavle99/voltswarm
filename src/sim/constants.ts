@@ -11,3 +11,10 @@ export const MAX_GEMS = 1500;
 export const MAX_RINGS = 32;
 export const MAX_EVENTS = 1024;
 export const MAX_BLADES = 12;
+export const MAX_PICKUPS = 16;
+/** Seconds a pickup stays on the ground. */
+export const PICKUP_LIFE = 30;
+export const SURGE_SECONDS = 10;
+export const STASIS_SECONDS = 5;
+/** Radius of the bomb pickup's blast. */
+export const BOMB_RADIUS = 900;

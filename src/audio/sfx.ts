@@ -1,51 +1,17 @@
 /** Sound effects and their limits. */
-import { type SoundRule } from './limiter.ts';
+import { streakNote } from './limiter.ts';
+import { SFX, type SfxId } from './sfx-rules.ts';
+export { SFX, SFX_RULES, type SfxId } from './sfx-rules.ts';
 import { noise, tone } from './synth.ts';
-
-export const SFX = {
-  fireArc: 0,
-  fireOrbit: 1,
-  firePulse: 2,
-  hit: 3,
-  kill: 4,
-  pickup: 5,
-  hurt: 6,
-  choose: 7,
-  levelup: 8,
-  bossSpawn: 9,
-  bossWindup: 10,
-  bossAttack: 11,
-  death: 12,
-  win: 13,
-} as const;
-
-export type SfxId = (typeof SFX)[keyof typeof SFX];
-
-// Indexed by SfxId.
-export const SFX_RULES: readonly SoundRule[] = [
-  { interval: 0.09, duration: 0.14, priority: 0 }, // fireArc
-  { interval: 0.18, duration: 0.2, priority: 0 }, // fireOrbit
-  { interval: 0.15, duration: 0.32, priority: 0 }, // firePulse
-  { interval: 0.05, duration: 0.06, priority: 0 }, // hit
-  { interval: 0.045, duration: 0.18, priority: 0 }, // kill
-  { interval: 0.04, duration: 0.12, priority: 0 }, // pickup
-  { interval: 0.18, duration: 0.28, priority: 1 }, // hurt
-  { interval: 0.1, duration: 0.3, priority: 1 }, // choose
-  { interval: 0.3, duration: 0.7, priority: 2 }, // levelup
-  { interval: 1, duration: 1.6, priority: 2 }, // bossSpawn
-  { interval: 0.3, duration: 0.7, priority: 2 }, // bossWindup
-  { interval: 0.2, duration: 0.6, priority: 2 }, // bossAttack
-  { interval: 1, duration: 1.6, priority: 2 }, // death
-  { interval: 1, duration: 1.8, priority: 2 }, // win
-];
 
 const LEVELUP_NOTES = [523.25, 659.25, 783.99, 1174.66];
 const WIN_NOTES = [440, 554.37, 659.25, 830.61, 880, 1318.51];
 // Major pentatonic steps, so a pickup streak climbs without sounding sour.
 const PICKUP_SEMITONES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
-export const PICKUP_STEPS = PICKUP_SEMITONES.length - 1;
+const HEAL_NOTES = [392, 493.88, 587.33, 783.99];
+const SURGE_NOTES = [220, 329.63, 440, 659.25, 880];
+const STASIS_NOTES = [4186, 3135.96, 2637.02, 2093];
 
-/** `step` is the pickup streak; `heavy` marks a big enemy's death. */
 export function playSfx(
   ctx: AudioContext,
   out: AudioNode,
@@ -78,9 +44,12 @@ export function playSfx(
       break;
     }
     case SFX.pickup: {
-      const f = 660 * 2 ** (PICKUP_SEMITONES[step]! / 12);
-      tone(ctx, out, 'sine', f, f, t, 0.1, 0.09);
-      tone(ctx, out, 'triangle', f * 2, f * 2, t + 0.02, 0.09, 0.03);
+      const top = PICKUP_SEMITONES.length - 1;
+      const f = 660 * 2 ** (PICKUP_SEMITONES[streakNote(step, top)]! / 12);
+      // A long streak (a magnet pull) turns into a quieter, purer shimmer.
+      const long = step > top;
+      tone(ctx, out, 'sine', f, f, t, 0.1, long ? 0.055 : 0.09);
+      if (!long) tone(ctx, out, 'triangle', f * 2, f * 2, t + 0.02, 0.09, 0.03);
       break;
     }
     case SFX.hurt:
@@ -123,6 +92,48 @@ export function playSfx(
         tone(ctx, out, 'square', f, f, t + i * 0.13, length, 0.08, 0.008, 3000);
         tone(ctx, out, 'triangle', f / 2, f / 2, t + i * 0.13, length, 0.09, 0.008);
       }
+      break;
+    case SFX.drop: // soft two-note chime
+      tone(ctx, out, 'sine', 1046.5, 1046.5, t, 0.45, 0.11, 0.008);
+      tone(ctx, out, 'sine', 1567.98, 1567.98, t + 0.11, 0.48, 0.09, 0.008);
+      tone(ctx, out, 'sine', 3135.96, 3135.96, t + 0.11, 0.25, 0.015, 0.008);
+      break;
+    case SFX.collectHeal: // warm, slow-attack rising chord
+      for (let i = 0; i < HEAL_NOTES.length; i++) {
+        const f = HEAL_NOTES[i]!;
+        tone(ctx, out, 'sine', f, f, t + i * 0.07, 0.38, 0.13, 0.03);
+        tone(ctx, out, 'triangle', f * 2, f * 2, t + i * 0.07, 0.3, 0.03, 0.03);
+      }
+      break;
+    case SFX.collectMagnet: // upward pull: two beating sines and a closing hum
+      tone(ctx, out, 'sine', 180, 1100, t, 0.6, 0.16, 0.12);
+      tone(ctx, out, 'sine', 196, 1150, t, 0.6, 0.14, 0.12);
+      tone(ctx, out, 'sawtooth', 90, 550, t, 0.55, 0.08, 0.1, 900);
+      noise(ctx, out, buf, 'bandpass', 300, 3500, t, 0.55, 0.08, 5);
+      break;
+    case SFX.collectSurge: // fast, gritty power-up run
+      for (let i = 0; i < SURGE_NOTES.length; i++) {
+        const f = SURGE_NOTES[i]!;
+        tone(ctx, out, 'square', f, f, t + i * 0.045, 0.2, 0.09, 0.004, 3200);
+      }
+      tone(ctx, out, 'sawtooth', 110, 440, t, 0.65, 0.17, 0.05, 1400);
+      tone(ctx, out, 'sawtooth', 111.5, 446, t, 0.65, 0.13, 0.05, 1400);
+      break;
+    case SFX.collectBomb: // crack, sub drop, long rumble and an echo thump
+      noise(ctx, out, buf, 'highpass', 2500, 600, t, 0.12, 0.3, 0.7);
+      noise(ctx, out, buf, 'lowpass', 6000, 60, t, 1.4, 0.45);
+      tone(ctx, out, 'sine', 160, 28, t, 1.3, 0.6, 0.002);
+      tone(ctx, out, 'square', 90, 30, t, 0.5, 0.18, 0.002, 500);
+      tone(ctx, out, 'sine', 80, 30, t + 0.22, 0.9, 0.35, 0.004);
+      break;
+    case SFX.collectStasis: // glassy descending crystals over a frosty hiss
+      for (let i = 0; i < STASIS_NOTES.length; i++) {
+        const f = STASIS_NOTES[i]!;
+        tone(ctx, out, 'sine', f, f, t + i * 0.09, 0.9, 0.06, 0.002);
+        tone(ctx, out, 'sine', f * 1.007, f * 1.007, t + i * 0.09, 0.9, 0.035, 0.002);
+      }
+      tone(ctx, out, 'triangle', 1046.5, 1030, t, 1.2, 0.07, 0.05);
+      noise(ctx, out, buf, 'highpass', 9000, 5000, t, 0.7, 0.07, 1);
       break;
   }
 }

@@ -1,10 +1,10 @@
-import { Application, Container, Sprite, Texture } from 'pixi.js';
-import { DT, MAX_BLADES, MAX_ENEMIES, MAX_GEMS, MAX_RINGS, MAX_SHOTS, VIEW_HEIGHT } from '../sim/constants.ts';
-import type { Enemy, World } from '../sim/types.ts';
-import { BASE, createAtlas, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
-import { createBackground } from './background.ts';
-import { Effects } from './effects.ts';
-import { bgr, Layer, WHITE } from './layer.ts';
+import { Application, Container, Sprite } from 'pixi.js';
+import { BOMB_RADIUS, DT, MAX_BLADES, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS, VIEW_HEIGHT } from '../sim/constants.ts';
+import type { Enemy, PickupKind, World } from '../sim/types.ts';
+import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
+import { createArena, Parallax, vignetteTexture } from './background.ts';
+import { EFFECT_PARTICLES, Effects } from './effects.ts';
+import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from './layer.ts';
 
 export interface Renderer {
   /** alpha = interpolation factor between previous (px,py) and current (x,y); frameDt in seconds. Reads world.events (do not clear it). */
@@ -20,7 +20,18 @@ const BLADE_RADIUS = 14;
 const LANE_LENGTH = 700;
 const NOVA_REACH = 220;
 const SHAKE_UNITS = 16;
-const MAX_RING_SEGMENTS = 96;
+const MOTES = 140;
+const TRAIL_POINTS = 18;
+const AURA_SPOKES = 6;
+/** World radius of a pickup badge. */
+const PICKUP_RADIUS = 19;
+/** Seconds of pickup life during which it blinks. */
+const PICKUP_WARN = 5;
+/** Distance of the off-screen arrows from the view edge; vertical also clears the HUD. */
+const ARROW_INSET_X = 46;
+const ARROW_INSET_Y = 74;
+/** Particles in the additive layer besides effects and weapon rings: glows, trail, aura. */
+const FX_EXTRA = MAX_PICKUPS + TRAIL_POINTS + AURA_SPOKES + 8;
 
 const KILL_COLORS = {
   drifter: bgr(0xff7a45),
@@ -35,44 +46,62 @@ const PLAYER_COLOR = bgr(0x6af0ff);
 const WARN_COLOR = bgr(0xff3355);
 const WARN_HOT = bgr(0xffb13d);
 const RING_COLOR = bgr(0x4fc3ff);
+const SURGE_COLOR = bgr(PICKUP_COLORS.surge);
+const ICE_COLOR = bgr(PICKUP_COLORS.stasis);
+const TRAIL_COLOR = bgr(0x2fb8ff);
+const MOTE_COLOR = bgr(0x7f9cff);
+const PICKUP_BGR: Record<PickupKind, number> = {
+  heal: bgr(PICKUP_COLORS.heal),
+  magnet: bgr(PICKUP_COLORS.magnet),
+  surge: SURGE_COLOR,
+  bomb: bgr(PICKUP_COLORS.bomb),
+  stasis: ICE_COLOR,
+};
 
 function progress(e: Enemy): number {
   if (e.phaseDur <= 0) return 1;
   return Math.min(1, Math.max(0, 1 - e.phaseT / e.phaseDur));
 }
 
-function vignetteTexture(): Texture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('2D canvas unavailable');
-  const g = ctx.createRadialGradient(128, 128, 70, 128, 128, 182);
-  g.addColorStop(0, 'rgba(255,30,60,0)');
-  g.addColorStop(1, 'rgba(255,30,60,1)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 256, 256);
-  return Texture.from(canvas);
-}
-
 class PixiRenderer implements Renderer {
   private readonly app: Application;
   private readonly atlas: Atlas;
+  private readonly parallax = new Parallax();
   private readonly camera = new Container();
+  /** Follows the camera but sits above the screen tints. */
+  private readonly overlay = new Container();
+  private readonly motes: Layer;
   private readonly gems: Layer;
   private readonly enemies: Layer;
   private readonly warnings: Layer;
   private readonly boss: Layer;
   private readonly fx: Layer;
+  private readonly pickups: Layer;
   private readonly top: Layer;
+  private readonly arrows: Layer;
+  /** Back to front. */
+  private readonly layers: readonly Layer[];
   private readonly effects = new Effects();
-  private readonly vignette = new Sprite(vignetteTexture());
+  private readonly shade = new Sprite(vignetteTexture('0,0,6', 80, 0.7));
+  private readonly frost = new Sprite(vignetteTexture('150,222,255', 60, 0.75));
+  private readonly vignette = new Sprite(vignetteTexture('255,30,60', 70, 1));
+  /** x, y, vx, vy, size per mote. */
+  private readonly moteData = new Float32Array(MOTES * 5);
+  /** Recent player positions, newest at trailHead. */
+  private readonly trail = new Float32Array(TRAIL_POINTS * 2);
+  private trailHead = 0;
+  private trailTimer = 0;
+  private trailStale = true;
 
   private shakeEnabled = true;
   private flashEnabled = true;
   private trauma = 0;
   private hurt = 0;
   private clock = 0;
+  /** Animation times that stand still during stasis. */
+  private spin = 0;
+  private drift = 0;
+  private lastTime = 0;
 
   // Visible half extents around the camera, for culling.
   private camX = 0;
@@ -84,30 +113,42 @@ class PixiRenderer implements Renderer {
     this.app = app;
     this.atlas = createAtlas();
     const base = this.atlas.base;
+    this.motes = new Layer(MOTES, base, 'add');
     this.gems = new Layer(MAX_GEMS, base);
     this.enemies = new Layer(MAX_ENEMIES, base);
     // One aim line per winding-up dart, plus the boss telegraph.
     this.warnings = new Layer(MAX_ENEMIES + 256, base);
     this.boss = new Layer(4, base);
-    this.fx = new Layer(1600 + MAX_RINGS * MAX_RING_SEGMENTS + 192 * 12, base, 'add');
+    this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS + FX_EXTRA, base, 'add');
+    this.pickups = new Layer(MAX_PICKUPS * 2, base);
     this.top = new Layer(MAX_BLADES + MAX_SHOTS + 4, base);
+    this.arrows = new Layer(MAX_PICKUPS * 2, base);
+    this.layers = [this.motes, this.gems, this.enemies, this.warnings, this.boss, this.fx, this.pickups, this.top, this.arrows];
 
-    this.camera.addChild(createBackground());
-    for (const layer of this.layers()) this.camera.addChild(layer.view);
+    for (let i = 0; i < MOTES; i++) {
+      const m = this.moteData;
+      m[i * 5] = Math.random() * 4000;
+      m[i * 5 + 1] = Math.random() * 4000;
+      m[i * 5 + 2] = (Math.random() - 0.5) * 24;
+      m[i * 5 + 3] = -4 - Math.random() * 16;
+      m[i * 5 + 4] = 1.2 + Math.random() * 2.2;
+    }
+
+    this.camera.addChild(createArena());
+    for (const layer of this.layers) {
+      if (layer !== this.arrows) this.camera.addChild(layer.view);
+    }
+    this.overlay.addChild(this.arrows.view);
+    this.frost.visible = false;
     this.vignette.visible = false;
-    app.stage.addChild(this.camera, this.vignette);
+    app.stage.addChild(this.parallax.view, this.camera, this.shade, this.frost, this.vignette, this.overlay);
 
-    for (const layer of this.layers()) layer.prewarm();
+    for (const layer of this.layers) layer.prewarm();
     app.render();
-    for (const layer of this.layers()) {
+    for (const layer of this.layers) {
       layer.begin();
       layer.end();
     }
-  }
-
-  /** Back to front. */
-  private layers(): Layer[] {
-    return [this.gems, this.enemies, this.warnings, this.boss, this.fx, this.top];
   }
 
   setOptions(options: { shake: boolean; flash: boolean }): void {
@@ -119,24 +160,38 @@ class PixiRenderer implements Renderer {
     this.effects.clear();
     this.trauma = 0;
     this.hurt = 0;
+    this.spin = 0;
+    this.lastTime = 0;
+    this.trailStale = true;
     this.vignette.visible = false;
+    this.frost.visible = false;
   }
 
   draw(world: World, alpha: number, frameDt: number): void {
     const dt = Math.min(frameDt, 0.1);
     this.clock += dt;
+    const time = world.time + alpha * DT;
+    if (world.buffs.stasis <= 0) {
+      this.spin += Math.max(0, time - this.lastTime);
+      this.drift += dt;
+    }
+    this.lastTime = time;
     this.readEvents(world);
     this.updateCamera(world, alpha, dt);
 
-    for (const layer of this.layers()) layer.begin();
+    for (const layer of this.layers) layer.begin();
+    this.drawMotes(world);
     this.drawGems(world, alpha);
     this.drawEnemies(world, alpha);
     this.drawRings(world, alpha);
-    this.effects.draw(dt, this.fx, this.atlas.spark, this.atlas.line);
+    this.drawTrail(world, alpha, dt);
+    this.drawAura(world, alpha, dt);
+    this.effects.draw(dt, this.fx, this.atlas);
+    this.drawPickups(world, alpha);
     this.drawBlades(world, alpha);
     this.drawShots(world, alpha);
     this.drawPlayer(world, alpha);
-    for (const layer of this.layers()) layer.end();
+    for (const layer of this.layers) layer.end();
 
     this.app.render();
   }
@@ -151,16 +206,22 @@ class PixiRenderer implements Renderer {
           fx.arc(e.x, e.y, e.x2, e.y2);
           break;
         case 'hit':
-          fx.burst(e.x, e.y, 2, 160, 0.22, 2.5, HIT_COLOR);
+          fx.burst(e.x, e.y, 2, 190, 0.2, 2.6, HIT_COLOR, true);
           break;
         case 'kill':
           if (e.kind === 'boss') {
             fx.burst(e.x, e.y, 220, 620, 1.3, 7, KILL_COLORS.boss);
-            fx.burst(e.x, e.y, 80, 360, 1, 6, WARN_HOT);
+            fx.burst(e.x, e.y, 80, 360, 1, 6, WARN_HOT, true);
+            fx.pop(e.x, e.y, 320, 0.8, WARN_HOT, this.flashEnabled ? 0.9 : 0.35);
+            fx.wave(e.x, e.y, 40, 520, 0.9, 14, KILL_COLORS.boss);
             this.trauma = 1;
           } else {
             const color = KILL_COLORS[e.kind as keyof typeof KILL_COLORS] ?? KILL_COLORS.drifter;
-            fx.burst(e.x, e.y, e.kind === 'bulwark' ? 12 : 6, 220, 0.45, 3.5, color);
+            const heavy = e.kind === 'bulwark';
+            fx.pop(e.x, e.y, heavy ? 60 : 30, 0.22, color, this.flashEnabled ? 0.8 : 0.35);
+            fx.burst(e.x, e.y, heavy ? 8 : 4, 320, 0.3, 4, color, true);
+            fx.burst(e.x, e.y, heavy ? 6 : 3, 170, 0.45, 3.2, color);
+            if (heavy) fx.wave(e.x, e.y, 10, 70, 0.3, 4, color);
           }
           break;
         case 'hurt':
@@ -173,6 +234,17 @@ class PixiRenderer implements Renderer {
           break;
         case 'levelup':
           fx.burst(world.player.x, world.player.y, 60, 420, 0.7, 4.5, PLAYER_COLOR);
+          fx.wave(world.player.x, world.player.y, 10, 170, 0.5, 6, PLAYER_COLOR);
+          break;
+        case 'drop': {
+          const color = PICKUP_BGR[e.kind as PickupKind] ?? WHITE;
+          fx.wave(e.x, e.y, 110, 24, 0.45, 4, color);
+          fx.pop(e.x, e.y, 70, 0.45, color, this.flashEnabled ? 0.8 : 0.4);
+          fx.burst(e.x, e.y, 14, 170, 0.5, 3, color);
+          break;
+        }
+        case 'collect':
+          this.collect(e.x, e.y, e.kind as PickupKind);
           break;
         case 'bossSpawn':
           fx.burst(e.x, e.y, 90, 500, 0.9, 6, KILL_COLORS.boss);
@@ -196,6 +268,35 @@ class PixiRenderer implements Renderer {
     }
   }
 
+  private collect(x: number, y: number, kind: PickupKind): void {
+    const fx = this.effects;
+    const color = PICKUP_BGR[kind] ?? WHITE;
+    fx.burst(x, y, 30, 340, 0.55, 4, color);
+    fx.pop(x, y, 90, 0.35, color, this.flashEnabled ? 0.8 : 0.35);
+    switch (kind) {
+      case 'bomb':
+        fx.wave(x, y, 0, BOMB_RADIUS, 0.65, 34, color);
+        fx.wave(x, y, 0, BOMB_RADIUS, 0.8, 10, WHITE);
+        fx.wave(x, y, 0, BOMB_RADIUS * 0.7, 0.55, 12, WARN_HOT);
+        fx.burst(x, y, 140, 1500, 0.7, 7, color, true);
+        if (this.flashEnabled) fx.pop(x, y, 560, 0.45, color, 0.7);
+        this.trauma = 1;
+        break;
+      case 'magnet':
+        // Closing rings read as "everything comes to you".
+        fx.wave(x, y, 620, 20, 0.6, 7, color);
+        fx.wave(x, y, 420, 20, 0.45, 4, color);
+        break;
+      case 'stasis':
+        fx.wave(x, y, 0, 800, 0.7, 12, color);
+        fx.burst(x, y, 60, 800, 0.8, 4, color, true);
+        break;
+      default:
+        fx.wave(x, y, 10, 120, 0.4, 6, color);
+        break;
+    }
+  }
+
   private updateCamera(world: World, alpha: number, dt: number): void {
     const { width, height } = this.app.screen;
     const scale = height / VIEW_HEIGHT;
@@ -211,6 +312,17 @@ class PixiRenderer implements Renderer {
     const sy = shake * (Math.random() * 2 - 1);
     this.camera.scale.set(scale);
     this.camera.position.set(width / 2 - (this.camX + sx) * scale, height / 2 - (this.camY + sy) * scale);
+    this.overlay.scale.set(scale);
+    this.overlay.position.set(width / 2 - this.camX * scale, height / 2 - this.camY * scale);
+    this.parallax.update(width, height, this.camX + sx, this.camY + sy, scale);
+    this.shade.width = width;
+    this.shade.height = height;
+
+    const frost = Math.min(1, Math.max(0, world.buffs.stasis));
+    this.frost.visible = frost > 0.005;
+    this.frost.alpha = frost * 0.65;
+    this.frost.width = width;
+    this.frost.height = height;
 
     this.hurt = Math.max(0, this.hurt - dt * 2.5);
     const flash = this.flashEnabled ? this.hurt * 0.35 : 0;
@@ -235,14 +347,24 @@ class PixiRenderer implements Renderer {
       if (!this.visible(x, y, 40)) continue;
       const big = g.value >= 5;
       const scale = Math.min(11, 4 + Math.log2(1 + g.value) * 1.5) / BASE.gem;
-      this.gems.push(big ? gemBig : gem, x, y, scale, scale, 0, WHITE, 1);
+      const mx = g.x - g.px;
+      const my = g.y - g.py;
+      if (g.pulled && mx * mx + my * my > 4) {
+        // Stretched along its flight path.
+        this.gems.push(big ? gemBig : gem, x, y, scale * 0.75, scale * 1.7, Math.atan2(my, mx) + Math.PI / 2, WHITE, 1);
+        continue;
+      }
+      // Phase from position, so neighbours don't pulse in step.
+      const pulse = scale * (1 + 0.12 * Math.sin(this.clock * 4 + g.x * 0.13 + g.y * 0.07));
+      this.gems.push(big ? gemBig : gem, x, y, pulse, pulse, 0, WHITE, 1);
     }
   }
 
   private drawEnemies(world: World, alpha: number): void {
     const { items, count } = world.enemies;
     const atlas = this.atlas;
-    const time = world.time + alpha * DT;
+    const time = this.spin;
+    const frozen = world.buffs.stasis > 0;
     const player = world.player;
     for (let i = 0; i < count; i++) {
       const e = items[i]!;
@@ -251,7 +373,7 @@ class PixiRenderer implements Renderer {
       const y = e.py + (e.y - e.py) * alpha;
 
       if (e.kind === 'boss') {
-        this.drawBoss(e, x, y, time);
+        this.drawBoss(e, x, y, this.lastTime);
         continue;
       }
       // Wide margin: an off-screen dart's aim line can reach the view.
@@ -296,11 +418,12 @@ class PixiRenderer implements Renderer {
         rotation = time * 1.2 + e.id;
       }
 
-      const texture = e.flash > 0 ? (this.flashEnabled ? set.flash : set.soft) : set.normal;
+      const texture = e.flash > 0 ? (this.flashEnabled ? set.flash : set.soft) : frozen ? set.ice : set.normal;
       this.enemies.push(texture, x, y, scale, scale, rotation, WHITE, 1);
     }
   }
 
+  /** Stasis does not stop the boss, so it keeps its colours and keeps turning. */
   private drawBoss(e: Enemy, x: number, y: number, time: number): void {
     const atlas = this.atlas;
     const set = atlas.boss;
@@ -313,8 +436,8 @@ class PixiRenderer implements Renderer {
       const radius = e.radius + NOVA_REACH * t;
       const scale = radius / BASE.disc;
       this.warnings.push(atlas.disc, x, y, scale, scale, 0, WARN_COLOR, 0.12 + 0.14 * t);
-      this.circle(this.warnings, x, y, reach, 2, WARN_COLOR, 0.45);
-      this.circle(this.warnings, x, y, radius, 4, WARN_HOT, 0.95);
+      this.warnings.circle(atlas.line, x, y, reach, 2, WARN_COLOR, 0.45);
+      this.warnings.circle(atlas.line, x, y, radius, 4, WARN_HOT, 0.95);
     }
 
     if (!this.visible(x, y, e.radius * 2)) return;
@@ -323,6 +446,7 @@ class PixiRenderer implements Renderer {
     const scale = e.radius / BASE.boss;
     const rotation = time * 0.5;
     this.boss.push(set.normal, x, y, scale, scale, rotation, WHITE, 1);
+    this.boss.push(atlas.bossCore, x, y, scale, scale, -time * 1.4, WHITE, 1);
     if (e.flash > 0) this.boss.push(texture, x, y, scale, scale, rotation, WHITE, this.flashEnabled ? 0.45 : 0.25);
   }
 
@@ -347,20 +471,6 @@ class PixiRenderer implements Renderer {
     layer.segment(line, fx + ox, fy + oy, fx - ox, fy - oy, 4, WARN_HOT, 1);
   }
 
-  private circle(layer: Layer, x: number, y: number, radius: number, width: number, color: number, alpha: number): void {
-    const n = Math.min(MAX_RING_SEGMENTS, Math.max(20, (radius / 6) | 0));
-    let px = x + radius;
-    let py = y;
-    for (let i = 1; i <= n; i++) {
-      const a = (i / n) * TAU;
-      const nx = x + Math.cos(a) * radius;
-      const ny = y + Math.sin(a) * radius;
-      layer.segment(this.atlas.line, px, py, nx, ny, width, color, alpha);
-      px = nx;
-      py = ny;
-    }
-  }
-
   private drawRings(world: World, alpha: number): void {
     const { items, count } = world.rings;
     for (let i = 0; i < count; i++) {
@@ -369,7 +479,125 @@ class PixiRenderer implements Renderer {
       const radius = r.prevRadius + (r.radius - r.prevRadius) * alpha;
       if (radius <= 1) continue;
       const fade = 1 - 0.65 * Math.min(1, radius / Math.max(1, r.maxRadius));
-      this.circle(this.fx, r.x, r.y, radius, 4, RING_COLOR, 0.75 * fade);
+      this.fx.circle(this.atlas.line, r.x, r.y, radius, 4, RING_COLOR, 0.75 * fade);
+    }
+  }
+
+  private drawMotes(world: World): void {
+    const spanX = this.halfW * 2 + 120;
+    const spanY = this.halfH * 2 + 120;
+    const frozen = world.buffs.stasis > 0;
+    const color = frozen ? ICE_COLOR : MOTE_COLOR;
+    const m = this.moteData;
+    for (let i = 0; i < MOTES * 5; i += 5) {
+      // Scrolls slightly faster than the floor, wrapped around the view.
+      let x = (m[i]! + m[i + 2]! * this.drift - this.camX * 0.25) % spanX;
+      let y = (m[i + 1]! + m[i + 3]! * this.drift - this.camY * 0.25) % spanY;
+      if (x < 0) x += spanX;
+      if (y < 0) y += spanY;
+      const scale = m[i + 4]! / BASE.spark;
+      this.motes.push(this.atlas.spark, this.camX + x - spanX / 2, this.camY + y - spanY / 2, scale, scale, 0, color, frozen ? 0.6 : 0.35);
+    }
+  }
+
+  private drawTrail(world: World, alpha: number, dt: number): void {
+    if (world.status === 'lost') return;
+    const p = world.player;
+    const x = p.px + (p.x - p.px) * alpha - p.faceX * p.radius * 0.8;
+    const y = p.py + (p.y - p.py) * alpha - p.faceY * p.radius * 0.8;
+    const t = this.trail;
+    if (this.trailStale) {
+      for (let i = 0; i < TRAIL_POINTS; i++) {
+        t[i * 2] = x;
+        t[i * 2 + 1] = y;
+      }
+      this.trailStale = false;
+    }
+    this.trailTimer += dt;
+    if (this.trailTimer >= DT) {
+      this.trailTimer %= DT;
+      this.trailHead = (this.trailHead + 1) % TRAIL_POINTS;
+      t[this.trailHead * 2] = x;
+      t[this.trailHead * 2 + 1] = y;
+      if (world.status === 'playing' && (p.x !== p.px || p.y !== p.py)) this.effects.burst(x, y, 1, 45, 0.35, 2.4, TRAIL_COLOR);
+    }
+    let ax = x;
+    let ay = y;
+    for (let i = 0; i < TRAIL_POINTS; i++) {
+      const j = (this.trailHead - i + TRAIL_POINTS) % TRAIL_POINTS;
+      const bx = t[j * 2]!;
+      const by = t[j * 2 + 1]!;
+      const k = 1 - i / TRAIL_POINTS;
+      if (ax !== bx || ay !== by) this.fx.segment(this.atlas.line, ax, ay, bx, by, 9 * k, TRAIL_COLOR, 0.6 * k);
+      ax = bx;
+      ay = by;
+    }
+  }
+
+  /** Surge: a gold glow with spinning spokes around the player, blinking as it runs out. */
+  private drawAura(world: World, alpha: number, dt: number): void {
+    const left = world.buffs.surge;
+    if (left <= 0 || world.status === 'lost') return;
+    const p = world.player;
+    const x = p.px + (p.x - p.px) * alpha;
+    const y = p.py + (p.y - p.py) * alpha;
+    let fade = 1;
+    if (left < 2) fade = this.flashEnabled ? ((left * 4) % 1 < 0.6 ? 1 : 0.3) : 0.3 + 0.35 * left;
+    const glow = 62 / BASE.glow;
+    this.fx.push(this.atlas.glow, x, y, glow, glow, 0, SURGE_COLOR, 0.65 * fade);
+    for (let i = 0; i < AURA_SPOKES; i++) {
+      const a = this.clock * 5 + (i / AURA_SPOKES) * TAU;
+      const inner = p.radius + 8;
+      const outer = inner + (i % 2 === 0 ? 17 : 10);
+      const cos = Math.cos(a);
+      const sin = Math.sin(a);
+      this.fx.segment(this.atlas.line, x + cos * inner, y + sin * inner, x + cos * outer, y + sin * outer, 4, SURGE_COLOR, fade);
+    }
+    // Roughly 30 embers a second, at any frame rate.
+    if (Math.random() < dt * 30) this.effects.burst(x, y, 1, 130, 0.5, 3.2, SURGE_COLOR);
+  }
+
+  private drawPickups(world: World, alpha: number): void {
+    const { items, count } = world.pickups;
+    const atlas = this.atlas;
+    const edgeX = this.halfW - ARROW_INSET_X;
+    const edgeY = this.halfH - ARROW_INSET_Y;
+    for (let i = 0; i < count; i++) {
+      const p = items[i]!;
+      if (p.dead) continue;
+      const x = p.px + (p.x - p.px) * alpha;
+      const y = p.py + (p.y - p.py) * alpha;
+      const color = PICKUP_BGR[p.kind];
+      let opacity = 1;
+      if (p.life < PICKUP_WARN) {
+        if (this.flashEnabled) opacity = (p.life * 4) % 1 < 0.6 ? 1 : 0.2;
+        else opacity = 0.4 + (0.6 * Math.max(0, p.life)) / PICKUP_WARN;
+      }
+      const badge = atlas.pickups[p.kind];
+
+      if (!this.visible(x, y, PICKUP_RADIUS)) {
+        // Where the line from the view centre to the pickup crosses the inset rectangle.
+        const dx = x - this.camX;
+        const dy = y - this.camY;
+        const k = Math.min(edgeX / Math.max(1e-3, Math.abs(dx)), edgeY / Math.max(1e-3, Math.abs(dy)), 1);
+        const ax = this.camX + dx * k;
+        const ay = this.camY + dy * k;
+        const angle = Math.atan2(dy, dx);
+        const small = 13 / BASE.pickup;
+        const tip = 13 / BASE.arrow;
+        this.arrows.push(badge, ax, ay, small, small, 0, WHITE, opacity);
+        this.arrows.push(atlas.arrow, ax + Math.cos(angle) * 24, ay + Math.sin(angle) * 24, tip, tip, angle, color, opacity);
+        continue;
+      }
+
+      const phase = this.clock * 3 + p.x * 0.05;
+      const by = y + Math.sin(phase) * 4;
+      const scale = PICKUP_RADIUS / BASE.pickup;
+      const ring = (PICKUP_RADIUS * 1.65 * (1 + 0.06 * Math.sin(phase * 1.7))) / BASE.pickupRing;
+      const glow = 60 / BASE.glow;
+      this.fx.push(atlas.glow, x, by, glow, glow, 0, color, 0.55 * opacity);
+      this.pickups.push(atlas.pickupRing, x, by, ring, ring, this.clock * 1.8, color, opacity);
+      this.pickups.push(badge, x, by, scale, scale, 0, WHITE, opacity);
     }
   }
 
@@ -401,6 +629,7 @@ class PixiRenderer implements Renderer {
   /** Above all weapon effects: enemy shots must stay visible. */
   private drawShots(world: World, alpha: number): void {
     const { items, count } = world.shots;
+    const texture = world.buffs.stasis > 0 ? this.atlas.shotIce : this.atlas.shot;
     for (let i = 0; i < count; i++) {
       const s = items[i]!;
       if (s.dead) continue;
@@ -408,7 +637,7 @@ class PixiRenderer implements Renderer {
       const y = s.py + (s.y - s.py) * alpha;
       if (!this.visible(x, y, 40)) continue;
       const scale = (s.radius * 1.2) / BASE.shot;
-      this.top.push(this.atlas.shot, x, y, scale, scale, 0, WHITE, 1);
+      this.top.push(texture, x, y, scale, scale, 0, WHITE, 1);
     }
   }
 }
@@ -417,7 +646,7 @@ export async function createRenderer(container: HTMLElement): Promise<Renderer> 
   const app = new Application();
   await app.init({
     preference: 'webgl',
-    background: 0x03040a,
+    background: 0x070a17,
     antialias: true,
     autoDensity: true,
     resolution: window.devicePixelRatio || 1,

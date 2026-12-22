@@ -1,6 +1,7 @@
 import { ARENA_HALF, DT } from './constants.ts';
 import { addEnemy } from './enemies.ts';
 import { createRng } from './rng.ts';
+import { hpScale } from './scaling.ts';
 import type { EnemyKind, World } from './types.ts';
 
 /** Past the corner of the view up to roughly 21:9, so nothing pops into sight. */
@@ -22,10 +23,6 @@ export function spawnRate(time: number): number {
   return 1.6 + minutes * 1.8 + minutes * minutes * 0.32;
 }
 
-export function hpScale(time: number): number {
-  return 1 + time / 150 + (time / 260) ** 2;
-}
-
 /** Darts join after one minute, bulwarks after two and a half. */
 export function pickKind(time: number, roll: number): EnemyKind {
   const dart = time < 60 ? 0 : Math.min(0.3, 0.1 + (time - 60) / 1200);
@@ -37,7 +34,7 @@ export function pickKind(time: number, roll: number): EnemyKind {
 
 export function updateSpawner(world: World): void {
   // The boss fight gets a thinner swarm.
-  world.spawnBudget += spawnRate(world.time) * (world.bossSpawned ? 0.3 : 1) * DT;
+  world.spawnBudget += spawnRate(world.time) * (world.bossSpawned ? 0.3 : 1) * world.rules.spawnRate * DT;
   while (world.spawnBudget >= 1) {
     world.spawnBudget -= 1;
     spawnOne(world);
@@ -52,7 +49,7 @@ export function isSurgeTick(tick: number): boolean {
 
 /** Encircles the player, so kiting in one direction is not enough. */
 function surge(world: World): void {
-  const count = Math.round(40 + world.time / 6);
+  const count = Math.round((40 + world.time / 6) * world.rules.spawnRate);
   const offset = world.rng.spawn.range(0, Math.PI * 2);
   const { x, y } = world.player;
   for (let i = 0; i < count; i++) {
@@ -71,7 +68,7 @@ function spawnOne(world: World): void {
   const angle = rng.range(0, Math.PI * 2);
   const dist = rng.range(SPAWN_MIN, SPAWN_MAX) * (world.time < OPENING_SECONDS ? OPENING_SCALE : 1);
   const kind = pickKind(world.time, rng.next());
-  if (world.enemies.count >= MAX_ALIVE) return;
+  if (world.enemies.count >= MAX_ALIVE * world.rules.spawnRate) return;
   const { x, y } = world.player;
   let dx = Math.cos(angle) * dist;
   let dy = Math.sin(angle) * dist;

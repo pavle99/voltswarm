@@ -41,7 +41,7 @@ function recomputeStats(world: World): void {
   const lv = (id: PassiveId) => world.passives[id] ?? 0;
   const s = world.stats;
   s.moveSpeed = BASE_STATS.moveSpeed * (1 + 0.08 * lv('thrusters'));
-  s.maxHp = BASE_STATS.maxHp + 20 * lv('plating');
+  s.maxHp = Math.round((BASE_STATS.maxHp + 20 * lv('plating')) * world.rules.playerHp);
   s.pickupRadius = BASE_STATS.pickupRadius * (1 + 0.4 * lv('magnet'));
   s.cooldownMul = BASE_STATS.cooldownMul * 0.92 ** lv('capacitor');
   s.damageMul = BASE_STATS.damageMul * (1 + 0.12 * lv('overcharge'));
@@ -94,7 +94,7 @@ export function chooseUpgrade(world: World, index: number): void {
     const id = offer.id as PassiveId;
     world.passives[id] = offer.level;
     recomputeStats(world);
-    if (id === 'plating') p.hp = Math.min(p.maxHp, p.hp + 20);
+    if (id === 'plating') p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * world.rules.playerHp));
   } else {
     p.hp = Math.min(p.maxHp, p.hp + HEAL);
   }

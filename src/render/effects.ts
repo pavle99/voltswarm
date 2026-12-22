@@ -1,11 +1,16 @@
-import type { Texture } from 'pixi.js';
-import { BASE } from './atlas.ts';
-import { bgr, type Layer } from './layer.ts';
+import { BASE, LINE_LENGTH, type Atlas } from './atlas.ts';
+import { bgr, MAX_CIRCLE_SEGMENTS, type Layer } from './layer.ts';
 
 const MAX_SPARKS = 1600;
 const MAX_ARCS = 192;
 const ARC_POINTS = 7;
 const ARC_LIFE = 0.16;
+const MAX_POPS = 128;
+const MAX_WAVES = 16;
+
+/** Most particles draw() can append, for sizing the layer. */
+export const EFFECT_PARTICLES =
+  MAX_SPARKS + MAX_ARCS * (ARC_POINTS - 1) * 2 + MAX_POPS + MAX_WAVES * MAX_CIRCLE_SEGMENTS;
 
 interface Spark {
   x: number;
@@ -16,6 +21,9 @@ interface Spark {
   dur: number;
   size: number;
   color: number;
+  /** Drawn as a shard along its heading. */
+  streak: boolean;
+  angle: number;
 }
 
 interface Arc {
@@ -24,30 +32,54 @@ interface Arc {
   life: number;
 }
 
+/** A soft glow that swells and fades. */
+interface Pop {
+  x: number;
+  y: number;
+  radius: number;
+  life: number;
+  dur: number;
+  color: number;
+  alpha: number;
+}
+
+/** A ring that eases from one radius to another. */
+interface Wave {
+  x: number;
+  y: number;
+  from: number;
+  to: number;
+  width: number;
+  life: number;
+  dur: number;
+  color: number;
+}
+
 const ARC_GLOW = bgr(0x3d8bff);
 const ARC_CORE = bgr(0xe6fbff);
 
-/** Pooled cosmetic effects. Both pools are rings: a new effect overwrites the oldest. */
+/** Pooled cosmetic effects. All pools are rings: a new effect overwrites the oldest. */
 export class Effects {
   private readonly sparks: Spark[] = Array.from({ length: MAX_SPARKS }, () => ({
-    x: 0,
-    y: 0,
-    vx: 0,
-    vy: 0,
-    life: 0,
-    dur: 1,
-    size: 0,
-    color: 0,
+    x: 0, y: 0, vx: 0, vy: 0, life: 0, dur: 1, size: 0, color: 0, streak: false, angle: 0,
   }));
   private readonly arcs: Arc[] = Array.from({ length: MAX_ARCS }, () => ({
     points: new Float32Array(ARC_POINTS * 2),
     life: 0,
   }));
+  private readonly pops: Pop[] = Array.from({ length: MAX_POPS }, () => ({
+    x: 0, y: 0, radius: 0, life: 0, dur: 1, color: 0, alpha: 0,
+  }));
+  private readonly waves: Wave[] = Array.from({ length: MAX_WAVES }, () => ({
+    x: 0, y: 0, from: 0, to: 0, width: 0, life: 0, dur: 1, color: 0,
+  }));
   private nextSpark = 0;
   private nextArc = 0;
+  private nextPop = 0;
+  private nextWave = 0;
 
   /** color is BGR. */
-  burst(x: number, y: number, count: number, speed: number, life: number, size: number, color: number): void {
+  burst(x: number, y: number, count: number, speed: number, life: number, size: number, color: number, streak = false): void {
     for (let i = 0; i < count; i++) {
       const s = this.sparks[this.nextSpark]!;
       this.nextSpark = (this.nextSpark + 1) % MAX_SPARKS;
@@ -61,7 +93,32 @@ export class Effects {
       s.life = s.dur;
       s.size = size;
       s.color = color;
+      s.streak = streak;
+      s.angle = a;
     }
+  }
+
+  pop(x: number, y: number, radius: number, life: number, color: number, alpha: number): void {
+    const p = this.pops[this.nextPop]!;
+    this.nextPop = (this.nextPop + 1) % MAX_POPS;
+    p.x = x;
+    p.y = y;
+    p.radius = radius;
+    p.life = p.dur = life;
+    p.color = color;
+    p.alpha = alpha;
+  }
+
+  wave(x: number, y: number, from: number, to: number, life: number, width: number, color: number): void {
+    const w = this.waves[this.nextWave]!;
+    this.nextWave = (this.nextWave + 1) % MAX_WAVES;
+    w.x = x;
+    w.y = y;
+    w.from = from;
+    w.to = to;
+    w.width = width;
+    w.life = w.dur = life;
+    w.color = color;
   }
 
   arc(x1: number, y1: number, x2: number, y2: number): void {
@@ -85,10 +142,30 @@ export class Effects {
   clear(): void {
     for (const s of this.sparks) s.life = 0;
     for (const a of this.arcs) a.life = 0;
+    for (const p of this.pops) p.life = 0;
+    for (const w of this.waves) w.life = 0;
   }
 
   /** Advances by dt and appends to an additive layer. */
-  draw(dt: number, layer: Layer, spark: Texture, line: Texture): void {
+  draw(dt: number, layer: Layer, atlas: Atlas): void {
+    const { spark, line, glow } = atlas;
+    // Decay happens after drawing so a new effect shows at least one frame.
+    for (const p of this.pops) {
+      if (p.life <= 0) continue;
+      const k = p.life / p.dur;
+      const scale = (p.radius * (1.3 - 0.6 * k)) / BASE.glow;
+      layer.push(glow, p.x, p.y, scale, scale, 0, p.color, p.alpha * k);
+      p.life -= dt;
+    }
+
+    for (const w of this.waves) {
+      if (w.life <= 0) continue;
+      const k = w.life / w.dur;
+      const radius = w.to + (w.from - w.to) * k * k * k;
+      if (radius > 1) layer.circle(line, w.x, w.y, radius, w.width * (0.4 + 0.6 * k), w.color, Math.min(1, k * 1.8));
+      w.life -= dt;
+    }
+
     for (const arc of this.arcs) {
       if (arc.life <= 0) continue;
       const fade = Math.min(1, (arc.life / ARC_LIFE) * 1.6);
@@ -97,7 +174,6 @@ export class Effects {
         layer.segment(line, p[i]!, p[i + 1]!, p[i + 2]!, p[i + 3]!, 4.5, ARC_GLOW, fade * 0.8);
         layer.segment(line, p[i]!, p[i + 1]!, p[i + 2]!, p[i + 3]!, 1.6, ARC_CORE, fade);
       }
-      // Decay after drawing so a new arc shows at least one frame.
       arc.life -= dt;
     }
 
@@ -106,7 +182,8 @@ export class Effects {
       if (s.life <= 0) continue;
       const k = s.life / s.dur;
       const scale = (s.size / BASE.spark) * (0.4 + 0.6 * k);
-      layer.push(spark, s.x, s.y, scale, scale, 0, s.color, k);
+      if (s.streak) layer.push(line, s.x, s.y, (s.size * 5 * k) / LINE_LENGTH, scale * 0.9, s.angle, s.color, k);
+      else layer.push(spark, s.x, s.y, scale, scale, 0, s.color, k);
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.vx *= drag;

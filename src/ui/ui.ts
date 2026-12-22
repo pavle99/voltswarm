@@ -1,13 +1,21 @@
 import './ui.css';
-import { RUN_SECONDS } from '../sim/constants.ts';
-import type { Offer, PassiveId, WeaponId, World } from '../sim/types.ts';
+import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
+import { PICKUP_INFO } from '../sim/pickup-info.ts';
+import type { ModifierId, Offer, PickupKind, World } from '../sim/types.ts';
+import { buildList, modifierList, pips } from './build.ts';
+import { button, el, formatMultiplier, formatTime } from './dom.ts';
+import { createHud } from './hud.ts';
+import { icon } from './icons.ts';
+import { lettering } from './lettering.ts';
 
 export interface UiCallbacks {
   /** seed may be '' meaning random. */
-  onStart(seed: string): void;
+  onStart(seed: string, modifiers: ModifierId[]): void;
   onResume(): void;
-  /** '' = new random seed. */
+  /** '' = new random seed. Keeps the current modifiers. */
   onRestart(seed: string): void;
+  /** From pause or summary back to the start screen. */
+  onMenu(): void;
   onChoose(index: number): void;
   onToggleShake(): void;
   onToggleFlash(): void;
@@ -34,155 +42,51 @@ export interface Ui {
   setDebug(text: string | null): void;
 }
 
-const WEAPON_NAMES: Record<WeaponId, string> = { arc: 'Arc', orbit: 'Orbit', pulse: 'Pulse' };
-const PASSIVE_NAMES: Record<PassiveId, string> = {
-  thrusters: 'Thrusters',
-  plating: 'Plating',
-  magnet: 'Magnet',
-  capacitor: 'Capacitor',
-  overcharge: 'Overcharge',
-  splitter: 'Splitter',
-};
-const WEAPON_IDS = Object.keys(WEAPON_NAMES) as WeaponId[];
-const PASSIVE_IDS = Object.keys(PASSIVE_NAMES) as PassiveId[];
-
 /** Level-up ignores input this long, so a held key or stray click can't pick. */
 const PICK_DELAY_MS = 300;
 /** Summary ignores Enter this long. */
 const ENTER_DELAY_MS = 700;
 
+const CONTROLS = [
+  [['WASD', 'Arrows'], 'Move'],
+  [['Esc', 'P'], 'Pause'],
+  [['1', '2', '3'], 'Pick upgrade'],
+  [['M'], 'Mute'],
+  [['K'], 'Screen shake'],
+  [['L'], 'Flashing'],
+  [['F3'], 'Debug panel'],
+  [['F4'], 'Spawn 2000 enemies'],
+  [['F6'], 'Drop test pickups'],
+] as const;
+
 type Mode = 'none' | 'start' | 'pause' | 'levelup' | 'summary';
 
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className = '',
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.append(...children);
-  return node;
+function heading(level: 'h1' | 'h2', text: string, className = ''): HTMLElement {
+  const h = el(level, className);
+  h.append(lettering(text));
+  return h;
 }
 
-function button(className: string, label: string, onClick: () => void): HTMLButtonElement {
-  const b = el('button', className, label);
-  b.type = 'button';
-  b.addEventListener('click', onClick);
-  // A held Enter/Space must not click over and over, or click a freshly focused button.
-  b.addEventListener('keydown', (e) => {
-    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
-  });
-  return b;
+function section(title: string, ...children: Node[]): HTMLElement {
+  return el('section', 'vs-section', el('h3', '', title), ...children);
 }
 
-function formatTime(seconds: number): string {
-  const s = Math.floor(Math.min(Math.max(seconds, 0), RUN_SECONDS));
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-}
-
-function buildList(world: World): HTMLElement {
-  const list = el('ul', 'vs-build');
-  for (const w of world.weapons) {
-    list.append(el('li', 'vs-chip vs-weapon', `${WEAPON_NAMES[w.id]} ${w.level}`));
-  }
-  for (const id of PASSIVE_IDS) {
-    const level = world.passives[id];
-    if (level) list.append(el('li', 'vs-chip', `${PASSIVE_NAMES[id]} ${level}`));
+function controlsList(): HTMLElement {
+  const list = el('dl', 'vs-controls');
+  for (const [keys, action] of CONTROLS) {
+    list.append(el('dt', '', ...keys.map((k) => el('kbd', '', k))), el('dd', '', action));
   }
   return list;
 }
 
-/** Numeric fingerprint of the build, so the HUD can detect changes without allocating. */
-function buildKey(world: World): number {
-  let key = 0;
-  for (const id of WEAPON_IDS) {
-    let level = 0;
-    for (const w of world.weapons) if (w.id === id) level = w.level;
-    key = key * 16 + level;
+function pickupLegend(): HTMLElement {
+  const list = el('ul', 'vs-legend');
+  for (const [kind, info] of Object.entries(PICKUP_INFO) as [PickupKind, { name: string; description: string }][]) {
+    list.append(
+      el('li', `vs-pickup-${kind}`, icon(kind), el('span', '', el('b', '', info.name), ` ${info.description}`)),
+    );
   }
-  for (const id of PASSIVE_IDS) key = key * 16 + (world.passives[id] ?? 0);
-  return key;
-}
-
-function bar(className: string): { root: HTMLElement; fill: HTMLElement; label: HTMLElement } {
-  const fill = el('div', 'vs-fill');
-  const label = el('span', 'vs-bar-label');
-  return { root: el('div', `vs-bar ${className}`, fill, label), fill, label };
-}
-
-function createHud() {
-  const xp = bar('vs-xp');
-  const hp = bar('vs-hp');
-  const boss = bar('vs-boss');
-  boss.label.textContent = 'BOSS';
-  boss.root.hidden = true;
-  const timer = el('div', 'vs-timer');
-  const kills = el('div', 'vs-kills');
-  const build = el('div', 'vs-hud-build');
-  const root = el('div', 'vs-hud', xp.root, hp.root, timer, kills, boss.root, build);
-  root.hidden = true;
-
-  // Last values written to the DOM.
-  let level = -1;
-  let xpFill = -1;
-  let hpNow = -1;
-  let hpMax = -1;
-  let seconds = -1;
-  let killCount = -1;
-  let bossFill = -1;
-  let weapons = -1;
-
-  const scale = (fill: HTMLElement, permille: number) => {
-    fill.style.transform = `scaleX(${permille / 1000})`;
-  };
-  const permille = (value: number, max: number) =>
-    max > 0 ? Math.round(Math.min(Math.max(value / max, 0), 1) * 1000) : 0;
-
-  function update(world: World): void {
-    const p = world.player;
-    if (p.level !== level) {
-      level = p.level;
-      xp.label.textContent = `LV ${level}`;
-    }
-    const nextXp = permille(p.xp, p.xpToNext);
-    if (nextXp !== xpFill) scale(xp.fill, (xpFill = nextXp));
-
-    const nextHp = Math.max(Math.ceil(p.hp), 0);
-    const nextMax = Math.round(p.maxHp);
-    if (nextHp !== hpNow || nextMax !== hpMax) {
-      hpNow = nextHp;
-      hpMax = nextMax;
-      hp.label.textContent = `HP ${hpNow} / ${hpMax}`;
-      scale(hp.fill, permille(hpNow, hpMax));
-      hp.root.classList.toggle('vs-low', hpNow < hpMax * 0.3);
-    }
-
-    const nextSeconds = Math.floor(world.time);
-    if (nextSeconds !== seconds) {
-      seconds = nextSeconds;
-      timer.textContent = formatTime(seconds);
-    }
-    if (world.kills !== killCount) {
-      killCount = world.kills;
-      kills.textContent = `KILLS ${killCount}`;
-    }
-
-    const b = world.boss;
-    const nextBoss = b && !b.dead ? permille(b.hp, b.maxHp) : -1;
-    if (nextBoss !== bossFill) {
-      bossFill = nextBoss;
-      boss.root.hidden = bossFill < 0;
-      if (bossFill >= 0) scale(boss.fill, bossFill);
-    }
-
-    const nextBuild = buildKey(world);
-    if (nextBuild !== weapons) {
-      weapons = nextBuild;
-      build.replaceChildren(buildList(world));
-    }
-  }
-
-  return { root, update };
+  return list;
 }
 
 export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
@@ -199,31 +103,111 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   let refreshToggles = (_: Settings): void => {};
   let offerCount = 0;
   let picked = false;
+  // Start screen choices, remembered while the page is open.
+  const chosen = new Set<ModifierId>();
+  let seedText = '';
 
   function open(next: Mode, panel: HTMLElement): void {
     mode = next;
     openedAt = performance.now();
-    overlay.className = `vs-overlay vs-${next}`;
+    overlay.className = `vs-overlay vs-mode-${next}`;
+    // Stagger index for the entrance animation.
+    Array.from(panel.children).forEach((child, i) => (child as HTMLElement).style.setProperty('--n', String(i)));
     overlay.replaceChildren(panel);
     overlay.hidden = false;
+    overlay.scrollTop = 0;
     hud.root.hidden = next === 'start';
   }
 
   function toggles(settings: Settings): HTMLElement {
-    const shake = button('vs-toggle', '', () => callbacks.onToggleShake());
-    const flash = button('vs-toggle', '', () => callbacks.onToggleFlash());
-    const mute = button('vs-toggle', '', () => callbacks.onToggleMute());
-    refreshToggles = (s) => {
-      const set = (b: HTMLButtonElement, name: string, on: boolean, key: string) => {
-        b.textContent = `${name}: ${on ? 'on' : 'off'} (${key})`;
-        b.setAttribute('aria-pressed', String(on));
+    const make = (name: string, key: string, onClick: () => void) => {
+      const state = el('b');
+      const b = button('vs-toggle', onClick, el('span', '', name), state, el('kbd', '', key));
+      return {
+        b,
+        set(on: boolean) {
+          state.textContent = on ? 'on' : 'off';
+          b.setAttribute('aria-pressed', String(on));
+        },
       };
-      set(shake, 'Shake', s.shake, 'K');
-      set(flash, 'Flashing', s.flash, 'L');
-      set(mute, 'Sound', !s.muted, 'M');
+    };
+    const shake = make('Shake', 'K', () => callbacks.onToggleShake());
+    const flash = make('Flashing', 'L', () => callbacks.onToggleFlash());
+    const sound = make('Sound', 'M', () => callbacks.onToggleMute());
+    refreshToggles = (s) => {
+      shake.set(s.shake);
+      flash.set(s.flash);
+      sound.set(!s.muted);
     };
     refreshToggles(settings);
-    return el('div', 'vs-row', shake, flash, mute);
+    return el('div', 'vs-row', shake.b, flash.b, sound.b);
+  }
+
+  function startPanel(settings: Settings): { panel: HTMLElement; start: HTMLButtonElement } {
+    const seed = el('input', 'vs-seed');
+    seed.type = 'text';
+    seed.placeholder = 'random';
+    seed.maxLength = 32;
+    seed.spellcheck = false;
+    seed.autocomplete = 'off';
+    seed.value = seedText;
+    seed.addEventListener('input', () => (seedText = seed.value));
+    const selected = () => MODIFIER_IDS.filter((id) => chosen.has(id));
+    const begin = () => callbacks.onStart(seed.value.trim(), selected());
+    seed.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter' && !e.repeat) begin();
+      else if (e.key === 'Escape') seed.blur();
+    });
+    const start = button('vs-button vs-primary vs-start', begin, 'Start');
+
+    const total = el('output', 'vs-total');
+    const refreshTotal = () => {
+      total.textContent = formatMultiplier(scoreMultiplier(selected()));
+      total.classList.toggle('vs-boosted', chosen.size > 0);
+    };
+    refreshTotal();
+
+    const cards = el('div', 'vs-mods');
+    for (const id of MODIFIER_IDS) {
+      const info = MODIFIERS[id];
+      const card = button(
+        'vs-mod',
+        () => {
+          if (!chosen.delete(id)) chosen.add(id);
+          card.setAttribute('aria-pressed', String(chosen.has(id)));
+          refreshTotal();
+        },
+        icon(id),
+        el('span', 'vs-mod-name', info.name),
+        el('span', 'vs-mod-bonus', `+${info.bonus.toFixed(2)}`),
+        el('span', 'vs-mod-text', info.description),
+      );
+      card.setAttribute('aria-pressed', String(chosen.has(id)));
+      cards.append(card);
+    }
+
+    const panel = el(
+      'div',
+      'vs-start-screen',
+      el(
+        'header',
+        'vs-hero',
+        heading('h1', 'Voltswarm', 'vs-logo'),
+        el('p', 'vs-goal', 'Survive, grow, and destroy the boss that arrives at 9:00. At 10:00 the arena overloads.'),
+      ),
+      el(
+        'div',
+        'vs-launch',
+        el('label', 'vs-seed-row', el('span', '', 'Seed'), seed),
+        start,
+        el('div', 'vs-total-wrap', el('span', '', 'Score'), total),
+      ),
+      section('Modifiers: harder run, higher score', cards),
+      el('div', 'vs-info', section('Controls', controlsList()), section('Pickups', pickupLegend())),
+      toggles(settings),
+    );
+    return { panel, start };
   }
 
   function pick(index: number): void {
@@ -231,6 +215,27 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     if (performance.now() - openedAt < PICK_DELAY_MS) return;
     picked = true;
     callbacks.onChoose(index);
+  }
+
+  function offerCard(offer: Offer, index: number): HTMLButtonElement {
+    const heal = offer.kind === 'heal';
+    const card = button(
+      `vs-card vs-card-${offer.kind}`,
+      () => pick(index),
+      el('span', 'vs-card-kind', heal ? 'Repair' : offer.kind),
+      el('kbd', 'vs-key', String(index + 1)),
+      icon(offer.id, 'vs-card-icon'),
+      el('span', 'vs-card-name', offer.name),
+      el(
+        'span',
+        offer.isNew ? 'vs-card-level vs-new' : 'vs-card-level',
+        heal ? 'Instant' : offer.isNew ? `New ${offer.kind}` : `Level ${offer.level} of ${offer.maxLevel}`,
+      ),
+      ...(heal ? [] : [pips(offer.level, offer.maxLevel, true)]),
+      el('span', 'vs-card-text', offer.description),
+    );
+    card.style.setProperty('--n', String(index));
+    return card;
   }
 
   window.addEventListener('keydown', (e) => {
@@ -256,52 +261,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         refreshToggles(settings);
         return;
       }
-      const seed = el('input', 'vs-seed');
-      seed.type = 'text';
-      seed.placeholder = 'random';
-      seed.maxLength = 32;
-      seed.spellcheck = false;
-      seed.autocomplete = 'off';
-      const begin = () => callbacks.onStart(seed.value.trim());
-      seed.addEventListener('keydown', (e) => {
-        e.stopPropagation();
-        if (e.key === 'Enter' && !e.repeat) begin();
-        else if (e.key === 'Escape') seed.blur();
-      });
-      const start = button('vs-button vs-primary', 'Start', begin);
-
-      const controls = el('dl', 'vs-controls');
-      for (const [keys, action] of [
-        ['WASD / arrows', 'Move'],
-        ['Esc / P', 'Pause'],
-        ['1 / 2 / 3', 'Pick upgrade'],
-        ['M', 'Mute'],
-        ['K', 'Screen shake'],
-        ['L', 'Flashing'],
-        ['F3', 'Debug panel'],
-        ['F4', 'Spawn 2000 enemies'],
-      ] as const) {
-        controls.append(el('dt', '', keys), el('dd', '', action));
-      }
-
-      open(
-        'start',
-        el(
-          'div',
-          'vs-panel',
-          el('h1', 'vs-title', 'Voltswarm'),
-          el(
-            'p',
-            'vs-goal',
-            'Survive, grow, and destroy the boss that arrives at 9:00. At 10:00 the arena overloads.',
-          ),
-          controls,
-          el('label', 'vs-seed-row', 'Seed (optional)', seed),
-          start,
-          toggles(settings),
-        ),
-      );
-      start.focus();
+      const { panel, start } = startPanel(settings);
+      open('start', panel);
+      start.focus({ preventScroll: true });
     },
 
     showPause(settings, world) {
@@ -309,85 +271,98 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         refreshToggles(settings);
         return;
       }
-      const resume = button('vs-button vs-primary', 'Resume', () => callbacks.onResume());
+      const resume = button('vs-button vs-primary', () => callbacks.onResume(), 'Resume');
       open(
         'pause',
         el(
           'div',
           'vs-panel',
-          el('h2', '', 'Paused'),
-          buildList(world),
-          el('p', 'vs-muted', 'Seed: ', el('code', '', world.seed)),
-          el('div', 'vs-row', resume, button('vs-button', 'Restart', () => callbacks.onRestart(''))),
+          heading('h2', 'Paused'),
+          el(
+            'div',
+            'vs-row',
+            resume,
+            button('vs-button', () => callbacks.onRestart(''), 'Restart'),
+            button('vs-button', () => callbacks.onMenu(), 'Main menu'),
+          ),
+          section('Build', buildList(world)),
+          ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
+          el('p', 'vs-seed-line', 'Seed ', el('code', '', world.seed)),
           toggles(settings),
         ),
       );
-      resume.focus();
+      resume.focus({ preventScroll: true });
     },
 
     showLevelUp(offers) {
       offerCount = Math.min(offers.length, 3);
       picked = false;
-      const cards = el('div', 'vs-cards');
-      offers.slice(0, offerCount).forEach((offer, i) => {
-        const card = button('vs-card', '', () => pick(i));
-        const tag =
-          offer.kind === 'heal'
-            ? 'Repair'
-            : offer.isNew
-              ? `New ${offer.kind}`
-              : `Level ${offer.level} of ${offer.maxLevel}`;
-        card.append(
-          el('span', 'vs-key', String(i + 1)),
-          el('span', 'vs-card-name', offer.name),
-          el('span', offer.isNew ? 'vs-card-level vs-new' : 'vs-card-level', tag),
-          el('span', 'vs-card-text', offer.description),
-        );
-        cards.append(card);
-      });
-      open('levelup', el('div', 'vs-levelup-wrap', el('h2', '', 'Level up'), cards));
+      const cards = el('div', 'vs-cards', ...offers.slice(0, offerCount).map(offerCard));
+      open(
+        'levelup',
+        el(
+          'div',
+          'vs-levelup-wrap',
+          heading('h2', 'Level up'),
+          cards,
+          el('p', 'vs-hint', 'Click a card or press its number'),
+        ),
+      );
     },
 
     showSummary(world) {
       const won = world.status === 'won';
-      const stats = el('dl', 'vs-controls vs-stats');
+      const stats = el('dl', 'vs-stats');
       for (const [name, value] of [
-        ['Time survived', formatTime(world.time)],
-        ['Kills', String(world.kills)],
+        ['Time', formatTime(world.time)],
+        ['Kills', world.kills.toLocaleString('en-US')],
         ['Level', String(world.player.level)],
+        ['Multiplier', formatMultiplier(scoreMultiplier(world.modifiers))],
       ] as const) {
-        stats.append(el('dt', '', name), el('dd', '', value));
+        stats.append(el('div', '', el('dt', '', name), el('dd', '', value)));
       }
 
       const seed = world.seed;
       const code = el('code', '', seed);
-      const copy = button('vs-toggle', 'Copy', () => {
-        const fail = () => {
-          // Clipboard refused: select the seed so it can be copied by hand.
-          window.getSelection()?.selectAllChildren(code);
-          copy.textContent = 'Press Ctrl+C';
-        };
-        if (!navigator.clipboard) return fail();
-        navigator.clipboard.writeText(seed).then(() => {
-          copy.textContent = 'Copied';
-        }, fail);
-      });
+      const copyLabel = el('span', '', 'Copy');
+      const copy = button(
+        'vs-toggle',
+        () => {
+          const fail = () => {
+            // Clipboard refused: select the seed so it can be copied by hand.
+            window.getSelection()?.selectAllChildren(code);
+            copyLabel.textContent = 'Press Ctrl+C';
+          };
+          if (!navigator.clipboard) return fail();
+          navigator.clipboard.writeText(seed).then(() => {
+            copyLabel.textContent = 'Copied';
+          }, fail);
+        },
+        icon('copy'),
+        copyLabel,
+      );
+
+      const score = el('div', 'vs-score', el('span', '', 'Score'));
+      score.append(lettering(runScore(world).toLocaleString('en-US')));
 
       open(
         'summary',
         el(
           'div',
-          won ? 'vs-panel vs-won' : 'vs-panel vs-lost',
-          el('h2', 'vs-headline', won ? 'Swarm broken' : 'Core offline'),
+          won ? 'vs-panel vs-summary vs-won' : 'vs-panel vs-summary vs-lost',
+          heading('h2', won ? 'Swarm broken' : 'Core offline'),
           el('p', 'vs-muted', won ? 'You won the run.' : 'You lost the run.'),
+          score,
           stats,
-          buildList(world),
-          el('p', 'vs-seed-row', 'Seed: ', code, copy),
+          section('Build', buildList(world)),
+          ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
+          el('div', 'vs-seed-line', 'Seed ', code, copy),
           el(
             'div',
             'vs-row',
-            button('vs-button vs-primary', 'Play again', () => callbacks.onRestart('')),
-            button('vs-button', 'Retry same seed', () => callbacks.onRestart(seed)),
+            button('vs-button vs-primary', () => callbacks.onRestart(''), 'Play again'),
+            button('vs-button', () => callbacks.onRestart(seed), 'Retry same seed'),
+            button('vs-button', () => callbacks.onMenu(), 'Main menu'),
           ),
         ),
       );

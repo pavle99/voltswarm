@@ -7,6 +7,7 @@ export function bgr(rgb: number): number {
 }
 
 export const WHITE = 0xffffff;
+export const MAX_CIRCLE_SEGMENTS = 96;
 
 /**
  * A ParticleContainer with preallocated particles, refilled from scratch every frame:
@@ -57,6 +58,21 @@ export class Layer {
     const dy = y2 - y1;
     const length = Math.sqrt(dx * dx + dy * dy);
     this.push(line, x1 + dx / 2, y1 + dy / 2, length / LINE_LENGTH, width / LINE_CORE, Math.atan2(dy, dx), color, alpha);
+  }
+
+  /** A polygonal ring built from line segments, so its width does not grow with its radius. */
+  circle(line: Texture, x: number, y: number, radius: number, width: number, color: number, alpha: number): void {
+    const n = Math.min(MAX_CIRCLE_SEGMENTS, Math.max(20, (radius / 6) | 0));
+    let px = x + radius;
+    let py = y;
+    for (let i = 1; i <= n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const nx = x + Math.cos(a) * radius;
+      const ny = y + Math.sin(a) * radius;
+      this.segment(line, px, py, nx, ny, width, color, alpha);
+      px = nx;
+      py = ny;
+    }
   }
 
   end(): void {

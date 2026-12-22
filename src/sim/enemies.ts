@@ -1,5 +1,6 @@
 import { DT } from './constants.ts';
 import { clampToArena, hurtPlayer } from './player.ts';
+import { damageScale, speedScale } from './scaling.ts';
 import type { Enemy, EnemyKind, World } from './types.ts';
 
 interface KindInfo {
@@ -14,17 +15,8 @@ export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
   drifter: { radius: 13, hp: 14, speed: 75, damage: 8, xp: 1 },
   dart: { radius: 11, hp: 9, speed: 115, damage: 12, xp: 2 },
   bulwark: { radius: 26, hp: 90, speed: 46, damage: 18, xp: 6 },
-  boss: { radius: 70, hp: 12000, speed: 65, damage: 28, xp: 0 },
+  boss: { radius: 70, hp: 15000, speed: 65, damage: 28, xp: 0 },
 };
-
-/** Regular enemies get faster and hit harder as the run goes on. The boss is fixed. */
-export function speedScale(time: number): number {
-  return 1 + Math.min(time, 540) / 700;
-}
-
-export function damageScale(time: number): number {
-  return 1 + Math.min(time, 540) / 400;
-}
 
 /** Largest non-boss radius, used to size neighbour queries. */
 export const MAX_ENEMY_RADIUS = ENEMY_KINDS.bulwark.radius;
@@ -38,10 +30,12 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.x = e.px = clampToArena(x, info.radius);
   e.y = e.py = clampToArena(y, info.radius);
   e.radius = info.radius;
-  e.hp = e.maxHp = info.hp * hpScale;
   const boss = kind === 'boss';
-  e.speed = info.speed * (boss ? 1 : speedScale(world.time));
-  e.damage = info.damage * (boss ? 1 : damageScale(world.time));
+  const { rules } = world;
+  // The boss fight has a time limit, so it gets only half the extra health.
+  e.hp = e.maxHp = info.hp * hpScale * (boss ? 1 + (rules.enemyHp - 1) / 2 : rules.enemyHp);
+  e.speed = info.speed * (boss ? 1 : speedScale(world.time) * rules.enemySpeed);
+  e.damage = info.damage * (boss ? 1 : damageScale(world.time)) * rules.enemyDamage;
   e.xp = info.xp;
   e.flash = 0;
   e.phase = 'chase';
@@ -93,14 +87,15 @@ export function moveAlong(e: Enemy, nx: number, ny: number, speed: number): void
 
 /** Moves every enemy, then rebuilds the grid that the rest of the tick queries. */
 export function updateEnemies(world: World): void {
-  const { enemies, player, grid } = world;
+  const { enemies, player } = world;
+  const frozen = world.buffs.stasis > 0;
   for (let i = 0; i < enemies.count; i++) {
     const e = enemies.items[i]!;
     e.px = e.x;
     e.py = e.y;
     if (e.flash > 0) e.flash -= DT;
     if (e.bladeCd > 0) e.bladeCd -= DT;
-    if (e.kind === 'boss') continue; // driven by updateBoss
+    if (e.kind === 'boss' || frozen) continue; // the boss is driven by updateBoss
     const dx = player.x - e.x;
     const dy = player.y - e.y;
     const dist = Math.hypot(dx, dy) || 1;
@@ -108,8 +103,8 @@ export function updateEnemies(world: World): void {
     else if (dist > 2) moveAlong(e, dx / dist, dy / dist, e.speed);
   }
   rebuildGrid(world);
+  if (frozen) return;
   separate(world);
-  grid.clear();
   rebuildGrid(world);
 }
 

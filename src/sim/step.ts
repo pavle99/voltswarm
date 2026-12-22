@@ -2,6 +2,7 @@ import { checkRunEnd, updateBoss } from './boss.ts';
 import { removeDeadEnemies } from './combat.ts';
 import { DT } from './constants.ts';
 import { damagePlayerOnContact, updateEnemies } from './enemies.ts';
+import { tickBuffs, updatePickups } from './pickups.ts';
 import { movePlayer } from './player.ts';
 import { updateGems } from './gems.ts';
 import { updateShots } from './shots.ts';
@@ -15,6 +16,7 @@ export function step(world: World, input: Input): void {
   if (world.status !== 'playing') return;
   world.tick++;
   world.time = world.tick * DT;
+  tickBuffs(world);
   movePlayer(world, input);
   updateSpawner(world);
   updateEnemies(world);
@@ -22,6 +24,7 @@ export function step(world: World, input: Input): void {
   updateWeapons(world);
   damagePlayerOnContact(world);
   updateShots(world);
+  updatePickups(world);
   updateGems(world);
   checkRunEnd(world);
   // Last, because the grid holds indexes into the enemy pool.

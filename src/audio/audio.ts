@@ -2,7 +2,7 @@
 import type { EventQueue, GameEvent } from '../sim/events.ts';
 import { Combo, VoiceLimiter } from './limiter.ts';
 import { Music } from './music.ts';
-import { PICKUP_STEPS, playSfx, SFX, SFX_RULES, type SfxId } from './sfx.ts';
+import { playSfx, SFX, SFX_RULES, type SfxId } from './sfx.ts';
 
 export interface GameAudio {
   /** Call from a user gesture; creates/resumes the AudioContext. Safe to call repeatedly. */
@@ -24,6 +24,14 @@ export interface GameAudio {
 const VOLUME = 0.6;
 const MAX_VOICES = 24;
 
+const COLLECT: Readonly<Record<string, SfxId>> = {
+  heal: SFX.collectHeal,
+  magnet: SFX.collectMagnet,
+  surge: SFX.collectSurge,
+  bomb: SFX.collectBomb,
+  stasis: SFX.collectStasis,
+};
+
 function soundFor(e: GameEvent): SfxId | -1 {
   switch (e.type) {
     case 'fire':
@@ -37,6 +45,8 @@ function soundFor(e: GameEvent): SfxId | -1 {
       return SFX.hit;
     case 'kill':
       return SFX.kill;
+    case 'collect':
+      return COLLECT[e.kind] ?? -1;
     default:
       return SFX[e.type];
   }
@@ -44,7 +54,7 @@ function soundFor(e: GameEvent): SfxId | -1 {
 
 export function createAudio(): GameAudio {
   const limiter = new VoiceLimiter(SFX_RULES, MAX_VOICES, 8, 3);
-  const combo = new Combo(0.35, PICKUP_STEPS);
+  const combo = new Combo(0.35, Infinity);
   let ctx: AudioContext | null = null;
   let output: GainNode | null = null;
   let sfxBus: GainNode | null = null;

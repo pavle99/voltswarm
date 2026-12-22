@@ -6,6 +6,13 @@ import type { Rng } from './rng.ts';
 export type WeaponId = 'arc' | 'orbit' | 'pulse';
 export type PassiveId = 'thrusters' | 'plating' | 'magnet' | 'capacitor' | 'overcharge' | 'splitter';
 export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss';
+/**
+ * heal: restores HP. magnet: pulls every gem. surge: double damage for a while.
+ * bomb: heavy damage to everything nearby, at once. stasis: enemies and shots freeze for a while.
+ */
+export type PickupKind = 'heal' | 'magnet' | 'surge' | 'bomb' | 'stasis';
+/** Optional difficulty switches, chosen before a run. */
+export type ModifierId = 'overclock' | 'hardened' | 'swarm' | 'frenzy' | 'fragile' | 'famine';
 
 /**
  * chase: moving at the player.
@@ -43,6 +50,33 @@ export interface Enemy extends Body {
   /** Time before an orbit blade can hit this enemy again. */
   bladeCd: number;
   dead: boolean;
+}
+
+/** A power-up lying in the arena; collected by touching it (or nearly). */
+export interface Pickup extends Body {
+  kind: PickupKind;
+  /** Seconds before it disappears. */
+  life: number;
+  dead: boolean;
+}
+
+/** Multipliers derived from the chosen modifiers. 1 means unchanged. */
+export interface Rules {
+  /** Real-time speed of the whole simulation (the sim itself still ticks at DT). */
+  timeScale: number;
+  enemyHp: number;
+  enemySpeed: number;
+  enemyDamage: number;
+  spawnRate: number;
+  playerHp: number;
+  pickupRate: number;
+  healDrops: boolean;
+}
+
+/** Seconds left on timed pickup effects; 0 when inactive. */
+export interface Buffs {
+  surge: number;
+  stasis: number;
 }
 
 /** Enemy projectile. */
@@ -135,7 +169,11 @@ export interface Input {
 export interface World {
   seed: string;
   /** Separate streams, so upgrade choices never shift the spawn sequence. */
-  rng: { spawn: Rng; offer: Rng; boss: Rng };
+  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng };
+  modifiers: readonly ModifierId[];
+  rules: Rules;
+  pickups: Pool<Pickup>;
+  buffs: Buffs;
   tick: number;
   /** Seconds survived. */
   time: number;

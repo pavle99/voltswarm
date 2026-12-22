@@ -4,13 +4,15 @@ import type { World } from './types.ts';
 
 export function updateShots(world: World): void {
   const { shots, player } = world;
+  // Stasis: shots hang in the air, and still hurt if walked into.
+  const dt = world.buffs.stasis > 0 ? 0 : DT;
   for (let i = shots.count - 1; i >= 0; i--) {
     const s = shots.items[i]!;
     s.px = s.x;
     s.py = s.y;
-    s.x += s.vx * DT;
-    s.y += s.vy * DT;
-    s.life -= DT;
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.life -= dt;
     const min = s.radius + player.radius;
     const hit = (s.x - player.x) ** 2 + (s.y - player.y) ** 2 < min * min;
     if (hit) hurtPlayer(world, s.damage);

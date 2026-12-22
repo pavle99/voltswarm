@@ -1,0 +1,54 @@
+import type { SoundRule } from './limiter.ts';
+
+/** Sound ids and their limits. No Web Audio here, so tests can load it in Node. */
+export const SFX = {
+  fireArc: 0,
+  fireOrbit: 1,
+  firePulse: 2,
+  hit: 3,
+  kill: 4,
+  pickup: 5,
+  hurt: 6,
+  choose: 7,
+  levelup: 8,
+  bossSpawn: 9,
+  bossWindup: 10,
+  bossAttack: 11,
+  death: 12,
+  win: 13,
+  drop: 14,
+  collectHeal: 15,
+  collectMagnet: 16,
+  collectSurge: 17,
+  collectBomb: 18,
+  collectStasis: 19,
+} as const;
+
+export type SfxId = (typeof SFX)[keyof typeof SFX];
+
+// Indexed by SfxId.
+export const SFX_RULES: readonly SoundRule[] = [
+  { interval: 0.09, duration: 0.14, priority: 0 }, // fireArc
+  { interval: 0.18, duration: 0.2, priority: 0 }, // fireOrbit
+  { interval: 0.15, duration: 0.32, priority: 0 }, // firePulse
+  { interval: 0.05, duration: 0.06, priority: 0 }, // hit
+  { interval: 0.045, duration: 0.18, priority: 0 }, // kill
+  { interval: 0.055, duration: 0.12, priority: 0 }, // pickup
+  { interval: 0.18, duration: 0.28, priority: 1 }, // hurt
+  { interval: 0.1, duration: 0.3, priority: 1 }, // choose
+  { interval: 0.3, duration: 0.7, priority: 2 }, // levelup
+  { interval: 1, duration: 1.6, priority: 2 }, // bossSpawn
+  { interval: 0.3, duration: 0.7, priority: 2 }, // bossWindup
+  { interval: 0.2, duration: 0.6, priority: 2 }, // bossAttack
+  { interval: 1, duration: 1.6, priority: 2 }, // death
+  { interval: 1, duration: 1.8, priority: 2 }, // win
+  // Priority above 0 keeps these clear of the voices hits and kills can fill.
+  { interval: 0.15, duration: 0.6, priority: 1 }, // drop
+  { interval: 0.1, duration: 0.6, priority: 2 }, // collectHeal
+  { interval: 0.1, duration: 0.7, priority: 2 }, // collectMagnet
+  { interval: 0.1, duration: 0.7, priority: 2 }, // collectSurge
+  { interval: 0.1, duration: 1.5, priority: 2 }, // collectBomb
+  { interval: 0.1, duration: 1.3, priority: 2 }, // collectStasis
+];
+
+/** `step` is the pickup streak count; `heavy` marks a big enemy's death. */
