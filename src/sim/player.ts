@@ -1,0 +1,35 @@
+import { ARENA_HALF, DT } from './constants.ts';
+import type { Input, World } from './types.ts';
+
+export function clampToArena(v: number, radius: number): number {
+  const max = ARENA_HALF - radius;
+  return v < -max ? -max : v > max ? max : v;
+}
+
+export function movePlayer(world: World, input: Input): void {
+  const p = world.player;
+  p.px = p.x;
+  p.py = p.y;
+  if (p.invuln > 0) p.invuln -= DT;
+  const len = Math.hypot(input.x, input.y);
+  if (len === 0) return;
+  const nx = input.x / len;
+  const ny = input.y / len;
+  p.faceX = nx;
+  p.faceY = ny;
+  p.x = clampToArena(p.x + nx * world.stats.moveSpeed * DT, p.radius);
+  p.y = clampToArena(p.y + ny * world.stats.moveSpeed * DT, p.radius);
+}
+
+export function hurtPlayer(world: World, damage: number): void {
+  const p = world.player;
+  if (world.godMode || p.invuln > 0 || world.status !== 'playing') return;
+  p.hp -= damage;
+  p.invuln = 0.6;
+  world.events.push('hurt', p.x, p.y, damage);
+  if (p.hp <= 0) {
+    p.hp = 0;
+    world.status = 'lost';
+    world.events.push('death', p.x, p.y);
+  }
+}

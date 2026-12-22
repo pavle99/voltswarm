@@ -1,0 +1,57 @@
+import { MAX_EVENTS } from './constants.ts';
+
+/** Things that happened in the simulation, for rendering and audio to react to. */
+export type EventType =
+  | 'arc' // lightning segment from (x, y) to (x2, y2)
+  | 'fire' // weapon triggered at (x, y); kind = weapon id
+  | 'hit' // enemy damaged; value = damage, kind = enemy kind
+  | 'kill' // enemy died; kind = enemy kind
+  | 'hurt' // player damaged; value = damage
+  | 'pickup' // gem collected; value = xp
+  | 'levelup'
+  | 'choose' // upgrade picked
+  | 'bossSpawn'
+  | 'bossWindup' // boss starts telegraphing
+  | 'bossAttack'
+  | 'death' // player died
+  | 'win';
+
+export interface GameEvent {
+  type: EventType;
+  x: number;
+  y: number;
+  x2: number;
+  y2: number;
+  value: number;
+  kind: string;
+}
+
+export class EventQueue {
+  readonly items: GameEvent[] = Array.from({ length: MAX_EVENTS }, () => ({
+    type: 'hit',
+    x: 0,
+    y: 0,
+    x2: 0,
+    y2: 0,
+    value: 0,
+    kind: '',
+  }));
+  count = 0;
+
+  /** Drops the event when full: these are cosmetic, never gameplay state. */
+  push(type: EventType, x = 0, y = 0, value = 0, kind = '', x2 = 0, y2 = 0): void {
+    if (this.count >= MAX_EVENTS) return;
+    const e = this.items[this.count++]!;
+    e.type = type;
+    e.x = x;
+    e.y = y;
+    e.x2 = x2;
+    e.y2 = y2;
+    e.value = value;
+    e.kind = kind;
+  }
+
+  clear(): void {
+    this.count = 0;
+  }
+}
