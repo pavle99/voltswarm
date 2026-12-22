@@ -157,6 +157,8 @@ export interface World {
   kills: number;
   boss: Enemy | null;
   bossSpawned: boolean;
+  /** The boss alternates attacks: true when a ring of shots is due. */
+  bossNova: boolean;
   spawnBudget: number;
   nextId: number;
   /** Debug only: the player takes no damage. */

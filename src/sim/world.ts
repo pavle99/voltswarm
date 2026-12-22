@@ -51,6 +51,7 @@ export function createWorld(seed: string): World {
     kills: 0,
     boss: null,
     bossSpawned: false,
+    bossNova: false,
     spawnBudget: 0,
     nextId: 1,
     godMode: false,

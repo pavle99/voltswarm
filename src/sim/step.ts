@@ -1,8 +1,10 @@
+import { checkRunEnd, updateBoss } from './boss.ts';
 import { removeDeadEnemies } from './combat.ts';
 import { DT } from './constants.ts';
 import { damagePlayerOnContact, updateEnemies } from './enemies.ts';
 import { movePlayer } from './player.ts';
 import { updateGems } from './gems.ts';
+import { updateShots } from './shots.ts';
 import { updateSpawner } from './spawner.ts';
 import type { Input, World } from './types.ts';
 import { openLevelUp } from './upgrades.ts';
@@ -16,9 +18,12 @@ export function step(world: World, input: Input): void {
   movePlayer(world, input);
   updateSpawner(world);
   updateEnemies(world);
+  updateBoss(world);
   updateWeapons(world);
   damagePlayerOnContact(world);
+  updateShots(world);
   updateGems(world);
+  checkRunEnd(world);
   // Last, because the grid holds indexes into the enemy pool.
   removeDeadEnemies(world);
   if (world.status === 'playing' && world.pendingLevels > 0) openLevelUp(world);
