@@ -2,6 +2,7 @@
  * Progress kept between runs: currency, permanent upgrades, unlocks and records.
  * Pure data and rules; saving it is the caller's job (see src/profile.ts).
  */
+import { ACHIEVEMENT_IDS, ACHIEVEMENTS, type AchievementId } from './achievements.ts';
 import { BOSS_SECONDS } from './constants.ts';
 import { runScore, scoreMultiplier } from './modifiers.ts';
 import type { WeaponId, World } from './types.ts';
@@ -43,6 +44,9 @@ export interface Profile {
   ship: ShipId;
   weapon: StartWeapon;
   boss: BossId;
+  achievements: AchievementId[];
+  /** Best score of the latest daily run played; day is '' before the first. */
+  daily: { day: string; score: number };
 }
 
 interface UpgradeInfo {
@@ -104,6 +108,8 @@ export const emptyProfile = (): Profile => ({
   ship: 'spark',
   weapon: 'arc',
   boss: 'core',
+  achievements: [],
+  daily: { day: '', score: 0 },
 });
 
 export function canUseShip(p: Profile, ship: ShipId): boolean {
@@ -132,6 +138,9 @@ export function parseProfile(saved: unknown): Profile {
   if (typeof s.ship === 'string' && s.ship in SHIPS && canUseShip(out, s.ship as ShipId)) out.ship = s.ship as ShipId;
   if (s.weapon === 'orbit' || s.weapon === 'pulse') out.weapon = canUseWeapon(out, s.weapon) ? s.weapon : 'arc';
   if (s.boss === 'matriarch' && canUseBoss(out, s.boss)) out.boss = s.boss;
+  if (Array.isArray(s.achievements)) out.achievements = ACHIEVEMENT_IDS.filter((id) => (s.achievements as unknown[]).includes(id));
+  const daily = (s.daily ?? {}) as Partial<Profile['daily']>;
+  if (typeof daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(daily.day)) out.daily = { day: daily.day, score: count(daily.score) };
   return out;
 }
 
@@ -158,20 +167,22 @@ export function loadoutFor(p: Profile): Loadout {
   return { ranks: { ...p.ranks }, ship: p.ship, weapon: p.weapon, boss: p.boss, lance: p.unlocked.includes('lance') };
 }
 
-export type RecordKey = 'bestScore' | 'fastestBoss' | 'topMultiplier';
+export type RecordKey = 'bestScore' | 'fastestBoss' | 'topMultiplier' | 'dailyBest';
 
 export interface RunResult {
   profile: Profile;
   earned: number;
   unlocked: UnlockId[];
   records: RecordKey[];
+  achieved: AchievementId[];
 }
 
 /** Pays out a finished run. Runs that used debug tools count for nothing. */
 export function settleRun(p: Profile, world: World): RunResult {
-  if (world.cheated) return { profile: p, earned: 0, unlocked: [], records: [] };
+  if (world.cheated) return { profile: p, earned: 0, unlocked: [], records: [], achieved: [] };
   const score = runScore(world);
-  const earned = Math.floor(score / 1000);
+  const achieved = ACHIEVEMENT_IDS.filter((id) => !p.achievements.includes(id) && ACHIEVEMENTS[id].done(world));
+  const earned = achieved.reduce((sum, id) => sum + ACHIEVEMENTS[id].reward, Math.floor(score / 1000));
   const unlocked = UNLOCK_IDS.filter((id) => !p.unlocked.includes(id) && UNLOCKS[id].done(world));
   const records = { ...p.records };
   const beaten: RecordKey[] = [];
@@ -193,6 +204,19 @@ export function settleRun(p: Profile, world: World): RunResult {
       beaten.push('topMultiplier');
     }
   }
-  const profile = { ...p, charge: p.charge + earned, unlocked: [...p.unlocked, ...unlocked], records };
-  return { profile, earned, unlocked, records: beaten };
+  let { daily } = p;
+  // A daily carried over from an earlier day must not replace a newer day's best.
+  if (world.daily !== null && world.daily >= daily.day && (world.daily > daily.day || score > daily.score)) {
+    daily = { day: world.daily, score };
+    beaten.push('dailyBest');
+  }
+  const profile = {
+    ...p,
+    charge: p.charge + earned,
+    unlocked: [...p.unlocked, ...unlocked],
+    achievements: [...p.achievements, ...achieved],
+    daily,
+    records,
+  };
+  return { profile, earned, unlocked, records: beaten, achieved };
 }

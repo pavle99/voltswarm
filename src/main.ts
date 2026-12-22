@@ -5,6 +5,7 @@ import { clearRun, loadProfile, loadRun, loadSettings, saveProfile, saveRun, sav
 import { createRenderer } from './render/renderer.ts';
 import { nextSpeed } from './speed.ts';
 import { BOSS_SECONDS, DT } from './sim/constants.ts';
+import { createDailyWorld, dailyKey } from './sim/daily.ts';
 import { buy, loadoutFor, refund, settleRun, type Profile, type RunResult } from './sim/meta.ts';
 import { spawnTestPickups } from './sim/pickups.ts';
 import { spawnStress } from './sim/spawner.ts';
@@ -77,6 +78,11 @@ async function main(): Promise<void> {
     persist();
   };
 
+  const startDaily = (day = dailyKey(new Date())): void => {
+    enterRun(createDailyWorld(day));
+    persist();
+  };
+
   const continueRun = (): void => {
     const run = loadRun();
     if (!run) {
@@ -93,7 +99,7 @@ async function main(): Promise<void> {
   /** The start screen, offering whatever run was left unfinished. */
   const showStart = (): void => {
     const run = loadRun();
-    ui.setSaved(run && { time: run.time, level: run.player.level });
+    ui.setSaved(run && { time: run.time, level: run.player.level, daily: run.daily !== null });
     ui.showStart(settings, profile);
   };
 
@@ -140,6 +146,7 @@ async function main(): Promise<void> {
       modifiers = [...chosen];
       startRun(seed);
     },
+    onDaily: () => startDaily(),
     onContinue: continueRun,
     onMenu: () => {
       persist();
@@ -151,7 +158,8 @@ async function main(): Promise<void> {
       audio.stopMusic();
       showStart();
     },
-    onRestart: startRun,
+    // A daily is replayed as that day's daily, whatever seed is asked for.
+    onRestart: (seed) => (world.daily === null ? startRun(seed) : startDaily(world.daily)),
     onResume: () => setPaused(false),
     onChoose: (index) => {
       chooseUpgrade(world, index);

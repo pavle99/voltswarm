@@ -265,6 +265,7 @@ export function claimChest(world: World): void {
   world.events.push('choose', world.player.x, world.player.y);
   world.reward = [];
   world.pendingChests--;
+  world.chestsOpened++;
   refreshLocked(world);
   world.status = 'playing';
   openPending(world);
