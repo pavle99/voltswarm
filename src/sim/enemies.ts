@@ -1,4 +1,5 @@
 import { DT } from './constants.ts';
+import { HASTE_SPEED, spreadHaste, updateHerald, updateSpitter } from './foes.ts';
 import { clampToArena, hurtPlayer } from './player.ts';
 import { damageScale, speedScale } from './scaling.ts';
 import type { Enemy, EnemyKind, World } from './types.ts';
@@ -16,6 +17,10 @@ export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
   dart: { radius: 11, hp: 9, speed: 115, damage: 12, xp: 2 },
   bulwark: { radius: 26, hp: 90, speed: 46, damage: 18, xp: 6 },
   boss: { radius: 70, hp: 15000, speed: 65, damage: 28, xp: 0 },
+  spitter: { radius: 15, hp: 26, speed: 70, damage: 8, xp: 3 },
+  cluster: { radius: 20, hp: 34, speed: 58, damage: 10, xp: 3 },
+  shard: { radius: 9, hp: 6, speed: 95, damage: 5, xp: 1 },
+  herald: { radius: 17, hp: 48, speed: 68, damage: 8, xp: 5 },
 };
 
 /** Elites: size and damage are multiples of the kind's, health has a floor so small kinds are tough too. */
@@ -55,6 +60,7 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.dirY = 0;
   e.bladeCd = 0;
   e.elite = false;
+  e.haste = 0;
   e.dead = false;
   return e;
 }
@@ -82,11 +88,11 @@ export function setPhase(e: Enemy, phase: Enemy['phase'], seconds: number): void
 const LUNGE_RANGE = 260;
 const LUNGE_SPEED = 520;
 
-function updateDart(e: Enemy, dx: number, dy: number, dist: number): void {
+function updateDart(e: Enemy, dx: number, dy: number, dist: number, speed: number): void {
   e.phaseT -= DT;
   switch (e.phase) {
     case 'chase':
-      moveAlong(e, dx / dist, dy / dist, e.speed);
+      moveAlong(e, dx / dist, dy / dist, speed);
       if (e.phaseT <= 0 && dist < LUNGE_RANGE) {
         e.dirX = dx / dist;
         e.dirY = dy / dist;
@@ -124,13 +130,28 @@ export function updateEnemies(world: World): void {
     const dx = player.x - e.x;
     const dy = player.y - e.y;
     const dist = Math.hypot(dx, dy) || 1;
-    if (e.kind === 'dart') updateDart(e, dx, dy, dist);
-    else if (dist > 2) moveAlong(e, dx / dist, dy / dist, e.speed);
+    if (e.haste > 0) e.haste -= DT;
+    const speed = e.haste > 0 ? e.speed * HASTE_SPEED : e.speed;
+    if (e.phase === 'march') updateMarch(world, e);
+    else if (e.kind === 'dart') updateDart(e, dx, dy, dist, speed);
+    else if (e.kind === 'spitter') updateSpitter(world, e, dx, dy, dist, speed);
+    else if (e.kind === 'herald') updateHerald(e, dx, dy, dist, speed);
+    else if (dist > 2) moveAlong(e, dx / dist, dy / dist, speed);
   }
   rebuildGrid(world);
   if (frozen) return;
   separate(world);
   rebuildGrid(world);
+  spreadHaste(world);
+}
+
+/** A swarm event's straight run; afterwards it chases like any other. */
+function updateMarch(world: World, e: Enemy): void {
+  moveAlong(e, e.dirX, e.dirY, e.speed);
+  e.phaseT -= DT;
+  if (e.phaseT > 0) return;
+  e.speed = ENEMY_KINDS[e.kind].speed * speedScale(world.time) * world.rules.enemySpeed;
+  setPhase(e, 'chase', 1);
 }
 
 export function rebuildGrid(world: World): void {

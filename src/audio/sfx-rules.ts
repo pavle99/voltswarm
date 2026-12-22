@@ -28,6 +28,8 @@ export const SFX = {
   blink: 23,
   leap: 24,
   land: 25,
+  spit: 26,
+  swarm: 27,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -61,6 +63,8 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.2, duration: 0.3, priority: 1 }, // blink
   { interval: 0.2, duration: 0.5, priority: 1 }, // leap
   { interval: 0.2, duration: 0.6, priority: 2 }, // land
+  { interval: 0.12, duration: 0.2, priority: 0 }, // spit
+  { interval: 1, duration: 1.2, priority: 2 }, // swarm
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

@@ -1,4 +1,5 @@
 import { DT } from './constants.ts';
+import { splitCluster } from './foes.ts';
 import { dropGem } from './gems.ts';
 import { dropChest } from './elites.ts';
 import { CHAIN_RADIUS, CHAIN_SHARE, SPARK_SHARE } from './mythics.ts';
@@ -21,7 +22,7 @@ export function damageEnemy(world: World, e: Enemy, baseDamage: number, source: 
   world.events.push(crit ? 'crit' : 'hit', e.x, e.y, amount, e.kind);
   if (e.kind !== 'boss') {
     // Heavy enemies barely budge.
-    const give = e.elite ? 0.15 : e.kind === 'bulwark' ? 0.25 : 1;
+    const give = e.elite ? 0.15 : e.kind === 'bulwark' ? 0.25 : e.kind === 'cluster' || e.kind === 'herald' ? 0.5 : 1;
     e.x += knockX * give;
     e.y += knockY * give;
   }
@@ -40,7 +41,14 @@ export function damageEnemy(world: World, e: Enemy, baseDamage: number, source: 
 /** Run at the end of a tick: the grid stores indexes into the enemy pool. */
 export function removeDeadEnemies(world: World): void {
   const { enemies } = world;
-  for (let i = enemies.count - 1; i >= 0; i--) if (enemies.items[i]!.dead) enemies.release(i);
+  for (let i = enemies.count - 1; i >= 0; i--) {
+    const e = enemies.items[i]!;
+    if (!e.dead) continue;
+    const { kind, x, y } = e;
+    enemies.release(i);
+    // Split only now: the shards go to the end of the pool, so no weapon or grid query sees them mid-tick.
+    if (kind === 'cluster') splitCluster(world, x, y);
+  }
 }
 
 export function cooldown(world: World, seconds: number): number {

@@ -10,6 +10,7 @@ import { movePlayer } from './player.ts';
 import { updateGems } from './gems.ts';
 import { updateShots } from './shots.ts';
 import { updateSpawner } from './spawner.ts';
+import { updateSwarms } from './swarms.ts';
 import type { Input, World } from './types.ts';
 import { openPending } from './upgrades.ts';
 import { updateWeapons } from './weapons/index.ts';
@@ -23,6 +24,7 @@ export function step(world: World, input: Input): void {
   movePlayer(world, input);
   updateSpawner(world);
   updateElites(world);
+  updateSwarms(world);
   updateEnemies(world);
   updateBoss(world);
   updateWeapons(world);

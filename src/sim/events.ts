@@ -25,6 +25,8 @@ export type EventType =
   | 'elite' // an elite arrived; kind = enemy kind
   | 'eliteDown' // an elite died and left a chest at (x, y)
   | 'chest' // the chest at (x, y) was opened
+  | 'spit' // a spitter fired from (x, y)
+  | 'swarm' // a swarm event was announced; kind = swarm kind
   | 'win';
 
 export interface GameEvent {

@@ -60,6 +60,16 @@ export function playSfx(
       noise(ctx, out, buf, 'highpass', 3600 * jitter, 1500, t, 0.06, 0.12, 1.2);
       tone(ctx, out, 'square', 1500 * jitter, 700, t, 0.09, 0.05, 0.002, 5000);
       break;
+    case SFX.spit: // a short wet chirp
+      tone(ctx, out, 'square', 760 * jitter, 240, t, 0.14, 0.05, 0.002, 2400);
+      noise(ctx, out, buf, 'bandpass', 1200, 500, t, 0.1, 0.05, 3);
+      break;
+    case SFX.swarm: // two rising alarm blasts
+      for (let i = 0; i < 2; i++) {
+        tone(ctx, out, 'sawtooth', 330, 494, t + i * 0.45, 0.38, 0.16, 0.02, 2200);
+        tone(ctx, out, 'square', 333, 499, t + i * 0.45, 0.38, 0.07, 0.02, 2200);
+      }
+      break;
     case SFX.hit:
       noise(ctx, out, buf, 'bandpass', 2200 * jitter, 900, t, 0.045, 0.09, 1.5);
       break;

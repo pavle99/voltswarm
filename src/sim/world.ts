@@ -6,6 +6,7 @@ import { rulesFor } from './modifiers.ts';
 import { Pool } from './pool.ts';
 import { createRng } from './rng.ts';
 import { computeStats } from './stats.ts';
+import { createSwarm } from './swarms.ts';
 import type { Enemy, ModifierId, World } from './types.ts';
 
 export function xpForLevel(level: number): number {
@@ -15,7 +16,7 @@ export function xpForLevel(level: number): number {
 function createEnemy(): Enemy {
   return {
     id: 0, kind: 'drifter', x: 0, y: 0, px: 0, py: 0, radius: 0, hp: 0, maxHp: 0, speed: 0, damage: 0, xp: 0,
-    flash: 0, phase: 'chase', phaseT: 0, phaseDur: 0, dirX: 1, dirY: 0, bladeCd: 0, elite: false, dead: false,
+    flash: 0, phase: 'chase', phaseT: 0, phaseDur: 0, dirX: 1, dirY: 0, bladeCd: 0, elite: false, haste: 0, dead: false,
   };
 }
 
@@ -23,6 +24,7 @@ export function createWorld(seed: string, modifiers: readonly ModifierId[] = [],
   const rules = rulesFor(modifiers);
   const stats = computeStats({ loadout, rules, power: {}, passives: {}, mythics: [] });
   const { maxHp } = stats;
+  const swarmRng = createRng(seed, 'swarm');
   return {
     seed,
     modifiers: [...modifiers],
@@ -40,7 +42,8 @@ export function createWorld(seed: string, modifiers: readonly ModifierId[] = [],
     cheated: false,
     buffs: { surge: 0, stasis: 0 },
     pickups: new Pool(MAX_PICKUPS, () => ({ x: 0, y: 0, px: 0, py: 0, kind: 'heal' as const, life: 0, dead: false })),
-    rng: { spawn: createRng(seed, 'spawn'), offer: createRng(seed, 'offer'), boss: createRng(seed, 'boss'), supply: createRng(seed, 'supply'), drop: createRng(seed, 'drop'), rarity: createRng(seed, 'rarity'), crit: createRng(seed, 'crit'), mythic: createRng(seed, 'mythic'), elite: createRng(seed, 'elite'), chest: createRng(seed, 'chest') },
+    rng: { spawn: createRng(seed, 'spawn'), offer: createRng(seed, 'offer'), boss: createRng(seed, 'boss'), supply: createRng(seed, 'supply'), drop: createRng(seed, 'drop'), rarity: createRng(seed, 'rarity'), crit: createRng(seed, 'crit'), mythic: createRng(seed, 'mythic'), elite: createRng(seed, 'elite'), chest: createRng(seed, 'chest'), swarm: swarmRng },
+    swarm: createSwarm(swarmRng),
     tick: 0,
     time: 0,
     status: 'playing',

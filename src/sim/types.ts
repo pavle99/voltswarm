@@ -9,7 +9,7 @@ export type PassiveId = 'thrusters' | 'plating' | 'magnet' | 'capacitor' | 'over
 export type MythicId = 'chain' | 'conductor' | 'phoenix' | 'twin' | 'reactor';
 /** What dealt a hit, for the damage breakdown on the summary. */
 export type DamageSource = WeaponId | MythicId | 'bomb' | 'dash';
-export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss';
+export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss' | 'spitter' | 'cluster' | 'shard' | 'herald';
 /**
  * heal: restores HP. magnet: pulls every gem. surge: double damage for a while.
  * bomb: heavy damage to everything nearby, at once. stasis: enemies and shots freeze for a while.
@@ -24,8 +24,10 @@ export type ModifierId = 'overclock' | 'hardened' | 'swarm' | 'frenzy' | 'fragil
  * chargeWindup / charge: boss dash. Telegraph along (dirX, dirY).
  * novaWindup: boss is about to fire a ring of shots. Telegraph around the boss.
  * broodWindup / spiralWindup / spiral: the Matriarch's two attacks.
+ * aim: a spitter is about to fire along (dirX, dirY).
+ * march: holding a straight course along (dirX, dirY) as part of a swarm event.
  */
-export type EnemyPhase = 'chase' | 'windup' | 'lunge' | 'recover' | 'chargeWindup' | 'charge' | 'novaWindup' | 'broodWindup' | 'spiralWindup' | 'spiral';
+export type EnemyPhase = 'chase' | 'windup' | 'lunge' | 'recover' | 'chargeWindup' | 'charge' | 'novaWindup' | 'broodWindup' | 'spiralWindup' | 'spiral' | 'aim' | 'march';
 
 /** x/y are the current tick, px/py the previous one (for render interpolation). */
 export interface Body {
@@ -56,6 +58,8 @@ export interface Enemy extends Body {
   bladeCd: number;
   /** A bigger, much tougher one that leaves a chest behind. */
   elite: boolean;
+  /** Seconds of a herald's speed boost left. */
+  haste: number;
   dead: boolean;
 }
 
@@ -203,10 +207,30 @@ export interface DashState {
   landed: boolean;
 }
 
+/** ring: closes in with one gap. wall: a line sweeping across. rush: a column of darts. */
+export type SwarmKind = 'ring' | 'wall' | 'rush';
+
+/** The timed swarm events of a run. */
+export interface SwarmState {
+  /** Tick of the next warning. */
+  next: number;
+  /** Events announced or skipped so far. */
+  count: number;
+  /** Where this run's rotation of kinds starts. */
+  first: number;
+  /** Tick the announced event arrives; 0 when none is pending. */
+  strikeAt: number;
+  kind: SwarmKind;
+  /** The side it comes from, or where the ring is open. */
+  dirX: number;
+  dirY: number;
+}
+
 export interface World {
   seed: string;
   /** Separate streams, so upgrade choices never shift the spawn sequence. */
-  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng; crit: Rng; mythic: Rng; elite: Rng; chest: Rng };
+  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng; crit: Rng; mythic: Rng; elite: Rng; chest: Rng; swarm: Rng };
+  swarm: SwarmState;
   modifiers: readonly ModifierId[];
   rules: Rules;
   loadout: Loadout;

@@ -1,5 +1,6 @@
 import { Application, Container, Sprite } from 'pixi.js';
 import { airborne, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
+import { HERALD_RADIUS } from '../sim/foes.ts';
 import { BOMB_RADIUS, DT, MAX_BLADES, MAX_CHESTS, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS, VIEW_HEIGHT } from '../sim/constants.ts';
 import type { Enemy, PickupKind, World } from '../sim/types.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
@@ -52,6 +53,10 @@ const KILL_COLORS = {
   dart: bgr(0xffca3a),
   bulwark: bgr(0xff3d68),
   boss: bgr(0xff2d5e),
+  spitter: bgr(0xe45cff),
+  cluster: bgr(0x35f0c8),
+  shard: bgr(0x35f0c8),
+  herald: bgr(0xe9f2ff),
 };
 const BAR_BACK = bgr(0x05070f);
 const BAR_FILL = bgr(0xff4f7d);
@@ -518,11 +523,11 @@ class PixiRenderer implements Renderer {
         const icon = 9 / BASE.enemy;
         const tip = 15 / BASE.arrow;
         this.arrows.push(atlas.pickupRing, ax, ay, ring, ring, this.clock * 2, ELITE_COLOR, 1);
-        this.arrows.push(atlas[e.kind === 'dart' || e.kind === 'bulwark' ? e.kind : 'drifter'].normal, ax, ay, icon, icon, 0, WHITE, 1);
+        this.arrows.push(atlas[e.kind].normal, ax, ay, icon, icon, 0, WHITE, 1);
         this.arrows.push(atlas.arrow, ax + Math.cos(angle) * 27, ay + Math.sin(angle) * 27, tip, tip, angle, ELITE_COLOR, 1);
       }
       // Wide margin: an off-screen dart's aim line can reach the view.
-      if (!this.visible(x, y, e.phase === 'windup' ? 260 : 60)) continue;
+      if (!this.visible(x, y, e.phase === 'windup' || e.phase === 'aim' ? 260 : e.kind === 'herald' ? HERALD_RADIUS : 60)) continue;
 
       let set: EnemyTextures;
       let rotation = 0;
@@ -558,6 +563,21 @@ class PixiRenderer implements Renderer {
       } else if (e.kind === 'bulwark') {
         set = atlas.bulwark;
         rotation = time * 0.4 + e.id;
+      } else if (e.kind === 'spitter') {
+        set = atlas.spitter;
+        rotation = e.phase === 'aim' ? Math.atan2(e.dirY, e.dirX) : Math.atan2(player.y - e.y, player.x - e.x);
+        if (e.phase === 'aim') this.drawAim(e, x, y);
+      } else if (e.kind === 'cluster') {
+        set = atlas.cluster;
+        rotation = time * 0.7 + e.id;
+      } else if (e.kind === 'shard') {
+        set = atlas.shard;
+        rotation = time * 4 + e.id;
+      } else if (e.kind === 'herald') {
+        set = atlas.herald;
+        rotation = time * 0.9 + e.id;
+        const beat = this.flashEnabled ? 0.5 + 0.5 * Math.sin(this.clock * 4 + e.id) : 0.5;
+        this.warnings.circle(atlas.line, x, y, HERALD_RADIUS, 2, KILL_COLORS.herald, 0.16 + 0.14 * beat);
       } else {
         set = atlas.drifter;
         rotation = time * 1.2 + e.id;
@@ -574,8 +594,16 @@ class PixiRenderer implements Renderer {
       this.enemies.push(texture, x, y, scale, scale, rotation, WHITE, 1);
       // Only the tough ones, and only once hurt; elites wear theirs from the start.
       if (this.barsEnabled && e.elite) this.drawBar(x, y - e.radius * 1.5 - 8, e.radius * 2.4, e.hp / e.maxHp);
-      else if (this.barsEnabled && e.kind === 'bulwark' && e.hp < e.maxHp) this.drawBar(x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
+      else if (this.barsEnabled && (e.kind === 'bulwark' || e.kind === 'cluster' || e.kind === 'herald') && e.hp < e.maxHp) this.drawBar(x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
     }
+  }
+
+  /** Spitter telegraph: a line along the shot's path that grows until it fires. */
+  private drawAim(e: Enemy, x: number, y: number): void {
+    const t = progress(e);
+    const reach = 90 + 290 * t;
+    this.warnings.segment(this.atlas.line, x, y, x + e.dirX * reach, y + e.dirY * reach, 2.5, KILL_COLORS.spitter, 0.35 + 0.5 * t);
+    this.enemies.push(this.atlas.halo, x, y, e.radius / 30, e.radius / 30, 0, KILL_COLORS.spitter, 0.4 + 0.5 * t);
   }
 
   private drawBar(x: number, y: number, width: number, left: number): void {

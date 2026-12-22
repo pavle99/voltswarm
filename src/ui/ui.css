@@ -243,6 +243,43 @@ body {
   gap: 6px;
 }
 
+/* Announces a swarm event. */
+.vs-swarm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 8px;
+  padding: 6px 26px;
+  border-block: 2px solid var(--vs-pink);
+  background: rgb(40 4 16 / 0.72);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  animation: vs-swarm-in 0.25s ease-out;
+}
+
+.vs-swarm[hidden] {
+  display: none;
+}
+
+.vs-swarm b {
+  font-size: 22px;
+  color: var(--vs-pink);
+}
+
+.vs-swarm span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vs-text);
+}
+
+@keyframes vs-swarm-in {
+  from {
+    opacity: 0;
+    transform: scaleX(1.4);
+  }
+}
+
 .vs-boss {
   --vs-accent: var(--vs-pink);
   width: min(560px, 70vw);
