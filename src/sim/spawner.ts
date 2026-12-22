@@ -7,16 +7,20 @@ import type { EnemyKind, World } from './types.ts';
 const SPAWN_MIN = 1050;
 const SPAWN_MAX = 1200;
 /** Spawning pauses above this so a weak build is not buried forever. */
-const MAX_ALIVE = 900;
+const MAX_ALIVE = 1100;
+/** From this time on, a ring of drifters closes in every SURGE_EVERY seconds. */
+const FIRST_SURGE = 120;
+const SURGE_EVERY = 45;
+const SURGE_RADIUS = 1000;
 
 /** Enemies per second at a given time. */
 export function spawnRate(time: number): number {
   const minutes = time / 60;
-  return 1.4 + minutes * 1.3 + minutes * minutes * 0.12;
+  return 1.6 + minutes * 1.8 + minutes * minutes * 0.32;
 }
 
 export function hpScale(time: number): number {
-  return 1 + time / 200;
+  return 1 + time / 150 + (time / 260) ** 2;
 }
 
 /** Darts join after one minute, bulwarks after two and a half. */
@@ -34,6 +38,27 @@ export function updateSpawner(world: World): void {
   while (world.spawnBudget >= 1) {
     world.spawnBudget -= 1;
     spawnOne(world);
+  }
+  if (isSurgeTick(world.tick) && !world.bossSpawned) surge(world);
+}
+
+export function isSurgeTick(tick: number): boolean {
+  const since = tick - FIRST_SURGE / DT;
+  return since >= 0 && since % (SURGE_EVERY / DT) === 0;
+}
+
+/** Encircles the player, so kiting in one direction is not enough. */
+function surge(world: World): void {
+  const count = Math.round(40 + world.time / 6);
+  const offset = world.rng.spawn.range(0, Math.PI * 2);
+  const { x, y } = world.player;
+  for (let i = 0; i < count; i++) {
+    const a = offset + (i / count) * Math.PI * 2;
+    const ex = x + Math.cos(a) * SURGE_RADIUS;
+    const ey = y + Math.sin(a) * SURGE_RADIUS;
+    // Points outside the arena are skipped, which leaves the wall side open.
+    if (Math.abs(ex) > ARENA_HALF || Math.abs(ey) > ARENA_HALF) continue;
+    addEnemy(world, 'drifter', ex, ey, hpScale(world.time));
   }
 }
 

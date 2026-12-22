@@ -24,6 +24,8 @@ export function movePlayer(world: World, input: Input): void {
 export function hurtPlayer(world: World, damage: number): void {
   const p = world.player;
   if (world.godMode || p.invuln > 0 || world.status !== 'playing') return;
+  // Whole numbers keep the HUD honest.
+  damage = Math.round(damage);
   p.hp -= damage;
   p.invuln = 0.6;
   world.events.push('hurt', p.x, p.y, damage);

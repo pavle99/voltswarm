@@ -14,8 +14,17 @@ export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
   drifter: { radius: 13, hp: 14, speed: 75, damage: 8, xp: 1 },
   dart: { radius: 11, hp: 9, speed: 115, damage: 12, xp: 2 },
   bulwark: { radius: 26, hp: 90, speed: 46, damage: 18, xp: 6 },
-  boss: { radius: 70, hp: 5000, speed: 65, damage: 28, xp: 0 },
+  boss: { radius: 70, hp: 12000, speed: 65, damage: 28, xp: 0 },
 };
+
+/** Regular enemies get faster and hit harder as the run goes on. The boss is fixed. */
+export function speedScale(time: number): number {
+  return 1 + Math.min(time, 540) / 700;
+}
+
+export function damageScale(time: number): number {
+  return 1 + Math.min(time, 540) / 400;
+}
 
 /** Largest non-boss radius, used to size neighbour queries. */
 export const MAX_ENEMY_RADIUS = ENEMY_KINDS.bulwark.radius;
@@ -30,8 +39,9 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.y = e.py = clampToArena(y, info.radius);
   e.radius = info.radius;
   e.hp = e.maxHp = info.hp * hpScale;
-  e.speed = info.speed;
-  e.damage = info.damage;
+  const boss = kind === 'boss';
+  e.speed = info.speed * (boss ? 1 : speedScale(world.time));
+  e.damage = info.damage * (boss ? 1 : damageScale(world.time));
   e.xp = info.xp;
   e.flash = 0;
   e.phase = 'chase';
