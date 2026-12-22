@@ -18,14 +18,17 @@ Then open http://localhost:5173.
 
 For the optimized build, run `pnpm build`, then `pnpm preview`. `dist/` is static and uses relative paths, so any web server can host it from any folder. It has to be served over HTTP: opening `index.html` as a file won't work.
 
-| Script            | What it does                                  |
-| ----------------- | --------------------------------------------- |
-| `pnpm dev`        | dev server                                    |
-| `pnpm typecheck`  | typecheck the game and the tests              |
-| `pnpm test`       | tests with Vitest                             |
-| `pnpm test:watch` | rerun tests as files change                   |
-| `pnpm build`      | typecheck, then production build into `dist/` |
-| `pnpm preview`    | serve the production build                    |
+| Script                   | What it does                                  |
+| ------------------------ | --------------------------------------------- |
+| `pnpm dev`               | dev server                                    |
+| `pnpm typecheck`         | typecheck the game and the tests              |
+| `pnpm test`              | tests with Vitest                             |
+| `pnpm test:watch`        | rerun tests as files change                   |
+| `pnpm lint` / `lint:fix` | oxlint, type-aware                            |
+| `pnpm format`            | format with oxfmt                             |
+| `pnpm check`             | typecheck, lint, format check and tests       |
+| `pnpm build`             | typecheck, then production build into `dist/` |
+| `pnpm preview`           | serve the production build                    |
 
 ## Controls
 
