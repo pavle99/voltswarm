@@ -29,11 +29,15 @@ export interface UiCallbacks {
   onToggleShake(): void;
   onToggleFlash(): void;
   onToggleMute(): void;
+  onToggleNumbers(): void;
+  onToggleBars(): void;
 }
 
 export interface Settings {
   shake: boolean;
   flash: boolean;
+  numbers: boolean;
+  bars: boolean;
   muted: boolean;
 }
 
@@ -67,6 +71,8 @@ const CONTROLS = [
   [['F'], 'Game speed'],
   [['M'], 'Mute'],
   [['K'], 'Screen shake'],
+  [['N'], 'Damage numbers'],
+  [['H'], 'Health bars'],
   [['L'], 'Flashing'],
   [['F3'], 'Debug panel'],
   [['F4'], 'Spawn 2000 enemies'],
@@ -110,6 +116,13 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   const debug = el('pre', 'vs-debug');
   debug.hidden = true;
   root.replaceChildren(hud.root, overlay, debug);
+  // A click on the dimmed area closes the Workshop. The press must start there too,
+  // so a drag that ends outside the panel doesn't.
+  let pressedOutside = false;
+  overlay.addEventListener('pointerdown', (e) => (pressedOutside = e.target === overlay));
+  overlay.addEventListener('click', (e) => {
+    if (mode === 'workshop' && pressedOutside && e.target === overlay) showMenu();
+  });
 
   let mode: Mode = 'none';
   let openedAt = 0;
@@ -121,7 +134,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   const chosen = new Set<ModifierId>();
   let seedText = '';
   let profile: Profile | null = null;
-  let lastSettings: Settings = { shake: true, flash: true, muted: false };
+  let lastSettings: Settings = { shake: true, flash: true, numbers: true, bars: true, muted: false };
   let banishing = false;
   let charges = { rerolls: 0, banishes: 0 };
 
@@ -152,17 +165,21 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     const shake = make('Shake', 'K', () => callbacks.onToggleShake());
     const flash = make('Flashing', 'L', () => callbacks.onToggleFlash());
     const sound = make('Sound', 'M', () => callbacks.onToggleMute());
+    const numbers = make('Damage numbers', 'N', () => callbacks.onToggleNumbers());
+    const bars = make('Health bars', 'H', () => callbacks.onToggleBars());
     refreshToggles = (s) => {
+      numbers.set(s.numbers);
+      bars.set(s.bars);
       shake.set(s.shake);
       flash.set(s.flash);
       sound.set(!s.muted);
     };
     refreshToggles(settings);
-    return el('div', 'vs-row', shake.b, flash.b, sound.b);
+    return el('div', 'vs-row', numbers.b, bars.b, shake.b, flash.b, sound.b);
   }
 
   function workshopButton(): HTMLButtonElement {
-    const b = button('vs-button', showWorkshop, 'Workshop ', chargeLabel(profile!.charge));
+    const b = button('vs-button vs-workshop-button', showWorkshop, 'Workshop', chargeLabel(profile!.charge));
     b.dataset.choice = 'workshop';
     return b;
   }

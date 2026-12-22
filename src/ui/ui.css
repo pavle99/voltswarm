@@ -628,7 +628,8 @@ body {
 }
 
 #ui button:hover {
-  background: rgb(53 242 255 / 0.16);
+  /* An image layer only, so panels keep their solid colour underneath. */
+  background-image: linear-gradient(rgb(53 242 255 / 0.12), rgb(53 242 255 / 0.12));
   border-color: var(--vs-cyan);
   box-shadow: 0 0 14px rgb(53 242 255 / 0.4);
   transform: translateY(-1px);
@@ -661,6 +662,7 @@ body {
 
 #ui .vs-primary:hover {
   background: #a3faff;
+  background-image: none;
   box-shadow: 0 0 26px rgb(53 242 255 / 0.8);
 }
 
@@ -750,6 +752,7 @@ body {
 }
 
 #ui .vs-card:is(:hover, :focus-visible) {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--vs-accent) 32%, transparent), color-mix(in srgb, var(--vs-accent) 8%, transparent));
   border-color: var(--vs-accent);
   box-shadow: 0 0 28px color-mix(in srgb, var(--vs-accent) 55%, transparent);
   transform: translateY(-5px);
@@ -1150,4 +1153,11 @@ body {
 #ui .vs-still *,
 #ui .vs-still .vs-logo path {
   animation: none;
+}
+
+/* Label and Charge on one centre line. */
+#ui .vs-workshop-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
 }

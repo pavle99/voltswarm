@@ -35,6 +35,8 @@ Then open http://localhost:5173.
 | F or the HUD button | game speed: 1×, 2×, 3×, 5× |
 | M | mute |
 | K | screen shake on/off |
+| N | damage numbers on/off |
+| H | health bars on tough enemies on/off |
 | L | flashing on/off |
 | F3 | debug panel: FPS, sim time, entity counts, seed |
 | F4 | spawn 2,000 enemies (also makes you invulnerable for that run) |

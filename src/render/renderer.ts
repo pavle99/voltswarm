@@ -2,6 +2,7 @@ import { Application, Container, Sprite } from 'pixi.js';
 import { BOMB_RADIUS, DT, MAX_BLADES, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS, VIEW_HEIGHT } from '../sim/constants.ts';
 import type { Enemy, PickupKind, World } from '../sim/types.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
+import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
 import { createArena, Parallax, vignetteTexture } from './background.ts';
 import { EFFECT_PARTICLES, Effects } from './effects.ts';
 import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from './layer.ts';
@@ -11,7 +12,14 @@ export interface Renderer {
   draw(world: World, alpha: number, frameDt: number): void;
   /** Clear transient effects (particles, shake, flashes) for a new run. */
   reset(): void;
-  setOptions(options: { shake: boolean; flash: boolean }): void;
+  setOptions(options: RenderOptions): void;
+}
+
+export interface RenderOptions {
+  shake: boolean;
+  flash: boolean;
+  numbers: boolean;
+  bars: boolean;
 }
 
 const TAU = Math.PI * 2;
@@ -39,6 +47,8 @@ const KILL_COLORS = {
   bulwark: bgr(0xff3d68),
   boss: bgr(0xff2d5e),
 };
+const BAR_BACK = bgr(0x05070f);
+const BAR_FILL = bgr(0xff4f7d);
 const HIT_COLOR = bgr(0xfff1d0);
 const HURT_COLOR = bgr(0xff4a4a);
 const PICKUP_COLOR = bgr(0x9dff5c);
@@ -82,6 +92,11 @@ class PixiRenderer implements Renderer {
   /** Back to front. */
   private readonly layers: readonly Layer[];
   private readonly effects = new Effects();
+  private readonly damage = new DamageNumbers();
+  private readonly bars: Layer;
+  private readonly numbers: Layer;
+  private numbersEnabled = true;
+  private barsEnabled = true;
   private readonly shade = new Sprite(vignetteTexture('0,0,6', 80, 0.7));
   private readonly frost = new Sprite(vignetteTexture('150,222,255', 60, 0.75));
   private readonly vignette = new Sprite(vignetteTexture('255,30,60', 70, 1));
@@ -123,7 +138,10 @@ class PixiRenderer implements Renderer {
     this.pickups = new Layer(MAX_PICKUPS * 2, base);
     this.top = new Layer(MAX_BLADES + MAX_SHOTS + 4, base);
     this.arrows = new Layer(MAX_PICKUPS * 2, base);
-    this.layers = [this.motes, this.gems, this.enemies, this.warnings, this.boss, this.fx, this.pickups, this.top, this.arrows];
+    // Background, fill per enemy.
+    this.bars = new Layer(MAX_ENEMIES * 2, base);
+    this.numbers = new Layer(NUMBER_PARTICLES, base);
+    this.layers = [this.motes, this.gems, this.enemies, this.warnings, this.boss, this.bars, this.fx, this.pickups, this.top, this.numbers, this.arrows];
 
     for (let i = 0; i < MOTES; i++) {
       const m = this.moteData;
@@ -151,13 +169,17 @@ class PixiRenderer implements Renderer {
     }
   }
 
-  setOptions(options: { shake: boolean; flash: boolean }): void {
+  setOptions(options: RenderOptions): void {
+    this.numbersEnabled = options.numbers;
+    this.barsEnabled = options.bars;
+    if (!options.numbers) this.damage.clear();
     this.shakeEnabled = options.shake;
     this.flashEnabled = options.flash;
   }
 
   reset(): void {
     this.effects.clear();
+    this.damage.clear();
     this.trauma = 0;
     this.hurt = 0;
     this.spin = 0;
@@ -191,6 +213,7 @@ class PixiRenderer implements Renderer {
     this.drawBlades(world, alpha);
     this.drawShots(world, alpha);
     this.drawPlayer(world, alpha);
+    this.damage.draw(dt, this.numbers, this.atlas);
     for (const layer of this.layers) layer.end();
 
     this.app.render();
@@ -209,6 +232,8 @@ class PixiRenderer implements Renderer {
           fx.beam(e.x, e.y, e.x2, e.y2, e.value);
           break;
         case 'hit':
+          // Numbers only for what is on screen, or they'd crowd out the visible ones.
+          if (this.numbersEnabled && this.visible(e.x, e.y, 0)) this.damage.add(e.x, e.y, e.value, world.buffs.surge > 0);
           fx.burst(e.x, e.y, 2, 190, 0.2, 2.6, HIT_COLOR, true);
           break;
         case 'kill':
@@ -423,7 +448,16 @@ class PixiRenderer implements Renderer {
 
       const texture = e.flash > 0 ? (this.flashEnabled ? set.flash : set.soft) : frozen ? set.ice : set.normal;
       this.enemies.push(texture, x, y, scale, scale, rotation, WHITE, 1);
+      // Only the tough ones, and only once hurt.
+      if (this.barsEnabled && e.kind === 'bulwark' && e.hp < e.maxHp) this.drawBar(x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
     }
+  }
+
+  private drawBar(x: number, y: number, width: number, left: number): void {
+    const { solid } = this.atlas;
+    const fill = width * Math.max(0, left);
+    this.bars.push(solid, x, y, (width + 3) / SOLID_SIZE, 7 / SOLID_SIZE, 0, BAR_BACK, 0.9);
+    this.bars.push(solid, x - (width - fill) / 2, y, fill / SOLID_SIZE, 4 / SOLID_SIZE, 0, left > 0.35 ? BAR_FILL : WARN_HOT, 1);
   }
 
   /** Stasis does not stop the boss, so it keeps its colours and keeps turning. */

@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   const audio = createAudio();
   const input = createInput();
 
-  const settings: Settings = { shake: true, flash: true, muted: audio.muted };
+  const settings: Settings = { shake: true, flash: true, numbers: true, bars: true, muted: audio.muted };
   let profile = loadProfile();
   let result: RunResult | null = null;
   let world: World = createWorld(randomSeed());
@@ -81,11 +81,11 @@ async function main(): Promise<void> {
   };
 
   const applySettings = (): void => {
-    renderer.setOptions({ shake: settings.shake, flash: settings.flash });
+    renderer.setOptions(settings);
     if (screen === 'start') ui.showStart(settings, profile);
     else if (screen === 'paused') ui.showPause(settings, world);
   };
-  const toggle = (key: 'shake' | 'flash'): void => {
+  const toggle = (key: 'shake' | 'flash' | 'numbers' | 'bars'): void => {
     settings[key] = !settings[key];
     applySettings();
   };
@@ -130,6 +130,8 @@ async function main(): Promise<void> {
     onToggleShake: () => toggle('shake'),
     onToggleFlash: () => toggle('flash'),
     onToggleMute: toggleMute,
+    onToggleNumbers: () => toggle('numbers'),
+    onToggleBars: () => toggle('bars'),
   });
   ui.showStart(settings, profile);
 
@@ -148,6 +150,12 @@ async function main(): Promise<void> {
         break;
       case 'KeyK':
         toggle('shake');
+        break;
+      case 'KeyN':
+        toggle('numbers');
+        break;
+      case 'KeyH':
+        toggle('bars');
         break;
       case 'KeyL':
         toggle('flash');
