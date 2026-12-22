@@ -1459,8 +1459,8 @@ body {
 }
 
 /* A chest: the same cards as a level-up, under a gold title. */
-.vs-chest-wrap > h2 {
-  color: var(--vs-gold);
+.vs-chest-wrap {
+  --vs-accent: var(--vs-gold);
 }
 
 .vs-daily-button small {
