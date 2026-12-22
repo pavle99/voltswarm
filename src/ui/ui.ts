@@ -1,5 +1,6 @@
 import './ui.css';
 import { DEFAULT_SETTINGS, type Settings, type VolumeKind } from '../settings.ts';
+import { dailyKey, dailyModifiers } from '../sim/daily.ts';
 import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
 import type { Profile, RunResult, UpgradeId } from '../sim/meta.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
@@ -11,7 +12,7 @@ import { createHud } from './hud.ts';
 import { icon } from './icons.ts';
 import { lettering } from './lettering.ts';
 import { statList, statRows } from './stats.ts';
-import { chargeLabel, loadoutPicker, payout, workshopPanel, type Equip } from './meta.ts';
+import { achievementsPanel, chargeLabel, loadoutPicker, payout, workshopPanel, type Equip } from './meta.ts';
 
 export interface UiCallbacks {
   /** seed may be '' meaning random. */
@@ -19,6 +20,8 @@ export interface UiCallbacks {
   onResume(): void;
   /** '' = new random seed. Keeps the current modifiers. */
   onRestart(seed: string): void;
+  /** Start today's daily run. */
+  onDaily(): void;
   /** Resume the run saved from an earlier visit or from Save & quit. */
   onContinue(): void;
   /** From pause or summary back to the start screen. */
@@ -50,7 +53,7 @@ export interface Charges {
 
 export interface Ui {
   /** The unfinished run the start screen offers to continue. */
-  setSaved(run: { time: number; level: number } | null): void;
+  setSaved(run: { time: number; level: number; daily: boolean } | null): void;
   showStart(settings: Settings, profile: Profile): void;
   /** Redraws the start screen or Workshop after the profile changed. */
   setProfile(profile: Profile): void;
@@ -93,7 +96,7 @@ const CONTROLS = [
   [['F6'], 'Drop test pickups'],
 ] as const;
 
-type Mode = 'none' | 'start' | 'workshop' | 'pause' | 'levelup' | 'chest' | 'summary';
+type Mode = 'none' | 'start' | 'workshop' | 'achievements' | 'pause' | 'levelup' | 'chest' | 'summary';
 
 function heading(level: 'h1' | 'h2', text: string, className = ''): HTMLElement {
   const h = el(level, className);
@@ -136,7 +139,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   let statsOpen = false;
   let shownStats = '';
   let latest: World | null = null;
-  let saved: { time: number; level: number } | null = null;
+  let saved: { time: number; level: number; daily: boolean } | null = null;
 
   /** Only over the arena and the level-up cards; menus keep Tab for moving focus. */
   function refreshStats(): void {
@@ -149,12 +152,14 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     shownStats = key;
     statsCard.replaceChildren(el('h3', '', 'Stats'), statList(rows), el('p', 'vs-muted', 'Tab to close'));
   }
-  // A click on the dimmed area closes the Workshop. The press must start there too,
+  /** Screens that sit over the start screen and close back to it. */
+  const closable = (): boolean => mode === 'workshop' || mode === 'achievements';
+  // A click on the dimmed area closes the Workshop or Achievements. The press must start there too,
   // so a drag that ends outside the panel doesn't.
   let pressedOutside = false;
   overlay.addEventListener('pointerdown', (e) => (pressedOutside = e.target === overlay));
   overlay.addEventListener('click', (e) => {
-    if (mode === 'workshop' && pressedOutside && e.target === overlay) showMenu();
+    if (closable() && pressedOutside && e.target === overlay) showMenu();
   });
 
   let mode: Mode = 'none';
@@ -182,7 +187,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     overlay.replaceChildren(panel);
     overlay.hidden = false;
     overlay.scrollTop = 0;
-    hud.root.hidden = next === 'start' || next === 'workshop';
+    hud.root.hidden = next === 'start' || next === 'workshop' || next === 'achievements';
     refreshStats();
   }
 
@@ -254,7 +259,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   }
 
   function continueButton(): HTMLButtonElement {
-    const b = button('vs-button vs-primary', () => callbacks.onContinue(), `Continue · ${formatTime(saved!.time)} · Lv ${saved!.level}`);
+    const b = button('vs-button vs-primary', () => callbacks.onContinue(), `Continue${saved!.daily ? ' daily' : ''} · ${formatTime(saved!.time)} · Lv ${saved!.level}`);
     b.dataset.choice = 'continue';
     return b;
   }
@@ -263,6 +268,47 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     const b = button('vs-button vs-workshop-button', showWorkshop, 'Workshop', chargeLabel(profile!.charge));
     b.dataset.choice = 'workshop';
     return b;
+  }
+
+  /** Starting a new run replaces the saved one, so that takes a second press. */
+  function discardGuard(b: HTMLButtonElement, start: () => void): () => void {
+    let confirmed = false;
+    return () => {
+      if (saved && !confirmed) {
+        confirmed = true;
+        b.textContent = 'Discard saved run?';
+        return;
+      }
+      start();
+    };
+  }
+
+  function dailyButton(): HTMLButtonElement {
+    const day = dailyKey(new Date());
+    const mods = dailyModifiers(day).map((id) => MODIFIERS[id].name);
+    const best = profile!.daily.day === day ? `best ${profile!.daily.score.toLocaleString('en-US')}` : 'not played today';
+    let press = (): void => {};
+    const b = button(
+      'vs-button vs-daily-button',
+      () => press(),
+      'Daily run',
+      el('small', '', `${mods.join(', ') || 'No modifiers'} · ${best}`),
+    );
+    press = discardGuard(b, () => callbacks.onDaily());
+    b.dataset.choice = 'daily';
+    b.title = `${day} (UTC). Same seed and loadout for everyone: Spark, Arc, The Core, no Workshop ranks.`;
+    return b;
+  }
+
+  function achievementsButton(): HTMLButtonElement {
+    const b = button('vs-button', showAchievements, 'Achievements');
+    b.dataset.choice = 'achievements';
+    return b;
+  }
+
+  function showAchievements(): void {
+    open('achievements', achievementsPanel(profile!, showMenu));
+    overlay.querySelector<HTMLElement>('[data-choice="back"]')?.focus({ preventScroll: true });
   }
 
   /** Re-renders in place, keeping scroll position and keyboard focus. */
@@ -305,22 +351,14 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     seed.value = seedText;
     seed.addEventListener('input', () => (seedText = seed.value));
     const selected = () => MODIFIER_IDS.filter((id) => chosen.has(id));
-    // A new run replaces the saved one, so that takes a second press.
-    let confirmed = false;
-    const begin = () => {
-      if (saved && !confirmed) {
-        confirmed = true;
-        start.textContent = 'Discard saved run?';
-        return;
-      }
-      callbacks.onStart(seed.value.trim(), selected());
-    };
+    let begin = (): void => {};
     seed.addEventListener('keydown', (e) => {
       e.stopPropagation();
       if (e.key === 'Enter' && !e.repeat) begin();
       else if (e.key === 'Escape') seed.blur();
     });
-    const start = button(saved ? 'vs-button vs-start' : 'vs-button vs-primary vs-start', begin, saved ? 'New run' : 'Start');
+    const start = button(saved ? 'vs-button vs-start' : 'vs-button vs-primary vs-start', () => begin(), saved ? 'New run' : 'Start');
+    begin = discardGuard(start, () => callbacks.onStart(seed.value.trim(), selected()));
 
     const total = el('output', 'vs-total');
     const refreshTotal = () => {
@@ -364,7 +402,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         start,
         el('div', 'vs-total-wrap', el('span', '', 'Score'), total),
       ),
-      el('div', 'vs-row', ...(saved ? [continueButton()] : []), workshopButton()),
+      el('div', 'vs-row', ...(saved ? [continueButton()] : []), dailyButton(), workshopButton(), achievementsButton()),
       loadoutPicker(profile!, (equip) => callbacks.onEquip(equip)),
       section('Modifiers: harder run, higher score', cards),
       el('div', 'vs-info', section('Controls', controlsList()), section('Pickups', pickupLegend())),
@@ -508,7 +546,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     } else if (mode === 'chest') {
       // Enter goes to the focused Collect button.
       if (/^(?:Digit|Numpad)[123]$/.test(e.code)) claim();
-    } else if (mode === 'workshop' && e.code === 'Escape') {
+    } else if (closable() && e.code === 'Escape') {
       showMenu();
     } else if (mode === 'summary' && e.key === 'Enter') {
       // A focused button handles Enter itself.
@@ -532,7 +570,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         refreshToggles(settings);
         return;
       }
-      if (mode === 'workshop') return;
+      if (closable()) return;
       showMenu();
     },
 
@@ -668,12 +706,15 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
           section('Build', buildList(world)),
           section('Damage dealt', damageList(world)),
           ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
-          el('div', 'vs-seed-line', 'Seed ', code, copy),
+          // A daily's seed alone would not reproduce it: it also fixes the loadout.
+          world.daily === null
+            ? el('div', 'vs-seed-line', 'Seed ', code, copy)
+            : el('div', 'vs-seed-line', `Daily run · ${world.daily} (UTC)`),
           el(
             'div',
             'vs-row',
-            button('vs-button vs-primary', () => callbacks.onRestart(''), 'Play again'),
-            button('vs-button', () => callbacks.onRestart(seed), 'Retry same seed'),
+            button('vs-button vs-primary', () => callbacks.onRestart(''), world.daily === null ? 'Play again' : 'Retry daily'),
+            ...(world.daily === null ? [button('vs-button', () => callbacks.onRestart(seed), 'Retry same seed')] : []),
             button('vs-button', () => callbacks.onMenu(), 'Main menu'),
           ),
         ),

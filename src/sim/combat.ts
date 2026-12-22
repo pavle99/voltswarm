@@ -35,7 +35,10 @@ export function damageEnemy(world: World, e: Enemy, baseDamage: number, source: 
   world.events.push('kill', e.x, e.y, 0, e.kind);
   if (e.xp > 0) dropGem(world, e.x, e.y, e.xp);
   maybeDrop(world, e);
-  if (e.elite) dropChest(world, e.x, e.y);
+  if (e.elite) {
+    world.eliteKills++;
+    dropChest(world, e.x, e.y);
+  }
 }
 
 /** Run at the end of a tick: the grid stores indexes into the enemy pool. */

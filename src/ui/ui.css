@@ -403,7 +403,8 @@ body {
 }
 
 .vs-mode-start,
-.vs-mode-workshop {
+.vs-mode-workshop,
+.vs-mode-achievements {
   background:
     radial-gradient(ellipse 70% 45% at 50% 8%, rgb(53 242 255 / 0.13), transparent 70%),
     radial-gradient(ellipse 60% 50% at 80% 100%, rgb(255 79 163 / 0.1), transparent 70%),
@@ -1210,8 +1211,9 @@ body {
   animation: none;
 }
 
-/* Label and Charge on one centre line. */
-#ui .vs-workshop-button {
+/* Label and Charge (or today's daily) on one centre line. */
+#ui .vs-workshop-button,
+#ui .vs-daily-button {
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -1398,4 +1400,9 @@ body {
 /* A chest: the same cards as a level-up, under a gold title. */
 .vs-chest-wrap > h2 {
   color: var(--vs-gold);
+}
+
+.vs-daily-button small {
+  font-size: 11px;
+  color: var(--vs-dim);
 }

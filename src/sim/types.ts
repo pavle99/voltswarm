@@ -228,6 +228,8 @@ export interface SwarmState {
 
 export interface World {
   seed: string;
+  /** The UTC day of a daily run, else null. */
+  daily: string | null;
   /** Separate streams, so upgrade choices never shift the spawn sequence. */
   rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng; crit: Rng; mythic: Rng; elite: Rng; chest: Rng; swarm: Rng };
   swarm: SwarmState;
@@ -277,6 +279,8 @@ export interface World {
   /** When the next elite arrives, in seconds. */
   nextElite: number;
   kills: number;
+  eliteKills: number;
+  chestsOpened: number;
   /** Health actually removed, per source. */
   damageBy: Partial<Record<DamageSource, number>>;
   boss: Enemy | null;

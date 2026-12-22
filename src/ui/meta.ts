@@ -1,4 +1,5 @@
 /** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
+import { ACHIEVEMENT_IDS, ACHIEVEMENTS } from '../sim/achievements.ts';
 import {
   BOSSES, canUseBoss, canUseShip, canUseWeapon, SHIPS, UNLOCK_IDS, UNLOCKS, UPGRADE_IDS, UPGRADES, upgradeCost,
   type BossId, type Profile, type RunResult, type ShipId, type StartWeapon, type UpgradeId,
@@ -132,7 +133,30 @@ export function workshopPanel(
   );
 }
 
-/** Charge earned, unlocks and records, for the run summary. */
+export function achievementsPanel(profile: Profile, onBack: () => void): HTMLElement {
+  const list = el('ul', 'vs-unlocks');
+  for (const id of ACHIEVEMENT_IDS) {
+    const info = ACHIEVEMENTS[id];
+    const done = profile.achievements.includes(id);
+    list.append(
+      el('li', done ? 'vs-done' : '', el('b', '', `${done ? '✓' : '○'} ${info.name}`), ` ${info.description} +${info.reward} Charge`),
+    );
+  }
+  const title = el('h2', '');
+  title.append(lettering('Achievements'));
+  const back = button('vs-button vs-primary', onBack, 'Back');
+  back.dataset.choice = 'back';
+  return el(
+    'div',
+    'vs-panel',
+    title,
+    el('p', 'vs-muted', `${profile.achievements.length} of ${ACHIEVEMENT_IDS.length} earned`),
+    list,
+    back,
+  );
+}
+
+/** Charge earned, unlocks, achievements and records, for the run summary. */
 export function payout(result: RunResult, cheated: boolean): HTMLElement {
   if (cheated) return el('p', 'vs-muted', 'Debug tools used: this run earns no Charge or records.');
   const box = el(
@@ -143,7 +167,11 @@ export function payout(result: RunResult, cheated: boolean): HTMLElement {
   );
   const news = [
     ...result.unlocked.map((id) => `Unlocked: ${UNLOCKS[id].name}`),
-    ...result.records.map((key) => ({ bestScore: 'New best score', fastestBoss: 'Fastest boss kill', topMultiplier: 'Highest multiplier won' })[key]),
+    ...result.achieved.map((id) => `Achievement: ${ACHIEVEMENTS[id].name} (+${ACHIEVEMENTS[id].reward})`),
+    ...result.records.map(
+      (key) =>
+        ({ bestScore: 'New best score', fastestBoss: 'Fastest boss kill', topMultiplier: 'Highest multiplier won', dailyBest: 'New daily best' })[key],
+    ),
   ];
   if (news.length) box.append(el('ul', 'vs-news', ...news.map((text) => el('li', '', text))));
   return box;
