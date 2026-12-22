@@ -75,6 +75,8 @@ test('a seed reproduces the timed drops, and famine drops no repairs', () => {
         if (ev.type === 'drop') seen.push(`${ev.kind}@${ev.x.toFixed(1)}`);
       }
       w.events.clear();
+      // Only the drops matter here, and an unfought swarm is slow to simulate.
+      w.enemies.count = 0;
     }
     return seen;
   };
