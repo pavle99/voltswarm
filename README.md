@@ -94,7 +94,7 @@ Pick any on the start screen. Each raises the score multiplier shown in the run 
 
 ## Seeds
 
-Type a seed on the start screen, or retry one from the run summary. A seed fixes the sequence of spawns (kind, angle, distance, timing), the timed pickup drops and the upgrade offers for the same picks and modifiers. Spawns are placed around the player, so their positions also depend on how you move.
+Type a seed on the start screen, or retry one from the run summary. A seed fixes the sequence of spawns (kind, angle, distance, timing), the timed pickup drops and the upgrade offers for the same picks, modifiers, ship, weapon, boss and Workshop ranks. Spawns are placed around the player, so their positions also depend on how you move.
 
 ## Layout
 
