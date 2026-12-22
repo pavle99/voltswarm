@@ -16,6 +16,8 @@ pnpm dev
 
 Then open http://localhost:5173.
 
+For the optimized build, run `pnpm build`, then `pnpm preview`. `dist/` is static and uses relative paths, so any web server can host it from any folder. It has to be served over HTTP: opening `index.html` as a file won't work.
+
 | Script | What it does |
 | --- | --- |
 | `pnpm dev` | dev server |
@@ -29,6 +31,7 @@ Then open http://localhost:5173.
 | Key | Action |
 | --- | --- |
 | WASD / arrows | move |
+| Space | dash, blink or leap |
 | 1 / 2 / 3 or click | pick an upgrade |
 | R / B / C | at level-up: reroll the cards / banish one / lock one |
 | Tab | show or hide your current stats |
@@ -43,11 +46,20 @@ Then open http://localhost:5173.
 | F4 | spawn 2,000 enemies (also makes you invulnerable for that run) |
 | F6 | debug: drop one of each pickup around you |
 
+Music and effects have their own volume sliders on the start and pause screens (Tab to reach one, arrow keys to adjust). M mutes everything.
+
+## Ship abilities
+
+**Space** uses your ship's ability. Spark dashes in the direction you're moving (or facing) and can't be hurt for an instant. Wisp blinks straight there, leaving an afterimage. Bastion leaps over the swarm, untouchable in the air, and lands in a shockwave that damages and throws back enemies. The HUD shows when it's ready again, and the Workshop's Reflex upgrade shortens the cooldown.
+
 ## The game
 
 - **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave.
 - **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade and ring).
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
+- **Late-run enemies.** From 3:00, Spitters hang back and fire a shot after showing its path, so step aside. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
+- **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
+- **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold aura and a health bar. A gold arrow points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get one to three free upgrades to what you already have, all Rare or better. A ready evolution is always inside.
 - **Boss**: a telegraphed dash and a telegraphed ring of shots.
 - **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
   - Repair: 30% of max HP back.
@@ -57,6 +69,19 @@ Then open http://localhost:5173.
   - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
 
+## Evolutions
+
+Take a weapon to level 5 while owning its matching passive and your next level-up offers its evolution. It's guaranteed, not a lucky draw.
+
+| Weapon | Passive | Evolution |
+| --- | --- | --- |
+| Arc | Capacitor | **Stormweb**: lightning forks at every enemy it strikes |
+| Orbit | Magnet | **Maelstrom**: big blades breathe in and out and sweep enemies around you |
+| Pulse | Plating | **Undertow**: rings surge out and crash back, hitting twice and erasing enemy shots |
+| Lance | Targeting | **Daybreak**: the beam sweeps a full circle around you |
+
+The pause screen shows your progress on each recipe.
+
 ## Level-up tools
 
 Every run starts with one reroll, one banish and one lock; the Workshop sells more. A locked card stays through rerolls and later level-ups until you take it or unlock it.
@@ -64,6 +89,18 @@ Every run starts with one reroll, one banish and one lock; the Workshop sells mo
 ## Saved runs
 
 An unfinished run is saved in the browser every few seconds, on every level-up choice and when you leave. **Continue** on the start screen picks it up, paused. Starting a new run discards it. A game update that changes the save format drops old saved runs.
+
+## Settings
+
+Screen shake, flashing, damage numbers, health bars, mute, the two volumes, game speed and whether the stats card is open are saved in the browser and restored on the next visit.
+
+## Daily run
+
+**Daily run** on the start screen plays today's setup (by UTC date): the same seed and loadout for everyone. That's Spark, Arc, The Core, no Workshop ranks, and zero to two modifiers picked by the date. The button shows today's modifiers and your best score. Restarting or retrying replays the same day. A daily pays Charge and counts for unlocks, records and achievements like any other run.
+
+## Achievements
+
+There are 13 achievements, listed under **Achievements** on the start screen. Each pays a one-time Charge reward when the run that earns it finishes, and new ones appear on the run summary. Runs that used F4 or F6 earn none.
 
 ## Mythic upgrades
 
@@ -87,16 +124,17 @@ Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, a
 
 | Rarity | Chance | Passive | Weapon damage |
 | --- | --- | --- | --- |
-| Common | 68% | ×1 | +0% |
-| Rare | 22% | ×1.5 | +15% |
-| Epic | 8% | ×2 | +30% |
+| Common | 55% | ×1 | +0% |
+| Uncommon | 23% | ×1.25 | +8% |
+| Rare | 14% | ×1.5 | +15% |
+| Epic | 6% | ×2 | +30% |
 | Legendary | 2% | ×3 | +60% |
 
 ## Between runs
 
-Every finished run, won or lost, pays 1 Charge per 1,000 score. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
+Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements add to it. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
 
-**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds), Reroll, Banish and Lock. Everything can be refunded at full price.
+**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Everything can be refunded at full price.
 
 | Unlock | How |
 | --- | --- |
@@ -108,7 +146,7 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score. Quitting or rest
 
 ## Modifiers
 
-Pick any on the start screen. Each raises the score multiplier shown in the run summary. Scores are not saved.
+Pick any on the start screen. Each raises the score multiplier shown in the run summary. Only the daily run's best score is saved.
 
 | Modifier | Effect | Bonus |
 | --- | --- | --- |
