@@ -1,0 +1,138 @@
+/** All game audio, synthesized with the Web Audio API. */
+import type { EventQueue, GameEvent } from '../sim/events.ts';
+import { Combo, VoiceLimiter } from './limiter.ts';
+import { Music } from './music.ts';
+import { PICKUP_STEPS, playSfx, SFX, SFX_RULES, type SfxId } from './sfx.ts';
+
+export interface GameAudio {
+  /** Call from a user gesture; creates/resumes the AudioContext. Safe to call repeatedly. */
+  unlock(): void;
+  /** Plays effects for the events queued this frame (does not clear the queue). */
+  handle(events: EventQueue): void;
+  /** Restarts the loop from the top. */
+  startMusic(): void;
+  stopMusic(): void;
+  /** 0..1, how intense the run is: the music adds layers as it rises. */
+  setIntensity(value: number): void;
+  /** Suspends or resumes everything. Events handled while paused are dropped. */
+  setPaused(paused: boolean): void;
+  /** Returns the new muted state. */
+  toggleMute(): boolean;
+  readonly muted: boolean;
+}
+
+const VOLUME = 0.6;
+const MAX_VOICES = 24;
+
+function soundFor(e: GameEvent): SfxId | -1 {
+  switch (e.type) {
+    case 'fire':
+      if (e.kind === 'arc') return SFX.fireArc;
+      if (e.kind === 'orbit') return SFX.fireOrbit;
+      if (e.kind === 'pulse') return SFX.firePulse;
+      return -1;
+    case 'arc': // one segment of a chain; the 'fire' event already made the sound
+      return -1;
+    case 'hit':
+      return SFX.hit;
+    case 'kill':
+      return SFX.kill;
+    default:
+      return SFX[e.type];
+  }
+}
+
+export function createAudio(): GameAudio {
+  const limiter = new VoiceLimiter(SFX_RULES, MAX_VOICES, 8, 3);
+  const combo = new Combo(0.35, PICKUP_STEPS);
+  let ctx: AudioContext | null = null;
+  let output: GainNode | null = null;
+  let sfxBus: GainNode | null = null;
+  let noiseBuffer: AudioBuffer | null = null;
+  let music: Music | null = null;
+  let muted = false;
+  let paused = false;
+  let musicWanted = false;
+  let intensity = 0;
+
+  function create(): void {
+    ctx = new AudioContext();
+
+    // buses -> compressor -> output (volume and mute) -> speakers
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -14;
+    compressor.knee.value = 6;
+    compressor.ratio.value = 12;
+    compressor.attack.value = 0.002;
+    compressor.release.value = 0.2;
+    output = ctx.createGain();
+    output.gain.value = muted ? 0 : VOLUME;
+    compressor.connect(output);
+    output.connect(ctx.destination);
+    sfxBus = ctx.createGain();
+    sfxBus.gain.value = 0.8;
+    sfxBus.connect(compressor);
+
+    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+    music = new Music(ctx, compressor, noiseBuffer);
+    music.intensity = intensity;
+    if (musicWanted) music.start();
+    if (paused) void ctx.suspend();
+  }
+
+  return {
+    get muted() {
+      return muted;
+    },
+
+    unlock() {
+      if (!ctx) create();
+      if (!paused && ctx!.state === 'suspended') void ctx!.resume();
+    },
+
+    handle(events) {
+      if (!ctx || !sfxBus || !noiseBuffer || paused || muted) return;
+      const now = ctx.currentTime;
+      for (let i = 0; i < events.count; i++) {
+        const e = events.items[i]!;
+        const id = soundFor(e);
+        if (id === -1) continue;
+        // The streak counts every gem, including ones too close together to sound.
+        const step = id === SFX.pickup ? combo.next(now) : 0;
+        if (!limiter.tryPlay(id, now)) continue;
+        const heavy = e.kind === 'bulwark' || e.kind === 'boss';
+        playSfx(ctx, sfxBus, noiseBuffer, id, step, heavy);
+      }
+    },
+
+    startMusic() {
+      musicWanted = true;
+      music?.start();
+    },
+
+    stopMusic() {
+      musicWanted = false;
+      music?.stop();
+    },
+
+    setIntensity(value) {
+      intensity = Math.min(1, Math.max(0, value || 0));
+      if (music) music.intensity = intensity;
+    },
+
+    setPaused(value) {
+      paused = value;
+      if (!ctx) return;
+      void (value ? ctx.suspend() : ctx.resume());
+    },
+
+    toggleMute() {
+      muted = !muted;
+      if (ctx && output) output.gain.setTargetAtTime(muted ? 0 : VOLUME, ctx.currentTime, 0.02);
+      return muted;
+    },
+  };
+}

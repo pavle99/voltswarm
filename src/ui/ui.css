@@ -1,0 +1,404 @@
+:root {
+  --vs-cyan: #35f2ff;
+  --vs-pink: #ff4fa3;
+  --vs-gold: #ffd35c;
+  --vs-text: #e4f6ff;
+  --vs-dim: #8fa9bd;
+  --vs-panel: rgb(8 13 28 / 0.92);
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #060913;
+}
+
+#game,
+#ui {
+  position: fixed;
+  inset: 0;
+}
+
+#game canvas {
+  display: block;
+}
+
+#ui {
+  z-index: 1;
+  pointer-events: none;
+  color: var(--vs-text);
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+#ui [hidden] {
+  display: none !important;
+}
+
+#ui h1,
+#ui h2,
+#ui p,
+#ui dl,
+#ui dd,
+#ui ul {
+  margin: 0;
+  padding: 0;
+}
+
+/* HUD */
+
+.vs-hud {
+  position: absolute;
+  inset: 0;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+
+.vs-bar {
+  position: absolute;
+  overflow: hidden;
+  background: rgb(8 13 28 / 0.8);
+  border: 1px solid rgb(53 242 255 / 0.5);
+  border-radius: 4px;
+}
+
+.vs-fill {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.vs-bar-label {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 18px;
+}
+
+.vs-xp {
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  height: 18px;
+  box-shadow: 0 0 10px rgb(53 242 255 / 0.35);
+}
+
+.vs-xp .vs-fill {
+  background: linear-gradient(90deg, #0d6f96, #1cb8d6);
+}
+
+.vs-hp {
+  top: 36px;
+  left: 8px;
+  width: min(260px, 30vw);
+  height: 18px;
+  border-color: rgb(120 255 160 / 0.6);
+}
+
+.vs-hp .vs-fill {
+  background: #1f9d57;
+}
+
+.vs-hp.vs-low {
+  border-color: var(--vs-pink);
+}
+
+.vs-hp.vs-low .vs-fill {
+  background: #c2255c;
+}
+
+.vs-timer {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.vs-kills {
+  position: absolute;
+  top: 36px;
+  right: 10px;
+  font-weight: 700;
+}
+
+.vs-boss {
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 70vw);
+  height: 18px;
+  border-color: var(--vs-pink);
+  box-shadow: 0 0 14px rgb(255 79 163 / 0.5);
+}
+
+.vs-boss .vs-fill {
+  background: #c2255c;
+}
+
+.vs-hud-build {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: 60vw;
+}
+
+.vs-build {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.vs-chip {
+  padding: 2px 9px;
+  font-size: 13px;
+  background: var(--vs-panel);
+  border: 1px solid rgb(143 169 189 / 0.45);
+  border-radius: 4px;
+}
+
+.vs-chip.vs-weapon {
+  border-color: var(--vs-cyan);
+  box-shadow: 0 0 8px rgb(53 242 255 / 0.35);
+}
+
+/* Overlays */
+
+.vs-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  padding: 16px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: rgb(3 5 12 / 0.65);
+}
+
+.vs-panel,
+.vs-levelup-wrap {
+  /* Centres, and still scrolls from the top when taller than the window. */
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.vs-panel {
+  width: min(480px, 100%);
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--vs-panel);
+  border: 1px solid var(--vs-cyan);
+  border-radius: 12px;
+  box-shadow:
+    0 0 24px rgb(53 242 255 / 0.35),
+    inset 0 0 24px rgb(53 242 255 / 0.08);
+}
+
+.vs-panel.vs-lost {
+  border-color: var(--vs-pink);
+  box-shadow: 0 0 24px rgb(255 79 163 / 0.35);
+}
+
+.vs-panel.vs-won {
+  border-color: var(--vs-gold);
+  box-shadow: 0 0 24px rgb(255 211 92 / 0.35);
+}
+
+#ui h2 {
+  font-size: 30px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vs-cyan);
+  text-shadow: 0 0 14px currentColor;
+}
+
+#ui .vs-lost h2 {
+  color: var(--vs-pink);
+}
+
+#ui .vs-won h2 {
+  color: var(--vs-gold);
+}
+
+.vs-title {
+  font-size: clamp(36px, 8vw, 56px);
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vs-cyan);
+  text-shadow:
+    0 0 10px var(--vs-cyan),
+    0 0 32px rgb(53 242 255 / 0.6);
+}
+
+.vs-muted {
+  color: var(--vs-dim);
+}
+
+.vs-controls {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 18px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.vs-controls dt {
+  color: var(--vs-cyan);
+  text-align: right;
+}
+
+.vs-stats {
+  font-size: 16px;
+}
+
+.vs-seed-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: var(--vs-dim);
+}
+
+#ui code {
+  color: var(--vs-text);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.vs-seed {
+  width: 14em;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--vs-text);
+  background: #060913;
+  border: 1px solid rgb(53 242 255 / 0.5);
+  border-radius: 6px;
+}
+
+.vs-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+#ui button {
+  font: inherit;
+  color: var(--vs-text);
+  background: rgb(53 242 255 / 0.07);
+  border: 1px solid rgb(53 242 255 / 0.55);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#ui button:hover {
+  background: rgb(53 242 255 / 0.18);
+  box-shadow: 0 0 14px rgb(53 242 255 / 0.55);
+}
+
+#ui button:focus-visible,
+.vs-seed:focus-visible {
+  outline: 2px solid var(--vs-gold);
+  outline-offset: 2px;
+}
+
+#ui .vs-button {
+  min-width: 140px;
+  padding: 10px 22px;
+  font-weight: 700;
+}
+
+#ui .vs-primary {
+  border-color: var(--vs-cyan);
+  background: rgb(53 242 255 / 0.2);
+  box-shadow: 0 0 12px rgb(53 242 255 / 0.4);
+}
+
+#ui .vs-toggle {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.vs-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+#ui .vs-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 220px;
+  min-height: 210px;
+  padding: 18px 16px;
+  background: var(--vs-panel);
+  box-shadow: 0 0 16px rgb(53 242 255 / 0.3);
+}
+
+#ui .vs-card:hover {
+  background: #0d2038;
+  box-shadow: 0 0 26px rgb(53 242 255 / 0.7);
+}
+
+.vs-key {
+  width: 28px;
+  line-height: 28px;
+  border: 1px solid var(--vs-cyan);
+  border-radius: 6px;
+  color: var(--vs-cyan);
+  font-weight: 700;
+}
+
+.vs-card-name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.vs-card-level {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--vs-dim);
+}
+
+.vs-card-level.vs-new {
+  color: var(--vs-gold);
+}
+
+.vs-card-text {
+  font-size: 14px;
+}
+
+#ui .vs-debug {
+  position: absolute;
+  top: 64px;
+  right: 8px;
+  margin: 0;
+  padding: 8px 10px;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  background: rgb(3 5 12 / 0.85);
+  border: 1px solid rgb(53 242 255 / 0.4);
+  border-radius: 6px;
+}
