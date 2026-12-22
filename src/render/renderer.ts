@@ -872,6 +872,8 @@ export async function createRenderer(container: HTMLElement): Promise<Renderer> 
   const app = new Application();
   await app.init({
     preference: 'webgl',
+    // The UI is plain DOM: skip Pixi's events, filters, accessibility and DOM extensions.
+    skipExtensionImports: true,
     background: 0x070a17,
     antialias: true,
     autoDensity: true,
