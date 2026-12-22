@@ -16,7 +16,7 @@ export interface Renderer {
 
 const TAU = Math.PI * 2;
 /** World units a blade is drawn with; blades carry no radius of their own. */
-const BLADE_RADIUS = 16;
+const BLADE_RADIUS = 14;
 const LANE_LENGTH = 700;
 const NOVA_REACH = 220;
 const SHAKE_UNITS = 16;

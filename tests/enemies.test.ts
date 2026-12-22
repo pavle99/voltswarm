@@ -35,7 +35,7 @@ test('enemies spawn out of view and close in on the player', () => {
   while (w.enemies.count === 0) step(w, { x: 0, y: 0 });
   const e = w.enemies.items[0]!;
   const before = Math.hypot(e.x, e.y);
-  assert.ok(before > 900);
+  assert.ok(before > 500);
   for (let i = 0; i < 120; i++) step(w, { x: 0, y: 0 });
   assert.ok(Math.hypot(e.x, e.y) < before - 100);
 });

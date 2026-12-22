@@ -6,6 +6,9 @@ import type { EnemyKind, World } from './types.ts';
 /** Past the corner of the view up to roughly 21:9, so nothing pops into sight. */
 const SPAWN_MIN = 1050;
 const SPAWN_MAX = 1200;
+/** The opening spawns arrive closer, so a run does not start on an empty screen. */
+const OPENING_SECONDS = 12;
+const OPENING_SCALE = 0.55;
 /** Spawning pauses above this so a weak build is not buried forever. */
 const MAX_ALIVE = 1100;
 /** From this time on, a ring of drifters closes in every SURGE_EVERY seconds. */
@@ -66,7 +69,7 @@ function spawnOne(world: World): void {
   // Always draw all three numbers so the sequence does not depend on pool state.
   const rng = world.rng.spawn;
   const angle = rng.range(0, Math.PI * 2);
-  const dist = rng.range(SPAWN_MIN, SPAWN_MAX);
+  const dist = rng.range(SPAWN_MIN, SPAWN_MAX) * (world.time < OPENING_SECONDS ? OPENING_SCALE : 1);
   const kind = pickKind(world.time, rng.next());
   if (world.enemies.count >= MAX_ALIVE) return;
   const { x, y } = world.player;

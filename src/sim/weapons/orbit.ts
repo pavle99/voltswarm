@@ -3,7 +3,7 @@ import { DT, MAX_BLADES } from '../constants.ts';
 import { MAX_ENEMY_RADIUS, touches } from '../enemies.ts';
 import type { Enemy, World, WeaponState } from '../types.ts';
 
-const BLADE_RADIUS = 11;
+const BLADE_RADIUS = 14;
 const SPIN = 3.2;
 
 export function orbitStats(level: number) {
