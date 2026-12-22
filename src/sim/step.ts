@@ -5,6 +5,7 @@ import { movePlayer } from './player.ts';
 import { updateGems } from './gems.ts';
 import { updateSpawner } from './spawner.ts';
 import type { Input, World } from './types.ts';
+import { openLevelUp } from './upgrades.ts';
 import { updateWeapons } from './weapons/index.ts';
 
 /** Advances the simulation by one fixed tick. Does nothing unless playing. */
@@ -20,4 +21,5 @@ export function step(world: World, input: Input): void {
   updateGems(world);
   // Last, because the grid holds indexes into the enemy pool.
   removeDeadEnemies(world);
+  if (world.status === 'playing' && world.pendingLevels > 0) openLevelUp(world);
 }
