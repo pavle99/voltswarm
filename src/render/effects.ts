@@ -102,7 +102,15 @@ export class Effects {
     dur: 1,
     color: 0,
   }));
-  private readonly beams = Array.from({ length: MAX_BEAMS }, () => ({ x1: 0, y1: 0, x2: 0, y2: 0, width: 0, life: 0 }));
+  private readonly beams = Array.from({ length: MAX_BEAMS }, () => ({
+    x1: 0,
+    y1: 0,
+    x2: 0,
+    y2: 0,
+    width: 0,
+    life: 0,
+    color: 0,
+  }));
   private nextBeam = 0;
   private nextSpark = 0;
   private nextArc = 0;
@@ -161,10 +169,10 @@ export class Effects {
     w.color = color;
   }
 
-  beam(x1: number, y1: number, x2: number, y2: number, width: number): void {
+  beam(x1: number, y1: number, x2: number, y2: number, width: number, color = BEAM_GLOW): void {
     const b = this.beams[this.nextBeam];
     this.nextBeam = (this.nextBeam + 1) % MAX_BEAMS;
-    Object.assign(b, { x1, y1, x2, y2, width, life: BEAM_LIFE });
+    Object.assign(b, { x1, y1, x2, y2, width, life: BEAM_LIFE, color });
   }
 
   arc(x1: number, y1: number, x2: number, y2: number, web = false): void {
@@ -217,8 +225,8 @@ export class Effects {
     for (const b of this.beams) {
       if (b.life <= 0) continue;
       const k = Math.min(1, b.life / BEAM_LIFE);
-      layer.segment(line, b.x1, b.y1, b.x2, b.y2, b.width * 2.4 * k, BEAM_GLOW, k * 0.5);
-      layer.segment(line, b.x1, b.y1, b.x2, b.y2, b.width * k, BEAM_GLOW, k);
+      layer.segment(line, b.x1, b.y1, b.x2, b.y2, b.width * 2.4 * k, b.color, k * 0.5);
+      layer.segment(line, b.x1, b.y1, b.x2, b.y2, b.width * k, b.color, k);
       layer.segment(line, b.x1, b.y1, b.x2, b.y2, b.width * 0.35 * k, ARC_CORE, k);
       b.life -= dt;
     }

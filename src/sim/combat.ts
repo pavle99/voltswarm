@@ -32,7 +32,13 @@ export function damageEnemy(
   world.events.push(crit ? 'crit' : 'hit', e.x, e.y, amount, e.kind);
   if (e.kind !== 'boss') {
     // Heavy enemies barely budge.
-    const give = e.elite ? 0.15 : e.kind === 'bulwark' ? 0.25 : e.kind === 'cluster' || e.kind === 'herald' ? 0.5 : 1;
+    const give = e.elite
+      ? 0.15
+      : e.kind === 'bulwark'
+        ? 0.25
+        : e.kind === 'cluster' || e.kind === 'herald' || e.kind === 'siphon'
+          ? 0.5
+          : 1;
     e.x += knockX * give;
     e.y += knockY * give;
   }

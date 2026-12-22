@@ -1,6 +1,7 @@
 import { BOSS_SECONDS, DT, RUN_SECONDS } from './constants.ts';
 import { addEnemy, moveAlong, setPhase } from './enemies.ts';
 import { updateMatriarch } from './matriarch.ts';
+import { updateSunderer } from './sunderer.ts';
 import type { Enemy, World } from './types.ts';
 
 const SPAWN_DISTANCE = 700;
@@ -23,7 +24,11 @@ export function spawnBoss(world: World): void {
     world.enemies.release(0);
     boss = addEnemy(world, 'boss', sx, y)!;
   }
-  if (world.loadout.boss === 'matriarch') {
+  if (world.loadout.stage === 'rift') {
+    // Late builds melt a boss in seconds: enough health that both attacks and the second phase show.
+    boss.hp = boss.maxHp = boss.maxHp * 2.5;
+    boss.speed = 60;
+  } else if (world.loadout.boss === 'matriarch') {
     // Less health than the Core, since her brood soaks up much of the damage.
     boss.hp = boss.maxHp = boss.maxHp * 0.75;
     boss.speed = 50;
@@ -62,6 +67,7 @@ export function updateBoss(world: World): void {
   if (!world.bossSpawned && world.time >= BOSS_SECONDS) spawnBoss(world);
   const boss = world.boss;
   if (!boss || boss.dead) return;
+  if (world.loadout.stage === 'rift') return updateSunderer(world, boss);
   if (world.loadout.boss === 'matriarch') return updateMatriarch(world, boss);
 
   boss.phaseT -= DT;

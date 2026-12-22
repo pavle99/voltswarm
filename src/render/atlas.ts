@@ -54,6 +54,11 @@ export interface Atlas {
   cluster: EnemyTextures;
   shard: EnemyTextures;
   herald: EnemyTextures;
+  blinker: EnemyTextures;
+  burster: EnemyTextures;
+  siphon: EnemyTextures;
+  sunderer: EnemyTextures;
+  sundererCore: Texture;
   /** Turns against the boss hull. */
   bossCore: Texture;
   matriarch: EnemyTextures;
@@ -342,6 +347,59 @@ export function createAtlas(): Atlas {
     },
   );
 
+  // The Rift. A pinwheel of two offset blades: it looks like it is never quite there.
+  const blinker = enemy(
+    96,
+    BASE.enemy,
+    (c, r) => polygon(c, [1.3, 0, 0.2, 0.3, 0, 1.3, -0.3, 0.2, -1.3, 0, -0.2, -0.3, 0, -1.3, 0.3, -0.2], r),
+    '#8f7bff',
+    '#140c34',
+    (c, color) => dot(c, BASE.enemy * 0.2, color),
+  );
+  // A spiked ball around a hot centre.
+  const burster = enemy(
+    96,
+    BASE.enemy,
+    (c, r) => polygon(c, regular(9, 0.68), r * 1.1),
+    '#ff4fa0',
+    '#330720',
+    (c, color) => {
+      dot(c, BASE.enemy * 0.3, color);
+      dot(c, BASE.enemy * 0.12, '#ffffff');
+    },
+  );
+  // Rings within a triangle of hooks.
+  const siphon = enemy(
+    96,
+    BASE.enemy,
+    (c, r) => polygon(c, regular(3, 0.56), r * 1.2),
+    '#4d7dff',
+    '#08123a',
+    (c, color) => {
+      strokePath(c, regular(24), BASE.enemy * 0.42, color, 4);
+      strokePath(c, regular(24), BASE.enemy * 0.18, color, 3);
+    },
+  );
+  // A broken crown of long shards.
+  const crown = [
+    1, 0, 0.42, 0.18, 0.66, 0.66, 0.16, 0.5, 0, 1, -0.3, 0.42, -0.8, 0.6, -0.55, 0.1, -1, -0.1, -0.48, -0.3, -0.66,
+    -0.74, -0.14, -0.5, 0.12, -1, 0.28, -0.44, 0.78, -0.58, 0.52, -0.16,
+  ];
+  const sunderer = enemy(
+    336,
+    BASE.boss,
+    (c, r) => polygon(c, crown, r),
+    '#2affc8',
+    '#04241e',
+    (c, color) => strokePath(c, regular(8), BASE.boss * 0.42, color, 6),
+  );
+  const sundererCore = bake(160, 160, (c) => {
+    const r = BASE.boss * 0.42;
+    glowShape(c, (g, rr) => polygon(g, regular(4, 0.3), rr), r, '#2affc8', '#0a4034', 8);
+    dot(c, r * 0.3, '#eafff9');
+    dot(c, r * 0.12, '#04241e');
+  });
+
   const hull = [1.2, 0, 0.1, 0.4, -0.75, 0.9, -0.45, 0.28, -0.75, 0, -0.45, -0.28, -0.75, -0.9, 0.1, -0.4];
   const player = bake(128, 128, (c) => {
     const r = BASE.player;
@@ -578,6 +636,11 @@ export function createAtlas(): Atlas {
     cluster,
     shard,
     herald,
+    blinker,
+    burster,
+    siphon,
+    sunderer,
+    sundererCore,
     bossCore,
     matriarch,
     matriarchCore,

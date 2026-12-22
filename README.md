@@ -165,6 +165,15 @@ Pick any on the start screen. Each raises the score multiplier shown in the run 
 
 Type a seed on the start screen, or retry one from the run summary. A seed fixes the sequence of spawns (kind, angle, distance, timing), the timed pickup drops and the upgrade offers for the same picks, modifiers, ship, weapon, boss and Workshop ranks. Spawns are placed around the player, so their positions also depend on how you move.
 
+## The Rift
+
+The second stage, opened by winning a run. It has a teal floor of hexagons and cracks, its own enemies and its own boss. Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over.
+
+- **Bursters** (from 0:45) root themselves near you and explode after a fuse. The circle shows the reach: step out, or destroy them first. One that explodes leaves no gem.
+- **Blinkers** (from 1:30) mark a spot ahead of you, then teleport to it. Change course when the ring appears.
+- **Siphons** (from 3:30) drag you towards them while their rings close in. Walk out, dash out, or destroy them.
+- **The Sunderer** replaces whichever boss you picked. It cleaves the arena along spokes through itself, and collapses circles under you one after another. Below half health each cleave is followed by a second one between the first spokes, and there are more circles, faster, each throwing shots.
+
 ## Layout
 
 | Path          | Contents                                                         |

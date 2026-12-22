@@ -28,6 +28,12 @@ export type EventType =
   | 'chest' // the chest at (x, y) was opened
   | 'spit' // a spitter fired from (x, y)
   | 'swarm' // a swarm event was announced; kind = swarm kind
+  | 'warp' // a blinker teleported from (x, y) to (x2, y2)
+  | 'fuse' // a burster lit up at (x, y)
+  | 'burst' // it exploded; value = radius
+  | 'pull' // a siphon started dragging from (x, y)
+  | 'cleave' // one spoke of the Rift boss's strike from (x, y) to (x2, y2); value = half width
+  | 'collapse' // one of its circles went off at (x, y); value = radius
   | 'win';
 
 export interface GameEvent {

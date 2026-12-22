@@ -70,6 +70,29 @@ export function playSfx(
         tone(ctx, out, 'square', 333, 499, t + i * 0.45, 0.38, 0.07, 0.02, 2200);
       }
       break;
+    case SFX.warp: // a thin zip that drops out and back
+      tone(ctx, out, 'sine', 2200 * jitter, 300, t, 0.08, 0.06);
+      tone(ctx, out, 'triangle', 500 * jitter, 1800, t + 0.06, 0.1, 0.05);
+      break;
+    case SFX.fuse: // a climbing whine
+      tone(ctx, out, 'square', 420 * jitter, 1500, t, 0.55, 0.045, 0.1, 3000);
+      break;
+    case SFX.burst:
+      tone(ctx, out, 'sine', 210 * jitter, 45, t, 0.3, 0.28, 0.002);
+      noise(ctx, out, buf, 'lowpass', 3200, 200, t, 0.28, 0.2);
+      break;
+    case SFX.pull: // a low suck that swells
+      tone(ctx, out, 'sawtooth', 320 * jitter, 60, t, 1.1, 0.09, 0.5, 700);
+      noise(ctx, out, buf, 'bandpass', 2400, 200, t, 1, 0.06, 4);
+      break;
+    case SFX.cleave: // a tearing slash
+      noise(ctx, out, buf, 'highpass', 5000, 700, t, 0.35, 0.28, 0.8);
+      tone(ctx, out, 'sawtooth', 700, 55, t, 0.5, 0.2, 0.002, 2500);
+      break;
+    case SFX.collapse: // an inward thump
+      tone(ctx, out, 'sine', 95 * jitter, 28, t, 0.45, 0.42, 0.002);
+      noise(ctx, out, buf, 'lowpass', 1400, 80, t, 0.35, 0.18);
+      break;
     case SFX.hit:
       noise(ctx, out, buf, 'bandpass', 2200 * jitter, 900, t, 0.045, 0.09, 1.5);
       break;

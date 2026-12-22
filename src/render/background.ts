@@ -1,6 +1,8 @@
 import { Container, Graphics, Texture, TilingSprite } from 'pixi.js';
 
 import { ARENA_HALF } from '../sim/constants.ts';
+import { createRng } from '../sim/rng.ts';
+import type { StageId } from '../sim/types.ts';
 
 const GRID = 100;
 const MAJOR = GRID * 4;
@@ -8,21 +10,62 @@ const TILE = 512;
 /** How far past the arena edge the darkening reaches; beyond any camera view. */
 const OUTSIDE = 4000;
 
-/** Arena grid and border, in world coordinates. Built once; only the camera moves it. */
-export function createArena(): Graphics {
-  const g = new Graphics();
-  const size = ARENA_HALF * 2;
+const HEX = 90;
+const FISSURES = 26;
 
-  // Darken everything outside the arena.
-  const outer = ARENA_HALF + OUTSIDE;
-  g.rect(-outer, -outer, outer * 2, OUTSIDE);
-  g.rect(-outer, ARENA_HALF, outer * 2, OUTSIDE);
-  g.rect(-outer, -ARENA_HALF, OUTSIDE, size);
-  g.rect(ARENA_HALF, -ARENA_HALF, OUTSIDE, size);
-  // Pixi's Graphics.fill, which the rule mistakes for Array#fill.
-  // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type
-  g.fill({ color: 0x020308, alpha: 0.85 });
+/** A lattice of hexagons, each shared edge drawn once. */
+function lattice(g: Graphics): void {
+  const w = Math.sqrt(3) * HEX;
+  const half = ARENA_HALF;
+  const inside = (x: number, y: number) => Math.abs(x) <= half && Math.abs(y) <= half;
+  // Three edges of each cell: the neighbours supply the rest.
+  const corners = [0, 1, 2, 3].map((i) => {
+    const a = -Math.PI / 6 + (i * Math.PI) / 3;
+    return [Math.cos(a) * HEX, Math.sin(a) * HEX] as const;
+  });
+  for (let row = 0, cy = -half; cy < half + HEX; row++, cy += HEX * 1.5) {
+    for (let cx = -half + (row % 2) * (w / 2); cx < half + w; cx += w) {
+      for (let i = 0; i < 3; i++) {
+        const [ax, ay] = corners[i];
+        const [bx, by] = corners[i + 1];
+        if (inside(cx + ax, cy + ay) && inside(cx + bx, cy + by)) g.moveTo(cx + ax, cy + ay).lineTo(cx + bx, cy + by);
+      }
+    }
+  }
+  g.stroke({ width: 2, color: 0x12433f, alpha: 0.6 });
+}
 
+/** Jagged cracks across the floor, the same every time. */
+function fissures(g: Graphics): void {
+  const rng = createRng('rift', 'arena');
+  const cracks: number[][] = [];
+  for (let i = 0; i < FISSURES; i++) {
+    let x = rng.range(-ARENA_HALF, ARENA_HALF);
+    let y = rng.range(-ARENA_HALF, ARENA_HALF);
+    let angle = rng.range(0, Math.PI * 2);
+    const points = [x, y];
+    for (let k = 0; k < 7; k++) {
+      angle += rng.range(-0.8, 0.8);
+      const step = rng.range(30, 90);
+      x = Math.min(ARENA_HALF, Math.max(-ARENA_HALF, x + Math.cos(angle) * step));
+      y = Math.min(ARENA_HALF, Math.max(-ARENA_HALF, y + Math.sin(angle) * step));
+      points.push(x, y);
+    }
+    cracks.push(points);
+  }
+  for (const [width, alpha] of [
+    [14, 0.07],
+    [3, 0.45],
+  ] as const) {
+    for (const points of cracks) {
+      g.moveTo(points[0], points[1]);
+      for (let k = 2; k < points.length; k += 2) g.lineTo(points[k], points[k + 1]);
+    }
+    g.stroke({ width, color: 0x2affc8, alpha });
+  }
+}
+
+function squares(g: Graphics): void {
   for (const major of [false, true]) {
     for (let v = -ARENA_HALF + GRID; v < ARENA_HALF; v += GRID) {
       if (((v + ARENA_HALF) % MAJOR === 0) !== major) continue;
@@ -39,6 +82,33 @@ export function createArena(): Graphics {
     }
   }
   g.stroke({ width: 3, color: 0x5668b8, alpha: 0.7 });
+}
+
+/** What differs between the stages' backdrops. */
+export const BACKDROPS: Record<StageId, { clear: number; outside: number; border: number }> = {
+  grid: { clear: 0x070a17, outside: 0x020308, border: 0x8a6bff },
+  rift: { clear: 0x04100f, outside: 0x010605, border: 0x2affc8 },
+};
+
+/** Arena floor and border, in world coordinates. Built once; only the camera moves it. */
+export function createArena(stage: StageId): Graphics {
+  const g = new Graphics();
+  const size = ARENA_HALF * 2;
+
+  // Darken everything outside the arena.
+  const outer = ARENA_HALF + OUTSIDE;
+  g.rect(-outer, -outer, outer * 2, OUTSIDE);
+  g.rect(-outer, ARENA_HALF, outer * 2, OUTSIDE);
+  g.rect(-outer, -ARENA_HALF, OUTSIDE, size);
+  g.rect(ARENA_HALF, -ARENA_HALF, OUTSIDE, size);
+  // Pixi's Graphics.fill, which the rule mistakes for Array#fill.
+  // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type
+  g.fill({ color: BACKDROPS[stage].outside, alpha: 0.85 });
+
+  if (stage === 'rift') {
+    lattice(g);
+    fissures(g);
+  } else squares(g);
 
   const border = [
     [44, 0.05],
@@ -47,7 +117,7 @@ export function createArena(): Graphics {
     [4, 1],
   ] as const;
   for (const [width, alpha] of border) {
-    g.rect(-ARENA_HALF, -ARENA_HALF, size, size).stroke({ width, color: 0x8a6bff, alpha });
+    g.rect(-ARENA_HALF, -ARENA_HALF, size, size).stroke({ width, color: BACKDROPS[stage].border, alpha });
   }
   return g;
 }
@@ -99,10 +169,28 @@ export class Parallax {
   private readonly far: TilingSprite;
   private readonly near: TilingSprite;
 
-  constructor() {
-    const clouds = scatter(9, 70, 190, ['rgba(70,40,170,0.16)', 'rgba(20,90,150,0.13)', 'rgba(130,30,110,0.09)']);
-    const dim = scatter(90, 0.6, 1.3, ['rgba(150,170,255,0.45)', 'rgba(200,200,255,0.3)']);
-    const bright = scatter(26, 1, 2.2, ['rgba(120,220,255,0.55)', 'rgba(190,150,255,0.5)']);
+  constructor(stage: StageId) {
+    const rift = stage === 'rift';
+    const clouds = scatter(
+      9,
+      70,
+      190,
+      rift
+        ? ['rgba(10,130,100,0.16)', 'rgba(20,80,80,0.15)', 'rgba(150,90,20,0.08)']
+        : ['rgba(70,40,170,0.16)', 'rgba(20,90,150,0.13)', 'rgba(130,30,110,0.09)'],
+    );
+    const dim = scatter(
+      90,
+      0.6,
+      1.3,
+      rift ? ['rgba(130,255,215,0.4)', 'rgba(200,255,235,0.25)'] : ['rgba(150,170,255,0.45)', 'rgba(200,200,255,0.3)'],
+    );
+    const bright = scatter(
+      26,
+      1,
+      2.2,
+      rift ? ['rgba(90,255,200,0.55)', 'rgba(255,200,110,0.45)'] : ['rgba(120,220,255,0.55)', 'rgba(190,150,255,0.5)'],
+    );
     const dots = (ctx: CanvasRenderingContext2D, list: readonly Dot[]): void => {
       for (const d of list) {
         ctx.fillStyle = d.color;

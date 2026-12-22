@@ -30,6 +30,12 @@ export const SFX = {
   land: 25,
   spit: 26,
   swarm: 27,
+  warp: 28,
+  fuse: 29,
+  burst: 30,
+  pull: 31,
+  cleave: 32,
+  collapse: 33,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -65,6 +71,12 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.2, duration: 0.6, priority: 2 }, // land
   { interval: 0.12, duration: 0.2, priority: 0 }, // spit
   { interval: 1, duration: 1.2, priority: 2 }, // swarm
+  { interval: 0.12, duration: 0.2, priority: 0 }, // warp
+  { interval: 0.15, duration: 0.6, priority: 1 }, // fuse
+  { interval: 0.1, duration: 0.4, priority: 1 }, // burst
+  { interval: 0.4, duration: 1.2, priority: 1 }, // pull
+  { interval: 0.2, duration: 0.6, priority: 2 }, // cleave
+  { interval: 0.2, duration: 0.5, priority: 2 }, // collapse
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

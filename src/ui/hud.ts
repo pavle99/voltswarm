@@ -139,7 +139,9 @@ export function createHud(onCycleSpeed: () => void) {
     if (world !== shownWorld) {
       shownWorld = world;
       mods.replaceChildren(modifierList(world.modifiers));
-      boss.label.textContent = BOSSES[world.loadout.boss].name.toUpperCase();
+      boss.label.textContent = (
+        world.loadout.stage === 'rift' ? 'The Sunderer' : BOSSES[world.loadout.boss].name
+      ).toUpperCase();
       dashName.textContent = DASHES[world.loadout.ship].name;
     }
 

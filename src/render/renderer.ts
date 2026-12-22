@@ -14,11 +14,13 @@ import {
 } from '../sim/constants.ts';
 import { airborne, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
 import { HERALD_RADIUS } from '../sim/foes.ts';
-import type { Enemy, PickupKind, World } from '../sim/types.ts';
+import { burstRadius, PULL_RADIUS } from '../sim/rift.ts';
+import { CLEAVE_HALF_WIDTH, CLEAVE_LENGTH, cleaveSpokes, COLLAPSE_RADIUS, collapseProgress } from '../sim/sunderer.ts';
+import type { Enemy, PickupKind, StageId, World } from '../sim/types.ts';
 import { DAYBREAK, DAYBREAK_TURN, LENGTH as BEAM_LENGTH } from '../sim/weapons/lance.ts';
 import { MAELSTROM } from '../sim/weapons/orbit.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
-import { createArena, Parallax, vignetteTexture } from './background.ts';
+import { BACKDROPS, createArena, Parallax, vignetteTexture } from './background.ts';
 import { EFFECT_PARTICLES, Effects } from './effects.ts';
 import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from './layer.ts';
 import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
@@ -77,7 +79,11 @@ const KILL_COLORS = {
   cluster: bgr(0x35f0c8),
   shard: bgr(0x35f0c8),
   herald: bgr(0xe9f2ff),
+  blinker: bgr(0x8f7bff),
+  burster: bgr(0xff4fa0),
+  siphon: bgr(0x4d7dff),
 };
+const RIFT_COLOR = bgr(0x2affc8);
 const BAR_BACK = bgr(0x05070f);
 const BAR_FILL = bgr(0xff4f7d);
 const MYTHIC_COLOR = bgr(0xff4d5e);
@@ -117,7 +123,12 @@ function progress(e: Enemy): number {
 class PixiRenderer implements Renderer {
   private readonly app: Application;
   private readonly atlas: Atlas;
-  private readonly parallax = new Parallax();
+  /** Each stage's backdrop, built the first time it is shown. */
+  private readonly backdrops = new Map<StageId, { parallax: Parallax; arena: Container }>();
+  private readonly sky = new Container();
+  private readonly floor = new Container();
+  private stage: StageId | null = null;
+  private parallax!: Parallax;
   private readonly camera = new Container();
   /** Follows the camera but sits above the screen tints. */
   private readonly overlay = new Container();
@@ -179,7 +190,7 @@ class PixiRenderer implements Renderer {
     // Extra room for the elites' auras.
     this.enemies = new Layer(MAX_ENEMIES + 64, base);
     // One aim line per winding-up dart, plus the boss telegraph.
-    this.warnings = new Layer(MAX_ENEMIES + 256, base);
+    this.warnings = new Layer(MAX_ENEMIES + 1024, base);
     this.boss = new Layer(4, base);
     this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, 'add');
     this.pickups = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base);
@@ -211,14 +222,15 @@ class PixiRenderer implements Renderer {
       m[i * 5 + 4] = 1.2 + Math.random() * 2.2;
     }
 
-    this.camera.addChild(createArena());
+    this.camera.addChild(this.floor);
+    this.showStage('grid');
     for (const layer of this.layers) {
       if (layer !== this.arrows) this.camera.addChild(layer.view);
     }
     this.overlay.addChild(this.arrows.view);
     this.frost.visible = false;
     this.vignette.visible = false;
-    app.stage.addChild(this.parallax.view, this.camera, this.shade, this.frost, this.vignette, this.overlay);
+    app.stage.addChild(this.sky, this.camera, this.shade, this.frost, this.vignette, this.overlay);
 
     for (const layer of this.layers) layer.prewarm();
     app.render();
@@ -226,6 +238,22 @@ class PixiRenderer implements Renderer {
       layer.begin();
       layer.end();
     }
+  }
+
+  private showStage(stage: StageId): void {
+    if (stage === this.stage) return;
+    this.stage = stage;
+    let backdrop = this.backdrops.get(stage);
+    if (!backdrop) {
+      backdrop = { parallax: new Parallax(stage), arena: createArena(stage) };
+      this.backdrops.set(stage, backdrop);
+    }
+    this.parallax = backdrop.parallax;
+    this.sky.removeChildren();
+    this.sky.addChild(backdrop.parallax.view);
+    this.floor.removeChildren();
+    this.floor.addChild(backdrop.arena);
+    this.app.renderer.background.color = BACKDROPS[stage].clear;
   }
 
   canvasSize(): string {
@@ -264,6 +292,7 @@ class PixiRenderer implements Renderer {
       this.drift += dt;
     }
     this.lastTime = time;
+    this.showStage(world.loadout.stage);
     this.readEvents(world);
     this.updateCamera(world, alpha, dt);
 
@@ -318,6 +347,25 @@ class PixiRenderer implements Renderer {
           fx.burst(e.x, e.y, 34, 520, 0.45, 4.5, SLAM_COLOR, true);
           fx.pop(e.x, e.y, e.value, 0.3, SLAM_COLOR, this.flashEnabled ? 0.8 : 0.25);
           this.trauma = Math.min(1, this.trauma + 0.5);
+          break;
+        case 'warp':
+          fx.wave(e.x, e.y, 30, 4, 0.25, 3, KILL_COLORS.blinker);
+          fx.wave(e.x2, e.y2, 4, 40, 0.3, 3, KILL_COLORS.blinker);
+          fx.burst(e.x2, e.y2, 10, 220, 0.3, 3, KILL_COLORS.blinker, true);
+          break;
+        case 'burst':
+          fx.wave(e.x, e.y, 10, e.value, 0.3, 9, KILL_COLORS.burster);
+          fx.burst(e.x, e.y, 26, 420, 0.4, 4.5, KILL_COLORS.burster, true);
+          fx.pop(e.x, e.y, e.value, 0.25, KILL_COLORS.burster, this.flashEnabled ? 0.8 : 0.3);
+          break;
+        case 'cleave':
+          fx.beam(e.x, e.y, e.x2, e.y2, e.value, RIFT_COLOR);
+          this.trauma = Math.min(1, this.trauma + 0.15);
+          break;
+        case 'collapse':
+          fx.wave(e.x, e.y, e.value, 10, 0.3, 10, RIFT_COLOR);
+          fx.burst(e.x, e.y, 40, 380, 0.5, 4.5, RIFT_COLOR, true);
+          this.trauma = Math.min(1, this.trauma + 0.3);
           break;
         case 'beam':
           fx.beam(e.x, e.y, e.x2, e.y2, e.value);
@@ -576,7 +624,7 @@ class PixiRenderer implements Renderer {
       const y = e.py + (e.y - e.py) * alpha;
 
       if (e.kind === 'boss') {
-        this.drawBoss(e, x, y, this.lastTime, world.loadout.boss === 'matriarch');
+        this.drawBoss(world, e, x, y);
         continue;
       }
       if (e.elite && !this.visible(x, y, e.radius)) {
@@ -598,11 +646,14 @@ class PixiRenderer implements Renderer {
           1,
         );
       }
+      // Before culling: the landing spot can be on screen when the blinker is not.
+      if (e.phase === 'blinkWindup') this.drawLanding(e, x, y);
       // Wide margin: an off-screen dart's aim line can reach the view.
-      if (
-        !this.visible(x, y, e.phase === 'windup' || e.phase === 'aim' ? 260 : e.kind === 'herald' ? HERALD_RADIUS : 60)
-      )
-        continue;
+      let margin = e.kind === 'herald' ? HERALD_RADIUS : 60;
+      if (e.phase === 'windup' || e.phase === 'aim') margin = 260;
+      else if (e.phase === 'fuse') margin = burstRadius(e);
+      else if (e.phase === 'pullWindup' || e.phase === 'pull') margin = PULL_RADIUS;
+      if (!this.visible(x, y, margin)) continue;
 
       let set: EnemyTextures;
       let rotation = 0;
@@ -653,6 +704,22 @@ class PixiRenderer implements Renderer {
         rotation = time * 0.9 + e.id;
         const beat = this.flashEnabled ? 0.5 + 0.5 * Math.sin(this.clock * 4 + e.id) : 0.5;
         this.warnings.circle(atlas.line, x, y, HERALD_RADIUS, 2, KILL_COLORS.herald, 0.16 + 0.14 * beat);
+      } else if (e.kind === 'blinker') {
+        set = atlas.blinker;
+        rotation = time * 2 + e.id;
+        // Flickers out as it prepares to jump.
+        if (e.phase === 'blinkWindup') scale *= 1 - 0.45 * progress(e);
+      } else if (e.kind === 'burster') {
+        set = atlas.burster;
+        rotation = time * 0.8 + e.id;
+        if (e.phase === 'fuse') {
+          this.drawFuse(e, x, y);
+          scale *= 1 + 0.35 * progress(e);
+        }
+      } else if (e.kind === 'siphon') {
+        set = atlas.siphon;
+        rotation = -time * 1.5 - e.id;
+        if (e.phase === 'pullWindup' || e.phase === 'pull') this.drawPull(e, x, y);
       } else {
         set = atlas.drifter;
         rotation = time * 1.2 + e.id;
@@ -671,7 +738,7 @@ class PixiRenderer implements Renderer {
       if (this.barsEnabled && e.elite) this.drawBar(x, y - e.radius * 1.5 - 8, e.radius * 2.4, e.hp / e.maxHp);
       else if (
         this.barsEnabled &&
-        (e.kind === 'bulwark' || e.kind === 'cluster' || e.kind === 'herald') &&
+        (e.kind === 'bulwark' || e.kind === 'cluster' || e.kind === 'herald' || e.kind === 'siphon') &&
         e.hp < e.maxHp
       )
         this.drawBar(x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
@@ -695,6 +762,38 @@ class PixiRenderer implements Renderer {
     this.enemies.push(this.atlas.halo, x, y, e.radius / 30, e.radius / 30, 0, KILL_COLORS.spitter, 0.4 + 0.5 * t);
   }
 
+  /** Blinker telegraph: a closing ring where it will appear, tied to it by a faint line. */
+  private drawLanding(e: Enemy, x: number, y: number): void {
+    const { dirX, dirY } = e;
+    if (!this.visible(dirX, dirY, 60)) return;
+    const t = progress(e);
+    const { line } = this.atlas;
+    this.warnings.circle(line, dirX, dirY, e.radius + 4, 3, KILL_COLORS.blinker, 0.9);
+    this.warnings.circle(line, dirX, dirY, e.radius + 4 + 34 * (1 - t), 2, KILL_COLORS.blinker, 0.4 + 0.5 * t);
+    this.warnings.segment(line, x, y, dirX, dirY, 1.5, KILL_COLORS.blinker, 0.2 + 0.2 * t);
+  }
+
+  /** Burster telegraph: its blast radius, filling until it goes off. */
+  private drawFuse(e: Enemy, x: number, y: number): void {
+    const t = progress(e);
+    const radius = burstRadius(e);
+    const fill = (radius * t) / BASE.disc;
+    this.warnings.push(this.atlas.disc, x, y, fill, fill, 0, KILL_COLORS.burster, 0.22);
+    this.warnings.circle(this.atlas.line, x, y, radius, 2.5, KILL_COLORS.burster, 0.55 + 0.4 * t);
+  }
+
+  /** Siphon: rings closing in on it, faint while it warns and bright while it drags. */
+  private drawPull(e: Enemy, x: number, y: number): void {
+    const { line } = this.atlas;
+    const pulling = e.phase === 'pull';
+    this.warnings.circle(line, x, y, PULL_RADIUS, 2, KILL_COLORS.siphon, pulling ? 0.55 : 0.2 + 0.4 * progress(e));
+    for (let i = 0; i < 2; i++) {
+      const k = (this.spin * (pulling ? 1.4 : 0.6) + i / 2) % 1;
+      const radius = e.radius + (PULL_RADIUS - e.radius) * (1 - k);
+      this.warnings.circle(line, x, y, radius, pulling ? 3 : 1.5, KILL_COLORS.siphon, (pulling ? 0.6 : 0.25) * k);
+    }
+  }
+
   private drawBar(x: number, y: number, width: number, left: number): void {
     const { solid } = this.atlas;
     const fill = width * Math.max(0, left);
@@ -712,12 +811,28 @@ class PixiRenderer implements Renderer {
   }
 
   /** Stasis does not stop the boss, so it keeps its colours and keeps turning. */
-  private drawBoss(e: Enemy, x: number, y: number, time: number, matriarch: boolean): void {
+  private drawBoss(world: World, e: Enemy, x: number, y: number): void {
     const atlas = this.atlas;
-    const set = matriarch ? atlas.matriarch : atlas.boss;
+    const time = this.lastTime;
+    const rift = world.loadout.stage === 'rift';
+    const matriarch = !rift && world.loadout.boss === 'matriarch';
+    const set = rift ? atlas.sunderer : matriarch ? atlas.matriarch : atlas.boss;
+    const core = rift ? atlas.sundererCore : matriarch ? atlas.matriarchCore : atlas.bossCore;
     const t = progress(e);
 
-    if (e.phase === 'chargeWindup') {
+    if (e.phase === 'cleaveWindup' || e.phase === 'cleaveEcho') {
+      const spokes = cleaveSpokes(e);
+      const base = Math.atan2(e.dirY, e.dirX);
+      for (let i = 0; i < spokes; i++) {
+        const a = base + (i / spokes) * TAU;
+        this.drawLane(x, y, Math.cos(a), Math.sin(a), CLEAVE_HALF_WIDTH, t, CLEAVE_LENGTH);
+      }
+    } else if (e.phase === 'collapse') {
+      const filled = collapseProgress(e);
+      const radius = (COLLAPSE_RADIUS * filled) / BASE.disc;
+      this.warnings.push(atlas.disc, e.dirX, e.dirY, radius, radius, 0, RIFT_COLOR, 0.2);
+      this.warnings.circle(atlas.line, e.dirX, e.dirY, COLLAPSE_RADIUS, 3, RIFT_COLOR, 0.6 + 0.35 * filled);
+    } else if (e.phase === 'chargeWindup') {
       this.drawLane(x, y, e.dirX, e.dirY, e.radius, t);
     } else if (e.phase === 'novaWindup' || e.phase === 'broodWindup' || e.phase === 'spiralWindup') {
       const reach = e.radius + NOVA_REACH;
@@ -734,22 +849,22 @@ class PixiRenderer implements Renderer {
     const scale = e.radius / BASE.boss;
     const rotation = time * 0.5;
     this.boss.push(set.normal, x, y, scale, scale, rotation, WHITE, 1);
-    this.boss.push(matriarch ? atlas.matriarchCore : atlas.bossCore, x, y, scale, scale, -time * 1.4, WHITE, 1);
+    this.boss.push(core, x, y, scale, scale, -time * 1.4, WHITE, 1);
     if (e.flash > 0) this.boss.push(texture, x, y, scale, scale, rotation, WHITE, this.flashEnabled ? 0.45 : 0.25);
   }
 
   /** Dash warning: a lane along (dx, dy) that fills up as the windup runs out. */
-  private drawLane(x: number, y: number, dx: number, dy: number, half: number, t: number): void {
+  private drawLane(x: number, y: number, dx: number, dy: number, half: number, t: number, length = LANE_LENGTH): void {
     const { solid, line } = this.atlas;
     const layer = this.warnings;
     const angle = Math.atan2(dy, dx);
     const width = (half * 2) / SOLID_SIZE;
-    const filled = LANE_LENGTH * t;
+    const filled = length * t;
     layer.push(
       solid,
-      x + (dx * LANE_LENGTH) / 2,
-      y + (dy * LANE_LENGTH) / 2,
-      LANE_LENGTH / SOLID_SIZE,
+      x + (dx * length) / 2,
+      y + (dy * length) / 2,
+      length / SOLID_SIZE,
       width,
       angle,
       WARN_COLOR,
@@ -767,8 +882,8 @@ class PixiRenderer implements Renderer {
     );
     const ox = -dy * half;
     const oy = dx * half;
-    const ex = x + dx * LANE_LENGTH;
-    const ey = y + dy * LANE_LENGTH;
+    const ex = x + dx * length;
+    const ey = y + dy * length;
     layer.segment(line, x + ox, y + oy, ex + ox, ey + oy, 3, WARN_COLOR, 0.95);
     layer.segment(line, x - ox, y - oy, ex - ox, ey - oy, 3, WARN_COLOR, 0.95);
     layer.segment(line, ex + ox, ey + oy, ex - ox, ey - oy, 3, WARN_COLOR, 0.95);

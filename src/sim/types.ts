@@ -19,7 +19,18 @@ export type MythicId = 'chain' | 'conductor' | 'phoenix' | 'twin' | 'reactor';
 export type EvolutionId = 'stormweb' | 'maelstrom' | 'undertow' | 'daybreak';
 /** What dealt a hit, for the damage breakdown on the summary. */
 export type DamageSource = WeaponId | MythicId | 'bomb' | 'dash';
-export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss' | 'spitter' | 'cluster' | 'shard' | 'herald';
+export type EnemyKind =
+  | 'drifter'
+  | 'dart'
+  | 'bulwark'
+  | 'boss'
+  | 'spitter'
+  | 'cluster'
+  | 'shard'
+  | 'herald'
+  | 'blinker'
+  | 'burster'
+  | 'siphon';
 /**
  * heal: restores HP. magnet: pulls every gem. surge: double damage for a while.
  * bomb: heavy damage to everything nearby, at once. stasis: enemies and shots freeze for a while.
@@ -37,6 +48,10 @@ export type ModifierId = 'overclock' | 'hardened' | 'swarm' | 'frenzy' | 'fragil
  * novaWindup: boss is about to fire a ring of shots. Telegraph around the boss.
  * broodWindup / spiralWindup / spiral: the Matriarch's two attacks.
  * aim: a spitter is about to fire along (dirX, dirY).
+ * blinkWindup: a blinker is about to teleport to (dirX, dirY), a spot in world units.
+ * fuse: a burster is about to explode. pullWindup / pull: a siphon drags the player in.
+ * cleaveWindup / cleaveEcho: the Rift boss is about to strike along spokes from (dirX, dirY).
+ * collapse: the Rift boss is collapsing circles, the current one at (dirX, dirY).
  * march: holding a straight course along (dirX, dirY) as part of a swarm event.
  */
 export type EnemyPhase =
@@ -51,6 +66,13 @@ export type EnemyPhase =
   | 'spiralWindup'
   | 'spiral'
   | 'aim'
+  | 'blinkWindup'
+  | 'fuse'
+  | 'pullWindup'
+  | 'pull'
+  | 'cleaveWindup'
+  | 'cleaveEcho'
+  | 'collapse'
   | 'march';
 
 /** x/y are the current tick, px/py the previous one (for render interpolation). */

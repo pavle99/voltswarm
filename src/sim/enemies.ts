@@ -1,6 +1,7 @@
 import { DT } from './constants.ts';
 import { HASTE_SPEED, spreadHaste, updateHerald, updateSpitter } from './foes.ts';
 import { clampToArena, hurtPlayer } from './player.ts';
+import { updateBlinker, updateBurster, updateSiphon } from './rift.ts';
 import { damageScale, speedScale } from './scaling.ts';
 import type { Enemy, EnemyKind, World } from './types.ts';
 
@@ -21,6 +22,9 @@ export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
   cluster: { radius: 20, hp: 34, speed: 58, damage: 10, xp: 3 },
   shard: { radius: 9, hp: 6, speed: 95, damage: 5, xp: 1 },
   herald: { radius: 17, hp: 48, speed: 68, damage: 8, xp: 5 },
+  blinker: { radius: 13, hp: 20, speed: 62, damage: 10, xp: 3 },
+  burster: { radius: 16, hp: 30, speed: 88, damage: 14, xp: 3 },
+  siphon: { radius: 20, hp: 70, speed: 52, damage: 10, xp: 6 },
 };
 
 /** Elites: size and damage are multiples of the kind's, health has a floor so small kinds are tough too. */
@@ -136,6 +140,9 @@ export function updateEnemies(world: World): void {
     else if (e.kind === 'dart') updateDart(e, dx, dy, dist, speed);
     else if (e.kind === 'spitter') updateSpitter(world, e, dx, dy, dist, speed);
     else if (e.kind === 'herald') updateHerald(e, dx, dy, dist, speed);
+    else if (e.kind === 'blinker') updateBlinker(world, e, dx, dy, dist, speed);
+    else if (e.kind === 'burster') updateBurster(world, e, dx, dy, dist, speed);
+    else if (e.kind === 'siphon') updateSiphon(world, e, dx, dy, dist, speed);
     else if (dist > 2) moveAlong(e, dx / dist, dy / dist, speed);
   }
   rebuildGrid(world);

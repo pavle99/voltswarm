@@ -19,7 +19,7 @@ export function updateElites(world: World): void {
   if (world.bossSpawned || world.time < world.nextElite || world.time > BOSS_SECONDS - LAST_CALL) return;
   const rng = world.rng.elite;
   const angle = rng.range(0, Math.PI * 2);
-  const kind = pickKind(world.time + KIND_LEAD, rng.next());
+  const kind = pickKind(world.time + KIND_LEAD, rng.next(), world.loadout.stage);
   const gap = rng.range(ELITE_GAP_MIN, ELITE_GAP_MAX) * world.rules.eliteGap;
   const { x, y } = world.player;
   let dx = Math.cos(angle) * SPAWN_DISTANCE;
