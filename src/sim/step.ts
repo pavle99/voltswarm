@@ -1,6 +1,7 @@
 import { checkRunEnd, updateBoss } from './boss.ts';
 import { removeDeadEnemies } from './combat.ts';
 import { DT } from './constants.ts';
+import { updateChests, updateElites } from './elites.ts';
 import { damagePlayerOnContact, updateEnemies } from './enemies.ts';
 import { tickBuffs, updatePickups } from './pickups.ts';
 import { updateMythics } from './mythics.ts';
@@ -9,7 +10,7 @@ import { updateGems } from './gems.ts';
 import { updateShots } from './shots.ts';
 import { updateSpawner } from './spawner.ts';
 import type { Input, World } from './types.ts';
-import { openLevelUp } from './upgrades.ts';
+import { openPending } from './upgrades.ts';
 import { updateWeapons } from './weapons/index.ts';
 
 /** Advances the simulation by one fixed tick. Does nothing unless playing. */
@@ -20,6 +21,7 @@ export function step(world: World, input: Input): void {
   tickBuffs(world);
   movePlayer(world, input);
   updateSpawner(world);
+  updateElites(world);
   updateEnemies(world);
   updateBoss(world);
   updateWeapons(world);
@@ -27,9 +29,10 @@ export function step(world: World, input: Input): void {
   updateShots(world);
   updatePickups(world);
   updateGems(world);
+  updateChests(world);
   updateMythics(world);
   checkRunEnd(world);
   // Last, because the grid holds indexes into the enemy pool.
   removeDeadEnemies(world);
-  if (world.status === 'playing' && world.pendingLevels > 0) openLevelUp(world);
+  if (world.status === 'playing') openPending(world);
 }

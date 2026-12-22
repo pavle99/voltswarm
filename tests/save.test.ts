@@ -4,11 +4,12 @@ import { restoreRun, serializeRun } from '../src/sim/save.ts';
 import { spawnStress } from '../src/sim/spawner.ts';
 import { step } from '../src/sim/step.ts';
 import type { World } from '../src/sim/types.ts';
-import { chooseUpgrade } from '../src/sim/upgrades.ts';
+import { chooseUpgrade, claimChest } from '../src/sim/upgrades.ts';
 import { createWorld } from '../src/sim/world.ts';
 
 function play(w: World, ticks: number): void {
   for (let i = 0; i < ticks; i++) {
+    if (w.status === 'chest') claimChest(w);
     if (w.status === 'levelup') chooseUpgrade(w, 0);
     w.events.clear();
     step(w, { x: Math.sin(w.tick / 90), y: Math.cos(w.tick / 90) });

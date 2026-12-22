@@ -54,6 +54,13 @@ export interface Enemy extends Body {
   dirY: number;
   /** Time before an orbit blade can hit this enemy again. */
   bladeCd: number;
+  /** A bigger, much tougher one that leaves a chest behind. */
+  elite: boolean;
+  dead: boolean;
+}
+
+/** Left by an elite. Stays until the player touches it. */
+export interface Chest extends Body {
   dead: boolean;
 }
 
@@ -174,7 +181,7 @@ export interface Offer {
   locked?: 'new' | 'held';
 }
 
-export type Status = 'playing' | 'levelup' | 'won' | 'lost';
+export type Status = 'playing' | 'levelup' | 'chest' | 'won' | 'lost';
 
 export interface Input {
   /** Each in [-1, 1]; the sim normalises diagonals. */
@@ -185,7 +192,7 @@ export interface Input {
 export interface World {
   seed: string;
   /** Separate streams, so upgrade choices never shift the spawn sequence. */
-  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng; crit: Rng; mythic: Rng };
+  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng; crit: Rng; mythic: Rng; elite: Rng; chest: Rng };
   modifiers: readonly ModifierId[];
   rules: Rules;
   loadout: Loadout;
@@ -223,6 +230,13 @@ export interface World {
   events: EventQueue;
   offers: Offer[];
   pendingLevels: number;
+  chests: Pool<Chest>;
+  /** Chests touched but not yet collected from. */
+  pendingChests: number;
+  /** What the open chest holds. */
+  reward: Offer[];
+  /** When the next elite arrives, in seconds. */
+  nextElite: number;
   kills: number;
   /** Health actually removed, per source. */
   damageBy: Partial<Record<DamageSource, number>>;

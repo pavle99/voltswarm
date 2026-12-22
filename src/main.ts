@@ -10,7 +10,7 @@ import { spawnTestPickups } from './sim/pickups.ts';
 import { spawnStress } from './sim/spawner.ts';
 import { step } from './sim/step.ts';
 import type { ModifierId, Offer, World } from './sim/types.ts';
-import { banishOffer, chooseUpgrade, rerollOffers, toggleLock } from './sim/upgrades.ts';
+import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from './sim/upgrades.ts';
 import { createWorld } from './sim/world.ts';
 import { createUi } from './ui/ui.ts';
 import type { Settings } from './ui/ui.ts';
@@ -53,7 +53,7 @@ async function main(): Promise<void> {
   /** Stores the run in progress. A finished one is dealt with when it is paid out. */
   const persist = (): void => {
     if (screen !== 'run' && screen !== 'paused') return;
-    if (world.status !== 'playing' && world.status !== 'levelup') return;
+    if (world.status === 'won' || world.status === 'lost') return;
     unsaved = 0;
     saveRun(world);
   };
@@ -159,6 +159,14 @@ async function main(): Promise<void> {
         ui.hide();
       }
     },
+    onClaim: () => {
+      claimChest(world);
+      persist();
+      if (world.status === 'playing') {
+        shownOffers = null;
+        ui.hide();
+      }
+    },
     onCycleSpeed: () => setSpeed(nextSpeed(speed)),
     // Saved at once, so a refresh can't undo a choice.
     onReroll: () => {
@@ -255,6 +263,10 @@ async function main(): Promise<void> {
       if (world.status === 'levelup' && shownOffers !== world.offers) {
         shownOffers = world.offers;
         ui.showLevelUp(world.offers, world);
+        persist();
+      } else if (world.status === 'chest' && shownOffers !== world.reward) {
+        shownOffers = world.reward;
+        ui.showChest(world.reward);
         persist();
       } else if (world.status === 'won' || world.status === 'lost') {
         screen = 'over';

@@ -18,3 +18,8 @@ export const SURGE_SECONDS = 10;
 export const STASIS_SECONDS = 5;
 /** Radius of the bomb pickup's blast. */
 export const BOMB_RADIUS = 900;
+/** When the first elite arrives, and the range of the gap between elites, in seconds. */
+export const FIRST_ELITE = 65;
+export const ELITE_GAP_MIN = 60;
+export const ELITE_GAP_MAX = 75;
+export const MAX_CHESTS = 16;

@@ -71,6 +71,8 @@ export interface Atlas {
   /** 0 to 9 and then '!', white with a dark outline so they read over anything. */
   digits: Texture[];
   disc: Texture;
+  /** An elite's reward, lying on the ground. */
+  chest: Texture;
 }
 
 type Ctx = CanvasRenderingContext2D;
@@ -443,6 +445,20 @@ export function createAtlas(): Atlas {
     }),
   );
 
+  // A gold-banded power cell: unlike the round pickups, it has corners and a lid.
+  const chest = bake(112, 112, (c) => {
+    const box = [-1, -0.45, -0.7, -0.8, 0.7, -0.8, 1, -0.45, 1, 0.75, -1, 0.75];
+    const r = 36;
+    glowShape(c, (g, rr) => polygon(g, box, rr), r, '#ffc23d', '#3a2504', 6);
+    c.fillStyle = '#ffc23d';
+    c.fillRect(-r, -r * 0.16, r * 2, r * 0.18);
+    c.fillRect(-r * 0.62, -r * 0.8, r * 0.16, r * 1.55);
+    c.fillRect(r * 0.46, -r * 0.8, r * 0.16, r * 1.55);
+    polygon(c, [0, -0.4, 0.3, -0.07, 0, 0.26, -0.3, -0.07], r);
+    c.fillStyle = '#ffffff';
+    c.fill();
+  });
+
   source.update();
   return {
     base: new Texture({ source }),
@@ -469,5 +485,6 @@ export function createAtlas(): Atlas {
     solid,
     digits,
     disc,
+    chest,
   };
 }

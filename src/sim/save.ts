@@ -10,12 +10,12 @@ import { createWorld } from './world.ts';
 /** Bump whenever World changes shape: older saves are then dropped. */
 const VERSION = 1;
 
-const POOLS = ['pickups', 'enemies', 'shots', 'gems', 'rings', 'blades'] as const;
-const STREAMS = ['spawn', 'offer', 'boss', 'supply', 'drop', 'rarity', 'crit', 'mythic'] as const;
+const POOLS = ['pickups', 'enemies', 'shots', 'gems', 'rings', 'blades', 'chests'] as const;
+const STREAMS = ['spawn', 'offer', 'boss', 'supply', 'drop', 'rarity', 'crit', 'mythic', 'elite', 'chest'] as const;
 
 export function serializeRun(world: World): string {
-  const { rng, rules, stats, grid, events, pickups, enemies, shots, gems, rings, blades, banished, boss, ...plain } = world;
-  const pools = { pickups, enemies, shots, gems, rings, blades };
+  const { rng, rules, stats, grid, events, pickups, enemies, shots, gems, rings, blades, chests, banished, boss, ...plain } = world;
+  const pools = { pickups, enemies, shots, gems, rings, blades, chests };
   const bossAt = boss ? enemies.items.indexOf(boss) : -1;
   return JSON.stringify(
     {
@@ -45,7 +45,8 @@ export function restoreRun(text: string): World | null {
     });
     POOLS.forEach((name, i) => {
       const pool = world[name] as Pool<object>;
-      const saved = data.pools[i] as object[];
+      // A pool added since the save was made starts empty.
+      const saved = (data.pools[i] ?? []) as object[];
       saved.forEach((item, at) => Object.assign(pool.items[at]!, item));
       pool.count = saved.length;
     });

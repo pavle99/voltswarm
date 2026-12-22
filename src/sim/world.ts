@@ -1,4 +1,4 @@
-import { ARENA_HALF, MAX_BLADES, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS } from './constants.ts';
+import { ARENA_HALF, FIRST_ELITE, MAX_BLADES, MAX_CHESTS, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS } from './constants.ts';
 import { EventQueue } from './events.ts';
 import { SpatialGrid } from './grid.ts';
 import { defaultLoadout, type Loadout } from './meta.ts';
@@ -15,7 +15,7 @@ export function xpForLevel(level: number): number {
 function createEnemy(): Enemy {
   return {
     id: 0, kind: 'drifter', x: 0, y: 0, px: 0, py: 0, radius: 0, hp: 0, maxHp: 0, speed: 0, damage: 0, xp: 0,
-    flash: 0, phase: 'chase', phaseT: 0, phaseDur: 0, dirX: 1, dirY: 0, bladeCd: 0, dead: false,
+    flash: 0, phase: 'chase', phaseT: 0, phaseDur: 0, dirX: 1, dirY: 0, bladeCd: 0, elite: false, dead: false,
   };
 }
 
@@ -40,7 +40,7 @@ export function createWorld(seed: string, modifiers: readonly ModifierId[] = [],
     cheated: false,
     buffs: { surge: 0, stasis: 0 },
     pickups: new Pool(MAX_PICKUPS, () => ({ x: 0, y: 0, px: 0, py: 0, kind: 'heal' as const, life: 0, dead: false })),
-    rng: { spawn: createRng(seed, 'spawn'), offer: createRng(seed, 'offer'), boss: createRng(seed, 'boss'), supply: createRng(seed, 'supply'), drop: createRng(seed, 'drop'), rarity: createRng(seed, 'rarity'), crit: createRng(seed, 'crit'), mythic: createRng(seed, 'mythic') },
+    rng: { spawn: createRng(seed, 'spawn'), offer: createRng(seed, 'offer'), boss: createRng(seed, 'boss'), supply: createRng(seed, 'supply'), drop: createRng(seed, 'drop'), rarity: createRng(seed, 'rarity'), crit: createRng(seed, 'crit'), mythic: createRng(seed, 'mythic'), elite: createRng(seed, 'elite'), chest: createRng(seed, 'chest') },
     tick: 0,
     time: 0,
     status: 'playing',
@@ -61,6 +61,10 @@ export function createWorld(seed: string, modifiers: readonly ModifierId[] = [],
     events: new EventQueue(),
     offers: [],
     pendingLevels: 0,
+    chests: new Pool(MAX_CHESTS, () => ({ x: 0, y: 0, px: 0, py: 0, dead: false })),
+    pendingChests: 0,
+    reward: [],
+    nextElite: FIRST_ELITE,
     kills: 0,
     damageBy: {},
     boss: null,
