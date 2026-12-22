@@ -1,11 +1,12 @@
-import type { Offer, PassiveId, World, WeaponId } from './types.ts';
+import { RARITIES, rarityFor } from './rarity.ts';
+import type { Offer, PassiveId, Rarity, World, WeaponId } from './types.ts';
 import { BASE_STATS } from './world.ts';
 
 interface Info {
   name: string;
   maxLevel: number;
-  /** Text for reaching `level`. */
-  describe(level: number): string;
+  /** Text for reaching `level`; `mult` is the rarity's passive multiplier. */
+  describe(level: number, mult: number): string;
 }
 
 export const WEAPON_INFO: Record<WeaponId, Info> = {
@@ -27,49 +28,64 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
 };
 
 export const PASSIVE_INFO: Record<PassiveId, Info> = {
-  thrusters: { name: 'Thrusters', maxLevel: 5, describe: () => '+8% move speed.' },
-  plating: { name: 'Plating', maxLevel: 5, describe: () => '+20 max HP and repair 20.' },
-  magnet: { name: 'Magnet', maxLevel: 5, describe: () => '+40% pickup radius.' },
-  capacitor: { name: 'Capacitor', maxLevel: 5, describe: () => 'Weapons recharge 8% faster.' },
-  overcharge: { name: 'Overcharge', maxLevel: 5, describe: () => '+12% damage.' },
+  thrusters: { name: 'Thrusters', maxLevel: 5, describe: (_, m) => `+${Math.round(8 * m)}% move speed.` },
+  plating: { name: 'Plating', maxLevel: 5, describe: (_, m) => `+${20 * m} max HP and repair ${20 * m}.` },
+  magnet: { name: 'Magnet', maxLevel: 5, describe: (_, m) => `+${Math.round(40 * m)}% pickup radius.` },
+  capacitor: { name: 'Capacitor', maxLevel: 5, describe: (_, m) => `Weapons recharge ${Math.round(100 * (1 - 0.92 ** m))}% faster.` },
+  overcharge: { name: 'Overcharge', maxLevel: 5, describe: (_, m) => `+${Math.round(12 * m)}% damage.` },
   splitter: { name: 'Splitter', maxLevel: 3, describe: () => '+1 Arc jump, Orbit blade and Pulse ring.' },
 };
+
+/** Splitter adds whole projectiles, so it can't scale: every copy is this rarity. */
+const SPLITTER_RARITY: Rarity = 'epic';
 
 const HEAL = 30;
 
 function recomputeStats(world: World): void {
-  const lv = (id: PassiveId) => world.passives[id] ?? 0;
+  const power = (id: PassiveId) => world.power[id] ?? 0;
   const s = world.stats;
-  s.moveSpeed = BASE_STATS.moveSpeed * (1 + 0.08 * lv('thrusters'));
-  s.maxHp = Math.round((BASE_STATS.maxHp + 20 * lv('plating')) * world.rules.playerHp);
-  s.pickupRadius = BASE_STATS.pickupRadius * (1 + 0.4 * lv('magnet'));
-  s.cooldownMul = BASE_STATS.cooldownMul * 0.92 ** lv('capacitor');
-  s.damageMul = BASE_STATS.damageMul * (1 + 0.12 * lv('overcharge'));
-  s.extraProjectiles = lv('splitter');
+  s.moveSpeed = BASE_STATS.moveSpeed * (1 + 0.08 * power('thrusters'));
+  s.maxHp = Math.round((BASE_STATS.maxHp + 20 * power('plating')) * world.rules.playerHp);
+  s.pickupRadius = BASE_STATS.pickupRadius * (1 + 0.4 * power('magnet'));
+  s.cooldownMul = BASE_STATS.cooldownMul * 0.92 ** power('capacitor');
+  s.damageMul = BASE_STATS.damageMul * (1 + 0.12 * power('overcharge'));
+  s.extraProjectiles = world.passives.splitter ?? 0;
   world.player.maxHp = s.maxHp;
 }
 
-function offerFor(world: World, kind: 'weapon' | 'passive', id: WeaponId | PassiveId): Offer | null {
-  const info = kind === 'weapon' ? WEAPON_INFO[id as WeaponId] : PASSIVE_INFO[id as PassiveId];
-  const current =
-    kind === 'weapon' ? (world.weapons.find((w) => w.id === id)?.level ?? 0) : (world.passives[id as PassiveId] ?? 0);
-  if (current >= info.maxLevel) return null;
+function levelOf(world: World, kind: 'weapon' | 'passive', id: WeaponId | PassiveId): number {
+  return kind === 'weapon' ? (world.weapons.find((w) => w.id === id)?.level ?? 0) : (world.passives[id as PassiveId] ?? 0);
+}
+
+function infoFor(kind: 'weapon' | 'passive', id: WeaponId | PassiveId): Info {
+  return kind === 'weapon' ? WEAPON_INFO[id as WeaponId] : PASSIVE_INFO[id as PassiveId];
+}
+
+function offerFor(world: World, kind: 'weapon' | 'passive', id: WeaponId | PassiveId): Offer {
+  const info = infoFor(kind, id);
+  const current = levelOf(world, kind, id);
   const level = current + 1;
-  return { kind, id, name: info.name, description: info.describe(level), level, maxLevel: info.maxLevel, isNew: current === 0 };
+  const rolled = rarityFor(world.rng.rarity.next());
+  const rarity = id === 'splitter' ? SPLITTER_RARITY : rolled;
+  const { passive, weapon } = RARITIES[rarity];
+  let description = info.describe(level, passive);
+  if (kind === 'weapon' && weapon > 0) description += ` +${Math.round(weapon * 100)}% damage.`;
+  return { kind, id, rarity, name: info.name, description, level, maxLevel: info.maxLevel, isNew: current === 0 };
 }
 
 /** Up to three distinct upgrades; a heal once everything is maxed. */
 export function makeOffers(world: World): Offer[] {
   const candidates = [
-    ...(Object.keys(WEAPON_INFO) as WeaponId[]).map((id) => offerFor(world, 'weapon', id)),
-    ...(Object.keys(PASSIVE_INFO) as PassiveId[]).map((id) => offerFor(world, 'passive', id)),
-  ].filter((o) => o !== null);
+    ...(Object.keys(WEAPON_INFO) as WeaponId[]).map((id) => ({ kind: 'weapon' as const, id })),
+    ...(Object.keys(PASSIVE_INFO) as PassiveId[]).map((id) => ({ kind: 'passive' as const, id })),
+  ].filter(({ kind, id }) => levelOf(world, kind, id) < infoFor(kind, id).maxLevel);
   const offers: Offer[] = [];
   while (offers.length < 3 && candidates.length > 0) {
-    offers.push(candidates.splice(world.rng.offer.int(candidates.length), 1)[0]!);
+    const { kind, id } = candidates.splice(world.rng.offer.int(candidates.length), 1)[0]!;
+    offers.push(offerFor(world, kind, id));
   }
   if (offers.length === 0) {
-    offers.push({ kind: 'heal', id: 'heal', name: 'Repair', description: `Restore ${HEAL} HP.`, level: 1, maxLevel: 1, isNew: false });
+    offers.push({ kind: 'heal', id: 'heal', rarity: 'common', name: 'Repair', description: `Restore ${HEAL} HP.`, level: 1, maxLevel: 1, isNew: false });
   }
   return offers;
 }
@@ -85,16 +101,20 @@ export function chooseUpgrade(world: World, index: number): void {
   const offer = world.offers[index];
   if (!offer) return;
   const p = world.player;
+  const { passive, weapon } = RARITIES[offer.rarity];
   if (offer.kind === 'weapon') {
     const id = offer.id as WeaponId;
     const owned = world.weapons.find((w) => w.id === id);
-    if (owned) owned.level = offer.level;
-    else world.weapons.push({ id, level: 1, timer: 0 });
+    if (owned) {
+      owned.level = offer.level;
+      owned.boost += weapon;
+    } else world.weapons.push({ id, level: 1, boost: 1 + weapon, timer: 0 });
   } else if (offer.kind === 'passive') {
     const id = offer.id as PassiveId;
     world.passives[id] = offer.level;
+    world.power[id] = (world.power[id] ?? 0) + passive;
     recomputeStats(world);
-    if (id === 'plating') p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * world.rules.playerHp));
+    if (id === 'plating') p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * passive * world.rules.playerHp));
   } else {
     p.hp = Math.min(p.maxHp, p.hp + HEAL);
   }

@@ -8,7 +8,7 @@ const still = { x: 0, y: 0 };
 
 test('orbit blades hit enemies on their circle', () => {
   const w = createWorld('orbit');
-  w.weapons = [{ id: 'orbit', level: 1, timer: 0 }];
+  w.weapons = [{ id: 'orbit', level: 1, boost: 1, timer: 0 }];
   w.godMode = true;
   addEnemy(w, 'bulwark', 101, 0);
   for (let i = 0; i < 180; i++) step(w, still);
@@ -20,7 +20,7 @@ test('orbit blades hit enemies on their circle', () => {
 test('a pulse ring hits each enemy once, and its echo hits again', () => {
   for (const extra of [0, 1]) {
     const w = createWorld('pulse');
-    w.weapons = [{ id: 'pulse', level: 1, timer: 0 }];
+    w.weapons = [{ id: 'pulse', level: 1, boost: 1, timer: 0 }];
     w.stats.extraProjectiles = extra;
     w.godMode = true;
     const e = addEnemy(w, 'bulwark', 150, 0)!;
@@ -38,7 +38,7 @@ test('a pulse ring hits each enemy once, and its echo hits again', () => {
 
 test('overlapping echo rings cannot re-hit a large enemy every tick', () => {
   const w = createWorld('echo');
-  w.weapons = [{ id: 'pulse', level: 5, timer: 0 }];
+  w.weapons = [{ id: 'pulse', level: 5, boost: 1, timer: 0 }];
   w.stats.extraProjectiles = 3;
   w.godMode = true;
   addEnemy(w, 'boss', 200, 0);

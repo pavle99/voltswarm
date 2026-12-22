@@ -31,6 +31,7 @@ Then open http://localhost:5173.
 | WASD / arrows | move |
 | 1 / 2 / 3 or click | pick an upgrade |
 | Esc / P | pause |
+| F or the HUD button | game speed: 1×, 2×, 3×, 5× |
 | M | mute |
 | K | screen shake on/off |
 | L | flashing on/off |
@@ -51,6 +52,17 @@ Then open http://localhost:5173.
   - Overload: blasts everything nearby.
   - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
+
+## Rarities
+
+Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, and a rarer weapon pick adds damage. Splitter adds whole projectiles, so it is always Epic.
+
+| Rarity | Chance | Passive | Weapon damage |
+| --- | --- | --- | --- |
+| Common | 68% | ×1 | +0% |
+| Rare | 22% | ×1.5 | +15% |
+| Epic | 8% | ×2 | +30% |
+| Legendary | 2% | ×3 | +60% |
 
 ## Modifiers
 

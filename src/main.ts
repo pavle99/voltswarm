@@ -2,6 +2,7 @@ import { createAudio } from './audio/audio.ts';
 import { createInput } from './input.ts';
 import { startLoop } from './loop.ts';
 import { createRenderer } from './render/renderer.ts';
+import { nextSpeed } from './speed.ts';
 import { BOSS_SECONDS, DT } from './sim/constants.ts';
 import { spawnTestPickups } from './sim/pickups.ts';
 import { spawnStress } from './sim/spawner.ts';
@@ -34,6 +35,8 @@ async function main(): Promise<void> {
   let summaryShown = false;
   let modifiers: readonly ModifierId[] = [];
 
+  /** Player-chosen fast-forward; kept across runs. */
+  let speed = 1;
   let debug = false;
   let frames = 0;
   let fpsTime = 0;
@@ -59,6 +62,11 @@ async function main(): Promise<void> {
     audio.setPaused(paused);
     if (paused) ui.showPause(settings, world);
     else ui.hide();
+  };
+
+  const setSpeed = (next: number): void => {
+    speed = next;
+    ui.setSpeed(speed);
   };
 
   const applySettings = (): void => {
@@ -99,6 +107,7 @@ async function main(): Promise<void> {
         ui.hide();
       }
     },
+    onCycleSpeed: () => setSpeed(nextSpeed(speed)),
     onToggleShake: () => toggle('shake'),
     onToggleFlash: () => toggle('flash'),
     onToggleMute: toggleMute,
@@ -111,6 +120,9 @@ async function main(): Promise<void> {
       case 'Escape':
       case 'KeyP':
         setPaused(screen === 'run');
+        break;
+      case 'KeyF':
+        setSpeed(nextSpeed(speed));
         break;
       case 'KeyM':
         toggleMute();
@@ -198,11 +210,13 @@ async function main(): Promise<void> {
         get world() {
           return world;
         },
+        /** Any factor, beyond the steps the game offers. */
+        setSpeed,
       },
     });
   }
 
-  startLoop(update, render, () => (screen === 'run' ? world.rules.timeScale : 1));
+  startLoop(update, render, () => (screen === 'run' ? world.rules.timeScale * speed : 1));
 }
 
 void main();

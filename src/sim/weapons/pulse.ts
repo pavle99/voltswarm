@@ -25,7 +25,7 @@ export function updatePulse(world: World, weapon: WeaponState): void {
     ring.radius = ring.prevRadius = -i * ECHO_GAP;
     ring.maxRadius = stats.radius;
     ring.speed = SPEED;
-    ring.damage = stats.damage;
+    ring.damage = stats.damage * weapon.boost;
     ring.id = world.nextId++;
     ring.hits.clear();
     ring.dead = false;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { gainXp } from '../src/sim/gems.ts';
+import { RARITIES, rarityFor } from '../src/sim/rarity.ts';
 import { step } from '../src/sim/step.ts';
 import { chooseUpgrade, PASSIVE_INFO, WEAPON_INFO } from '../src/sim/upgrades.ts';
 import { createWorld } from '../src/sim/world.ts';
@@ -43,5 +44,29 @@ test('everything can be maxed, after which only a repair is offered', () => {
   for (let i = 1; i < total; i++) chooseUpgrade(w, 0);
   assert.deepEqual(w.offers.map((o) => o.id), ['heal']);
   assert.equal(w.stats.extraProjectiles, 3);
-  assert.equal(w.player.maxHp, 200);
+  const { plating } = w.power;
+  assert.ok(plating! >= 5);
+  assert.equal(w.player.maxHp, 100 + 20 * plating!);
+});
+
+test('a rarer pick is worth more of the same upgrade', () => {
+  const w = createWorld('rarity');
+  const take = (id: 'overcharge' | 'arc', rarity: 'common' | 'legendary') => {
+    w.status = 'levelup';
+    w.pendingLevels = 1;
+    const kind = id === 'arc' ? 'weapon' : 'passive';
+    w.offers = [{ kind, id, rarity, name: '', description: '', level: 2, maxLevel: 5, isNew: false }];
+    chooseUpgrade(w, 0);
+  };
+  take('overcharge', 'legendary');
+  assert.equal(w.passives.overcharge, 2);
+  assert.ok(Math.abs(w.stats.damageMul - 1.36) < 1e-9);
+  take('arc', 'legendary');
+  assert.ok(Math.abs(w.weapons[0]!.boost - 1.6) < 1e-9);
+});
+
+test('rarity odds cover the whole roll', () => {
+  assert.equal(rarityFor(0), 'legendary');
+  assert.equal(rarityFor(0.999999), 'common');
+  assert.ok(Math.abs(Object.values(RARITIES).reduce((n, r) => n + r.chance, 0) - 1) < 1e-9);
 });

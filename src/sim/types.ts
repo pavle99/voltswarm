@@ -119,6 +119,8 @@ export interface Blade extends Body {
 export interface WeaponState {
   id: WeaponId;
   level: number;
+  /** Damage multiplier earned from the rarity of each pick. */
+  boost: number;
   /** Seconds until it fires next. */
   timer: number;
 }
@@ -147,8 +149,11 @@ export interface Stats {
   extraProjectiles: number;
 }
 
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+
 export interface Offer {
   kind: 'weapon' | 'passive' | 'heal';
+  rarity: Rarity;
   id: WeaponId | PassiveId | 'heal';
   name: string;
   description: string;
@@ -169,7 +174,7 @@ export interface Input {
 export interface World {
   seed: string;
   /** Separate streams, so upgrade choices never shift the spawn sequence. */
-  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng };
+  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng };
   modifiers: readonly ModifierId[];
   rules: Rules;
   pickups: Pool<Pickup>;
@@ -182,6 +187,8 @@ export interface World {
   stats: Stats;
   weapons: WeaponState[];
   passives: Partial<Record<PassiveId, number>>;
+  /** Summed rarity multipliers per passive: a common level counts 1. */
+  power: Partial<Record<PassiveId, number>>;
   enemies: Pool<Enemy>;
   shots: Pool<Shot>;
   gems: Pool<Gem>;

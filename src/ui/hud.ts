@@ -2,7 +2,7 @@ import { STASIS_SECONDS, SURGE_SECONDS } from '../sim/constants.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import type { World } from '../sim/types.ts';
 import { buildKey, buildList, modifierList } from './build.ts';
-import { el, formatTime } from './dom.ts';
+import { button, el, formatTime } from './dom.ts';
 import { icon } from './icons.ts';
 import { lettering, setLettering } from './lettering.ts';
 
@@ -46,7 +46,7 @@ function buff(kind: 'surge' | 'stasis', max: number) {
   };
 }
 
-export function createHud() {
+export function createHud(onCycleSpeed: () => void) {
   const xp = bar('vs-xp');
   const hp = bar('vs-hp');
   const boss = bar('vs-boss');
@@ -59,6 +59,17 @@ export function createHud() {
   timer.append(clock);
   const killValue = el('b');
   const kills = el('div', 'vs-kills', el('span', '', 'Kills'), killValue);
+  const speed = button('vs-speed', () => {
+    onCycleSpeed();
+    // Otherwise Enter or Space would press it again later.
+    speed.blur();
+  });
+  speed.title = 'Game speed (F)';
+  const setSpeed = (value: number): void => {
+    speed.replaceChildren(el('b', '', `${value}×`), el('kbd', '', 'F'));
+    speed.classList.toggle('vs-fast', value > 1);
+  };
+  setSpeed(1);
   const build = el('div', 'vs-hud-build');
   const mods = el('div', 'vs-hud-mods');
   const root = el(
@@ -68,6 +79,7 @@ export function createHud() {
     hp.root,
     timer,
     kills,
+    speed,
     el('div', 'vs-hud-center', boss.root, surge.root, stasis.root),
     build,
     mods,
@@ -137,5 +149,5 @@ export function createHud() {
     }
   }
 
-  return { root, update };
+  return { root, update, setSpeed };
 }

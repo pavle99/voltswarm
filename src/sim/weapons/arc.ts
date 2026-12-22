@@ -51,7 +51,7 @@ export function updateArc(world: World, weapon: WeaponState): void {
     x = e.x;
     y = e.y;
     range = JUMP;
-    damageEnemy(world, e, stats.damage);
+    damageEnemy(world, e, stats.damage * weapon.boost);
   }
   // Nothing in range: look again shortly.
   weapon.timer = hit.size > 0 ? cooldown(world, stats.cooldown) : 0.1;

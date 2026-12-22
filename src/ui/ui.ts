@@ -1,6 +1,7 @@
 import './ui.css';
 import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
+import { RARITIES } from '../sim/rarity.ts';
 import type { ModifierId, Offer, PickupKind, World } from '../sim/types.ts';
 import { buildList, modifierList, pips } from './build.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
@@ -17,6 +18,7 @@ export interface UiCallbacks {
   /** From pause or summary back to the start screen. */
   onMenu(): void;
   onChoose(index: number): void;
+  onCycleSpeed(): void;
   onToggleShake(): void;
   onToggleFlash(): void;
   onToggleMute(): void;
@@ -39,6 +41,7 @@ export interface Ui {
   hide(): void;
   /** Called every frame: only touches the DOM when values change. */
   updateHud(world: World): void;
+  setSpeed(speed: number): void;
   setDebug(text: string | null): void;
 }
 
@@ -51,6 +54,7 @@ const CONTROLS = [
   [['WASD', 'Arrows'], 'Move'],
   [['Esc', 'P'], 'Pause'],
   [['1', '2', '3'], 'Pick upgrade'],
+  [['F'], 'Game speed'],
   [['M'], 'Mute'],
   [['K'], 'Screen shake'],
   [['L'], 'Flashing'],
@@ -90,7 +94,7 @@ function pickupLegend(): HTMLElement {
 }
 
 export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
-  const hud = createHud();
+  const hud = createHud(() => callbacks.onCycleSpeed());
   const overlay = el('div', 'vs-overlay');
   overlay.hidden = true;
   const debug = el('pre', 'vs-debug');
@@ -217,14 +221,21 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     callbacks.onChoose(index);
   }
 
+  /** Name plus one to four diamonds, so rarity doesn't rest on colour alone. */
+  function rarityBadge(rarity: Offer['rarity']): HTMLElement {
+    const gems = ['common', 'rare', 'epic', 'legendary'].indexOf(rarity) + 1;
+    return el('span', 'vs-rarity', `${'◆'.repeat(gems)} ${RARITIES[rarity].name}`);
+  }
+
   function offerCard(offer: Offer, index: number): HTMLButtonElement {
     const heal = offer.kind === 'heal';
     const card = button(
-      `vs-card vs-card-${offer.kind}`,
+      `vs-card vs-card-${offer.kind}${heal ? '' : ` vs-rarity-${offer.rarity}`}`,
       () => pick(index),
       el('span', 'vs-card-kind', heal ? 'Repair' : offer.kind),
       el('kbd', 'vs-key', String(index + 1)),
       icon(offer.id, 'vs-card-icon'),
+      ...(heal ? [] : [rarityBadge(offer.rarity)]),
       el('span', 'vs-card-name', offer.name),
       el(
         'span',
@@ -376,6 +387,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     },
 
     updateHud: hud.update,
+    setSpeed: hud.setSpeed,
 
     setDebug(text) {
       if (text === debugText) return;

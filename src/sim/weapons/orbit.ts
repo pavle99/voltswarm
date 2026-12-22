@@ -44,11 +44,11 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
     for (let k = 0; k < n; k++) {
       const e = enemies.items[grid.found[k]!]!;
       if (!e.dead && e.bladeCd <= 0 && e.kind !== 'boss' && touches(e, b.x, b.y, BLADE_RADIUS)) {
-        hit(world, e, stats.damage, stats.rehit);
+        hit(world, e, stats.damage * weapon.boost, stats.rehit);
       }
     }
     if (boss && !boss.dead && boss.bladeCd <= 0 && touches(boss, b.x, b.y, BLADE_RADIUS)) {
-      hit(world, boss, stats.damage, stats.rehit);
+      hit(world, boss, stats.damage * weapon.boost, stats.rehit);
     }
   }
   if (weapon.timer <= 0) {
