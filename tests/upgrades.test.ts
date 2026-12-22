@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
+
 import { damageEnemy } from '../src/sim/combat.ts';
-import { computeStats, MAX_CRIT_CHANCE } from '../src/sim/stats.ts';
 import { gainXp } from '../src/sim/gems.ts';
 import { RARITIES, rarityFor } from '../src/sim/rarity.ts';
+import { computeStats, MAX_CRIT_CHANCE } from '../src/sim/stats.ts';
 import { step } from '../src/sim/step.ts';
 import { chooseUpgrade, PASSIVE_INFO, WEAPON_INFO } from '../src/sim/upgrades.ts';
 import { createWorld } from '../src/sim/world.ts';

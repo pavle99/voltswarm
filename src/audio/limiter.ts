@@ -19,12 +19,7 @@ export class VoiceLimiter {
    * `maxVoices` is the global cap. The last `reservedImportant` voices are closed
    * to priority 0, and the last `reservedCritical` of those also to priority 1.
    */
-  constructor(
-    rules: readonly SoundRule[],
-    maxVoices: number,
-    reservedImportant: number,
-    reservedCritical: number,
-  ) {
+  constructor(rules: readonly SoundRule[], maxVoices: number, reservedImportant: number, reservedCritical: number) {
     this.rules = rules;
     this.lastStart = new Float64Array(rules.length).fill(-Infinity);
     this.endsAt = new Float64Array(maxVoices).fill(-Infinity);

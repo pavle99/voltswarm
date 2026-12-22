@@ -44,7 +44,8 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
     b.angle = base + (i / count) * Math.PI * 2;
     b.px = b.x;
     b.py = b.y;
-    const radius = stats.radius + (evolved ? MAELSTROM.swing * Math.sin(world.time * MAELSTROM.breathe + (i % 2) * Math.PI) : 0);
+    const radius =
+      stats.radius + (evolved ? MAELSTROM.swing * Math.sin(world.time * MAELSTROM.breathe + (i % 2) * Math.PI) : 0);
     b.x = player.x + Math.cos(b.angle) * radius;
     b.y = player.y + Math.sin(b.angle) * radius;
     if (i >= before) {
@@ -54,9 +55,11 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
     const n = grid.query(b.x, b.y, size + MAX_ENEMY_RADIUS);
     for (let k = 0; k < n; k++) {
       const e = enemies.items[grid.found[k]];
-      if (!e.dead && e.bladeCd <= 0 && e.kind !== 'boss' && touches(e, b.x, b.y, size)) hit(world, e, damage, stats.rehit, evolved);
+      if (!e.dead && e.bladeCd <= 0 && e.kind !== 'boss' && touches(e, b.x, b.y, size))
+        hit(world, e, damage, stats.rehit, evolved);
     }
-    if (boss && !boss.dead && boss.bladeCd <= 0 && touches(boss, b.x, b.y, size)) hit(world, boss, damage, stats.rehit, evolved);
+    if (boss && !boss.dead && boss.bladeCd <= 0 && touches(boss, b.x, b.y, size))
+      hit(world, boss, damage, stats.rehit, evolved);
   }
   if (weapon.timer <= 0) {
     // The hum, once per turn.

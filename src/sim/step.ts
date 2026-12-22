@@ -1,13 +1,13 @@
 import { checkRunEnd, updateBoss } from './boss.ts';
 import { removeDeadEnemies } from './combat.ts';
-import { updateDash } from './dash.ts';
 import { DT } from './constants.ts';
+import { updateDash } from './dash.ts';
 import { updateChests, updateElites } from './elites.ts';
 import { damagePlayerOnContact, updateEnemies } from './enemies.ts';
-import { tickBuffs, updatePickups } from './pickups.ts';
-import { updateMythics } from './mythics.ts';
-import { movePlayer } from './player.ts';
 import { updateGems } from './gems.ts';
+import { updateMythics } from './mythics.ts';
+import { tickBuffs, updatePickups } from './pickups.ts';
+import { movePlayer } from './player.ts';
 import { updateShots } from './shots.ts';
 import { updateSpawner } from './spawner.ts';
 import { updateSwarms } from './swarms.ts';

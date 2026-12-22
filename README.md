@@ -18,34 +18,34 @@ Then open http://localhost:5173.
 
 For the optimized build, run `pnpm build`, then `pnpm preview`. `dist/` is static and uses relative paths, so any web server can host it from any folder. It has to be served over HTTP: opening `index.html` as a file won't work.
 
-| Script | What it does |
-| --- | --- |
-| `pnpm dev` | dev server |
-| `pnpm typecheck` | typecheck the game and the tests |
-| `pnpm test` | tests with Vitest |
-| `pnpm test:watch` | rerun tests as files change |
-| `pnpm build` | typecheck, then production build into `dist/` |
-| `pnpm preview` | serve the production build |
+| Script            | What it does                                  |
+| ----------------- | --------------------------------------------- |
+| `pnpm dev`        | dev server                                    |
+| `pnpm typecheck`  | typecheck the game and the tests              |
+| `pnpm test`       | tests with Vitest                             |
+| `pnpm test:watch` | rerun tests as files change                   |
+| `pnpm build`      | typecheck, then production build into `dist/` |
+| `pnpm preview`    | serve the production build                    |
 
 ## Controls
 
-| Key | Action |
-| --- | --- |
-| WASD / arrows | move |
-| Space | dash, blink or leap |
-| 1 / 2 / 3 or click | pick an upgrade |
-| R / B / C | at level-up: reroll the cards / banish one / lock one |
-| Tab | show or hide your current stats |
-| Esc / P | pause |
-| F or the HUD button | game speed: 1×, 2×, 3×, 5× |
-| M | mute |
-| K | screen shake on/off |
-| N | damage numbers on/off |
-| H | health bars on tough enemies on/off |
-| L | flashing on/off |
-| F3 | debug panel: FPS, sim time, entity counts, seed |
-| F4 | spawn 2,000 enemies (also makes you invulnerable for that run) |
-| F6 | debug: drop one of each pickup around you |
+| Key                 | Action                                                         |
+| ------------------- | -------------------------------------------------------------- |
+| WASD / arrows       | move                                                           |
+| Space               | dash, blink or leap                                            |
+| 1 / 2 / 3 or click  | pick an upgrade                                                |
+| R / B / C           | at level-up: reroll the cards / banish one / lock one          |
+| Tab                 | show or hide your current stats                                |
+| Esc / P             | pause                                                          |
+| F or the HUD button | game speed: 1×, 2×, 3×, 5×                                     |
+| M                   | mute                                                           |
+| K                   | screen shake on/off                                            |
+| N                   | damage numbers on/off                                          |
+| H                   | health bars on tough enemies on/off                            |
+| L                   | flashing on/off                                                |
+| F3                  | debug panel: FPS, sim time, entity counts, seed                |
+| F4                  | spawn 2,000 enemies (also makes you invulnerable for that run) |
+| F6                  | debug: drop one of each pickup around you                      |
 
 Music and effects have their own volume sliders on the start and pause screens (Tab to reach one, arrow keys to adjust). M mutes everything.
 
@@ -74,12 +74,12 @@ Music and effects have their own volume sliders on the start and pause screens (
 
 Take a weapon to level 5 while owning its matching passive and your next level-up offers its evolution. It's guaranteed, not a lucky draw.
 
-| Weapon | Passive | Evolution |
-| --- | --- | --- |
-| Arc | Capacitor | **Stormweb**: lightning forks at every enemy it strikes |
-| Orbit | Magnet | **Maelstrom**: big blades breathe in and out and sweep enemies around you |
-| Pulse | Plating | **Undertow**: rings surge out and crash back, hitting twice and erasing enemy shots |
-| Lance | Targeting | **Daybreak**: the beam sweeps a full circle around you |
+| Weapon | Passive   | Evolution                                                                           |
+| ------ | --------- | ----------------------------------------------------------------------------------- |
+| Arc    | Capacitor | **Stormweb**: lightning forks at every enemy it strikes                             |
+| Orbit  | Magnet    | **Maelstrom**: big blades breathe in and out and sweep enemies around you           |
+| Pulse  | Plating   | **Undertow**: rings surge out and crash back, hitting twice and erasing enemy shots |
+| Lance  | Targeting | **Daybreak**: the beam sweeps a full circle around you                              |
 
 The pause screen shows your progress on each recipe.
 
@@ -107,13 +107,13 @@ There are 13 achievements, listed under **Achievements** on the start screen. Ea
 
 From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run.
 
-| Mythic | What it does |
-| --- | --- |
+| Mythic         | What it does                                           |
+| -------------- | ------------------------------------------------------ |
 | Chain Reaction | destroyed enemies explode, and those kills explode too |
-| Conductor | critical hits arc lightning to two more enemies |
-| Phoenix Core | once, come back at full HP and blast the swarm |
-| Twin Core | two more jumps, blades, rings and beams |
-| Glass Reactor | 2.5× damage, half max HP |
+| Conductor      | critical hits arc lightning to two more enemies        |
+| Phoenix Core   | once, come back at full HP and blast the swarm         |
+| Twin Core      | two more jumps, blades, rings and beams                |
+| Glass Reactor  | 2.5× damage, half max HP                               |
 
 ## Critical hits
 
@@ -123,13 +123,13 @@ Every weapon hit can be critical: 10% chance for double damage to start with. Ta
 
 Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, and a rarer weapon pick adds damage. Splitter adds whole projectiles, so it is always Epic.
 
-| Rarity | Chance | Passive | Weapon damage |
-| --- | --- | --- | --- |
-| Common | 55% | ×1 | +0% |
-| Uncommon | 23% | ×1.25 | +8% |
-| Rare | 14% | ×1.5 | +15% |
-| Epic | 6% | ×2 | +30% |
-| Legendary | 2% | ×3 | +60% |
+| Rarity    | Chance | Passive | Weapon damage |
+| --------- | ------ | ------- | ------------- |
+| Common    | 55%    | ×1      | +0%           |
+| Uncommon  | 23%    | ×1.25   | +8%           |
+| Rare      | 14%    | ×1.5    | +15%          |
+| Epic      | 6%     | ×2      | +30%          |
+| Legendary | 2%     | ×3      | +60%          |
 
 ## Between runs
 
@@ -137,26 +137,26 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements
 
 **Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Everything can be refunded at full price.
 
-| Unlock | How |
-| --- | --- |
-| Start with Orbit / Pulse | take that weapon to level 5 |
-| Wisp (faster, less HP) | survive 5 minutes |
-| Bastion (more HP, slower) | destroy 3,000 enemies in one run |
-| Lance (fourth weapon, a piercing beam) | win with a modifier on |
-| Matriarch (second boss) | win with two modifiers on |
+| Unlock                                 | How                              |
+| -------------------------------------- | -------------------------------- |
+| Start with Orbit / Pulse               | take that weapon to level 5      |
+| Wisp (faster, less HP)                 | survive 5 minutes                |
+| Bastion (more HP, slower)              | destroy 3,000 enemies in one run |
+| Lance (fourth weapon, a piercing beam) | win with a modifier on           |
+| Matriarch (second boss)                | win with two modifiers on        |
 
 ## Modifiers
 
 Pick any on the start screen. Each raises the score multiplier shown in the run summary. Only the daily run's best score is saved.
 
-| Modifier | Effect | Bonus |
-| --- | --- | --- |
-| Overclock | the whole game runs 30% faster | +0.25 |
-| Hardened | enemies have 50% more health (boss 25%) | +0.25 |
-| Swarm | 50% more enemies | +0.25 |
-| Frenzy | enemies 25% faster and 25% harder-hitting (boss: damage only) | +0.30 |
-| Fragile | half max HP | +0.30 |
-| Famine | no Repair, half as many pickups | +0.20 |
+| Modifier  | Effect                                                        | Bonus |
+| --------- | ------------------------------------------------------------- | ----- |
+| Overclock | the whole game runs 30% faster                                | +0.25 |
+| Hardened  | enemies have 50% more health (boss 25%)                       | +0.25 |
+| Swarm     | 50% more enemies                                              | +0.25 |
+| Frenzy    | enemies 25% faster and 25% harder-hitting (boss: damage only) | +0.30 |
+| Fragile   | half max HP                                                   | +0.30 |
+| Famine    | no Repair, half as many pickups                               | +0.20 |
 
 ## Seeds
 
@@ -164,9 +164,9 @@ Type a seed on the start screen, or retry one from the run summary. A seed fixes
 
 ## Layout
 
-| Path | Contents |
-| --- | --- |
-| `src/sim/` | game logic: fixed 60 Hz step, no DOM or PixiJS, testable in Node |
-| `src/render/` | PixiJS drawing, textures generated in code |
-| `src/audio/` | Web Audio effects and music, no audio files |
-| `src/ui/` | DOM HUD and screens |
+| Path          | Contents                                                         |
+| ------------- | ---------------------------------------------------------------- |
+| `src/sim/`    | game logic: fixed 60 Hz step, no DOM or PixiJS, testable in Node |
+| `src/render/` | PixiJS drawing, textures generated in code                       |
+| `src/audio/`  | Web Audio effects and music, no audio files                      |
+| `src/ui/`     | DOM HUD and screens                                              |

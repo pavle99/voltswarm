@@ -1,6 +1,6 @@
+import { ARENA_HALF, DT } from './constants.ts';
 import { dashMove } from './dash.ts';
 import { tryRevive } from './mythics.ts';
-import { ARENA_HALF, DT } from './constants.ts';
 import type { Input, World } from './types.ts';
 
 export function clampToArena(v: number, radius: number): number {

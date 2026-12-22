@@ -27,7 +27,8 @@ export function computeStats(world: Pick<World, 'loadout' | 'rules' | 'power' | 
   const power = (id: PassiveId) => world.power[id] ?? 0;
   const glass = world.mythics.includes('reactor');
   return {
-    moveSpeed: BASE_STATS.moveSpeed * SHIPS[loadout.ship].speed * (1 + 0.02 * ranks.drive) * (1 + 0.08 * power('thrusters')),
+    moveSpeed:
+      BASE_STATS.moveSpeed * SHIPS[loadout.ship].speed * (1 + 0.02 * ranks.drive) * (1 + 0.08 * power('thrusters')),
     maxHp: Math.round((BASE_STATS.maxHp + 20 * power('plating')) * hpMultiplier(loadout, rules) * (glass ? 0.5 : 1)),
     pickupRadius: BASE_STATS.pickupRadius * (1 + 0.1 * ranks.collector) * (1 + 0.4 * power('magnet')),
     cooldownMul: BASE_STATS.cooldownMul * 0.92 ** power('capacitor'),

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { restoreRun, serializeRun } from '../src/sim/save.ts';
 import { spawnStress } from '../src/sim/spawner.ts';
 import { step } from '../src/sim/step.ts';

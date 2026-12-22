@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { ACHIEVEMENTS } from '../src/sim/achievements.ts';
 import { damageEnemy } from '../src/sim/combat.ts';
 import { emptyProfile, parseProfile, settleRun } from '../src/sim/meta.ts';

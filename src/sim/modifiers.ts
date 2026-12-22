@@ -57,7 +57,14 @@ export const MODIFIER_IDS = Object.keys(MODIFIERS) as ModifierId[];
 
 export function rulesFor(modifiers: readonly ModifierId[]): Rules {
   const rules: Rules = {
-    timeScale: 1, enemyHp: 1, enemySpeed: 1, enemyDamage: 1, spawnRate: 1, playerHp: 1, pickupRate: 1, healDrops: true,
+    timeScale: 1,
+    enemyHp: 1,
+    enemySpeed: 1,
+    enemyDamage: 1,
+    spawnRate: 1,
+    playerHp: 1,
+    pickupRate: 1,
+    healDrops: true,
   };
   for (const id of modifiers) MODIFIERS[id].apply(rules);
   return rules;
@@ -69,6 +76,7 @@ export function scoreMultiplier(modifiers: readonly ModifierId[]): number {
 
 /** For the run summary. Nothing is saved between runs. */
 export function runScore(world: World): number {
-  const base = world.kills * 10 + world.player.level * 100 + Math.floor(world.time) * 5 + (world.status === 'won' ? 20000 : 0);
+  const base =
+    world.kills * 10 + world.player.level * 100 + Math.floor(world.time) * 5 + (world.status === 'won' ? 20000 : 0);
   return Math.round(base * scoreMultiplier(world.modifiers));
 }

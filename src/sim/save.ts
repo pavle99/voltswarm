@@ -11,7 +11,19 @@ import { createWorld } from './world.ts';
 const VERSION = 1;
 
 const POOLS = ['pickups', 'enemies', 'shots', 'gems', 'rings', 'blades', 'chests'] as const;
-const STREAMS = ['spawn', 'offer', 'boss', 'supply', 'drop', 'rarity', 'crit', 'mythic', 'elite', 'chest', 'swarm'] as const;
+const STREAMS = [
+  'spawn',
+  'offer',
+  'boss',
+  'supply',
+  'drop',
+  'rarity',
+  'crit',
+  'mythic',
+  'elite',
+  'chest',
+  'swarm',
+] as const;
 
 /** The shape serializeRun writes. */
 interface SavedRun {
@@ -24,7 +36,23 @@ interface SavedRun {
 }
 
 export function serializeRun(world: World): string {
-  const { rng, rules, stats, grid, events, pickups, enemies, shots, gems, rings, blades, chests, banished, boss, ...plain } = world;
+  const {
+    rng,
+    rules,
+    stats,
+    grid,
+    events,
+    pickups,
+    enemies,
+    shots,
+    gems,
+    rings,
+    blades,
+    chests,
+    banished,
+    boss,
+    ...plain
+  } = world;
   const pools = { pickups, enemies, shots, gems, rings, blades, chests };
   const bossAt = boss ? enemies.items.indexOf(boss) : -1;
   return JSON.stringify(

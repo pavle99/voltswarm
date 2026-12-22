@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { ARENA_HALF } from '../src/sim/constants.ts';
 import { createRng } from '../src/sim/rng.ts';
 import { step } from '../src/sim/step.ts';

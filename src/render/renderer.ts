@@ -1,15 +1,27 @@
 import { Application, Container, Sprite } from 'pixi.js';
+
+import {
+  BOMB_RADIUS,
+  DT,
+  MAX_BLADES,
+  MAX_CHESTS,
+  MAX_ENEMIES,
+  MAX_GEMS,
+  MAX_PICKUPS,
+  MAX_RINGS,
+  MAX_SHOTS,
+  VIEW_HEIGHT,
+} from '../sim/constants.ts';
 import { airborne, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
 import { HERALD_RADIUS } from '../sim/foes.ts';
-import { BOMB_RADIUS, DT, MAX_BLADES, MAX_CHESTS, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS, VIEW_HEIGHT } from '../sim/constants.ts';
+import type { Enemy, PickupKind, World } from '../sim/types.ts';
 import { DAYBREAK, DAYBREAK_TURN, LENGTH as BEAM_LENGTH } from '../sim/weapons/lance.ts';
 import { MAELSTROM } from '../sim/weapons/orbit.ts';
-import type { Enemy, PickupKind, World } from '../sim/types.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
-import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
 import { createArena, Parallax, vignetteTexture } from './background.ts';
 import { EFFECT_PARTICLES, Effects } from './effects.ts';
 import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from './layer.ts';
+import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
 
 export interface Renderer {
   /** alpha = interpolation factor between previous (px,py) and current (x,y); frameDt in seconds. Reads world.events (do not clear it). */
@@ -174,7 +186,19 @@ class PixiRenderer implements Renderer {
     // Background, fill per enemy.
     this.bars = new Layer(MAX_ENEMIES * 2, base);
     this.numbers = new Layer(NUMBER_PARTICLES, base);
-    this.layers = [this.motes, this.gems, this.enemies, this.warnings, this.boss, this.bars, this.fx, this.pickups, this.top, this.numbers, this.arrows];
+    this.layers = [
+      this.motes,
+      this.gems,
+      this.enemies,
+      this.warnings,
+      this.boss,
+      this.bars,
+      this.fx,
+      this.pickups,
+      this.top,
+      this.numbers,
+      this.arrows,
+    ];
 
     for (let i = 0; i < MOTES; i++) {
       const m = this.moteData;
@@ -298,7 +322,8 @@ class PixiRenderer implements Renderer {
           break;
         case 'hit':
           // Numbers only for what is on screen, or they'd crowd out the visible ones.
-          if (this.numbersEnabled && this.visible(e.x, e.y, 0)) this.damage.add(e.x, e.y, e.value, world.buffs.surge > 0 ? 'surge' : 'normal');
+          if (this.numbersEnabled && this.visible(e.x, e.y, 0))
+            this.damage.add(e.x, e.y, e.value, world.buffs.surge > 0 ? 'surge' : 'normal');
           fx.burst(e.x, e.y, 2, 190, 0.2, 2.6, HIT_COLOR, true);
           break;
         case 'kill':
@@ -411,13 +436,28 @@ class PixiRenderer implements Renderer {
     const p = world.player;
     // Spark leaves copies of itself behind while it rushes.
     if (dt > 0 && world.status === 'playing' && world.loadout.ship === 'spark' && world.dash.ticks > 0) {
-      this.ghost(p.px + (p.x - p.px) * alpha, p.py + (p.y - p.py) * alpha, Math.atan2(p.faceY, p.faceX), GHOST_LIFE * 0.6, PLAYER_COLOR);
+      this.ghost(
+        p.px + (p.x - p.px) * alpha,
+        p.py + (p.y - p.py) * alpha,
+        Math.atan2(p.faceY, p.faceX),
+        GHOST_LIFE * 0.6,
+        PLAYER_COLOR,
+      );
     }
     const scale = (p.radius * 1.15) / BASE.player;
     const strength = this.flashEnabled ? 1 : 0.6;
     for (const g of this.ghosts) {
       if (g.life <= 0) continue;
-      this.fx.push(this.atlas.player, g.x, g.y, scale, scale, g.angle, g.color, Math.min(1, g.life / GHOST_LIFE) * strength);
+      this.fx.push(
+        this.atlas.player,
+        g.x,
+        g.y,
+        scale,
+        scale,
+        g.angle,
+        g.color,
+        Math.min(1, g.life / GHOST_LIFE) * strength,
+      );
       g.life -= dt;
     }
   }
@@ -541,10 +581,22 @@ class PixiRenderer implements Renderer {
         const tip = 15 / BASE.arrow;
         this.arrows.push(atlas.pickupRing, ax, ay, ring, ring, this.clock * 2, ELITE_COLOR, 1);
         this.arrows.push(atlas[e.kind].normal, ax, ay, icon, icon, 0, WHITE, 1);
-        this.arrows.push(atlas.arrow, ax + Math.cos(angle) * 27, ay + Math.sin(angle) * 27, tip, tip, angle, ELITE_COLOR, 1);
+        this.arrows.push(
+          atlas.arrow,
+          ax + Math.cos(angle) * 27,
+          ay + Math.sin(angle) * 27,
+          tip,
+          tip,
+          angle,
+          ELITE_COLOR,
+          1,
+        );
       }
       // Wide margin: an off-screen dart's aim line can reach the view.
-      if (!this.visible(x, y, e.phase === 'windup' || e.phase === 'aim' ? 260 : e.kind === 'herald' ? HERALD_RADIUS : 60)) continue;
+      if (
+        !this.visible(x, y, e.phase === 'windup' || e.phase === 'aim' ? 260 : e.kind === 'herald' ? HERALD_RADIUS : 60)
+      )
+        continue;
 
       let set: EnemyTextures;
       let rotation = 0;
@@ -611,7 +663,12 @@ class PixiRenderer implements Renderer {
       this.enemies.push(texture, x, y, scale, scale, rotation, WHITE, 1);
       // Only the tough ones, and only once hurt; elites wear theirs from the start.
       if (this.barsEnabled && e.elite) this.drawBar(x, y - e.radius * 1.5 - 8, e.radius * 2.4, e.hp / e.maxHp);
-      else if (this.barsEnabled && (e.kind === 'bulwark' || e.kind === 'cluster' || e.kind === 'herald') && e.hp < e.maxHp) this.drawBar(x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
+      else if (
+        this.barsEnabled &&
+        (e.kind === 'bulwark' || e.kind === 'cluster' || e.kind === 'herald') &&
+        e.hp < e.maxHp
+      )
+        this.drawBar(x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
     }
   }
 
@@ -619,7 +676,16 @@ class PixiRenderer implements Renderer {
   private drawAim(e: Enemy, x: number, y: number): void {
     const t = progress(e);
     const reach = 90 + 290 * t;
-    this.warnings.segment(this.atlas.line, x, y, x + e.dirX * reach, y + e.dirY * reach, 2.5, KILL_COLORS.spitter, 0.35 + 0.5 * t);
+    this.warnings.segment(
+      this.atlas.line,
+      x,
+      y,
+      x + e.dirX * reach,
+      y + e.dirY * reach,
+      2.5,
+      KILL_COLORS.spitter,
+      0.35 + 0.5 * t,
+    );
     this.enemies.push(this.atlas.halo, x, y, e.radius / 30, e.radius / 30, 0, KILL_COLORS.spitter, 0.4 + 0.5 * t);
   }
 
@@ -627,7 +693,16 @@ class PixiRenderer implements Renderer {
     const { solid } = this.atlas;
     const fill = width * Math.max(0, left);
     this.bars.push(solid, x, y, (width + 3) / SOLID_SIZE, 7 / SOLID_SIZE, 0, BAR_BACK, 0.9);
-    this.bars.push(solid, x - (width - fill) / 2, y, fill / SOLID_SIZE, 4 / SOLID_SIZE, 0, left > 0.35 ? BAR_FILL : WARN_HOT, 1);
+    this.bars.push(
+      solid,
+      x - (width - fill) / 2,
+      y,
+      fill / SOLID_SIZE,
+      4 / SOLID_SIZE,
+      0,
+      left > 0.35 ? BAR_FILL : WARN_HOT,
+      1,
+    );
   }
 
   /** Stasis does not stop the boss, so it keeps its colours and keeps turning. */
@@ -664,8 +739,26 @@ class PixiRenderer implements Renderer {
     const angle = Math.atan2(dy, dx);
     const width = (half * 2) / SOLID_SIZE;
     const filled = LANE_LENGTH * t;
-    layer.push(solid, x + (dx * LANE_LENGTH) / 2, y + (dy * LANE_LENGTH) / 2, LANE_LENGTH / SOLID_SIZE, width, angle, WARN_COLOR, 0.14);
-    layer.push(solid, x + (dx * filled) / 2, y + (dy * filled) / 2, filled / SOLID_SIZE, width, angle, WARN_COLOR, 0.28);
+    layer.push(
+      solid,
+      x + (dx * LANE_LENGTH) / 2,
+      y + (dy * LANE_LENGTH) / 2,
+      LANE_LENGTH / SOLID_SIZE,
+      width,
+      angle,
+      WARN_COLOR,
+      0.14,
+    );
+    layer.push(
+      solid,
+      x + (dx * filled) / 2,
+      y + (dy * filled) / 2,
+      filled / SOLID_SIZE,
+      width,
+      angle,
+      WARN_COLOR,
+      0.28,
+    );
     const ox = -dy * half;
     const oy = dx * half;
     const ex = x + dx * LANE_LENGTH;
@@ -739,7 +832,16 @@ class PixiRenderer implements Renderer {
       if (x < 0) x += spanX;
       if (y < 0) y += spanY;
       const scale = m[i + 4] / BASE.spark;
-      this.motes.push(this.atlas.spark, this.camX + x - spanX / 2, this.camY + y - spanY / 2, scale, scale, 0, color, frozen ? 0.6 : 0.35);
+      this.motes.push(
+        this.atlas.spark,
+        this.camX + x - spanX / 2,
+        this.camY + y - spanY / 2,
+        scale,
+        scale,
+        0,
+        color,
+        frozen ? 0.6 : 0.35,
+      );
     }
   }
 
@@ -762,7 +864,8 @@ class PixiRenderer implements Renderer {
       this.trailHead = (this.trailHead + 1) % TRAIL_POINTS;
       t[this.trailHead * 2] = x;
       t[this.trailHead * 2 + 1] = y;
-      if (world.status === 'playing' && (p.x !== p.px || p.y !== p.py)) this.effects.burst(x, y, 1, 45, 0.35, 2.4, TRAIL_COLOR);
+      if (world.status === 'playing' && (p.x !== p.px || p.y !== p.py))
+        this.effects.burst(x, y, 1, 45, 0.35, 2.4, TRAIL_COLOR);
     }
     let ax = x;
     let ay = y;
@@ -794,7 +897,16 @@ class PixiRenderer implements Renderer {
       const outer = inner + (i % 2 === 0 ? 17 : 10);
       const cos = Math.cos(a);
       const sin = Math.sin(a);
-      this.fx.segment(this.atlas.line, x + cos * inner, y + sin * inner, x + cos * outer, y + sin * outer, 4, SURGE_COLOR, fade);
+      this.fx.segment(
+        this.atlas.line,
+        x + cos * inner,
+        y + sin * inner,
+        x + cos * outer,
+        y + sin * outer,
+        4,
+        SURGE_COLOR,
+        fade,
+      );
     }
     // Roughly 30 embers a second, at any frame rate.
     if (Math.random() < dt * 30) this.effects.burst(x, y, 1, 130, 0.5, 3.2, SURGE_COLOR);
@@ -822,7 +934,16 @@ class PixiRenderer implements Renderer {
         const small = 13 / BASE.pickup;
         const tip = 13 / BASE.arrow;
         this.arrows.push(badge, ax, ay, small, small, 0, WHITE, opacity);
-        this.arrows.push(atlas.arrow, ax + Math.cos(angle) * 24, ay + Math.sin(angle) * 24, tip, tip, angle, color, opacity);
+        this.arrows.push(
+          atlas.arrow,
+          ax + Math.cos(angle) * 24,
+          ay + Math.sin(angle) * 24,
+          tip,
+          tip,
+          angle,
+          color,
+          opacity,
+        );
         continue;
       }
 
@@ -859,7 +980,16 @@ class PixiRenderer implements Renderer {
         const { ax, ay } = this.edgePoint(x, y);
         const tip = 13 / BASE.arrow;
         this.arrows.push(atlas.chest, ax, ay, 0.45, 0.45, 0, WHITE, 1);
-        this.arrows.push(atlas.arrow, ax + Math.cos(angle) * 26, ay + Math.sin(angle) * 26, tip, tip, angle, ELITE_COLOR, 1);
+        this.arrows.push(
+          atlas.arrow,
+          ax + Math.cos(angle) * 26,
+          ay + Math.sin(angle) * 26,
+          tip,
+          tip,
+          angle,
+          ELITE_COLOR,
+          1,
+        );
         continue;
       }
       const glow = 80 / BASE.glow;
@@ -907,7 +1037,16 @@ class PixiRenderer implements Renderer {
     const tint = this.flashEnabled && this.hurt > 0.4 ? bgr(0xff9a9a) : WHITE;
     // The halo keeps the player findable inside a crowd.
     this.top.push(this.atlas.halo, x, y - lift, scale * 1.4, scale * 1.4, 0, WHITE, 0.9);
-    this.top.push(this.atlas.player, x, y - lift, scale * 1.15, scale * 1.15, Math.atan2(p.faceY, p.faceX), tint, opacity);
+    this.top.push(
+      this.atlas.player,
+      x,
+      y - lift,
+      scale * 1.15,
+      scale * 1.15,
+      Math.atan2(p.faceY, p.faceX),
+      tint,
+      opacity,
+    );
   }
 
   /** Above all weapon effects: enemy shots must stay visible. */

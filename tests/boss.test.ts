@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { damageEnemy } from '../src/sim/combat.ts';
 import { BOSS_SECONDS, DT, RUN_SECONDS } from '../src/sim/constants.ts';
 import { step } from '../src/sim/step.ts';

@@ -67,7 +67,16 @@ const BEAM_GLOW = bgr(0x35ffb0);
 /** Pooled cosmetic effects. All pools are rings: a new effect overwrites the oldest. */
 export class Effects {
   private readonly sparks: Spark[] = Array.from({ length: MAX_SPARKS }, () => ({
-    x: 0, y: 0, vx: 0, vy: 0, life: 0, dur: 1, size: 0, color: 0, streak: false, angle: 0,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    life: 0,
+    dur: 1,
+    size: 0,
+    color: 0,
+    streak: false,
+    angle: 0,
   }));
   private readonly arcs: Arc[] = Array.from({ length: MAX_ARCS }, () => ({
     points: new Float32Array(ARC_POINTS * 2),
@@ -75,10 +84,23 @@ export class Effects {
     web: false,
   }));
   private readonly pops: Pop[] = Array.from({ length: MAX_POPS }, () => ({
-    x: 0, y: 0, radius: 0, life: 0, dur: 1, color: 0, alpha: 0,
+    x: 0,
+    y: 0,
+    radius: 0,
+    life: 0,
+    dur: 1,
+    color: 0,
+    alpha: 0,
   }));
   private readonly waves: Wave[] = Array.from({ length: MAX_WAVES }, () => ({
-    x: 0, y: 0, from: 0, to: 0, width: 0, life: 0, dur: 1, color: 0,
+    x: 0,
+    y: 0,
+    from: 0,
+    to: 0,
+    width: 0,
+    life: 0,
+    dur: 1,
+    color: 0,
   }));
   private readonly beams = Array.from({ length: MAX_BEAMS }, () => ({ x1: 0, y1: 0, x2: 0, y2: 0, width: 0, life: 0 }));
   private nextBeam = 0;
@@ -88,7 +110,16 @@ export class Effects {
   private nextWave = 0;
 
   /** color is BGR. */
-  burst(x: number, y: number, count: number, speed: number, life: number, size: number, color: number, streak = false): void {
+  burst(
+    x: number,
+    y: number,
+    count: number,
+    speed: number,
+    life: number,
+    size: number,
+    color: number,
+    streak = false,
+  ): void {
     for (let i = 0; i < count; i++) {
       const s = this.sparks[this.nextSpark];
       this.nextSpark = (this.nextSpark + 1) % MAX_SPARKS;
@@ -197,7 +228,16 @@ export class Effects {
       const fade = Math.min(1, (arc.life / ARC_LIFE) * 1.6);
       const p = arc.points;
       for (let i = 0; i + 3 < p.length; i += 2) {
-        layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], arc.web ? 9 : 4.5, arc.web ? WEB_GLOW : ARC_GLOW, fade * 0.8);
+        layer.segment(
+          line,
+          p[i],
+          p[i + 1],
+          p[i + 2],
+          p[i + 3],
+          arc.web ? 9 : 4.5,
+          arc.web ? WEB_GLOW : ARC_GLOW,
+          fade * 0.8,
+        );
         layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], arc.web ? 2.6 : 1.6, ARC_CORE, fade);
       }
       arc.life -= dt;

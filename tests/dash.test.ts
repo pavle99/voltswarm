@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { dashCooldown, DASHES } from '../src/sim/dash.ts';
 import { addEnemy } from '../src/sim/enemies.ts';
 import { defaultLoadout, type ShipId } from '../src/sim/meta.ts';
@@ -59,7 +60,7 @@ test('Bastion leaps over the swarm and slams it on landing', () => {
   wait(w, 1);
   expect(w.player.hp).toBe(w.player.maxHp);
   expect(w.kills).toBe(1);
-  expect((w.damageBy.dash ?? 0)).toBeGreaterThan(14);
+  expect(w.damageBy.dash ?? 0).toBeGreaterThan(14);
   expect(heavy.x, 'knocked back').toBeLessThan(DASHES.bastion.distance - 60);
 });
 

@@ -1,13 +1,25 @@
 import { expect, test } from 'vitest';
+
 import { DEFAULT_SETTINGS, parseSettings } from '../src/settings.ts';
 
 test('stored settings survive a round trip', () => {
-  const stored = { shake: false, flash: false, numbers: false, bars: false, muted: true, stats: true, speed: 3, music: 0.35, sfx: 0 };
+  const stored = {
+    shake: false,
+    flash: false,
+    numbers: false,
+    bars: false,
+    muted: true,
+    stats: true,
+    speed: 3,
+    music: 0.35,
+    sfx: 0,
+  };
   expect(parseSettings(JSON.parse(JSON.stringify(stored)))).toStrictEqual(stored);
 });
 
 test('nothing or nonsense stored gives the defaults', () => {
-  for (const data of [null, undefined, 7, 'on', true, [], {}]) expect(parseSettings(data)).toStrictEqual(DEFAULT_SETTINGS);
+  for (const data of [null, undefined, 7, 'on', true, [], {}])
+    expect(parseSettings(data)).toStrictEqual(DEFAULT_SETTINGS);
 });
 
 test('a junk field falls back alone', () => {

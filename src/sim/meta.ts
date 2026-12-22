@@ -7,7 +7,17 @@ import { BOSS_SECONDS } from './constants.ts';
 import { runScore, scoreMultiplier } from './modifiers.ts';
 import type { WeaponId, World } from './types.ts';
 
-export type UpgradeId = 'hull' | 'coils' | 'drive' | 'collector' | 'optics' | 'luck' | 'reroll' | 'banish' | 'lock' | 'reflex';
+export type UpgradeId =
+  | 'hull'
+  | 'coils'
+  | 'drive'
+  | 'collector'
+  | 'optics'
+  | 'luck'
+  | 'reroll'
+  | 'banish'
+  | 'lock'
+  | 'reflex';
 export type ShipId = 'spark' | 'wisp' | 'bastion';
 export type BossId = 'core' | 'matriarch';
 export type StartWeapon = 'arc' | 'orbit' | 'pulse';
@@ -83,7 +93,8 @@ export const BOSSES: Record<BossId, { name: string; description: string }> = {
 };
 
 const level = (world: World, id: WeaponId): number => world.weapons.find((w) => w.id === id)?.level ?? 0;
-const wonWith = (world: World, modifiers: number): boolean => world.status === 'won' && world.modifiers.length >= modifiers;
+const wonWith = (world: World, modifiers: number): boolean =>
+  world.status === 'won' && world.modifiers.length >= modifiers;
 
 export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: World): boolean }> = {
   orbit: { name: 'Start with Orbit', how: 'Take Orbit to level 5.', done: (w) => level(w, 'orbit') >= 5 },
@@ -95,9 +106,26 @@ export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: 
 };
 export const UNLOCK_IDS = Object.keys(UNLOCKS) as UnlockId[];
 
-const noRanks = (): Ranks => ({ hull: 0, coils: 0, drive: 0, collector: 0, optics: 0, luck: 0, reroll: 0, banish: 0, lock: 0, reflex: 0 });
+const noRanks = (): Ranks => ({
+  hull: 0,
+  coils: 0,
+  drive: 0,
+  collector: 0,
+  optics: 0,
+  luck: 0,
+  reroll: 0,
+  banish: 0,
+  lock: 0,
+  reflex: 0,
+});
 
-export const defaultLoadout = (): Loadout => ({ ranks: noRanks(), ship: 'spark', weapon: 'arc', boss: 'core', lance: false });
+export const defaultLoadout = (): Loadout => ({
+  ranks: noRanks(),
+  ship: 'spark',
+  weapon: 'arc',
+  boss: 'core',
+  lance: false,
+});
 
 export const emptyProfile = (): Profile => ({
   version: 1,
@@ -138,9 +166,11 @@ export function parseProfile(saved: unknown): Profile {
   if (typeof s.ship === 'string' && s.ship in SHIPS && canUseShip(out, s.ship as ShipId)) out.ship = s.ship as ShipId;
   if (s.weapon === 'orbit' || s.weapon === 'pulse') out.weapon = canUseWeapon(out, s.weapon) ? s.weapon : 'arc';
   if (s.boss === 'matriarch' && canUseBoss(out, s.boss)) out.boss = s.boss;
-  if (Array.isArray(s.achievements)) out.achievements = ACHIEVEMENT_IDS.filter((id) => (s.achievements as unknown[]).includes(id));
+  if (Array.isArray(s.achievements))
+    out.achievements = ACHIEVEMENT_IDS.filter((id) => (s.achievements as unknown[]).includes(id));
   const daily = (s.daily ?? {}) as Partial<Profile['daily']>;
-  if (typeof daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(daily.day)) out.daily = { day: daily.day, score: count(daily.score) };
+  if (typeof daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(daily.day))
+    out.daily = { day: daily.day, score: count(daily.score) };
   return out;
 }
 

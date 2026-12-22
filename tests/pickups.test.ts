@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { DT, STASIS_SECONDS } from '../src/sim/constants.ts';
 import { addEnemy } from '../src/sim/enemies.ts';
 import { dropGem } from '../src/sim/gems.ts';

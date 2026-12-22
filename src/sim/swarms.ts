@@ -1,8 +1,8 @@
 /** Timed swarm events: each is announced, then strikes a moment later. */
 import { ARENA_HALF, DT } from './constants.ts';
 import { addEnemy, setPhase } from './enemies.ts';
-import { hpScale } from './scaling.ts';
 import type { Rng } from './rng.ts';
+import { hpScale } from './scaling.ts';
 import type { Enemy, EnemyKind, SwarmKind, SwarmState, World } from './types.ts';
 
 export const SWARM_KINDS: readonly SwarmKind[] = ['ring', 'wall', 'rush'];
@@ -80,13 +80,31 @@ function strike(world: World): void {
     const gap = Math.atan2(dirY, dirX);
     for (let i = 0; i < count; i++) {
       const a = gap + (RING_GAP / 2 + ((i + 0.5) / count) * (1 - RING_GAP)) * Math.PI * 2;
-      march(world, 'drifter', x + Math.cos(a) * RING_RADIUS, y + Math.sin(a) * RING_RADIUS, -Math.cos(a), -Math.sin(a), RING_SPEED, (RING_RADIUS - RING_STOP) / RING_SPEED);
+      march(
+        world,
+        'drifter',
+        x + Math.cos(a) * RING_RADIUS,
+        y + Math.sin(a) * RING_RADIUS,
+        -Math.cos(a),
+        -Math.sin(a),
+        RING_SPEED,
+        (RING_RADIUS - RING_STOP) / RING_SPEED,
+      );
     }
   } else if (kind === 'wall') {
     const count = Math.round((28 + world.time / 40) * rate);
     for (let i = 0; i < count; i++) {
       const along = (i - (count - 1) / 2) * WALL_SPACING;
-      march(world, 'drifter', x + dirX * distance - dirY * along, y + dirY * distance + dirX * along, -dirX, -dirY, WALL_SPEED, WALL_SECONDS);
+      march(
+        world,
+        'drifter',
+        x + dirX * distance - dirY * along,
+        y + dirY * distance + dirX * along,
+        -dirX,
+        -dirY,
+        WALL_SPEED,
+        WALL_SECONDS,
+      );
     }
   } else {
     const count = Math.round(RUSH_DARTS * rate);
@@ -94,13 +112,31 @@ function strike(world: World): void {
       // A loose column, five abreast.
       const along = ((i % 5) - 2) * 40;
       const back = distance + Math.floor(i / 5) * 55;
-      march(world, 'dart', x + dirX * back - dirY * along, y + dirY * back + dirX * along, -dirX, -dirY, RUSH_SPEED, RUSH_SECONDS);
+      march(
+        world,
+        'dart',
+        x + dirX * back - dirY * along,
+        y + dirY * back + dirX * along,
+        -dirX,
+        -dirY,
+        RUSH_SPEED,
+        RUSH_SECONDS,
+      );
     }
   }
 }
 
 /** Spawns an enemy that holds a straight course for a while before it starts chasing. */
-function march(world: World, kind: EnemyKind, x: number, y: number, dirX: number, dirY: number, speed: number, seconds: number): void {
+function march(
+  world: World,
+  kind: EnemyKind,
+  x: number,
+  y: number,
+  dirX: number,
+  dirY: number,
+  speed: number,
+  seconds: number,
+): void {
   // Points outside the arena are dropped, not squeezed along the edge.
   if (Math.abs(x) > ARENA_HALF || Math.abs(y) > ARENA_HALF) return;
   const e: Enemy | null = addEnemy(world, kind, x, y, hpScale(world.time));

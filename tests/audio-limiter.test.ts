@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { Combo, streakNote, VoiceLimiter, type SoundRule } from '../src/audio/limiter.ts';
 import { SFX, SFX_RULES } from '../src/audio/sfx-rules.ts';
 

@@ -47,7 +47,8 @@ function strike(world: World, ring: Ring, e: Enemy): void {
   const dy = e.y - ring.y;
   const d = Math.hypot(dx, dy);
   // Inside the band the ring swept through this tick.
-  if (d > Math.max(ring.radius, ring.prevRadius) + e.radius || d < Math.min(ring.radius, ring.prevRadius) - e.radius) return;
+  if (d > Math.max(ring.radius, ring.prevRadius) + e.radius || d < Math.min(ring.radius, ring.prevRadius) - e.radius)
+    return;
   ring.hits.add(e.id);
   const k = d > 0 ? KNOCKBACK / d : 0;
   damageEnemy(world, e, ring.damage, 'pulse', dx * k, dy * k);

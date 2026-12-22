@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { addEnemy } from '../src/sim/enemies.ts';
 import { availableEvolution, EVOLUTIONS, evolve } from '../src/sim/evolutions.ts';
 import { restoreRun, serializeRun } from '../src/sim/save.ts';
@@ -96,7 +97,18 @@ test('an Undertow ring strikes twice, comes home and erases shots', () => {
   const e = addEnemy(w, 'bulwark', 200, 0)!;
   e.speed = 0;
   e.hp = e.maxHp = 1e6;
-  Object.assign(w.shots.acquire()!, { x: 0, y: 300, px: 0, py: 300, vx: 0, vy: 0, radius: 6, damage: 1, life: 100, dead: false });
+  Object.assign(w.shots.acquire()!, {
+    x: 0,
+    y: 300,
+    px: 0,
+    py: 300,
+    vx: 0,
+    vy: 0,
+    radius: 6,
+    damage: 1,
+    life: 100,
+    dead: false,
+  });
   for (let i = 0; i < 120; i++) step(w, still);
   expect(w.damageBy.pulse).toBe(72);
   expect(w.shots.count).toBe(0);
@@ -107,7 +119,13 @@ test('Daybreak hits all around once per sweep', () => {
   const w = ready('lance');
   evolve(w, 'lance');
   w.stats.critChance = 0;
-  const at = [[200, 0], [0, 200], [-200, 0], [0, -200], [150, 150]] as const;
+  const at = [
+    [200, 0],
+    [0, 200],
+    [-200, 0],
+    [0, -200],
+    [150, 150],
+  ] as const;
   for (const [x, y] of at) {
     const e = addEnemy(w, 'bulwark', x, y)!;
     e.speed = 0;

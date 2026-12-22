@@ -107,7 +107,18 @@ export function spawnStress(world: World, count: number): void {
   world.cheated = true;
   for (let i = 0; i < count; i++) {
     const roll = rng.next();
-    const kind: EnemyKind = roll < 0.05 ? 'bulwark' : roll < 0.3 ? 'dart' : roll < 0.33 ? 'cluster' : roll < 0.34 ? 'spitter' : roll < 0.343 ? 'herald' : 'drifter';
+    const kind: EnemyKind =
+      roll < 0.05
+        ? 'bulwark'
+        : roll < 0.3
+          ? 'dart'
+          : roll < 0.33
+            ? 'cluster'
+            : roll < 0.34
+              ? 'spitter'
+              : roll < 0.343
+                ? 'herald'
+                : 'drifter';
     addEnemy(world, kind, world.player.x + rng.range(-750, 750), world.player.y + rng.range(-420, 420), 1000);
   }
 }

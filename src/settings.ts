@@ -38,7 +38,9 @@ export function parseSettings(data: unknown): Settings {
   };
   const volume = (key: VolumeKind): number => {
     const value = raw[key];
-    return typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : DEFAULT_SETTINGS[key];
+    return typeof value === 'number' && Number.isFinite(value)
+      ? Math.min(1, Math.max(0, value))
+      : DEFAULT_SETTINGS[key];
   };
   return {
     shake: flag('shake'),

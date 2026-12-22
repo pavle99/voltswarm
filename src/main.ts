@@ -3,7 +3,6 @@ import { createInput } from './input.ts';
 import { startLoop } from './loop.ts';
 import { clearRun, loadProfile, loadRun, loadSettings, saveProfile, saveRun, saveSettings } from './profile.ts';
 import { createRenderer } from './render/renderer.ts';
-import { nextSpeed } from './speed.ts';
 import { BOSS_SECONDS, DT } from './sim/constants.ts';
 import { createDailyWorld, dailyKey } from './sim/daily.ts';
 import { buy, loadoutFor, refund, settleRun, type Profile, type RunResult } from './sim/meta.ts';
@@ -13,6 +12,7 @@ import { step } from './sim/step.ts';
 import type { ModifierId, Offer, World } from './sim/types.ts';
 import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from './sim/upgrades.ts';
 import { createWorld } from './sim/world.ts';
+import { nextSpeed } from './speed.ts';
 import { createUi } from './ui/ui.ts';
 
 /** Lets the death or victory effects play before the summary covers them. */

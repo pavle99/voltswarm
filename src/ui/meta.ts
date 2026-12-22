@@ -1,8 +1,22 @@
 /** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
 import { ACHIEVEMENT_IDS, ACHIEVEMENTS } from '../sim/achievements.ts';
 import {
-  BOSSES, canUseBoss, canUseShip, canUseWeapon, SHIPS, UNLOCK_IDS, UNLOCKS, UPGRADE_IDS, UPGRADES, upgradeCost,
-  type BossId, type Profile, type RunResult, type ShipId, type StartWeapon, type UpgradeId,
+  BOSSES,
+  canUseBoss,
+  canUseShip,
+  canUseWeapon,
+  SHIPS,
+  UNLOCK_IDS,
+  UNLOCKS,
+  UPGRADE_IDS,
+  UPGRADES,
+  upgradeCost,
+  type BossId,
+  type Profile,
+  type RunResult,
+  type ShipId,
+  type StartWeapon,
+  type UpgradeId,
 } from '../sim/meta.ts';
 import { WEAPON_INFO } from '../sim/upgrades.ts';
 import { pips } from './build.ts';
@@ -61,7 +75,11 @@ export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void)
       ['arc', 'orbit', 'pulse'] as const,
       profile.weapon,
       (id) => canUseWeapon(profile, id),
-      (id) => ({ name: WEAPON_INFO[id].name, description: WEAPON_INFO[id].describe(1, 1), how: id === 'arc' ? '' : UNLOCKS[id].how }),
+      (id) => ({
+        name: WEAPON_INFO[id].name,
+        description: WEAPON_INFO[id].describe(1, 1),
+        how: id === 'arc' ? '' : UNLOCKS[id].how,
+      }),
       (weapon) => onEquip({ weapon }),
     ),
     choices(
@@ -93,7 +111,9 @@ export function workshopPanel(
     buy.disabled = maxed || profile.charge < cost;
     buy.dataset.choice = `buy-${id}`;
     buy.setAttribute('aria-label', maxed ? `${info.name} maxed` : `Buy ${info.name} for ${cost} Charge`);
-    grid.append(el('div', 'vs-upgrade', el('b', '', info.name), el('span', '', info.description), pips(rank, info.max), buy));
+    grid.append(
+      el('div', 'vs-upgrade', el('b', '', info.name), el('span', '', info.description), pips(rank, info.max), buy),
+    );
   }
 
   const { records } = profile;
@@ -110,7 +130,9 @@ export function workshopPanel(
   const unlocks = el('ul', 'vs-unlocks');
   for (const id of UNLOCK_IDS) {
     const done = profile.unlocked.includes(id);
-    unlocks.append(el('li', done ? 'vs-done' : '', el('b', '', `${done ? '✓' : '○'} ${UNLOCKS[id].name}`), ` ${UNLOCKS[id].how}`));
+    unlocks.append(
+      el('li', done ? 'vs-done' : '', el('b', '', `${done ? '✓' : '○'} ${UNLOCKS[id].name}`), ` ${UNLOCKS[id].how}`),
+    );
   }
 
   const title = el('h2', '');
@@ -139,7 +161,12 @@ export function achievementsPanel(profile: Profile, onBack: () => void): HTMLEle
     const info = ACHIEVEMENTS[id];
     const done = profile.achievements.includes(id);
     list.append(
-      el('li', done ? 'vs-done' : '', el('b', '', `${done ? '✓' : '○'} ${info.name}`), ` ${info.description} +${info.reward} Charge`),
+      el(
+        'li',
+        done ? 'vs-done' : '',
+        el('b', '', `${done ? '✓' : '○'} ${info.name}`),
+        ` ${info.description} +${info.reward} Charge`,
+      ),
     );
   }
   const title = el('h2', '');
@@ -170,7 +197,12 @@ export function payout(result: RunResult, cheated: boolean): HTMLElement {
     ...result.achieved.map((id) => `Achievement: ${ACHIEVEMENTS[id].name} (+${ACHIEVEMENTS[id].reward})`),
     ...result.records.map(
       (key) =>
-        ({ bestScore: 'New best score', fastestBoss: 'Fastest boss kill', topMultiplier: 'Highest multiplier won', dailyBest: 'New daily best' })[key],
+        ({
+          bestScore: 'New best score',
+          fastestBoss: 'Fastest boss kill',
+          topMultiplier: 'Highest multiplier won',
+          dailyBest: 'New daily best',
+        })[key],
     ),
   ];
   if (news.length) box.append(el('ul', 'vs-news', ...news.map((text) => el('li', '', text))));

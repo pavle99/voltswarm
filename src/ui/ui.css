@@ -78,7 +78,10 @@ body {
   display: inline-block;
   min-width: 20px;
   padding: 0 5px;
-  font: 600 11px/18px ui-monospace, 'JetBrains Mono', monospace;
+  font:
+    600 11px/18px ui-monospace,
+    'JetBrains Mono',
+    monospace;
   text-align: center;
   color: var(--vs-text);
   background: rgb(143 169 189 / 0.12);
@@ -116,18 +119,30 @@ body {
 }
 
 /* Pickup colours */
-.vs-pickup-heal { --vs-accent: #f4fff8; }
-.vs-pickup-magnet { --vs-accent: #5aa8ff; }
-.vs-pickup-surge { --vs-accent: var(--vs-gold); }
-.vs-pickup-bomb { --vs-accent: #ff6a3d; }
-.vs-pickup-stasis { --vs-accent: #a8f0ff; }
+.vs-pickup-heal {
+  --vs-accent: #f4fff8;
+}
+.vs-pickup-magnet {
+  --vs-accent: #5aa8ff;
+}
+.vs-pickup-surge {
+  --vs-accent: var(--vs-gold);
+}
+.vs-pickup-bomb {
+  --vs-accent: #ff6a3d;
+}
+.vs-pickup-stasis {
+  --vs-accent: #a8f0ff;
+}
 
 /* HUD */
 
 .vs-hud {
   position: absolute;
   inset: 0;
-  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+  text-shadow:
+    0 0 4px #000,
+    0 1px 2px #000;
 }
 
 .vs-bar {
@@ -355,10 +370,18 @@ body {
   border-radius: 6px;
 }
 
-.vs-weapon { --vs-accent: var(--vs-cyan); }
-.vs-passive { --vs-accent: var(--vs-violet); }
-.vs-mod-chip { --vs-accent: var(--vs-pink); }
-.vs-evolved { --vs-accent: var(--vs-gold); }
+.vs-weapon {
+  --vs-accent: var(--vs-cyan);
+}
+.vs-passive {
+  --vs-accent: var(--vs-violet);
+}
+.vs-mod-chip {
+  --vs-accent: var(--vs-pink);
+}
+.vs-evolved {
+  --vs-accent: var(--vs-gold);
+}
 
 .vs-chip-body {
   display: flex;
@@ -408,8 +431,7 @@ body {
 .vs-mode-achievements {
   background:
     radial-gradient(ellipse 70% 45% at 50% 8%, rgb(53 242 255 / 0.13), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 80% 100%, rgb(255 79 163 / 0.1), transparent 70%),
-    rgb(3 5 12 / 0.84);
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgb(255 79 163 / 0.1), transparent 70%), rgb(3 5 12 / 0.84);
 }
 
 .vs-start-screen,
@@ -457,8 +479,12 @@ body {
   gap: 10px;
 }
 
-.vs-lost { --vs-accent: var(--vs-pink); }
-.vs-won { --vs-accent: var(--vs-gold); }
+.vs-lost {
+  --vs-accent: var(--vs-pink);
+}
+.vs-won {
+  --vs-accent: var(--vs-gold);
+}
 
 #ui h2 {
   display: flex;
@@ -503,9 +529,7 @@ body {
   animation:
     vs-draw 0.7s var(--vs-ease) backwards,
     vs-charge 4.5s ease-in-out infinite;
-  animation-delay:
-    calc(var(--i) * 70ms),
-    calc(1.4s + var(--i) * 130ms);
+  animation-delay: calc(var(--i) * 70ms), calc(1.4s + var(--i) * 130ms);
 }
 
 .vs-goal {
@@ -542,7 +566,10 @@ body {
 .vs-seed {
   width: 140px;
   padding: 7px 10px;
-  font: 13px ui-monospace, 'JetBrains Mono', monospace;
+  font:
+    13px ui-monospace,
+    'JetBrains Mono',
+    monospace;
   color: var(--vs-text);
   background: #060913;
   border: 1px solid rgb(53 242 255 / 0.4);
@@ -778,16 +805,34 @@ body {
   gap: 16px;
 }
 
-.vs-card-weapon { --vs-accent: var(--vs-cyan); }
-.vs-card-passive { --vs-accent: var(--vs-violet); }
-.vs-card-heal { --vs-accent: var(--vs-green); }
+.vs-card-weapon {
+  --vs-accent: var(--vs-cyan);
+}
+.vs-card-passive {
+  --vs-accent: var(--vs-violet);
+}
+.vs-card-heal {
+  --vs-accent: var(--vs-green);
+}
 /* Rarity takes over the accent; the kind stays written in the corner. */
-.vs-card.vs-rarity-common { --vs-accent: #aebbd0; }
-.vs-card.vs-rarity-uncommon { --vs-accent: #4ee08a; }
-.vs-card.vs-rarity-rare { --vs-accent: #4da3ff; }
-.vs-card.vs-rarity-epic { --vs-accent: #c07bff; }
-.vs-card.vs-rarity-legendary { --vs-accent: #ffc23d; }
-.vs-card.vs-rarity-mythic { --vs-accent: #ff4d5e; }
+.vs-card.vs-rarity-common {
+  --vs-accent: #aebbd0;
+}
+.vs-card.vs-rarity-uncommon {
+  --vs-accent: #4ee08a;
+}
+.vs-card.vs-rarity-rare {
+  --vs-accent: #4da3ff;
+}
+.vs-card.vs-rarity-epic {
+  --vs-accent: #c07bff;
+}
+.vs-card.vs-rarity-legendary {
+  --vs-accent: #ffc23d;
+}
+.vs-card.vs-rarity-mythic {
+  --vs-accent: #ff4d5e;
+}
 
 #ui .vs-card {
   position: relative;
@@ -799,8 +844,7 @@ body {
   min-height: 262px;
   padding: 12px 16px 18px;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--vs-accent) 18%, transparent), transparent 55%),
-    var(--vs-panel);
+    linear-gradient(180deg, color-mix(in srgb, var(--vs-accent) 18%, transparent), transparent 55%), var(--vs-panel);
   border-color: color-mix(in srgb, var(--vs-accent) 55%, transparent);
   border-top: 3px solid var(--vs-accent);
   border-radius: 12px;
@@ -809,7 +853,11 @@ body {
 }
 
 #ui .vs-card:is(:hover, :focus-visible) {
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--vs-accent) 32%, transparent), color-mix(in srgb, var(--vs-accent) 8%, transparent));
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--vs-accent) 32%, transparent),
+    color-mix(in srgb, var(--vs-accent) 8%, transparent)
+  );
   border-color: var(--vs-accent);
   box-shadow: 0 0 28px color-mix(in srgb, var(--vs-accent) 55%, transparent);
   transform: translateY(-5px);
@@ -818,9 +866,7 @@ body {
 /* Evolution: gold on violet, with a slow shimmer round the edge. */
 #ui .vs-card.vs-card-evolution {
   --vs-accent: #ffd35c;
-  background:
-    linear-gradient(180deg, rgb(255 211 92 / 0.3), rgb(177 140 255 / 0.22) 55%, transparent),
-    var(--vs-panel);
+  background: linear-gradient(180deg, rgb(255 211 92 / 0.3), rgb(177 140 255 / 0.22) 55%, transparent), var(--vs-panel);
   border: 2px solid var(--vs-accent);
   animation:
     vs-rise 0.35s var(--vs-ease) backwards,
@@ -1034,7 +1080,9 @@ body {
 /* Motion */
 
 @keyframes vs-fade {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes vs-rise {
@@ -1052,17 +1100,30 @@ body {
 }
 
 @keyframes vs-charge {
-  0%, 16%, 100% { stroke: var(--vs-cyan); }
-  8% { stroke: #e8feff; }
+  0%,
+  16%,
+  100% {
+    stroke: var(--vs-cyan);
+  }
+  8% {
+    stroke: #e8feff;
+  }
 }
 
 @keyframes vs-shimmer {
-  0%, 100% { box-shadow: 0 0 14px rgb(255 211 92 / 0.4); }
-  50% { box-shadow: 0 0 34px rgb(255 211 92 / 0.85); }
+  0%,
+  100% {
+    box-shadow: 0 0 14px rgb(255 211 92 / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 34px rgb(255 211 92 / 0.85);
+  }
 }
 
 @keyframes vs-blink {
-  50% { opacity: 0.45; }
+  50% {
+    opacity: 0.45;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1119,7 +1180,11 @@ body {
   border-width: 3px 2px 2px;
   border-color: var(--vs-accent);
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--vs-accent) 34%, transparent), color-mix(in srgb, var(--vs-accent) 8%, transparent)),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--vs-accent) 34%, transparent),
+      color-mix(in srgb, var(--vs-accent) 8%, transparent)
+    ),
     var(--vs-panel);
   box-shadow: 0 0 34px color-mix(in srgb, var(--vs-accent) 70%, transparent);
 }
@@ -1166,7 +1231,9 @@ body {
 
 #ui .vs-choice[aria-pressed='true'] {
   border-color: var(--vs-cyan);
-  box-shadow: inset 0 0 0 1px var(--vs-cyan), 0 0 12px rgb(53 242 255 / 0.3);
+  box-shadow:
+    inset 0 0 0 1px var(--vs-cyan),
+    0 0 12px rgb(53 242 255 / 0.3);
 }
 
 #ui button:disabled {
@@ -1367,8 +1434,7 @@ body {
   border-width: 3px;
   border-color: var(--vs-accent);
   background:
-    linear-gradient(160deg, rgb(255 77 94 / 0.42), rgb(192 123 255 / 0.16) 55%, rgb(255 194 61 / 0.2)),
-    var(--vs-panel);
+    linear-gradient(160deg, rgb(255 77 94 / 0.42), rgb(192 123 255 / 0.16) 55%, rgb(255 194 61 / 0.2)), var(--vs-panel);
   box-shadow: 0 0 44px color-mix(in srgb, var(--vs-accent) 80%, transparent);
 }
 

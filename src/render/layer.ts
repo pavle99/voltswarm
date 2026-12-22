@@ -1,4 +1,5 @@
 import { Particle, ParticleContainer, type BLEND_MODES, type Texture } from 'pixi.js';
+
 import { LINE_CORE, LINE_LENGTH } from './atlas.ts';
 
 /** 0xRRGGBB to the 0xBBGGRR order Particle.color stores. */
@@ -39,7 +40,16 @@ export class Layer {
     this.count = 0;
   }
 
-  push(texture: Texture, x: number, y: number, scaleX: number, scaleY: number, rotation: number, color: number, alpha: number): void {
+  push(
+    texture: Texture,
+    x: number,
+    y: number,
+    scaleX: number,
+    scaleY: number,
+    rotation: number,
+    color: number,
+    alpha: number,
+  ): void {
     if (this.count >= this.all.length) return;
     const p = this.all[this.count++];
     p.texture = texture;
@@ -53,11 +63,29 @@ export class Layer {
   }
 
   /** A glowing line segment of the given core width, using the atlas line texture. */
-  segment(line: Texture, x1: number, y1: number, x2: number, y2: number, width: number, color: number, alpha: number): void {
+  segment(
+    line: Texture,
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    width: number,
+    color: number,
+    alpha: number,
+  ): void {
     const dx = x2 - x1;
     const dy = y2 - y1;
     const length = Math.sqrt(dx * dx + dy * dy);
-    this.push(line, x1 + dx / 2, y1 + dy / 2, length / LINE_LENGTH, width / LINE_CORE, Math.atan2(dy, dx), color, alpha);
+    this.push(
+      line,
+      x1 + dx / 2,
+      y1 + dy / 2,
+      length / LINE_LENGTH,
+      width / LINE_CORE,
+      Math.atan2(dy, dx),
+      color,
+      alpha,
+    );
   }
 
   /** A polygonal ring built from line segments, so its width does not grow with its radius. */

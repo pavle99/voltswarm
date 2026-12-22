@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { damageEnemy } from '../src/sim/combat.ts';
 import { FIRST_ELITE } from '../src/sim/constants.ts';
 import { dropChest, updateElites } from '../src/sim/elites.ts';
@@ -86,7 +87,16 @@ test('the chest comes before a pending level-up, and both are served', () => {
 
 test('a locked card is brought up to date after a chest, or its lock returned', () => {
   const w = createWorld('lock');
-  const card = { kind: 'weapon' as const, id: 'arc' as const, rarity: 'epic' as const, name: 'Arc', description: '', maxLevel: 5, isNew: false, locked: 'held' as const };
+  const card = {
+    kind: 'weapon' as const,
+    id: 'arc' as const,
+    rarity: 'epic' as const,
+    name: 'Arc',
+    description: '',
+    maxLevel: 5,
+    isNew: false,
+    locked: 'held' as const,
+  };
   w.offers = [{ ...card, level: 2 }];
   openChest(w);
   claimChest(w);

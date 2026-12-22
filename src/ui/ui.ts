@@ -2,19 +2,19 @@ import './ui.css';
 import { DEFAULT_SETTINGS, type Settings, type VolumeKind } from '../settings.ts';
 import { dailyKey, dailyModifiers } from '../sim/daily.ts';
 import { EVOLUTIONS } from '../sim/evolutions.ts';
-import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
 import type { Profile, RunResult, UpgradeId } from '../sim/meta.ts';
+import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import { RARITIES } from '../sim/rarity.ts';
 import type { ModifierId, Offer, PassiveId, PickupKind, WeaponId, World } from '../sim/types.ts';
-import { buildList, damageList, modifierList, pips, recipeList } from './build.ts';
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
+import { buildList, damageList, modifierList, pips, recipeList } from './build.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
 import { createHud } from './hud.ts';
 import { icon } from './icons.ts';
 import { lettering } from './lettering.ts';
-import { statList, statRows } from './stats.ts';
 import { achievementsPanel, chargeLabel, loadoutPicker, payout, workshopPanel, type Equip } from './meta.ts';
+import { statList, statRows } from './stats.ts';
 
 export interface UiCallbacks {
   /** seed may be '' meaning random. */
@@ -261,7 +261,11 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   }
 
   function continueButton(): HTMLButtonElement {
-    const b = button('vs-button vs-primary', () => callbacks.onContinue(), `Continue${saved!.daily ? ' daily' : ''} · ${formatTime(saved!.time)} · Lv ${saved!.level}`);
+    const b = button(
+      'vs-button vs-primary',
+      () => callbacks.onContinue(),
+      `Continue${saved!.daily ? ' daily' : ''} · ${formatTime(saved!.time)} · Lv ${saved!.level}`,
+    );
     b.dataset.choice = 'continue';
     return b;
   }
@@ -288,7 +292,8 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   function dailyButton(): HTMLButtonElement {
     const day = dailyKey(new Date());
     const mods = dailyModifiers(day).map((id) => MODIFIERS[id].name);
-    const best = profile!.daily.day === day ? `best ${profile!.daily.score.toLocaleString('en-US')}` : 'not played today';
+    const best =
+      profile!.daily.day === day ? `best ${profile!.daily.score.toLocaleString('en-US')}` : 'not played today';
     let press = (): void => {};
     const b = button(
       'vs-button vs-daily-button',
@@ -359,7 +364,11 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       if (e.key === 'Enter' && !e.repeat) begin();
       else if (e.key === 'Escape') seed.blur();
     });
-    const start = button(saved ? 'vs-button vs-start' : 'vs-button vs-primary vs-start', () => begin(), saved ? 'New run' : 'Start');
+    const start = button(
+      saved ? 'vs-button vs-start' : 'vs-button vs-primary vs-start',
+      () => begin(),
+      saved ? 'New run' : 'Start',
+    );
     begin = discardGuard(start, () => callbacks.onStart(seed.value.trim(), selected()));
 
     const total = el('output', 'vs-total');
@@ -445,7 +454,13 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   }
 
   function reroll(): void {
-    if (mode !== 'levelup' || picked || charges.rerolls <= 0 || offered.every((o) => o.locked || o.kind === 'evolution')) return;
+    if (
+      mode !== 'levelup' ||
+      picked ||
+      charges.rerolls <= 0 ||
+      offered.every((o) => o.locked || o.kind === 'evolution')
+    )
+      return;
     if (performance.now() - openedAt < PICK_DELAY_MS) return;
     picked = true;
     callbacks.onReroll();
@@ -544,7 +559,13 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         offer.isNew ? 'vs-card-level vs-new' : 'vs-card-level',
         evolution
           ? `${WEAPON_INFO[offer.id as WeaponId].name} + ${PASSIVE_INFO[evolution.passive].name}`
-          : heal ? 'Instant' : offer.kind === 'mythic' ? 'One of a kind' : offer.isNew ? `New ${offer.kind}` : `Level ${offer.level} of ${offer.maxLevel}`,
+          : heal
+            ? 'Instant'
+            : offer.kind === 'mythic'
+              ? 'One of a kind'
+              : offer.isNew
+                ? `New ${offer.kind}`
+                : `Level ${offer.level} of ${offer.maxLevel}`,
       ),
       ...(heal || evolution || offer.kind === 'mythic' ? [] : [pips(offer.level, offer.maxLevel, true)]),
       el('span', 'vs-card-text', offer.description),
@@ -743,7 +764,11 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
           el(
             'div',
             'vs-row',
-            button('vs-button vs-primary', () => callbacks.onRestart(''), world.daily === null ? 'Play again' : 'Retry daily'),
+            button(
+              'vs-button vs-primary',
+              () => callbacks.onRestart(''),
+              world.daily === null ? 'Play again' : 'Retry daily',
+            ),
             ...(world.daily === null ? [button('vs-button', () => callbacks.onRestart(seed), 'Retry same seed')] : []),
             button('vs-button', () => callbacks.onMenu(), 'Main menu'),
           ),

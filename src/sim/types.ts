@@ -1,11 +1,19 @@
 import type { EventQueue } from './events.ts';
-import type { Loadout } from './meta.ts';
 import type { SpatialGrid } from './grid.ts';
+import type { Loadout } from './meta.ts';
 import type { Pool } from './pool.ts';
 import type { Rng } from './rng.ts';
 
 export type WeaponId = 'arc' | 'orbit' | 'pulse' | 'lance';
-export type PassiveId = 'thrusters' | 'plating' | 'magnet' | 'capacitor' | 'overcharge' | 'splitter' | 'targeting' | 'breaker';
+export type PassiveId =
+  | 'thrusters'
+  | 'plating'
+  | 'magnet'
+  | 'capacitor'
+  | 'overcharge'
+  | 'splitter'
+  | 'targeting'
+  | 'breaker';
 export type MythicId = 'chain' | 'conductor' | 'phoenix' | 'twin' | 'reactor';
 /** The evolved form of a weapon; see evolutions.ts. */
 export type EvolutionId = 'stormweb' | 'maelstrom' | 'undertow' | 'daybreak';
@@ -29,7 +37,19 @@ export type ModifierId = 'overclock' | 'hardened' | 'swarm' | 'frenzy' | 'fragil
  * aim: a spitter is about to fire along (dirX, dirY).
  * march: holding a straight course along (dirX, dirY) as part of a swarm event.
  */
-export type EnemyPhase = 'chase' | 'windup' | 'lunge' | 'recover' | 'chargeWindup' | 'charge' | 'novaWindup' | 'broodWindup' | 'spiralWindup' | 'spiral' | 'aim' | 'march';
+export type EnemyPhase =
+  | 'chase'
+  | 'windup'
+  | 'lunge'
+  | 'recover'
+  | 'chargeWindup'
+  | 'charge'
+  | 'novaWindup'
+  | 'broodWindup'
+  | 'spiralWindup'
+  | 'spiral'
+  | 'aim'
+  | 'march';
 
 /** x/y are the current tick, px/py the previous one (for render interpolation). */
 export interface Body {
@@ -240,7 +260,19 @@ export interface World {
   /** The UTC day of a daily run, else null. */
   daily: string | null;
   /** Separate streams, so upgrade choices never shift the spawn sequence. */
-  rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng; crit: Rng; mythic: Rng; elite: Rng; chest: Rng; swarm: Rng };
+  rng: {
+    spawn: Rng;
+    offer: Rng;
+    boss: Rng;
+    supply: Rng;
+    drop: Rng;
+    rarity: Rng;
+    crit: Rng;
+    mythic: Rng;
+    elite: Rng;
+    chest: Rng;
+    swarm: Rng;
+  };
   swarm: SwarmState;
   modifiers: readonly ModifierId[];
   rules: Rules;

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { hurtPlayer } from '../src/sim/player.ts';
 import { step } from '../src/sim/step.ts';
 import type { MythicId, World } from '../src/sim/types.ts';
@@ -74,7 +75,24 @@ test('Chain Reaction spreads from kill to kill', () => {
   for (let i = 0; i < 12; i++) {
     const e = w.enemies.acquire()!;
     const x = 100 + i * 70;
-    Object.assign(e, { id: 100 + i, kind: 'drifter', x, y: 0, px: x, py: 0, radius: 13, hp: 5, maxHp: 50, speed: 0, damage: 0, xp: 0, phase: 'chase', flash: 0, bladeCd: 0, dead: false });
+    Object.assign(e, {
+      id: 100 + i,
+      kind: 'drifter',
+      x,
+      y: 0,
+      px: x,
+      py: 0,
+      radius: 13,
+      hp: 5,
+      maxHp: 50,
+      speed: 0,
+      damage: 0,
+      xp: 0,
+      phase: 'chase',
+      flash: 0,
+      bladeCd: 0,
+      dead: false,
+    });
   }
   step(w, { x: 0, y: 0 });
   expect(w.kills).toBe(12);

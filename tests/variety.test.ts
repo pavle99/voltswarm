@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { damageEnemy, removeDeadEnemies } from '../src/sim/combat.ts';
 import { BOSS_SECONDS, DT } from '../src/sim/constants.ts';
 import { addEnemy } from '../src/sim/enemies.ts';
@@ -98,7 +99,9 @@ test('a cluster breaks into shards when destroyed', () => {
   damageEnemy(w, e, 1e9, 'arc');
   removeDeadEnemies(w);
   expect(w.enemies.count).toBe(CLUSTER_SHARDS);
-  expect(w.enemies.items.slice(0, w.enemies.count).every((s) => s.kind === 'shard' && !s.dead && s.hp > 0)).toBeTruthy();
+  expect(
+    w.enemies.items.slice(0, w.enemies.count).every((s) => s.kind === 'shard' && !s.dead && s.hp > 0),
+  ).toBeTruthy();
 });
 
 test('a herald speeds up its neighbours', () => {
@@ -110,7 +113,9 @@ test('a herald speeds up its neighbours', () => {
   const nearX = near.x;
   const farX = far.x;
   step(w, still);
-  expect(Math.hypot(near.x - near.px, near.y - near.py)).toBeGreaterThan(Math.hypot(far.x - far.px, far.y - far.py) * 1.3);
+  expect(Math.hypot(near.x - near.px, near.y - near.py)).toBeGreaterThan(
+    Math.hypot(far.x - far.px, far.y - far.py) * 1.3,
+  );
   expect(near.x < nearX && far.x > farX).toBeTruthy();
 });
 

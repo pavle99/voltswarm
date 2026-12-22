@@ -1,4 +1,5 @@
 import { Container, Graphics, Texture, TilingSprite } from 'pixi.js';
+
 import { ARENA_HALF } from '../sim/constants.ts';
 
 const GRID = 100;
@@ -131,7 +132,15 @@ export class Parallax {
     this.scroll(this.near, width, height, camX, camY, scale, 0.45);
   }
 
-  private scroll(s: TilingSprite, width: number, height: number, camX: number, camY: number, scale: number, depth: number): void {
+  private scroll(
+    s: TilingSprite,
+    width: number,
+    height: number,
+    camX: number,
+    camY: number,
+    scale: number,
+    depth: number,
+  ): void {
     s.width = width;
     s.height = height;
     s.tileScale.set(scale * 1.5);

@@ -11,20 +11,53 @@ export interface Evolution {
 }
 
 export const EVOLUTIONS: Record<WeaponId, Evolution> = {
-  arc: { id: 'stormweb', name: 'Stormweb', passive: 'capacitor', description: 'Lightning forks at every enemy it strikes, weaving a web.' },
-  orbit: { id: 'maelstrom', name: 'Maelstrom', passive: 'magnet', description: 'Great blades breathe in and out, sweeping the swarm around you.' },
-  pulse: { id: 'undertow', name: 'Undertow', passive: 'plating', description: 'Rings surge out and crash back, striking twice and erasing enemy shots.' },
-  lance: { id: 'daybreak', name: 'Daybreak', passive: 'targeting', description: 'The beam sweeps a full circle around you.' },
+  arc: {
+    id: 'stormweb',
+    name: 'Stormweb',
+    passive: 'capacitor',
+    description: 'Lightning forks at every enemy it strikes, weaving a web.',
+  },
+  orbit: {
+    id: 'maelstrom',
+    name: 'Maelstrom',
+    passive: 'magnet',
+    description: 'Great blades breathe in and out, sweeping the swarm around you.',
+  },
+  pulse: {
+    id: 'undertow',
+    name: 'Undertow',
+    passive: 'plating',
+    description: 'Rings surge out and crash back, striking twice and erasing enemy shots.',
+  },
+  lance: {
+    id: 'daybreak',
+    name: 'Daybreak',
+    passive: 'targeting',
+    description: 'The beam sweeps a full circle around you.',
+  },
 };
 
 export function canEvolve(world: World, weapon: WeaponState): boolean {
-  return !weapon.evolved && weapon.level >= WEAPON_INFO[weapon.id].maxLevel && (world.passives[EVOLUTIONS[weapon.id].passive] ?? 0) > 0;
+  return (
+    !weapon.evolved &&
+    weapon.level >= WEAPON_INFO[weapon.id].maxLevel &&
+    (world.passives[EVOLUTIONS[weapon.id].passive] ?? 0) > 0
+  );
 }
 
 function offerFor(weapon: WeaponState): Offer {
   const { name, description } = EVOLUTIONS[weapon.id];
   const { level } = weapon;
-  return { kind: 'evolution', id: weapon.id, rarity: 'legendary', name, description, level, maxLevel: level, isNew: true };
+  return {
+    kind: 'evolution',
+    id: weapon.id,
+    rarity: 'legendary',
+    name,
+    description,
+    level,
+    maxLevel: level,
+    isNew: true,
+  };
 }
 
 /** A card for every weapon that is ready to evolve, in the order they were taken. */

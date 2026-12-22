@@ -18,7 +18,8 @@ const ICONS: Record<IconName, string> = {
   magnet: '<path d="M5 3v9a7 7 0 0 0 14 0V3h-4.500v9a2.500 2.500 0 0 1-5 0V3zM5 7h4.500M14.500 7H19"/>',
   capacitor: '<path d="M2 12h7M15 12h7M9 5v14M15 5v14"/>',
   overcharge: '<path d="M13 2 4 14h6l-1 8 10-13h-6z"/>',
-  targeting: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
+  targeting:
+    '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',
   breaker: '<path d="M12 2l2.500 6.500L21 6l-3 6 4 4-7-.500L12 22l-2.500-6.500L2 17l4.500-4.500L3 6l6.500 2.500z"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   chain: '<circle cx="7" cy="8" r="4"/><circle cx="17" cy="10" r="3"/><circle cx="11" cy="18" r="3.500"/>',
@@ -30,8 +31,10 @@ const ICONS: Record<IconName, string> = {
   // Evolutions
   stormweb: '<path d="M12 3v6l-6 5-2 7M12 9l6 5 2 7M6 14l5 3-1 4M18 14l-5 3 1 4"/><circle cx="12" cy="9" r="1.5"/>',
   maelstrom: '<path d="M12 12c0-3 4-3 4 0 0 5-8 5-8 0 0-7 12-7 12 0 0 9-16 9-16 0C4 6 9 2 15 3"/>',
-  undertow: '<circle cx="12" cy="12" r="3"/><path d="M12 2v5M9.500 4.500 12 7l2.500-2.500M12 22v-5M9.500 19.500 12 17l2.500 2.500M2 12h5M4.500 9.500 7 12l-2.500 2.500M22 12h-5M19.500 9.500 17 12l2.500 2.500"/>',
-  daybreak: '<circle cx="12" cy="12" r="4"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5M4 4l4 4M16 16l4 4M20 4l-4 4M8 16l-4 4"/>',
+  undertow:
+    '<circle cx="12" cy="12" r="3"/><path d="M12 2v5M9.500 4.500 12 7l2.500-2.500M12 22v-5M9.500 19.500 12 17l2.500 2.500M2 12h5M4.500 9.500 7 12l-2.500 2.500M22 12h-5M19.500 9.500 17 12l2.500 2.500"/>',
+  daybreak:
+    '<circle cx="12" cy="12" r="4"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5M4 4l4 4M16 16l4 4M20 4l-4 4M8 16l-4 4"/>',
   // Pickups
   heal: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
   surge: '<path d="M12 2l3 7h7l-6 4.500 2.500 8-6.500-5-6.500 5L8 13.500 2 9h7z"/>',

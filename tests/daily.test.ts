@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { createDailyWorld, dailyKey, dailyModifiers } from '../src/sim/daily.ts';
 import { defaultLoadout, emptyProfile, parseProfile, settleRun } from '../src/sim/meta.ts';
 import { restoreRun, serializeRun } from '../src/sim/save.ts';

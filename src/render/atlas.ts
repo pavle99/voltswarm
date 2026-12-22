@@ -1,4 +1,5 @@
 import { CanvasSource, Rectangle, Texture } from 'pixi.js';
+
 import type { PickupKind } from '../sim/types.ts';
 
 /** Radius in atlas pixels of the shape inside each texture: particle scale = world radius / BASE. */
@@ -165,7 +166,14 @@ export function createAtlas(): Atlas {
     return new Texture({ source, frame: new Rectangle(x, y, w, h) });
   }
 
-  function enemy(cell: number, r: number, path: Path, color: string, dark: string, detail: (ctx: Ctx, color: string) => void): EnemyTextures {
+  function enemy(
+    cell: number,
+    r: number,
+    path: Path,
+    color: string,
+    dark: string,
+    detail: (ctx: Ctx, color: string) => void,
+  ): EnemyTextures {
     const make = (stroke: string, fill: string, inner: string): Texture =>
       bake(cell, cell, (c) => {
         glowShape(c, path, r, stroke, fill, r * 0.16);
@@ -237,33 +245,63 @@ export function createAtlas(): Atlas {
   });
 
   const hex = regular(6);
-  const drifter = enemy(96, BASE.enemy, (c, r) => polygon(c, hex, r), '#ff6a3d', '#2b0d08', (c, color) => {
-    strokePath(c, regular(3), BASE.enemy * 0.62, color, 3.5);
-    dot(c, BASE.enemy * 0.2, color);
-  });
+  const drifter = enemy(
+    96,
+    BASE.enemy,
+    (c, r) => polygon(c, hex, r),
+    '#ff6a3d',
+    '#2b0d08',
+    (c, color) => {
+      strokePath(c, regular(3), BASE.enemy * 0.62, color, 3.5);
+      dot(c, BASE.enemy * 0.2, color);
+    },
+  );
   // Points along +x so rotation = heading.
   const arrowShape = [1.35, 0, -0.15, 0.45, -1, 0.95, -0.55, 0, -1, -0.95, -0.15, -0.45];
-  const dart = enemy(112, BASE.enemy, (c, r) => polygon(c, arrowShape, r), '#ffc21f', '#2b1d02', (c, color) => {
-    polygon(c, [0.7, 0, -0.2, 0.18, -0.2, -0.18], BASE.enemy);
-    c.fillStyle = color;
-    c.fill();
-  });
+  const dart = enemy(
+    112,
+    BASE.enemy,
+    (c, r) => polygon(c, arrowShape, r),
+    '#ffc21f',
+    '#2b1d02',
+    (c, color) => {
+      polygon(c, [0.7, 0, -0.2, 0.18, -0.2, -0.18], BASE.enemy);
+      c.fillStyle = color;
+      c.fill();
+    },
+  );
   const slab = [0.6, 1, -0.6, 1, -1, 0.6, -1, -0.6, -0.6, -1, 0.6, -1, 1, -0.6, 1, 0.6];
-  const bulwark = enemy(96, BASE.enemy, (c, r) => polygon(c, slab, r), '#e8305a', '#300a18', (c, color) => {
-    strokePath(c, regular(4), BASE.enemy * 0.68, color, 5);
-    polygon(c, regular(4), BASE.enemy * 0.26);
-    c.fillStyle = color;
-    c.fill();
-  });
+  const bulwark = enemy(
+    96,
+    BASE.enemy,
+    (c, r) => polygon(c, slab, r),
+    '#e8305a',
+    '#300a18',
+    (c, color) => {
+      strokePath(c, regular(4), BASE.enemy * 0.68, color, 5);
+      polygon(c, regular(4), BASE.enemy * 0.26);
+      c.fillStyle = color;
+      c.fill();
+    },
+  );
 
   // A crescent with its mouth along +x, so rotation = aim.
-  const jaws = [1.1, 0.55, 0.35, 1, -0.6, 0.85, -1.05, 0, -0.6, -0.85, 0.35, -1, 1.1, -0.55, 0.25, -0.38, -0.05, 0, 0.25, 0.38];
-  const spitter = enemy(96, BASE.enemy, (c, r) => polygon(c, jaws, r), '#e45cff', '#26062e', (c, color) => {
-    c.save();
-    c.translate(-BASE.enemy * 0.5, 0);
-    dot(c, BASE.enemy * 0.22, color);
-    c.restore();
-  });
+  const jaws = [
+    1.1, 0.55, 0.35, 1, -0.6, 0.85, -1.05, 0, -0.6, -0.85, 0.35, -1, 1.1, -0.55, 0.25, -0.38, -0.05, 0, 0.25, 0.38,
+  ];
+  const spitter = enemy(
+    96,
+    BASE.enemy,
+    (c, r) => polygon(c, jaws, r),
+    '#e45cff',
+    '#26062e',
+    (c, color) => {
+      c.save();
+      c.translate(-BASE.enemy * 0.5, 0);
+      dot(c, BASE.enemy * 0.22, color);
+      c.restore();
+    },
+  );
   // Three fused cells: what it breaks into.
   const lobes: Path = (c, r) => {
     c.beginPath();
@@ -284,11 +322,25 @@ export function createAtlas(): Atlas {
       c.restore();
     }
   });
-  const shard = enemy(96, BASE.enemy, (c, r) => polygon(c, regular(3), r * 1.15), '#35f0c8', '#052a24', (c, color) => dot(c, BASE.enemy * 0.22, color));
-  const herald = enemy(96, BASE.enemy, (c, r) => polygon(c, regular(4, 0.38), r * 1.25), '#e9f2ff', '#1b2236', (c, color) => {
-    strokePath(c, regular(24), BASE.enemy * 0.34, color, 4);
-    dot(c, BASE.enemy * 0.13, color);
-  });
+  const shard = enemy(
+    96,
+    BASE.enemy,
+    (c, r) => polygon(c, regular(3), r * 1.15),
+    '#35f0c8',
+    '#052a24',
+    (c, color) => dot(c, BASE.enemy * 0.22, color),
+  );
+  const herald = enemy(
+    96,
+    BASE.enemy,
+    (c, r) => polygon(c, regular(4, 0.38), r * 1.25),
+    '#e9f2ff',
+    '#1b2236',
+    (c, color) => {
+      strokePath(c, regular(24), BASE.enemy * 0.34, color, 4);
+      dot(c, BASE.enemy * 0.13, color);
+    },
+  );
 
   const hull = [1.2, 0, 0.1, 0.4, -0.75, 0.9, -0.45, 0.28, -0.75, 0, -0.45, -0.28, -0.75, -0.9, 0.1, -0.4];
   const player = bake(128, 128, (c) => {
@@ -379,7 +431,12 @@ export function createAtlas(): Atlas {
       c.fillRect(r * 0.25, -r * 0.62, r * 0.3, r * 0.3);
     }),
     surge: badge('#ffd21f', (c, r) => {
-      fillPoly(c, [0.12, -0.78, -0.44, 0.1, -0.04, 0.1, -0.16, 0.78, 0.46, -0.16, 0.05, -0.16, 0.34, -0.78], r, '#2b1600');
+      fillPoly(
+        c,
+        [0.12, -0.78, -0.44, 0.1, -0.04, 0.1, -0.16, 0.78, 0.46, -0.16, 0.05, -0.16, 0.34, -0.78],
+        r,
+        '#2b1600',
+      );
     }),
     bomb: badge('#ff7a1a', (c, r) => {
       // Starburst blast.
@@ -438,7 +495,14 @@ export function createAtlas(): Atlas {
   });
 
   const stormBlade = bake(112, 112, (c) => {
-    glowShape(c, (g, r) => polygon(g, [1.25, 0, 0.1, 0.55, -1.25, 0.3, -0.3, 0, -1.25, -0.3, 0.1, -0.55], r), BASE.blade, '#d04bff', '#ffd6fb', 4);
+    glowShape(
+      c,
+      (g, r) => polygon(g, [1.25, 0, 0.1, 0.55, -1.25, 0.3, -0.3, 0, -1.25, -0.3, 0.1, -0.55], r),
+      BASE.blade,
+      '#d04bff',
+      '#ffd6fb',
+      4,
+    );
   });
 
   const spark = bake(32, 32, (c) => {

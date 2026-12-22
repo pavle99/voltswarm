@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { SpatialGrid } from '../src/sim/grid.ts';
 import { Pool } from '../src/sim/pool.ts';
 import { spawnStress } from '../src/sim/spawner.ts';

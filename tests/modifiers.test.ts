@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { addEnemy } from '../src/sim/enemies.ts';
 import { MODIFIER_IDS, rulesFor, scoreMultiplier } from '../src/sim/modifiers.ts';
 import { createWorld } from '../src/sim/world.ts';

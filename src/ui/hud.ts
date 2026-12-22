@@ -72,7 +72,11 @@ function swarmBanner() {
   };
 }
 
-const SWARM_NAMES: Record<World['swarm']['kind'], string> = { ring: 'Closing ring', wall: 'Swarm wall', rush: 'Dart rush' };
+const SWARM_NAMES: Record<World['swarm']['kind'], string> = {
+  ring: 'Closing ring',
+  wall: 'Swarm wall',
+  rush: 'Dart rush',
+};
 
 export function createHud(onCycleSpeed: () => void) {
   const xp = bar('vs-xp');

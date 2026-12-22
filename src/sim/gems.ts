@@ -1,6 +1,6 @@
 import { DT } from './constants.ts';
-import { xpForLevel } from './world.ts';
 import type { World } from './types.ts';
+import { xpForLevel } from './world.ts';
 
 const PULL_START = 120;
 const PULL_ACCEL = 1400;

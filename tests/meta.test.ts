@@ -1,9 +1,18 @@
 import { expect, test } from 'vitest';
+
+import { spawnBoss, updateBoss } from '../src/sim/boss.ts';
 import {
-  buy, defaultLoadout, emptyProfile, loadoutFor, parseProfile, refund, settleRun, UPGRADE_IDS, UPGRADES,
+  buy,
+  defaultLoadout,
+  emptyProfile,
+  loadoutFor,
+  parseProfile,
+  refund,
+  settleRun,
+  UPGRADE_IDS,
+  UPGRADES,
 } from '../src/sim/meta.ts';
 import { spawnStress } from '../src/sim/spawner.ts';
-import { spawnBoss, updateBoss } from '../src/sim/boss.ts';
 import { step } from '../src/sim/step.ts';
 import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from '../src/sim/upgrades.ts';
 import { createWorld } from '../src/sim/world.ts';
@@ -20,7 +29,13 @@ test('buying costs Charge, stops at the last rank and refunds in full', () => {
 
 test('a broken or edited save is cleaned up', () => {
   expect(parseProfile('nonsense')).toStrictEqual(emptyProfile());
-  const p = parseProfile({ charge: -5, ranks: { hull: 99 }, unlocked: ['wisp', 'bogus'], ship: 'bastion', weapon: 'orbit' });
+  const p = parseProfile({
+    charge: -5,
+    ranks: { hull: 99 },
+    unlocked: ['wisp', 'bogus'],
+    ship: 'bastion',
+    weapon: 'orbit',
+  });
   expect(p.charge).toBe(0);
   expect(p.ranks.hull).toBe(5);
   expect(p.unlocked).toStrictEqual(['wisp']);
@@ -78,7 +93,20 @@ test('the Lance pierces a whole line', () => {
   w.weapons = [{ id: 'lance', level: 5, boost: 1, timer: 0 }];
   for (let i = 1; i <= 3; i++) {
     const e = w.enemies.acquire()!;
-    Object.assign(e, { id: i, kind: 'drifter', x: i * 120, y: 0, px: 0, py: 0, radius: 13, hp: 10, speed: 0, damage: 0, xp: 1, dead: false });
+    Object.assign(e, {
+      id: i,
+      kind: 'drifter',
+      x: i * 120,
+      y: 0,
+      px: 0,
+      py: 0,
+      radius: 13,
+      hp: 10,
+      speed: 0,
+      damage: 0,
+      xp: 1,
+      dead: false,
+    });
   }
   step(w, { x: 0, y: 0 });
   expect(w.kills).toBe(3);

@@ -1,8 +1,8 @@
 import { availableEvolution, evolutionOffers, evolve } from './evolutions.ts';
 import { MYTHIC_CHANCE, MYTHIC_IDS, MYTHIC_INFO, MYTHIC_MIN_LEVEL } from './mythics.ts';
 import { RARITIES, rarityFor } from './rarity.ts';
-import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from './types.ts';
 import { computeStats, hpMultiplier } from './stats.ts';
+import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from './types.ts';
 
 interface Info {
   name: string;
@@ -15,12 +15,16 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
   arc: {
     name: 'Arc',
     maxLevel: 5,
-    describe: (l) => (l === 1 ? 'Lightning that jumps between nearby enemies.' : 'One more jump, more damage, fires faster.'),
+    describe: (l) =>
+      l === 1 ? 'Lightning that jumps between nearby enemies.' : 'One more jump, more damage, fires faster.',
   },
   orbit: {
     name: 'Orbit',
     maxLevel: 5,
-    describe: (l) => (l === 1 ? 'Blades circle you and cut what they touch.' : 'Wider, harder-hitting blades; extra blade at even levels.'),
+    describe: (l) =>
+      l === 1
+        ? 'Blades circle you and cut what they touch.'
+        : 'Wider, harder-hitting blades; extra blade at even levels.',
   },
   lance: {
     name: 'Lance',
@@ -30,7 +34,8 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
   pulse: {
     name: 'Pulse',
     maxLevel: 5,
-    describe: (l) => (l === 1 ? 'A shockwave ring that hits everything around you.' : 'Bigger, stronger, more frequent rings.'),
+    describe: (l) =>
+      l === 1 ? 'A shockwave ring that hits everything around you.' : 'Bigger, stronger, more frequent rings.',
   },
 };
 
@@ -38,7 +43,11 @@ export const PASSIVE_INFO: Record<PassiveId, Info> = {
   thrusters: { name: 'Thrusters', maxLevel: 5, describe: (_, m) => `+${Math.round(8 * m)}% move speed.` },
   plating: { name: 'Plating', maxLevel: 5, describe: (_, m) => `+${20 * m} max HP and repair ${20 * m}.` },
   magnet: { name: 'Magnet', maxLevel: 5, describe: (_, m) => `+${Math.round(40 * m)}% pickup radius.` },
-  capacitor: { name: 'Capacitor', maxLevel: 5, describe: (_, m) => `Weapons recharge ${Math.round(100 * (1 - 0.92 ** m))}% faster.` },
+  capacitor: {
+    name: 'Capacitor',
+    maxLevel: 5,
+    describe: (_, m) => `Weapons recharge ${Math.round(100 * (1 - 0.92 ** m))}% faster.`,
+  },
   overcharge: { name: 'Overcharge', maxLevel: 5, describe: (_, m) => `+${Math.round(12 * m)}% damage.` },
   targeting: { name: 'Targeting', maxLevel: 5, describe: (_, m) => `+${Math.round(8 * m)}% critical hit chance.` },
   breaker: { name: 'Breaker', maxLevel: 5, describe: (_, m) => `+${Math.round(30 * m)}% critical hit damage.` },
@@ -56,7 +65,9 @@ function recomputeStats(world: World): void {
 }
 
 function levelOf(world: World, kind: 'weapon' | 'passive', id: WeaponId | PassiveId): number {
-  return kind === 'weapon' ? (world.weapons.find((w) => w.id === id)?.level ?? 0) : (world.passives[id as PassiveId] ?? 0);
+  return kind === 'weapon'
+    ? (world.weapons.find((w) => w.id === id)?.level ?? 0)
+    : (world.passives[id as PassiveId] ?? 0);
 }
 
 function infoFor(kind: 'weapon' | 'passive', id: WeaponId | PassiveId): Info {
@@ -67,7 +78,12 @@ function rollRarity(world: World): Rarity {
   return rarityFor(world.rng.rarity.next(), world.loadout.ranks.luck);
 }
 
-function offerFor(world: World, kind: 'weapon' | 'passive', id: WeaponId | PassiveId, rolled = rollRarity(world)): Offer {
+function offerFor(
+  world: World,
+  kind: 'weapon' | 'passive',
+  id: WeaponId | PassiveId,
+  rolled = rollRarity(world),
+): Offer {
   const info = infoFor(kind, id);
   const current = levelOf(world, kind, id);
   const level = current + 1;
@@ -87,7 +103,9 @@ function candidatesFor(world: World): Candidate[] {
     ...(Object.keys(PASSIVE_INFO) as PassiveId[]).map((id) => ({ kind: 'passive' as const, id })),
   ].filter(
     ({ kind, id }) =>
-      levelOf(world, kind, id) < infoFor(kind, id).maxLevel && !world.banished.has(id) && (id !== 'lance' || world.loadout.lance),
+      levelOf(world, kind, id) < infoFor(kind, id).maxLevel &&
+      !world.banished.has(id) &&
+      (id !== 'lance' || world.loadout.lance),
   );
 }
 
@@ -107,7 +125,16 @@ function drawMythic(world: World, shown: Offer[]): Offer | null {
 }
 
 function repairOffer(): Offer {
-  return { kind: 'heal', id: 'heal', rarity: 'common', name: 'Repair', description: `Restore ${HEAL} HP.`, level: 1, maxLevel: 1, isNew: false };
+  return {
+    kind: 'heal',
+    id: 'heal',
+    rarity: 'common',
+    name: 'Repair',
+    description: `Restore ${HEAL} HP.`,
+    level: 1,
+    maxLevel: 1,
+    isNew: false,
+  };
 }
 
 /**
@@ -160,13 +187,25 @@ export function toggleLock(world: World, index: number): void {
 /** Removes one card's upgrade from the rest of the run and deals a replacement. */
 export function banishOffer(world: World, index: number): void {
   const offer = world.offers[index];
-  if (world.status !== 'levelup' || world.banishes <= 0 || !offer || offer.kind === 'heal' || offer.kind === 'evolution') return;
+  if (
+    world.status !== 'levelup' ||
+    world.banishes <= 0 ||
+    !offer ||
+    offer.kind === 'heal' ||
+    offer.kind === 'evolution'
+  )
+    return;
   world.banishes--;
   world.banished.add(offer.id as WeaponId | PassiveId | MythicId);
   const shown = new Set(world.offers.map((o) => o.id));
   const spare = candidatesFor(world).filter((c) => !shown.has(c.id));
   const offers = [...world.offers];
-  if (spare.length > 0) offers[index] = drawMythic(world, world.offers.filter((_, i) => i !== index)) ?? draw(world, spare);
+  if (spare.length > 0)
+    offers[index] =
+      drawMythic(
+        world,
+        world.offers.filter((_, i) => i !== index),
+      ) ?? draw(world, spare);
   else offers.splice(index, 1);
   world.offers = offers.length > 0 ? offers : makeOffers(world);
 }
@@ -198,7 +237,8 @@ function applyOffer(world: World, offer: Offer): void {
     world.passives[id] = offer.level;
     world.power[id] = (world.power[id] ?? 0) + passive;
     recomputeStats(world);
-    if (id === 'plating') p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * passive * hpMultiplier(world.loadout, world.rules)));
+    if (id === 'plating')
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * passive * hpMultiplier(world.loadout, world.rules)));
   } else {
     p.hp = Math.min(p.maxHp, p.hp + HEAL);
   }

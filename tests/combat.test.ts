@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+
 import { addEnemy } from '../src/sim/enemies.ts';
 import { gainXp } from '../src/sim/gems.ts';
 import { step } from '../src/sim/step.ts';

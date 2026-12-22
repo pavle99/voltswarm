@@ -20,7 +20,13 @@ function brood(world: World, boss: Enemy): void {
   const offset = world.rng.boss.range(0, Math.PI * 2);
   for (let i = 0; i < size; i++) {
     const a = offset + (i / size) * Math.PI * 2;
-    addEnemy(world, i % 4 === 0 ? 'dart' : 'drifter', boss.x + Math.cos(a) * 110, boss.y + Math.sin(a) * 110, hpScale(world.time));
+    addEnemy(
+      world,
+      i % 4 === 0 ? 'dart' : 'drifter',
+      boss.x + Math.cos(a) * 110,
+      boss.y + Math.sin(a) * 110,
+      hpScale(world.time),
+    );
   }
 }
 

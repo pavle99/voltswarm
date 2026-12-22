@@ -27,7 +27,13 @@ const STYLES: Record<NumberStyle, { color: number; size: number }> = {
 
 /** Floating damage numbers, drawn from the digit glyphs in the atlas. */
 export class DamageNumbers {
-  private readonly items = Array.from({ length: MAX_NUMBERS }, () => ({ x: 0, y: 0, value: 0, life: 0, style: 'normal' as NumberStyle }));
+  private readonly items = Array.from({ length: MAX_NUMBERS }, () => ({
+    x: 0,
+    y: 0,
+    value: 0,
+    life: 0,
+    style: 'normal' as NumberStyle,
+  }));
   private next = 0;
   private readonly digits = new Uint8Array(MAX_GLYPHS);
 
