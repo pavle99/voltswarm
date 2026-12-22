@@ -22,6 +22,9 @@ export type EventType =
   | 'revive' // the Phoenix Core went off
   | 'dash' // the Space ability, from (x, y) towards (x2, y2); kind = ship id
   | 'land' // a leap came down at (x, y); value = radius
+  | 'elite' // an elite arrived; kind = enemy kind
+  | 'eliteDown' // an elite died and left a chest at (x, y)
+  | 'chest' // the chest at (x, y) was opened
   | 'win';
 
 export interface GameEvent {

@@ -1,6 +1,6 @@
 import { Application, Container, Sprite } from 'pixi.js';
 import { airborne, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
-import { BOMB_RADIUS, DT, MAX_BLADES, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS, VIEW_HEIGHT } from '../sim/constants.ts';
+import { BOMB_RADIUS, DT, MAX_BLADES, MAX_CHESTS, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS, VIEW_HEIGHT } from '../sim/constants.ts';
 import type { Enemy, PickupKind, World } from '../sim/types.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
 import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
@@ -57,6 +57,7 @@ const BAR_BACK = bgr(0x05070f);
 const BAR_FILL = bgr(0xff4f7d);
 const MYTHIC_COLOR = bgr(0xff4d5e);
 const CRIT_COLOR = bgr(0xff5ce1);
+const ELITE_COLOR = bgr(0xffd86b);
 const HIT_COLOR = bgr(0xfff1d0);
 const HURT_COLOR = bgr(0xff4a4a);
 const PICKUP_COLOR = bgr(0x9dff5c);
@@ -145,14 +146,15 @@ class PixiRenderer implements Renderer {
     const base = this.atlas.base;
     this.motes = new Layer(MOTES, base, 'add');
     this.gems = new Layer(MAX_GEMS, base);
-    this.enemies = new Layer(MAX_ENEMIES, base);
+    // Extra room for the elites' auras.
+    this.enemies = new Layer(MAX_ENEMIES + 64, base);
     // One aim line per winding-up dart, plus the boss telegraph.
     this.warnings = new Layer(MAX_ENEMIES + 256, base);
     this.boss = new Layer(4, base);
-    this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS + FX_EXTRA, base, 'add');
-    this.pickups = new Layer(MAX_PICKUPS * 2, base);
+    this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS + FX_EXTRA + MAX_CHESTS, base, 'add');
+    this.pickups = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base);
     this.top = new Layer(MAX_BLADES + MAX_SHOTS + MAX_CIRCLE_SEGMENTS + 5, base);
-    this.arrows = new Layer(MAX_PICKUPS * 2, base);
+    this.arrows = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS * 2 + 32, base);
     // Background, fill per enemy.
     this.bars = new Layer(MAX_ENEMIES * 2, base);
     this.numbers = new Layer(NUMBER_PARTICLES, base);
@@ -228,6 +230,7 @@ class PixiRenderer implements Renderer {
     this.drawGhosts(world, alpha, dt);
     this.drawAura(world, alpha, dt);
     this.effects.draw(dt, this.fx, this.atlas);
+    this.drawChests(world);
     this.drawPickups(world, alpha);
     this.drawBlades(world, alpha);
     this.drawShots(world, alpha);
@@ -291,6 +294,18 @@ class PixiRenderer implements Renderer {
             fx.burst(e.x, e.y, heavy ? 6 : 3, 170, 0.45, 3.2, color);
             if (heavy) fx.wave(e.x, e.y, 10, 70, 0.3, 4, color);
           }
+          break;
+        case 'elite':
+          this.trauma = Math.min(1, this.trauma + 0.25);
+          break;
+        case 'eliteDown':
+          fx.burst(e.x, e.y, 60, 460, 0.8, 5, ELITE_COLOR, true);
+          fx.wave(e.x, e.y, 20, 220, 0.5, 8, ELITE_COLOR);
+          this.trauma = Math.min(1, this.trauma + 0.5);
+          break;
+        case 'chest':
+          fx.burst(e.x, e.y, 80, 520, 1, 5, ELITE_COLOR, true);
+          fx.pop(e.x, e.y, 120, 0.4, ELITE_COLOR, this.flashEnabled ? 0.8 : 0.35);
           break;
         case 'hurt':
           fx.burst(e.x, e.y, 18, 300, 0.4, 4, HURT_COLOR);
@@ -496,6 +511,16 @@ class PixiRenderer implements Renderer {
         this.drawBoss(e, x, y, this.lastTime, world.loadout.boss === 'matriarch');
         continue;
       }
+      if (e.elite && !this.visible(x, y, e.radius)) {
+        const angle = Math.atan2(y - this.camY, x - this.camX);
+        const { ax, ay } = this.edgePoint(x, y);
+        const ring = 16 / BASE.pickupRing;
+        const icon = 9 / BASE.enemy;
+        const tip = 15 / BASE.arrow;
+        this.arrows.push(atlas.pickupRing, ax, ay, ring, ring, this.clock * 2, ELITE_COLOR, 1);
+        this.arrows.push(atlas[e.kind === 'dart' || e.kind === 'bulwark' ? e.kind : 'drifter'].normal, ax, ay, icon, icon, 0, WHITE, 1);
+        this.arrows.push(atlas.arrow, ax + Math.cos(angle) * 27, ay + Math.sin(angle) * 27, tip, tip, angle, ELITE_COLOR, 1);
+      }
       // Wide margin: an off-screen dart's aim line can reach the view.
       if (!this.visible(x, y, e.phase === 'windup' ? 260 : 60)) continue;
 
@@ -538,10 +563,18 @@ class PixiRenderer implements Renderer {
         rotation = time * 1.2 + e.id;
       }
 
+      if (e.elite) {
+        const pulse = 0.5 + 0.5 * Math.sin(this.clock * 4);
+        const glow = (e.radius * 2.6) / BASE.glow;
+        const ring = (e.radius * (1.5 + 0.08 * pulse)) / BASE.pickupRing;
+        this.enemies.push(atlas.glow, x, y, glow, glow, 0, ELITE_COLOR, 0.4 + 0.2 * pulse);
+        this.enemies.push(atlas.pickupRing, x, y, ring, ring, this.clock * 1.5, ELITE_COLOR, 1);
+      }
       const texture = e.flash > 0 ? (this.flashEnabled ? set.flash : set.soft) : frozen ? set.ice : set.normal;
       this.enemies.push(texture, x, y, scale, scale, rotation, WHITE, 1);
-      // Only the tough ones, and only once hurt.
-      if (this.barsEnabled && e.kind === 'bulwark' && e.hp < e.maxHp) this.drawBar(x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
+      // Only the tough ones, and only once hurt; elites wear theirs from the start.
+      if (this.barsEnabled && e.elite) this.drawBar(x, y - e.radius * 1.5 - 8, e.radius * 2.4, e.hp / e.maxHp);
+      else if (this.barsEnabled && e.kind === 'bulwark' && e.hp < e.maxHp) this.drawBar(x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
     }
   }
 
@@ -689,8 +722,6 @@ class PixiRenderer implements Renderer {
   private drawPickups(world: World, alpha: number): void {
     const { items, count } = world.pickups;
     const atlas = this.atlas;
-    const edgeX = this.halfW - ARROW_INSET_X;
-    const edgeY = this.halfH - ARROW_INSET_Y;
     for (let i = 0; i < count; i++) {
       const p = items[i]!;
       if (p.dead) continue;
@@ -705,13 +736,8 @@ class PixiRenderer implements Renderer {
       const badge = atlas.pickups[p.kind];
 
       if (!this.visible(x, y, PICKUP_RADIUS)) {
-        // Where the line from the view centre to the pickup crosses the inset rectangle.
-        const dx = x - this.camX;
-        const dy = y - this.camY;
-        const k = Math.min(edgeX / Math.max(1e-3, Math.abs(dx)), edgeY / Math.max(1e-3, Math.abs(dy)), 1);
-        const ax = this.camX + dx * k;
-        const ay = this.camY + dy * k;
-        const angle = Math.atan2(dy, dx);
+        const { ax, ay } = this.edgePoint(x, y);
+        const angle = Math.atan2(y - this.camY, x - this.camX);
         const small = 13 / BASE.pickup;
         const tip = 13 / BASE.arrow;
         this.arrows.push(badge, ax, ay, small, small, 0, WHITE, opacity);
@@ -727,6 +753,38 @@ class PixiRenderer implements Renderer {
       this.fx.push(atlas.glow, x, by, glow, glow, 0, color, 0.55 * opacity);
       this.pickups.push(atlas.pickupRing, x, by, ring, ring, this.clock * 1.8, color, opacity);
       this.pickups.push(badge, x, by, scale, scale, 0, WHITE, opacity);
+    }
+  }
+
+  /** Where the line from the view centre to (x, y) crosses the rectangle the arrows sit on. */
+  private edgePoint(x: number, y: number): { ax: number; ay: number } {
+    const dx = x - this.camX;
+    const dy = y - this.camY;
+    const k = Math.min(
+      (this.halfW - ARROW_INSET_X) / Math.max(1e-3, Math.abs(dx)),
+      (this.halfH - ARROW_INSET_Y) / Math.max(1e-3, Math.abs(dy)),
+      1,
+    );
+    return { ax: this.camX + dx * k, ay: this.camY + dy * k };
+  }
+
+  private drawChests(world: World): void {
+    const { items, count } = world.chests;
+    const atlas = this.atlas;
+    for (let i = 0; i < count; i++) {
+      const { x, y } = items[i]!;
+      if (!this.visible(x, y, 30)) {
+        const angle = Math.atan2(y - this.camY, x - this.camX);
+        const { ax, ay } = this.edgePoint(x, y);
+        const tip = 13 / BASE.arrow;
+        this.arrows.push(atlas.chest, ax, ay, 0.45, 0.45, 0, WHITE, 1);
+        this.arrows.push(atlas.arrow, ax + Math.cos(angle) * 26, ay + Math.sin(angle) * 26, tip, tip, angle, ELITE_COLOR, 1);
+        continue;
+      }
+      const glow = 80 / BASE.glow;
+      const bob = 1 + 0.06 * Math.sin(this.clock * 5);
+      this.fx.push(atlas.glow, x, y, glow, glow, 0, ELITE_COLOR, 0.6);
+      this.pickups.push(atlas.chest, x, y, 0.75 * bob, 0.75 * bob, 0, WHITE, 1);
     }
   }
 

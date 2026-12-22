@@ -24,6 +24,8 @@ export interface UiCallbacks {
   /** From pause or summary back to the start screen. */
   onMenu(): void;
   onChoose(index: number): void;
+  /** Takes what the open chest holds. */
+  onClaim(): void;
   onReroll(): void;
   onBanish(index: number): void;
   onLock(index: number): void;
@@ -56,6 +58,8 @@ export interface Ui {
   showPause(settings: Settings, world: World): void;
   /** charges is read again after a lock, so pass the live object. */
   showLevelUp(offers: Offer[], charges: Charges): void;
+  /** The upgrades a chest holds, all of them granted on collecting. */
+  showChest(reward: Offer[]): void;
   /** world.status is 'won' or 'lost'. */
   showSummary(world: World, result: RunResult): void;
   /** Hides overlays, keeps the HUD. */
@@ -89,7 +93,7 @@ const CONTROLS = [
   [['F6'], 'Drop test pickups'],
 ] as const;
 
-type Mode = 'none' | 'start' | 'workshop' | 'pause' | 'levelup' | 'summary';
+type Mode = 'none' | 'start' | 'workshop' | 'pause' | 'levelup' | 'chest' | 'summary';
 
 function heading(level: 'h1' | 'h2', text: string, className = ''): HTMLElement {
   const h = el(level, className);
@@ -136,7 +140,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
 
   /** Only over the arena and the level-up cards; menus keep Tab for moving focus. */
   function refreshStats(): void {
-    const show = statsOpen && latest !== null && (mode === 'none' || mode === 'levelup');
+    const show = statsOpen && latest !== null && (mode === 'none' || mode === 'levelup' || mode === 'chest');
     statsCard.hidden = !show;
     if (!show) return;
     const rows = statRows(latest!);
@@ -375,7 +379,16 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     lock: 'Pick a card to keep for later, or a locked one to release it',
   };
 
+  function claim(): void {
+    if (mode !== 'chest' || picked) return;
+    if (performance.now() - openedAt < PICK_DELAY_MS) return;
+    picked = true;
+    callbacks.onClaim();
+  }
+
   function pick(index: number): void {
+    // Any card collects the whole chest.
+    if (mode === 'chest') return claim();
     if (mode !== 'levelup' || picked || index >= offerCount) return;
     if (performance.now() - openedAt < PICK_DELAY_MS) return;
     if (tool === 'lock') {
@@ -476,7 +489,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Tab' && !e.shiftKey && (mode === 'none' || mode === 'levelup')) {
+    if (e.code === 'Tab' && !e.shiftKey && (mode === 'none' || mode === 'levelup' || mode === 'chest')) {
       e.preventDefault();
       statsOpen = !statsOpen;
       callbacks.onToggleStats(statsOpen);
@@ -492,6 +505,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       else if (e.code === 'KeyB') setTool(tool === 'banish' ? null : 'banish');
       else if (e.code === 'KeyC') setTool(tool === 'lock' ? null : 'lock');
       else if (e.code === 'Escape' && tool) setTool(null);
+    } else if (mode === 'chest') {
+      // Enter goes to the focused Collect button.
+      if (/^(?:Digit|Numpad)[123]$/.test(e.code)) claim();
     } else if (mode === 'workshop' && e.code === 'Escape') {
       showMenu();
     } else if (mode === 'summary' && e.key === 'Enter') {
@@ -581,6 +597,26 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         ),
       );
       refreshTools();
+    },
+
+    showChest(reward) {
+      picked = false;
+      const cards = el('div', 'vs-cards', ...reward.map(offerCard));
+      // No number keys on these: there is nothing to choose between.
+      cards.querySelectorAll('.vs-key').forEach((key) => key.remove());
+      const collect = button('vs-button vs-primary', claim, reward.length > 1 ? 'Collect all' : 'Collect');
+      open(
+        'chest',
+        el(
+          'div',
+          'vs-levelup-wrap vs-chest-wrap',
+          heading('h2', 'Cache opened'),
+          el('p', 'vs-hint', reward.length > 1 ? `${reward.length} free upgrades` : 'A free upgrade'),
+          cards,
+          collect,
+        ),
+      );
+      collect.focus({ preventScroll: true });
     },
 
     showSummary(world, result) {

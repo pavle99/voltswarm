@@ -18,8 +18,17 @@ export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
   boss: { radius: 70, hp: 15000, speed: 65, damage: 28, xp: 0 },
 };
 
-/** Largest non-boss radius, used to size neighbour queries. */
-export const MAX_ENEMY_RADIUS = ENEMY_KINDS.bulwark.radius;
+/** Elites: size and damage are multiples of the kind's, health has a floor so small kinds are tough too. */
+const ELITE_SIZE = 1.7;
+const ELITE_MIN_RADIUS = 24;
+const ELITE_HP = 7;
+const ELITE_MIN_HP = 350;
+const ELITE_DAMAGE = 1.6;
+const ELITE_SPEED = 1.3;
+const ELITE_XP = 10;
+
+/** Largest non-boss radius (an elite's), used to size neighbour queries. */
+export const MAX_ENEMY_RADIUS = 42;
 
 export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hpScale = 1): Enemy | null {
   const e = world.enemies.acquire();
@@ -45,8 +54,24 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.dirX = 1;
   e.dirY = 0;
   e.bladeCd = 0;
+  e.elite = false;
   e.dead = false;
   return e;
+}
+
+/** Turns a freshly added regular enemy, of any kind, into an elite. */
+export function makeElite(e: Enemy): void {
+  const info = ENEMY_KINDS[e.kind];
+  // addEnemy has already scaled hp for time and rules; keep that factor.
+  const scale = e.maxHp / info.hp;
+  e.elite = true;
+  e.radius = Math.min(MAX_ENEMY_RADIUS, Math.max(ELITE_MIN_RADIUS, info.radius * ELITE_SIZE));
+  e.x = e.px = clampToArena(e.x, e.radius);
+  e.y = e.py = clampToArena(e.y, e.radius);
+  e.hp = e.maxHp = Math.max(ELITE_MIN_HP, info.hp * ELITE_HP) * scale;
+  e.damage *= ELITE_DAMAGE;
+  e.speed *= ELITE_SPEED;
+  e.xp = info.xp + ELITE_XP;
 }
 
 export function setPhase(e: Enemy, phase: Enemy['phase'], seconds: number): void {
@@ -125,7 +150,8 @@ function separate(world: World): void {
   const { enemies, grid } = world;
   for (let i = 0; i < enemies.count; i++) {
     const a = enemies.items[i]!;
-    if (a.kind === 'boss') continue;
+    // Elites shoulder through the crowd rather than being shoved by it.
+    if (a.kind === 'boss' || a.elite) continue;
     const n = grid.query(a.x, a.y, a.radius * 2);
     let pushes = 0;
     for (let k = 0; k < n && pushes < MAX_PUSHES; k++) {

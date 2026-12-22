@@ -62,11 +62,14 @@ function infoFor(kind: 'weapon' | 'passive', id: WeaponId | PassiveId): Info {
   return kind === 'weapon' ? WEAPON_INFO[id as WeaponId] : PASSIVE_INFO[id as PassiveId];
 }
 
-function offerFor(world: World, kind: 'weapon' | 'passive', id: WeaponId | PassiveId): Offer {
+function rollRarity(world: World): Rarity {
+  return rarityFor(world.rng.rarity.next(), world.loadout.ranks.luck);
+}
+
+function offerFor(world: World, kind: 'weapon' | 'passive', id: WeaponId | PassiveId, rolled = rollRarity(world)): Offer {
   const info = infoFor(kind, id);
   const current = levelOf(world, kind, id);
   const level = current + 1;
-  const rolled = rarityFor(world.rng.rarity.next(), world.loadout.ranks.luck);
   const rarity = id === 'splitter' ? SPLITTER_RARITY : rolled;
   const { passive, weapon } = RARITIES[rarity];
   let description = info.describe(level, passive);
@@ -102,6 +105,10 @@ function drawMythic(world: World, shown: Offer[]): Offer | null {
   return { kind: 'mythic', id, rarity: 'mythic', ...MYTHIC_INFO[id], level: 1, maxLevel: 1, isNew: true };
 }
 
+function repairOffer(): Offer {
+  return { kind: 'heal', id: 'heal', rarity: 'common', name: 'Repair', description: `Restore ${HEAL} HP.`, level: 1, maxLevel: 1, isNew: false };
+}
+
 /** Up to three distinct upgrades; a heal once there is nothing left. Locked cards stay where they are. */
 export function makeOffers(world: World): Offer[] {
   const previous = world.offers;
@@ -117,7 +124,7 @@ export function makeOffers(world: World): Offer[] {
     }
   }
   if (offers.length === 0) {
-    offers.push({ kind: 'heal', id: 'heal', rarity: 'common', name: 'Repair', description: `Restore ${HEAL} HP.`, level: 1, maxLevel: 1, isNew: false });
+    offers.push(repairOffer());
   }
   return offers;
 }
@@ -162,11 +169,8 @@ export function openLevelUp(world: World): void {
   world.status = 'levelup';
 }
 
-/** Applies the picked offer, then either offers the next pending level or resumes. */
-export function chooseUpgrade(world: World, index: number): void {
-  if (world.status !== 'levelup') return;
-  const offer = world.offers[index];
-  if (!offer) return;
+/** Gives the player what one card says. */
+function applyOffer(world: World, offer: Offer): void {
   const p = world.player;
   const { passive, weapon } = RARITIES[offer.rarity];
   if (offer.kind === 'weapon') {
@@ -189,11 +193,79 @@ export function chooseUpgrade(world: World, index: number): void {
   } else {
     p.hp = Math.min(p.maxHp, p.hp + HEAL);
   }
-  world.events.push('choose', p.x, p.y);
+}
+
+/** Opens the next waiting chest or level-up, chests first. Does nothing when there is none. */
+export function openPending(world: World): void {
+  if (world.pendingChests > 0) {
+    world.reward = chestReward(world);
+    world.status = 'chest';
+  } else if (world.pendingLevels > 0) openLevelUp(world);
+}
+
+/** Applies the picked offer, then either offers the next pending level or resumes. */
+export function chooseUpgrade(world: World, index: number): void {
+  if (world.status !== 'levelup') return;
+  const offer = world.offers[index];
+  if (!offer) return;
+  applyOffer(world, offer);
+  world.events.push('choose', world.player.x, world.player.y);
   world.pendingLevels--;
   // Locked cards wait for the next level-up.
   world.offers = world.offers.filter((o) => o !== offer && o.locked);
   for (const o of world.offers) o.locked = 'held';
-  if (world.pendingLevels > 0) openLevelUp(world);
-  else world.status = 'playing';
+  world.status = 'playing';
+  openPending(world);
+}
+
+/** Odds that a chest holds three upgrades, or at least two. */
+const CHEST_THREE = 0.03;
+const CHEST_TWO = 0.2;
+
+/**
+ * What a chest holds: one to three different upgrades, Rare or better, all of them
+ * granted. They build on what the player already has, so none is unwanted.
+ * Every chest reward is decided here.
+ */
+export function chestReward(world: World): Offer[] {
+  const rng = world.rng.chest;
+  const roll = rng.next();
+  const count = roll < CHEST_THREE ? 3 : roll < CHEST_TWO ? 2 : 1;
+  const open = candidatesFor(world);
+  const owned = open.filter((c) => levelOf(world, c.kind, c.id) > 0);
+  const candidates = owned.length > 0 ? owned : open;
+  const reward: Offer[] = [];
+  while (reward.length < count && candidates.length > 0) {
+    const { kind, id } = candidates.splice(rng.int(candidates.length), 1)[0]!;
+    const rolled = rarityFor(rng.next(), world.loadout.ranks.luck);
+    reward.push(offerFor(world, kind, id, rolled === 'common' || rolled === 'uncommon' ? 'rare' : rolled));
+  }
+  if (reward.length === 0) reward.push(repairOffer());
+  return reward;
+}
+
+/** A chest may have levelled what a locked card offers: bring the card up to date, or hand the lock back. */
+function refreshLocked(world: World): void {
+  world.offers = world.offers.flatMap((o) => {
+    if (o.kind !== 'weapon' && o.kind !== 'passive') return [o];
+    const id = o.id as WeaponId | PassiveId;
+    if (levelOf(world, o.kind, id) + 1 === o.level) return [o];
+    if (levelOf(world, o.kind, id) >= o.maxLevel) {
+      world.locks++;
+      return [];
+    }
+    return [{ ...offerFor(world, o.kind, id, o.rarity), locked: o.locked }];
+  });
+}
+
+/** Takes everything in the open chest, then moves on to whatever else is waiting. */
+export function claimChest(world: World): void {
+  if (world.status !== 'chest') return;
+  for (const offer of world.reward) applyOffer(world, offer);
+  world.events.push('choose', world.player.x, world.player.y);
+  world.reward = [];
+  world.pendingChests--;
+  refreshLocked(world);
+  world.status = 'playing';
+  openPending(world);
 }
