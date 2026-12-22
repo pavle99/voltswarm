@@ -24,6 +24,8 @@ export const SFX = {
   collectStasis: 19,
   fireLance: 20,
   crit: 21,
+  spit: 22,
+  swarm: 23,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -53,6 +55,8 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.1, duration: 1.3, priority: 2 }, // collectStasis
   { interval: 0.2, duration: 0.3, priority: 0 }, // fireLance
   { interval: 0.08, duration: 0.14, priority: 0 }, // crit
+  { interval: 0.12, duration: 0.2, priority: 0 }, // spit
+  { interval: 1, duration: 1.2, priority: 2 }, // swarm
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

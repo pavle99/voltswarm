@@ -11,7 +11,7 @@ import { createWorld } from './world.ts';
 const VERSION = 1;
 
 const POOLS = ['pickups', 'enemies', 'shots', 'gems', 'rings', 'blades'] as const;
-const STREAMS = ['spawn', 'offer', 'boss', 'supply', 'drop', 'rarity', 'crit', 'mythic'] as const;
+const STREAMS = ['spawn', 'offer', 'boss', 'supply', 'drop', 'rarity', 'crit', 'mythic', 'swarm'] as const;
 
 export function serializeRun(world: World): string {
   const { rng, rules, stats, grid, events, pickups, enemies, shots, gems, rings, blades, banished, boss, ...plain } = world;

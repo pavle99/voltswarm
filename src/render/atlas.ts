@@ -49,6 +49,10 @@ export interface Atlas {
   dart: EnemyTextures;
   bulwark: EnemyTextures;
   boss: EnemyTextures;
+  spitter: EnemyTextures;
+  cluster: EnemyTextures;
+  shard: EnemyTextures;
+  herald: EnemyTextures;
   /** Turns against the boss hull. */
   bossCore: Texture;
   matriarch: EnemyTextures;
@@ -246,6 +250,40 @@ export function createAtlas(): Atlas {
     polygon(c, regular(4), BASE.enemy * 0.26);
     c.fillStyle = color;
     c.fill();
+  });
+
+  // A crescent with its mouth along +x, so rotation = aim.
+  const jaws = [1.1, 0.55, 0.35, 1, -0.6, 0.85, -1.05, 0, -0.6, -0.85, 0.35, -1, 1.1, -0.55, 0.25, -0.38, -0.05, 0, 0.25, 0.38];
+  const spitter = enemy(96, BASE.enemy, (c, r) => polygon(c, jaws, r), '#e45cff', '#26062e', (c, color) => {
+    c.save();
+    c.translate(-BASE.enemy * 0.5, 0);
+    dot(c, BASE.enemy * 0.22, color);
+    c.restore();
+  });
+  // Three fused cells: what it breaks into.
+  const lobes: Path = (c, r) => {
+    c.beginPath();
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      const x = Math.cos(a) * r * 0.48;
+      const y = Math.sin(a) * r * 0.48;
+      c.arc(x, y, r * 0.56, a - 1.9, a + 1.9);
+    }
+    c.closePath();
+  };
+  const cluster = enemy(96, BASE.enemy, lobes, '#35f0c8', '#052a24', (c, color) => {
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      c.save();
+      c.translate(Math.cos(a) * BASE.enemy * 0.52, Math.sin(a) * BASE.enemy * 0.52);
+      dot(c, BASE.enemy * 0.17, color);
+      c.restore();
+    }
+  });
+  const shard = enemy(96, BASE.enemy, (c, r) => polygon(c, regular(3), r * 1.15), '#35f0c8', '#052a24', (c, color) => dot(c, BASE.enemy * 0.22, color));
+  const herald = enemy(96, BASE.enemy, (c, r) => polygon(c, regular(4, 0.38), r * 1.25), '#e9f2ff', '#1b2236', (c, color) => {
+    strokePath(c, regular(24), BASE.enemy * 0.34, color, 4);
+    dot(c, BASE.enemy * 0.13, color);
   });
 
   const hull = [1.2, 0, 0.1, 0.4, -0.75, 0.9, -0.45, 0.28, -0.75, 0, -0.45, -0.28, -0.75, -0.9, 0.1, -0.4];
@@ -450,6 +488,10 @@ export function createAtlas(): Atlas {
     dart,
     bulwark,
     boss,
+    spitter,
+    cluster,
+    shard,
+    herald,
     bossCore,
     matriarch,
     matriarchCore,

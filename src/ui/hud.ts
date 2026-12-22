@@ -47,6 +47,32 @@ function buff(kind: 'surge' | 'stasis', max: number) {
   };
 }
 
+const SIDE: Record<string, string> = { '1,0': 'east', '-1,0': 'west', '0,1': 'south', '0,-1': 'north' };
+
+/** Warning for an announced swarm event, shown until it arrives. */
+function swarmBanner() {
+  const title = el('b');
+  const detail = el('span');
+  const root = el('div', 'vs-swarm', title, detail);
+  root.setAttribute('role', 'status');
+  root.hidden = true;
+  let shown = 0;
+  return {
+    root,
+    update({ strikeAt, kind, dirX, dirY }: World['swarm']): void {
+      if (strikeAt === shown) return;
+      shown = strikeAt;
+      root.hidden = strikeAt === 0;
+      if (root.hidden) return;
+      const side = SIDE[`${dirX},${dirY}`];
+      title.textContent = SWARM_NAMES[kind];
+      detail.textContent = kind === 'ring' ? `Break out to the ${side}` : `From the ${side}`;
+    },
+  };
+}
+
+const SWARM_NAMES: Record<World['swarm']['kind'], string> = { ring: 'Closing ring', wall: 'Swarm wall', rush: 'Dart rush' };
+
 export function createHud(onCycleSpeed: () => void) {
   const xp = bar('vs-xp');
   const hp = bar('vs-hp');
@@ -55,6 +81,7 @@ export function createHud(onCycleSpeed: () => void) {
   boss.root.hidden = true;
   const surge = buff('surge', SURGE_SECONDS);
   const stasis = buff('stasis', STASIS_SECONDS);
+  const swarm = swarmBanner();
   const clock = lettering('00:00');
   const timer = el('div', 'vs-timer');
   timer.append(clock);
@@ -81,7 +108,7 @@ export function createHud(onCycleSpeed: () => void) {
     timer,
     kills,
     speed,
-    el('div', 'vs-hud-center', boss.root, surge.root, stasis.root),
+    el('div', 'vs-hud-center', boss.root, surge.root, stasis.root, swarm.root),
     build,
     mods,
   );
@@ -143,6 +170,7 @@ export function createHud(onCycleSpeed: () => void) {
 
     surge.update(world.buffs.surge);
     stasis.update(world.buffs.stasis);
+    swarm.update(world.swarm);
 
     const nextBuild = buildKey(world);
     if (nextBuild !== weapons) {

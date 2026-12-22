@@ -20,6 +20,8 @@ export type EventType =
   | 'collect' // a pickup was collected at (x, y); kind = pickup kind
   | 'blast' // a mythic explosion at (x, y); value = radius
   | 'revive' // the Phoenix Core went off
+  | 'spit' // a spitter fired from (x, y)
+  | 'swarm' // a swarm event was announced; kind = swarm kind
   | 'win';
 
 export interface GameEvent {
