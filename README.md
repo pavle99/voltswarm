@@ -148,6 +148,20 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements
 | Lance (fourth weapon, a piercing beam) | win with a modifier on           |
 | Matriarch (second boss)                | win with two modifiers on        |
 
+## Stages and threat levels
+
+Pick both on the start screen. **The Rift**, the second stage, opens once you win a run. It brings its own boss, so the boss picker is only there for The Grid.
+
+Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one, separately for each stage. Each level adds +0.25 to the score multiplier, and so to Charge. The daily run is always The Grid at Threat 0.
+
+| Level | Name    | Adds                                                  |
+| ----- | ------- | ----------------------------------------------------- |
+| 1     | Armored | enemies have 25% more health                          |
+| 2     | Crowded | 20% more enemies, 15% faster                          |
+| 3     | Apex    | the boss has 60% more health, enemies hit 35% harder  |
+| 4     | Hunted  | elites arrive much more often, enemies hit 15% harder |
+| 5     | Overrun | enemies have 25% more health and move 5% faster       |
+
 ## Modifiers
 
 Pick any on the start screen. Each raises the score multiplier shown in the run summary. Only the daily run's best score is saved.

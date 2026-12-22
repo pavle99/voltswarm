@@ -379,6 +379,9 @@ body {
 .vs-mod-chip {
   --vs-accent: var(--vs-pink);
 }
+.vs-threat-chip {
+  --vs-accent: var(--vs-gold);
+}
 .vs-evolved {
   --vs-accent: var(--vs-gold);
 }
@@ -1229,6 +1232,35 @@ body {
   color: var(--vs-dim);
 }
 
+.vs-levels {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#ui .vs-levels .vs-choice {
+  align-items: center;
+  text-align: center;
+}
+
+.vs-threat-detail {
+  grid-column: 2 / -1;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.vs-threat-detail p {
+  margin: 0;
+}
+
+.vs-threat-list {
+  margin: 0;
+  padding-left: 18px;
+  text-align: left;
+}
+
 #ui .vs-choice[aria-pressed='true'] {
   border-color: var(--vs-cyan);
   box-shadow:
@@ -1330,6 +1362,11 @@ body {
 
   .vs-choices-title {
     text-align: center;
+  }
+
+  .vs-levels,
+  .vs-threat-detail {
+    grid-column: 1;
   }
 }
 

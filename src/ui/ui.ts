@@ -6,15 +6,24 @@ import type { Profile, RunResult, UpgradeId } from '../sim/meta.ts';
 import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import { RARITIES } from '../sim/rarity.ts';
-import type { ModifierId, Offer, PassiveId, PickupKind, WeaponId, World } from '../sim/types.ts';
+import type { ModifierId, Offer, PassiveId, PickupKind, StageId, WeaponId, World } from '../sim/types.ts';
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
 import { buildList, damageList, modifierList, pips, recipeList } from './build.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
 import { createHud } from './hud.ts';
 import { icon } from './icons.ts';
 import { lettering } from './lettering.ts';
-import { achievementsPanel, chargeLabel, loadoutPicker, payout, workshopPanel, type Equip } from './meta.ts';
+import {
+  achievementsPanel,
+  chargeLabel,
+  loadoutPicker,
+  payout,
+  threatList,
+  workshopPanel,
+  type Equip,
+} from './meta.ts';
 import { statList, statRows } from './stats.ts';
+import { openedThreat, pickedThreat, runLabel } from './threat.ts';
 
 export interface UiCallbacks {
   /** seed may be '' meaning random. */
@@ -53,9 +62,18 @@ export interface Charges {
   locks: number;
 }
 
+/** What the start screen says about the unfinished run. */
+export interface SavedRun {
+  time: number;
+  level: number;
+  daily: boolean;
+  stage: StageId;
+  threat: number;
+}
+
 export interface Ui {
   /** The unfinished run the start screen offers to continue. */
-  setSaved(run: { time: number; level: number; daily: boolean } | null): void;
+  setSaved(run: SavedRun | null): void;
   showStart(settings: Settings, profile: Profile): void;
   /** Redraws the start screen or Workshop after the profile changed. */
   setProfile(profile: Profile): void;
@@ -141,7 +159,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   let statsOpen = false;
   let shownStats = '';
   let latest: World | null = null;
-  let saved: { time: number; level: number; daily: boolean } | null = null;
+  let saved: SavedRun | null = null;
 
   /** Only over the arena and the level-up cards; menus keep Tab for moving focus. */
   function refreshStats(): void {
@@ -261,10 +279,13 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   }
 
   function continueButton(): HTMLButtonElement {
+    const { daily, time, level, stage, threat } = saved!;
+    // Only worth the room when it isn't the plain first stage.
+    const where = stage === 'grid' && !threat ? '' : ` · ${runLabel(stage, threat)}`;
     const b = button(
       'vs-button vs-primary',
       () => callbacks.onContinue(),
-      `Continue${saved!.daily ? ' daily' : ''} · ${formatTime(saved!.time)} · Lv ${saved!.level}`,
+      `Continue${daily ? ' daily' : ''} · ${formatTime(time)} · Lv ${level}${where}`,
     );
     b.dataset.choice = 'continue';
     return b;
@@ -303,7 +324,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     );
     press = discardGuard(b, () => callbacks.onDaily());
     b.dataset.choice = 'daily';
-    b.title = `${day} (UTC). Same seed and loadout for everyone: Spark, Arc, The Core, no Workshop ranks.`;
+    b.title = `${day} (UTC). Same seed and loadout for everyone: The Grid, Threat 0, Spark, Arc, The Core, no Workshop ranks.`;
     return b;
   }
 
@@ -372,9 +393,10 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     begin = discardGuard(start, () => callbacks.onStart(seed.value.trim(), selected()));
 
     const total = el('output', 'vs-total');
+    const threat = pickedThreat(profile!);
     const refreshTotal = () => {
-      total.textContent = formatMultiplier(scoreMultiplier(selected()));
-      total.classList.toggle('vs-boosted', chosen.size > 0);
+      total.textContent = formatMultiplier(scoreMultiplier(selected(), threat));
+      total.classList.toggle('vs-boosted', chosen.size > 0 || threat > 0);
     };
     refreshTotal();
 
@@ -642,6 +664,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
           'div',
           'vs-panel',
           heading('h2', 'Paused'),
+          el('p', 'vs-muted', runLabel(world.loadout.stage, world.loadout.threat)),
           el(
             'div',
             'vs-row',
@@ -652,6 +675,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
           section('Build', buildList(world)),
           section('Evolutions', recipeList(world)),
           section('Stats', statList(statRows(world))),
+          ...(world.loadout.threat
+            ? [section(`Threat ${world.loadout.threat}`, threatList(world.loadout.threat))]
+            : []),
           ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
           el('p', 'vs-seed-line', 'Seed ', el('code', '', world.seed)),
           toggles(settings),
@@ -709,6 +735,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     },
 
     showSummary(world, result) {
+      const { stage, threat } = world.loadout;
+      // `profile` is still the one from before this run was paid out.
+      const opened = profile ? openedThreat(profile.threats, result.profile.threats, stage) : 0;
       profile = result.profile;
       const won = world.status === 'won';
       const stats = el('dl', 'vs-stats');
@@ -716,7 +745,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         ['Time', formatTime(world.time)],
         ['Kills', world.kills.toLocaleString('en-US')],
         ['Level', String(world.player.level)],
-        ['Multiplier', formatMultiplier(scoreMultiplier(world.modifiers))],
+        ['Multiplier', formatMultiplier(scoreMultiplier(world.modifiers, threat))],
       ] as const) {
         stats.append(el('div', '', el('dt', '', name), el('dd', '', value)));
       }
@@ -750,9 +779,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
           'div',
           won ? 'vs-panel vs-summary vs-won' : 'vs-panel vs-summary vs-lost',
           heading('h2', won ? 'Swarm broken' : 'Core offline'),
-          el('p', 'vs-muted', won ? 'You won the run.' : 'You lost the run.'),
+          el('p', 'vs-muted', `${won ? 'You won' : 'You lost'} the run · ${runLabel(stage, threat)}`),
           score,
-          payout(result, world.cheated),
+          payout(result, world.cheated, opened),
           stats,
           section('Build', buildList(world)),
           section('Damage dealt', damageList(world)),

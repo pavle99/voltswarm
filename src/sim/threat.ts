@@ -16,28 +16,34 @@ export const THREATS: readonly ThreatInfo[] = [
   },
   {
     name: 'Crowded',
-    description: '20% more enemies.',
-    apply: (r) => void (r.spawnRate *= 1.2),
+    description: '20% more enemies, and they are 15% faster.',
+    apply: (r) => {
+      r.spawnRate *= 1.2;
+      r.enemySpeed *= 1.15;
+    },
   },
   {
     name: 'Apex',
-    description: 'The boss has 60% more health. Enemies hit 20% harder.',
+    description: 'The boss has 60% more health. Enemies hit 35% harder.',
     apply: (r) => {
       r.bossHp *= 1.6;
-      r.enemyDamage *= 1.2;
+      r.enemyDamage *= 1.35;
     },
   },
   {
     name: 'Hunted',
-    description: 'Elites arrive much more often.',
-    apply: (r) => void (r.eliteGap *= 0.7),
+    description: 'Elites arrive much more often. Enemies hit 15% harder.',
+    apply: (r) => {
+      r.eliteGap *= 0.7;
+      r.enemyDamage *= 1.15;
+    },
   },
   {
     name: 'Overrun',
-    description: 'Enemies have 30% more health and move 10% faster.',
+    description: 'Enemies have 25% more health and move 5% faster.',
     apply: (r) => {
-      r.enemyHp *= 1.3;
-      r.enemySpeed *= 1.1;
+      r.enemyHp *= 1.25;
+      r.enemySpeed *= 1.05;
     },
   },
 ];
