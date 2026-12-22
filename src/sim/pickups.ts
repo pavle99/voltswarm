@@ -133,6 +133,7 @@ export function updatePickups(world: World): void {
 
 /** Debug: one of each around the player. */
 export function spawnTestPickups(world: World): void {
+  world.cheated = true;
   KINDS.forEach((kind, i) => {
     const a = (i / KINDS.length) * Math.PI * 2;
     addPickup(world, kind, world.player.x + Math.cos(a) * 170, world.player.y + Math.sin(a) * 170);

@@ -3,6 +3,7 @@ import { MAX_EVENTS } from './constants.ts';
 /** Things that happened in the simulation, for rendering and audio to react to. */
 export type EventType =
   | 'arc' // lightning segment from (x, y) to (x2, y2)
+  | 'beam' // lance shot from (x, y) to (x2, y2); value = half width
   | 'fire' // weapon triggered at (x, y); kind = weapon id
   | 'hit' // enemy damaged; value = damage, kind = enemy kind
   | 'kill' // enemy died; kind = enemy kind

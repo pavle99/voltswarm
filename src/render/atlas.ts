@@ -49,6 +49,8 @@ export interface Atlas {
   boss: EnemyTextures;
   /** Turns against the boss hull. */
   bossCore: Texture;
+  matriarch: EnemyTextures;
+  matriarchCore: Texture;
   player: Texture;
   halo: Texture;
   gem: Texture;
@@ -71,7 +73,7 @@ type Ctx = CanvasRenderingContext2D;
 type Path = (ctx: Ctx, r: number) => void;
 
 const WIDTH = 2048;
-const HEIGHT = 1024;
+const HEIGHT = 2048;
 const PAD = 4;
 
 function polygon(ctx: Ctx, points: readonly number[], r: number): void {
@@ -195,6 +197,31 @@ export function createAtlas(): Atlas {
     glowShape(c, (g, rr) => polygon(g, regular(3, 0.45), rr), r, '#ff2d5e', '#4a0a20', 8);
     dot(c, r * 0.3, '#ffb13d');
     dot(c, r * 0.12, '#2a0614');
+  });
+
+  const petals = regular(18, 0.82);
+  const matriarch = enemy(
+    336,
+    BASE.boss,
+    (c, r) => polygon(c, petals, r),
+    '#b44dff',
+    '#1c0630',
+    (c, color) => {
+      strokePath(c, regular(6), BASE.boss * 0.55, color, 6);
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2;
+        c.save();
+        c.translate(Math.cos(a) * BASE.boss * 0.68, Math.sin(a) * BASE.boss * 0.68);
+        dot(c, 11, color);
+        c.restore();
+      }
+    },
+  );
+  const matriarchCore = bake(160, 160, (c) => {
+    const r = BASE.boss * 0.45;
+    glowShape(c, (g, rr) => polygon(g, regular(5, 0.5), rr), r, '#b44dff', '#30084a', 8);
+    dot(c, r * 0.3, '#ff8df0');
+    dot(c, r * 0.12, '#1c0630');
   });
 
   const hex = regular(6);
@@ -406,6 +433,8 @@ export function createAtlas(): Atlas {
     bulwark,
     boss,
     bossCore,
+    matriarch,
+    matriarchCore,
     player,
     halo,
     gem,

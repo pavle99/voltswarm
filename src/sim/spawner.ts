@@ -85,6 +85,7 @@ function spawnOne(world: World): void {
 export function spawnStress(world: World, count: number): void {
   const rng = createRng(world.seed, `stress${world.tick}`);
   world.godMode = true;
+  world.cheated = true;
   for (let i = 0; i < count; i++) {
     const roll = rng.next();
     const kind: EnemyKind = roll < 0.05 ? 'bulwark' : roll < 0.3 ? 'dart' : 'drifter';

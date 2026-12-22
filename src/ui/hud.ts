@@ -1,4 +1,5 @@
 import { STASIS_SECONDS, SURGE_SECONDS } from '../sim/constants.ts';
+import { BOSSES } from '../sim/meta.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import type { World } from '../sim/types.ts';
 import { buildKey, buildList, modifierList } from './build.ts';
@@ -101,6 +102,7 @@ export function createHud(onCycleSpeed: () => void) {
     if (world !== shownWorld) {
       shownWorld = world;
       mods.replaceChildren(modifierList(world.modifiers));
+      boss.label.textContent = BOSSES[world.loadout.boss].name.toUpperCase();
     }
 
     const p = world.player;

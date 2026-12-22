@@ -22,6 +22,7 @@ export const SFX = {
   collectSurge: 17,
   collectBomb: 18,
   collectStasis: 19,
+  fireLance: 20,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -49,6 +50,7 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.1, duration: 0.7, priority: 2 }, // collectSurge
   { interval: 0.1, duration: 1.5, priority: 2 }, // collectBomb
   { interval: 0.1, duration: 1.3, priority: 2 }, // collectStasis
+  { interval: 0.2, duration: 0.3, priority: 0 }, // fireLance
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

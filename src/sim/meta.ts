@@ -1,0 +1,195 @@
+/**
+ * Progress kept between runs: currency, permanent upgrades, unlocks and records.
+ * Pure data and rules; saving it is the caller's job (see src/profile.ts).
+ */
+import { BOSS_SECONDS } from './constants.ts';
+import { runScore, scoreMultiplier } from './modifiers.ts';
+import type { WeaponId, World } from './types.ts';
+
+export type UpgradeId = 'hull' | 'coils' | 'drive' | 'collector' | 'luck' | 'reroll' | 'banish';
+export type ShipId = 'spark' | 'wisp' | 'bastion';
+export type BossId = 'core' | 'matriarch';
+export type StartWeapon = 'arc' | 'orbit' | 'pulse';
+export type UnlockId = 'orbit' | 'pulse' | 'wisp' | 'bastion' | 'lance' | 'matriarch';
+
+export type Ranks = Record<UpgradeId, number>;
+
+/** Everything from the profile that changes how a run plays. Part of the seed's replay. */
+export interface Loadout {
+  ranks: Ranks;
+  ship: ShipId;
+  weapon: StartWeapon;
+  boss: BossId;
+  /** The fourth weapon has to be unlocked before it is offered. */
+  lance: boolean;
+}
+
+export interface Records {
+  runs: number;
+  wins: number;
+  bestScore: number;
+  /** Seconds from the boss arriving to it dying; 0 until the first win. */
+  fastestBoss: number;
+  /** Highest score multiplier won with; 0 until the first win. */
+  topMultiplier: number;
+}
+
+export interface Profile {
+  version: 1;
+  charge: number;
+  ranks: Ranks;
+  unlocked: UnlockId[];
+  records: Records;
+  ship: ShipId;
+  weapon: StartWeapon;
+  boss: BossId;
+}
+
+interface UpgradeInfo {
+  name: string;
+  description: string;
+  max: number;
+  /** Rank n costs n times this. */
+  cost: number;
+}
+
+export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
+  hull: { name: 'Hull', description: '+5% max HP', max: 5, cost: 15 },
+  coils: { name: 'Coils', description: '+3% damage', max: 5, cost: 20 },
+  drive: { name: 'Drive', description: '+2% move speed', max: 5, cost: 15 },
+  collector: { name: 'Collector', description: '+10% pickup radius', max: 3, cost: 10 },
+  luck: { name: 'Luck', description: 'Better rarity odds', max: 5, cost: 25 },
+  reroll: { name: 'Reroll', description: '+1 reroll of level-up cards per run', max: 3, cost: 40 },
+  banish: { name: 'Banish', description: '+1 upgrade removed from the run', max: 3, cost: 40 },
+};
+export const UPGRADE_IDS = Object.keys(UPGRADES) as UpgradeId[];
+
+export const SHIPS: Record<ShipId, { name: string; description: string; hp: number; speed: number }> = {
+  spark: { name: 'Spark', description: 'No strengths, no weaknesses.', hp: 1, speed: 1 },
+  wisp: { name: 'Wisp', description: '20% faster, 30% less HP.', hp: 0.7, speed: 1.2 },
+  bastion: { name: 'Bastion', description: '50% more HP, 15% slower.', hp: 1.5, speed: 0.85 },
+};
+
+export const BOSSES: Record<BossId, { name: string; description: string }> = {
+  core: { name: 'The Core', description: 'Dashes and throws rings of shots.' },
+  matriarch: { name: 'Matriarch', description: 'Births broods and sprays spirals of shots.' },
+};
+
+const level = (world: World, id: WeaponId): number => world.weapons.find((w) => w.id === id)?.level ?? 0;
+const wonWith = (world: World, modifiers: number): boolean => world.status === 'won' && world.modifiers.length >= modifiers;
+
+export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: World): boolean }> = {
+  orbit: { name: 'Start with Orbit', how: 'Take Orbit to level 5.', done: (w) => level(w, 'orbit') >= 5 },
+  pulse: { name: 'Start with Pulse', how: 'Take Pulse to level 5.', done: (w) => level(w, 'pulse') >= 5 },
+  wisp: { name: 'Wisp', how: 'Survive for 5 minutes.', done: (w) => w.time >= 300 },
+  bastion: { name: 'Bastion', how: 'Destroy 3,000 enemies in one run.', done: (w) => w.kills >= 3000 },
+  lance: { name: 'Lance', how: 'Win with a modifier on.', done: (w) => wonWith(w, 1) },
+  matriarch: { name: 'Matriarch', how: 'Win with two modifiers on.', done: (w) => wonWith(w, 2) },
+};
+export const UNLOCK_IDS = Object.keys(UNLOCKS) as UnlockId[];
+
+const noRanks = (): Ranks => ({ hull: 0, coils: 0, drive: 0, collector: 0, luck: 0, reroll: 0, banish: 0 });
+
+export const defaultLoadout = (): Loadout => ({ ranks: noRanks(), ship: 'spark', weapon: 'arc', boss: 'core', lance: false });
+
+export const emptyProfile = (): Profile => ({
+  version: 1,
+  charge: 0,
+  ranks: noRanks(),
+  unlocked: [],
+  records: { runs: 0, wins: 0, bestScore: 0, fastestBoss: 0, topMultiplier: 0 },
+  ship: 'spark',
+  weapon: 'arc',
+  boss: 'core',
+});
+
+export function canUseShip(p: Profile, ship: ShipId): boolean {
+  return ship === 'spark' || p.unlocked.includes(ship);
+}
+export function canUseWeapon(p: Profile, weapon: StartWeapon): boolean {
+  return weapon === 'arc' || p.unlocked.includes(weapon);
+}
+export function canUseBoss(p: Profile, boss: BossId): boolean {
+  return boss === 'core' || p.unlocked.includes(boss);
+}
+
+/** Accepts whatever was saved and keeps only what makes sense. */
+export function parseProfile(saved: unknown): Profile {
+  const out = emptyProfile();
+  if (typeof saved !== 'object' || saved === null) return out;
+  const s = saved as Partial<Record<keyof Profile, unknown>>;
+  const count = (v: unknown, max = Number.MAX_SAFE_INTEGER): number =>
+    typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.min(v, max) : 0;
+  out.charge = Math.floor(count(s.charge));
+  const ranks = (s.ranks ?? {}) as Partial<Ranks>;
+  for (const id of UPGRADE_IDS) out.ranks[id] = Math.floor(count(ranks[id], UPGRADES[id].max));
+  if (Array.isArray(s.unlocked)) out.unlocked = UNLOCK_IDS.filter((id) => (s.unlocked as unknown[]).includes(id));
+  const records = (s.records ?? {}) as Partial<Records>;
+  for (const key of Object.keys(out.records) as (keyof Records)[]) out.records[key] = count(records[key]);
+  if (typeof s.ship === 'string' && s.ship in SHIPS && canUseShip(out, s.ship as ShipId)) out.ship = s.ship as ShipId;
+  if (s.weapon === 'orbit' || s.weapon === 'pulse') out.weapon = canUseWeapon(out, s.weapon) ? s.weapon : 'arc';
+  if (s.boss === 'matriarch' && canUseBoss(out, s.boss)) out.boss = s.boss;
+  return out;
+}
+
+export function upgradeCost(id: UpgradeId, rank: number): number {
+  return UPGRADES[id].cost * (rank + 1);
+}
+
+/** The profile after buying one rank, or null if maxed or unaffordable. */
+export function buy(p: Profile, id: UpgradeId): Profile | null {
+  const rank = p.ranks[id];
+  const cost = upgradeCost(id, rank);
+  if (rank >= UPGRADES[id].max || p.charge < cost) return null;
+  return { ...p, charge: p.charge - cost, ranks: { ...p.ranks, [id]: rank + 1 } };
+}
+
+/** Sells everything back at full price. */
+export function refund(p: Profile): Profile {
+  let charge = p.charge;
+  for (const id of UPGRADE_IDS) for (let r = 0; r < p.ranks[id]; r++) charge += upgradeCost(id, r);
+  return { ...p, charge, ranks: noRanks() };
+}
+
+export function loadoutFor(p: Profile): Loadout {
+  return { ranks: { ...p.ranks }, ship: p.ship, weapon: p.weapon, boss: p.boss, lance: p.unlocked.includes('lance') };
+}
+
+export type RecordKey = 'bestScore' | 'fastestBoss' | 'topMultiplier';
+
+export interface RunResult {
+  profile: Profile;
+  earned: number;
+  unlocked: UnlockId[];
+  records: RecordKey[];
+}
+
+/** Pays out a finished run. Runs that used debug tools count for nothing. */
+export function settleRun(p: Profile, world: World): RunResult {
+  if (world.cheated) return { profile: p, earned: 0, unlocked: [], records: [] };
+  const score = runScore(world);
+  const earned = Math.floor(score / 1000);
+  const unlocked = UNLOCK_IDS.filter((id) => !p.unlocked.includes(id) && UNLOCKS[id].done(world));
+  const records = { ...p.records };
+  const beaten: RecordKey[] = [];
+  records.runs++;
+  if (score > records.bestScore) {
+    records.bestScore = score;
+    beaten.push('bestScore');
+  }
+  if (world.status === 'won') {
+    records.wins++;
+    const kill = world.time - BOSS_SECONDS;
+    if (records.fastestBoss === 0 || kill < records.fastestBoss) {
+      records.fastestBoss = kill;
+      beaten.push('fastestBoss');
+    }
+    const multiplier = scoreMultiplier(world.modifiers);
+    if (multiplier > records.topMultiplier) {
+      records.topMultiplier = multiplier;
+      beaten.push('topMultiplier');
+    }
+  }
+  const profile = { ...p, charge: p.charge + earned, unlocked: [...p.unlocked, ...unlocked], records };
+  return { profile, earned, unlocked, records: beaten };
+}

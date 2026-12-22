@@ -1,14 +1,16 @@
 import { createAudio } from './audio/audio.ts';
 import { createInput } from './input.ts';
 import { startLoop } from './loop.ts';
+import { loadProfile, saveProfile } from './profile.ts';
 import { createRenderer } from './render/renderer.ts';
 import { nextSpeed } from './speed.ts';
 import { BOSS_SECONDS, DT } from './sim/constants.ts';
+import { buy, loadoutFor, refund, settleRun, type Profile, type RunResult } from './sim/meta.ts';
 import { spawnTestPickups } from './sim/pickups.ts';
 import { spawnStress } from './sim/spawner.ts';
 import { step } from './sim/step.ts';
 import type { ModifierId, Offer, World } from './sim/types.ts';
-import { chooseUpgrade } from './sim/upgrades.ts';
+import { banishOffer, chooseUpgrade, rerollOffers } from './sim/upgrades.ts';
 import { createWorld } from './sim/world.ts';
 import { createUi } from './ui/ui.ts';
 import type { Settings } from './ui/ui.ts';
@@ -28,6 +30,8 @@ async function main(): Promise<void> {
   const input = createInput();
 
   const settings: Settings = { shake: true, flash: true, muted: audio.muted };
+  let profile = loadProfile();
+  let result: RunResult | null = null;
   let world: World = createWorld(randomSeed());
   let screen: 'start' | 'run' | 'paused' | 'over' = 'start';
   let shownOffers: Offer[] | null = null;
@@ -44,7 +48,8 @@ async function main(): Promise<void> {
   let simMs = 0;
 
   const startRun = (seed: string): void => {
-    world = createWorld(seed.trim() || randomSeed(), modifiers);
+    world = createWorld(seed.trim() || randomSeed(), modifiers, loadoutFor(profile));
+    result = null;
     screen = 'run';
     shownOffers = null;
     overFor = 0;
@@ -64,6 +69,12 @@ async function main(): Promise<void> {
     else ui.hide();
   };
 
+  const updateProfile = (next: Profile): void => {
+    profile = next;
+    saveProfile(profile);
+    ui.setProfile(profile);
+  };
+
   const setSpeed = (next: number): void => {
     speed = next;
     ui.setSpeed(speed);
@@ -71,7 +82,7 @@ async function main(): Promise<void> {
 
   const applySettings = (): void => {
     renderer.setOptions({ shake: settings.shake, flash: settings.flash });
-    if (screen === 'start') ui.showStart(settings);
+    if (screen === 'start') ui.showStart(settings, profile);
     else if (screen === 'paused') ui.showPause(settings, world);
   };
   const toggle = (key: 'shake' | 'flash'): void => {
@@ -96,7 +107,7 @@ async function main(): Promise<void> {
       renderer.reset();
       audio.setPaused(false);
       audio.stopMusic();
-      ui.showStart(settings);
+      ui.showStart(settings, profile);
     },
     onRestart: startRun,
     onResume: () => setPaused(false),
@@ -108,11 +119,19 @@ async function main(): Promise<void> {
       }
     },
     onCycleSpeed: () => setSpeed(nextSpeed(speed)),
+    onReroll: () => rerollOffers(world),
+    onBanish: (index) => banishOffer(world, index),
+    onBuy: (id) => {
+      const next = buy(profile, id);
+      if (next) updateProfile(next);
+    },
+    onRefund: () => updateProfile(refund(profile)),
+    onEquip: (equip) => updateProfile({ ...profile, ...equip }),
     onToggleShake: () => toggle('shake'),
     onToggleFlash: () => toggle('flash'),
     onToggleMute: toggleMute,
   });
-  ui.showStart(settings);
+  ui.showStart(settings, profile);
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
@@ -172,16 +191,20 @@ async function main(): Promise<void> {
       audio.setIntensity(world.bossSpawned ? 1 : world.time / BOSS_SECONDS);
       if (world.status === 'levelup' && shownOffers !== world.offers) {
         shownOffers = world.offers;
-        ui.showLevelUp(world.offers);
+        ui.showLevelUp(world.offers, world);
       } else if (world.status === 'won' || world.status === 'lost') {
         screen = 'over';
         audio.stopMusic();
+        // Paid and saved at once, so closing the tab on the summary loses nothing.
+        result = settleRun(profile, world);
+        profile = result.profile;
+        saveProfile(profile);
       }
     } else if (screen === 'over' && !summaryShown) {
       overFor += frameDt;
       if (overFor >= SUMMARY_DELAY) {
         summaryShown = true;
-        ui.showSummary(world);
+        ui.showSummary(world, result!);
       }
     }
 

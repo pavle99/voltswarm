@@ -7,10 +7,12 @@ const ARC_POINTS = 7;
 const ARC_LIFE = 0.16;
 const MAX_POPS = 128;
 const MAX_WAVES = 16;
+const MAX_BEAMS = 16;
+const BEAM_LIFE = 0.22;
 
 /** Most particles draw() can append, for sizing the layer. */
 export const EFFECT_PARTICLES =
-  MAX_SPARKS + MAX_ARCS * (ARC_POINTS - 1) * 2 + MAX_POPS + MAX_WAVES * MAX_CIRCLE_SEGMENTS;
+  MAX_SPARKS + MAX_ARCS * (ARC_POINTS - 1) * 2 + MAX_POPS + MAX_BEAMS * 3 + MAX_WAVES * MAX_CIRCLE_SEGMENTS;
 
 interface Spark {
   x: number;
@@ -57,6 +59,7 @@ interface Wave {
 
 const ARC_GLOW = bgr(0x3d8bff);
 const ARC_CORE = bgr(0xe6fbff);
+const BEAM_GLOW = bgr(0x35ffb0);
 
 /** Pooled cosmetic effects. All pools are rings: a new effect overwrites the oldest. */
 export class Effects {
@@ -73,6 +76,8 @@ export class Effects {
   private readonly waves: Wave[] = Array.from({ length: MAX_WAVES }, () => ({
     x: 0, y: 0, from: 0, to: 0, width: 0, life: 0, dur: 1, color: 0,
   }));
+  private readonly beams = Array.from({ length: MAX_BEAMS }, () => ({ x1: 0, y1: 0, x2: 0, y2: 0, width: 0, life: 0 }));
+  private nextBeam = 0;
   private nextSpark = 0;
   private nextArc = 0;
   private nextPop = 0;
@@ -121,6 +126,12 @@ export class Effects {
     w.color = color;
   }
 
+  beam(x1: number, y1: number, x2: number, y2: number, width: number): void {
+    const b = this.beams[this.nextBeam]!;
+    this.nextBeam = (this.nextBeam + 1) % MAX_BEAMS;
+    Object.assign(b, { x1, y1, x2, y2, width, life: BEAM_LIFE });
+  }
+
   arc(x1: number, y1: number, x2: number, y2: number): void {
     const arc = this.arcs[this.nextArc]!;
     this.nextArc = (this.nextArc + 1) % MAX_ARCS;
@@ -144,6 +155,7 @@ export class Effects {
     for (const a of this.arcs) a.life = 0;
     for (const p of this.pops) p.life = 0;
     for (const w of this.waves) w.life = 0;
+    for (const b of this.beams) b.life = 0;
   }
 
   /** Advances by dt and appends to an additive layer. */
@@ -164,6 +176,15 @@ export class Effects {
       const radius = w.to + (w.from - w.to) * k * k * k;
       if (radius > 1) layer.circle(line, w.x, w.y, radius, w.width * (0.4 + 0.6 * k), w.color, Math.min(1, k * 1.8));
       w.life -= dt;
+    }
+
+    for (const b of this.beams) {
+      if (b.life <= 0) continue;
+      const k = Math.min(1, b.life / BEAM_LIFE);
+      layer.segment(line, b.x1, b.y1, b.x2, b.y2, b.width * 2.4 * k, BEAM_GLOW, k * 0.5);
+      layer.segment(line, b.x1, b.y1, b.x2, b.y2, b.width * k, BEAM_GLOW, k);
+      layer.segment(line, b.x1, b.y1, b.x2, b.y2, b.width * 0.35 * k, ARC_CORE, k);
+      b.life -= dt;
     }
 
     for (const arc of this.arcs) {

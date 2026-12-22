@@ -1,5 +1,6 @@
 import { BOSS_SECONDS, DT, RUN_SECONDS } from './constants.ts';
 import { addEnemy, moveAlong, setPhase } from './enemies.ts';
+import { updateMatriarch } from './matriarch.ts';
 import type { Enemy, World } from './types.ts';
 
 const SPAWN_DISTANCE = 700;
@@ -21,6 +22,11 @@ export function spawnBoss(world: World): void {
     // Pool full: recycle a regular enemy.
     world.enemies.release(0);
     boss = addEnemy(world, 'boss', sx, y)!;
+  }
+  if (world.loadout.boss === 'matriarch') {
+    // Less health than the Core, since her brood soaks up much of the damage.
+    boss.hp = boss.maxHp = boss.maxHp * 0.75;
+    boss.speed = 50;
   }
   setPhase(boss, 'chase', 3);
   world.boss = boss;
@@ -55,6 +61,7 @@ export function updateBoss(world: World): void {
   if (!world.bossSpawned && world.time >= BOSS_SECONDS) spawnBoss(world);
   const boss = world.boss;
   if (!boss || boss.dead) return;
+  if (world.loadout.boss === 'matriarch') return updateMatriarch(world, boss);
 
   boss.phaseT -= DT;
   const dx = world.player.x - boss.x;

@@ -1,0 +1,150 @@
+/** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
+import {
+  BOSSES, canUseBoss, canUseShip, canUseWeapon, SHIPS, UNLOCK_IDS, UNLOCKS, UPGRADE_IDS, UPGRADES, upgradeCost,
+  type BossId, type Profile, type RunResult, type ShipId, type StartWeapon, type UpgradeId,
+} from '../sim/meta.ts';
+import { WEAPON_INFO } from '../sim/upgrades.ts';
+import { pips } from './build.ts';
+import { button, el, formatMultiplier, formatTime } from './dom.ts';
+import { icon } from './icons.ts';
+import { lettering } from './lettering.ts';
+
+export interface Equip {
+  ship?: ShipId;
+  weapon?: StartWeapon;
+  boss?: BossId;
+}
+
+const number = (n: number): string => n.toLocaleString('en-US');
+
+function choices<T extends string>(
+  title: string,
+  ids: readonly T[],
+  selected: T,
+  usable: (id: T) => boolean,
+  text: (id: T) => { name: string; description: string; how: string },
+  onPick: (id: T) => void,
+): HTMLElement {
+  const row = el('div', 'vs-choices', el('span', 'vs-choices-title', title));
+  for (const id of ids) {
+    const info = text(id);
+    const open = usable(id);
+    const b = button(
+      'vs-choice',
+      () => onPick(id),
+      el('b', '', info.name),
+      el('small', '', open ? info.description : `Locked: ${info.how}`),
+    );
+    b.disabled = !open;
+    b.dataset.choice = `${title}-${id}`;
+    b.setAttribute('aria-pressed', String(id === selected));
+    row.append(b);
+  }
+  return row;
+}
+
+export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
+  return el(
+    'div',
+    'vs-loadout',
+    choices(
+      'Ship',
+      Object.keys(SHIPS) as ShipId[],
+      profile.ship,
+      (id) => canUseShip(profile, id),
+      (id) => ({ ...SHIPS[id], how: id === 'spark' ? '' : UNLOCKS[id].how }),
+      (ship) => onEquip({ ship }),
+    ),
+    choices(
+      'Weapon',
+      ['arc', 'orbit', 'pulse'] as const,
+      profile.weapon,
+      (id) => canUseWeapon(profile, id),
+      (id) => ({ name: WEAPON_INFO[id].name, description: WEAPON_INFO[id].describe(1, 1), how: id === 'arc' ? '' : UNLOCKS[id].how }),
+      (weapon) => onEquip({ weapon }),
+    ),
+    choices(
+      'Boss',
+      Object.keys(BOSSES) as BossId[],
+      profile.boss,
+      (id) => canUseBoss(profile, id),
+      (id) => ({ ...BOSSES[id], how: id === 'core' ? '' : UNLOCKS[id].how }),
+      (boss) => onEquip({ boss }),
+    ),
+  );
+}
+
+export function chargeLabel(amount: number): HTMLElement {
+  return el('span', 'vs-charge', icon('overcharge'), `${number(amount)} Charge`);
+}
+
+export function workshopPanel(
+  profile: Profile,
+  callbacks: { onBuy(id: UpgradeId): void; onRefund(): void; onBack(): void },
+): HTMLElement {
+  const grid = el('div', 'vs-upgrades');
+  for (const id of UPGRADE_IDS) {
+    const info = UPGRADES[id];
+    const rank = profile.ranks[id];
+    const maxed = rank >= info.max;
+    const cost = upgradeCost(id, rank);
+    const buy = button('vs-button vs-buy', () => callbacks.onBuy(id), maxed ? 'Maxed' : `Buy · ${cost}`);
+    buy.disabled = maxed || profile.charge < cost;
+    buy.dataset.choice = `buy-${id}`;
+    buy.setAttribute('aria-label', maxed ? `${info.name} maxed` : `Buy ${info.name} for ${cost} Charge`);
+    grid.append(el('div', 'vs-upgrade', el('b', '', info.name), el('span', '', info.description), pips(rank, info.max), buy));
+  }
+
+  const { records } = profile;
+  const stats = el('dl', 'vs-stats');
+  for (const [name, value] of [
+    ['Runs / wins', `${number(records.runs)} / ${number(records.wins)}`],
+    ['Best score', records.bestScore ? number(records.bestScore) : '-'],
+    ['Fastest boss', records.fastestBoss ? formatTime(records.fastestBoss) : '-'],
+    ['Top multiplier', records.topMultiplier ? formatMultiplier(records.topMultiplier) : '-'],
+  ] as const) {
+    stats.append(el('div', '', el('dt', '', name), el('dd', '', value)));
+  }
+
+  const unlocks = el('ul', 'vs-unlocks');
+  for (const id of UNLOCK_IDS) {
+    const done = profile.unlocked.includes(id);
+    unlocks.append(el('li', done ? 'vs-done' : '', el('b', '', `${done ? '✓' : '○'} ${UNLOCKS[id].name}`), ` ${UNLOCKS[id].how}`));
+  }
+
+  const title = el('h2', '');
+  title.append(lettering('Workshop'));
+  const spent = UPGRADE_IDS.some((id) => profile.ranks[id] > 0);
+  const refund = button('vs-button', () => callbacks.onRefund(), 'Refund all');
+  refund.disabled = !spent;
+  const back = button('vs-button vs-primary', () => callbacks.onBack(), 'Back');
+  back.dataset.choice = 'back';
+  return el(
+    'div',
+    'vs-panel vs-workshop',
+    title,
+    chargeLabel(profile.charge),
+    el('p', 'vs-muted', 'Each run pays 1 Charge per 1,000 score.'),
+    grid,
+    el('section', 'vs-section', el('h3', '', 'Records'), stats),
+    el('section', 'vs-section', el('h3', '', 'Unlocks'), unlocks),
+    el('div', 'vs-row', back, refund),
+  );
+}
+
+/** Charge earned, unlocks and records, for the run summary. */
+export function payout(result: RunResult, cheated: boolean): HTMLElement {
+  if (cheated) return el('p', 'vs-muted', 'Debug tools used: this run earns no Charge or records.');
+  const box = el(
+    'div',
+    'vs-payout',
+    el('b', '', `+${number(result.earned)} Charge`),
+    el('span', 'vs-muted', `${number(result.profile.charge)} to spend`),
+  );
+  const news = [
+    ...result.unlocked.map((id) => `Unlocked: ${UNLOCKS[id].name}`),
+    ...result.records.map((key) => ({ bestScore: 'New best score', fastestBoss: 'Fastest boss kill', topMultiplier: 'Highest multiplier won' })[key]),
+  ];
+  if (news.length) box.append(el('ul', 'vs-news', ...news.map((text) => el('li', '', text))));
+  return box;
+}

@@ -11,6 +11,7 @@ const ICONS: Record<IconName, string> = {
     '<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="8" stroke-dasharray="8 8.75"/><path d="M19 3l2 5-5 0zM5 21l-2-5 5 0z"/>',
   pulse:
     '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10" stroke-dasharray="3 3.24"/>',
+  lance: '<path d="M4 20 17 7M14 4h6v6M3 15l3-3M12 21l3-3"/>',
   // Passives
   thrusters: '<path d="M5 12l7-8 7 8M5 19l7-8 7 8"/>',
   plating: '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM12 8v8M8 12h8"/>',

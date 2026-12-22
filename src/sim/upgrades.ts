@@ -1,6 +1,6 @@
 import { RARITIES, rarityFor } from './rarity.ts';
 import type { Offer, PassiveId, Rarity, World, WeaponId } from './types.ts';
-import { BASE_STATS } from './world.ts';
+import { computeStats, hpMultiplier } from './stats.ts';
 
 interface Info {
   name: string;
@@ -20,6 +20,11 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
     maxLevel: 5,
     describe: (l) => (l === 1 ? 'Blades circle you and cut what they touch.' : 'Wider, harder-hitting blades; extra blade at even levels.'),
   },
+  lance: {
+    name: 'Lance',
+    maxLevel: 5,
+    describe: (l) => (l === 1 ? 'A beam that pierces everything in a line.' : 'Wider, stronger, fires more often.'),
+  },
   pulse: {
     name: 'Pulse',
     maxLevel: 5,
@@ -33,7 +38,7 @@ export const PASSIVE_INFO: Record<PassiveId, Info> = {
   magnet: { name: 'Magnet', maxLevel: 5, describe: (_, m) => `+${Math.round(40 * m)}% pickup radius.` },
   capacitor: { name: 'Capacitor', maxLevel: 5, describe: (_, m) => `Weapons recharge ${Math.round(100 * (1 - 0.92 ** m))}% faster.` },
   overcharge: { name: 'Overcharge', maxLevel: 5, describe: (_, m) => `+${Math.round(12 * m)}% damage.` },
-  splitter: { name: 'Splitter', maxLevel: 3, describe: () => '+1 Arc jump, Orbit blade and Pulse ring.' },
+  splitter: { name: 'Splitter', maxLevel: 3, describe: () => '+1 Arc jump, Orbit blade, Pulse ring and Lance beam.' },
 };
 
 /** Splitter adds whole projectiles, so it can't scale: every copy is this rarity. */
@@ -42,15 +47,8 @@ const SPLITTER_RARITY: Rarity = 'epic';
 const HEAL = 30;
 
 function recomputeStats(world: World): void {
-  const power = (id: PassiveId) => world.power[id] ?? 0;
-  const s = world.stats;
-  s.moveSpeed = BASE_STATS.moveSpeed * (1 + 0.08 * power('thrusters'));
-  s.maxHp = Math.round((BASE_STATS.maxHp + 20 * power('plating')) * world.rules.playerHp);
-  s.pickupRadius = BASE_STATS.pickupRadius * (1 + 0.4 * power('magnet'));
-  s.cooldownMul = BASE_STATS.cooldownMul * 0.92 ** power('capacitor');
-  s.damageMul = BASE_STATS.damageMul * (1 + 0.12 * power('overcharge'));
-  s.extraProjectiles = world.passives.splitter ?? 0;
-  world.player.maxHp = s.maxHp;
+  world.stats = computeStats(world);
+  world.player.maxHp = world.stats.maxHp;
 }
 
 function levelOf(world: World, kind: 'weapon' | 'passive', id: WeaponId | PassiveId): number {
@@ -65,7 +63,7 @@ function offerFor(world: World, kind: 'weapon' | 'passive', id: WeaponId | Passi
   const info = infoFor(kind, id);
   const current = levelOf(world, kind, id);
   const level = current + 1;
-  const rolled = rarityFor(world.rng.rarity.next());
+  const rolled = rarityFor(world.rng.rarity.next(), world.loadout.ranks.luck);
   const rarity = id === 'splitter' ? SPLITTER_RARITY : rolled;
   const { passive, weapon } = RARITIES[rarity];
   let description = info.describe(level, passive);
@@ -73,21 +71,54 @@ function offerFor(world: World, kind: 'weapon' | 'passive', id: WeaponId | Passi
   return { kind, id, rarity, name: info.name, description, level, maxLevel: info.maxLevel, isNew: current === 0 };
 }
 
-/** Up to three distinct upgrades; a heal once everything is maxed. */
-export function makeOffers(world: World): Offer[] {
-  const candidates = [
+type Candidate = { kind: 'weapon' | 'passive'; id: WeaponId | PassiveId };
+
+/** What can still be offered: not maxed, not banished, and unlocked. */
+function candidatesFor(world: World): Candidate[] {
+  return [
     ...(Object.keys(WEAPON_INFO) as WeaponId[]).map((id) => ({ kind: 'weapon' as const, id })),
     ...(Object.keys(PASSIVE_INFO) as PassiveId[]).map((id) => ({ kind: 'passive' as const, id })),
-  ].filter(({ kind, id }) => levelOf(world, kind, id) < infoFor(kind, id).maxLevel);
+  ].filter(
+    ({ kind, id }) =>
+      levelOf(world, kind, id) < infoFor(kind, id).maxLevel && !world.banished.has(id) && (id !== 'lance' || world.loadout.lance),
+  );
+}
+
+function draw(world: World, candidates: Candidate[]): Offer {
+  const { kind, id } = candidates.splice(world.rng.offer.int(candidates.length), 1)[0]!;
+  return offerFor(world, kind, id);
+}
+
+/** Up to three distinct upgrades; a heal once there is nothing left. */
+export function makeOffers(world: World): Offer[] {
+  const candidates = candidatesFor(world);
   const offers: Offer[] = [];
-  while (offers.length < 3 && candidates.length > 0) {
-    const { kind, id } = candidates.splice(world.rng.offer.int(candidates.length), 1)[0]!;
-    offers.push(offerFor(world, kind, id));
-  }
+  while (offers.length < 3 && candidates.length > 0) offers.push(draw(world, candidates));
   if (offers.length === 0) {
     offers.push({ kind: 'heal', id: 'heal', rarity: 'common', name: 'Repair', description: `Restore ${HEAL} HP.`, level: 1, maxLevel: 1, isNew: false });
   }
   return offers;
+}
+
+/** Throws the cards away for new ones. */
+export function rerollOffers(world: World): void {
+  if (world.status !== 'levelup' || world.rerolls <= 0 || world.offers[0]?.kind === 'heal') return;
+  world.rerolls--;
+  world.offers = makeOffers(world);
+}
+
+/** Removes one card's upgrade from the rest of the run and deals a replacement. */
+export function banishOffer(world: World, index: number): void {
+  const offer = world.offers[index];
+  if (world.status !== 'levelup' || world.banishes <= 0 || !offer || offer.kind === 'heal') return;
+  world.banishes--;
+  world.banished.add(offer.id as WeaponId | PassiveId);
+  const shown = new Set(world.offers.map((o) => o.id));
+  const spare = candidatesFor(world).filter((c) => !shown.has(c.id));
+  const offers = [...world.offers];
+  if (spare.length > 0) offers[index] = draw(world, spare);
+  else offers.splice(index, 1);
+  world.offers = offers.length > 0 ? offers : makeOffers(world);
 }
 
 export function openLevelUp(world: World): void {
@@ -114,7 +145,7 @@ export function chooseUpgrade(world: World, index: number): void {
     world.passives[id] = offer.level;
     world.power[id] = (world.power[id] ?? 0) + passive;
     recomputeStats(world);
-    if (id === 'plating') p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * passive * world.rules.playerHp));
+    if (id === 'plating') p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * passive * hpMultiplier(world.loadout, world.rules)));
   } else {
     p.hp = Math.min(p.maxHp, p.hp + HEAL);
   }

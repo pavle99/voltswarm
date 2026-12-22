@@ -30,6 +30,7 @@ Then open http://localhost:5173.
 | --- | --- |
 | WASD / arrows | move |
 | 1 / 2 / 3 or click | pick an upgrade |
+| R / B | reroll the cards / banish one (once bought in the Workshop) |
 | Esc / P | pause |
 | F or the HUD button | game speed: 1×, 2×, 3×, 5× |
 | M | mute |
@@ -63,6 +64,20 @@ Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, a
 | Rare | 22% | ×1.5 | +15% |
 | Epic | 8% | ×2 | +30% |
 | Legendary | 2% | ×3 | +60% |
+
+## Between runs
+
+Every finished run, won or lost, pays 1 Charge per 1,000 score. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
+
+**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Luck (rarity odds), Reroll and Banish. Everything can be refunded at full price.
+
+| Unlock | How |
+| --- | --- |
+| Start with Orbit / Pulse | take that weapon to level 5 |
+| Wisp (faster, less HP) | survive 5 minutes |
+| Bastion (more HP, slower) | destroy 3,000 enemies in one run |
+| Lance (fourth weapon, a piercing beam) | win with a modifier on |
+| Matriarch (second boss) | win with two modifiers on |
 
 ## Modifiers
 

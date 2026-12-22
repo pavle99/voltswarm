@@ -34,6 +34,10 @@ export function playSfx(
       tone(ctx, out, 'sine', 130 * jitter, 420, t, 0.3, 0.13, 0.02);
       noise(ctx, out, buf, 'lowpass', 300, 1800, t, 0.25, 0.05);
       break;
+    case SFX.fireLance: // a bright, falling zap
+      tone(ctx, out, 'sawtooth', 1900 * jitter, 220, t, 0.24, 0.07, 0.002, 4200);
+      noise(ctx, out, buf, 'highpass', 3000, 900, t, 0.16, 0.07);
+      break;
     case SFX.hit:
       noise(ctx, out, buf, 'bandpass', 2200 * jitter, 900, t, 0.045, 0.09, 1.5);
       break;

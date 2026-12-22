@@ -1,19 +1,12 @@
 import { ARENA_HALF, MAX_BLADES, MAX_ENEMIES, MAX_GEMS, MAX_PICKUPS, MAX_RINGS, MAX_SHOTS } from './constants.ts';
 import { EventQueue } from './events.ts';
 import { SpatialGrid } from './grid.ts';
+import { defaultLoadout, type Loadout } from './meta.ts';
 import { rulesFor } from './modifiers.ts';
 import { Pool } from './pool.ts';
 import { createRng } from './rng.ts';
-import type { Enemy, ModifierId, Stats, World } from './types.ts';
-
-export const BASE_STATS: Readonly<Stats> = {
-  moveSpeed: 220,
-  maxHp: 100,
-  pickupRadius: 80,
-  cooldownMul: 1,
-  damageMul: 1,
-  extraProjectiles: 0,
-};
+import { computeStats } from './stats.ts';
+import type { Enemy, ModifierId, World } from './types.ts';
 
 export function xpForLevel(level: number): number {
   return Math.floor(5 + (level - 1) * 5 + (level - 1) ** 2 * 0.5);
@@ -26,13 +19,19 @@ function createEnemy(): Enemy {
   };
 }
 
-export function createWorld(seed: string, modifiers: readonly ModifierId[] = []): World {
+export function createWorld(seed: string, modifiers: readonly ModifierId[] = [], loadout: Loadout = defaultLoadout()): World {
   const rules = rulesFor(modifiers);
-  const maxHp = Math.round(BASE_STATS.maxHp * rules.playerHp);
+  const stats = computeStats({ loadout, rules, power: {}, passives: {} });
+  const { maxHp } = stats;
   return {
     seed,
     modifiers: [...modifiers],
     rules,
+    loadout,
+    rerolls: loadout.ranks.reroll,
+    banishes: loadout.ranks.banish,
+    banished: new Set(),
+    cheated: false,
     buffs: { surge: 0, stasis: 0 },
     pickups: new Pool(MAX_PICKUPS, () => ({ x: 0, y: 0, px: 0, py: 0, kind: 'heal' as const, life: 0, dead: false })),
     rng: { spawn: createRng(seed, 'spawn'), offer: createRng(seed, 'offer'), boss: createRng(seed, 'boss'), supply: createRng(seed, 'supply'), drop: createRng(seed, 'drop'), rarity: createRng(seed, 'rarity') },
@@ -43,8 +42,8 @@ export function createWorld(seed: string, modifiers: readonly ModifierId[] = [])
       x: 0, y: 0, px: 0, py: 0, radius: 14, hp: maxHp, maxHp,
       level: 1, xp: 0, xpToNext: xpForLevel(1), invuln: 0, faceX: 1, faceY: 0,
     },
-    stats: { ...BASE_STATS, maxHp },
-    weapons: [{ id: 'arc', level: 1, boost: 1, timer: 0.5 }],
+    stats,
+    weapons: [{ id: loadout.weapon, level: 1, boost: 1, timer: 0.5 }],
     passives: {},
     power: {},
     enemies: new Pool(MAX_ENEMIES, createEnemy),

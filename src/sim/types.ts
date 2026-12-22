@@ -1,9 +1,10 @@
 import type { EventQueue } from './events.ts';
+import type { Loadout } from './meta.ts';
 import type { SpatialGrid } from './grid.ts';
 import type { Pool } from './pool.ts';
 import type { Rng } from './rng.ts';
 
-export type WeaponId = 'arc' | 'orbit' | 'pulse';
+export type WeaponId = 'arc' | 'orbit' | 'pulse' | 'lance';
 export type PassiveId = 'thrusters' | 'plating' | 'magnet' | 'capacitor' | 'overcharge' | 'splitter';
 export type EnemyKind = 'drifter' | 'dart' | 'bulwark' | 'boss';
 /**
@@ -19,8 +20,9 @@ export type ModifierId = 'overclock' | 'hardened' | 'swarm' | 'frenzy' | 'fragil
  * windup / lunge / recover: dart lunge. windup is its telegraph, along (dirX, dirY).
  * chargeWindup / charge: boss dash. Telegraph along (dirX, dirY).
  * novaWindup: boss is about to fire a ring of shots. Telegraph around the boss.
+ * broodWindup / spiralWindup / spiral: the Matriarch's two attacks.
  */
-export type EnemyPhase = 'chase' | 'windup' | 'lunge' | 'recover' | 'chargeWindup' | 'charge' | 'novaWindup';
+export type EnemyPhase = 'chase' | 'windup' | 'lunge' | 'recover' | 'chargeWindup' | 'charge' | 'novaWindup' | 'broodWindup' | 'spiralWindup' | 'spiral';
 
 /** x/y are the current tick, px/py the previous one (for render interpolation). */
 export interface Body {
@@ -177,6 +179,13 @@ export interface World {
   rng: { spawn: Rng; offer: Rng; boss: Rng; supply: Rng; drop: Rng; rarity: Rng };
   modifiers: readonly ModifierId[];
   rules: Rules;
+  loadout: Loadout;
+  /** Level-up rerolls and banishes left this run. */
+  rerolls: number;
+  banishes: number;
+  banished: Set<WeaponId | PassiveId>;
+  /** A debug tool was used, so the run earns nothing. */
+  cheated: boolean;
   pickups: Pool<Pickup>;
   buffs: Buffs;
   tick: number;

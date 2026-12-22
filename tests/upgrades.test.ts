@@ -40,7 +40,8 @@ test('everything can be maxed, after which only a repair is offered', () => {
   const w = createWorld('max');
   gainXp(w, 1e6);
   step(w, still);
-  const total = [...Object.values(WEAPON_INFO), ...Object.values(PASSIVE_INFO)].reduce((n, i) => n + i.maxLevel, 0);
+  const { lance: _, ...unlocked } = WEAPON_INFO;
+  const total = [...Object.values(unlocked), ...Object.values(PASSIVE_INFO)].reduce((n, i) => n + i.maxLevel, 0);
   for (let i = 1; i < total; i++) chooseUpgrade(w, 0);
   assert.deepEqual(w.offers.map((o) => o.id), ['heal']);
   assert.equal(w.stats.extraProjectiles, 3);

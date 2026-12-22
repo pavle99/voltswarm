@@ -205,6 +205,9 @@ class PixiRenderer implements Renderer {
         case 'arc':
           fx.arc(e.x, e.y, e.x2, e.y2);
           break;
+        case 'beam':
+          fx.beam(e.x, e.y, e.x2, e.y2, e.value);
+          break;
         case 'hit':
           fx.burst(e.x, e.y, 2, 190, 0.2, 2.6, HIT_COLOR, true);
           break;
@@ -373,7 +376,7 @@ class PixiRenderer implements Renderer {
       const y = e.py + (e.y - e.py) * alpha;
 
       if (e.kind === 'boss') {
-        this.drawBoss(e, x, y, this.lastTime);
+        this.drawBoss(e, x, y, this.lastTime, world.loadout.boss === 'matriarch');
         continue;
       }
       // Wide margin: an off-screen dart's aim line can reach the view.
@@ -424,14 +427,14 @@ class PixiRenderer implements Renderer {
   }
 
   /** Stasis does not stop the boss, so it keeps its colours and keeps turning. */
-  private drawBoss(e: Enemy, x: number, y: number, time: number): void {
+  private drawBoss(e: Enemy, x: number, y: number, time: number, matriarch: boolean): void {
     const atlas = this.atlas;
-    const set = atlas.boss;
+    const set = matriarch ? atlas.matriarch : atlas.boss;
     const t = progress(e);
 
     if (e.phase === 'chargeWindup') {
       this.drawLane(x, y, e.dirX, e.dirY, e.radius, t);
-    } else if (e.phase === 'novaWindup') {
+    } else if (e.phase === 'novaWindup' || e.phase === 'broodWindup' || e.phase === 'spiralWindup') {
       const reach = e.radius + NOVA_REACH;
       const radius = e.radius + NOVA_REACH * t;
       const scale = radius / BASE.disc;
@@ -446,7 +449,7 @@ class PixiRenderer implements Renderer {
     const scale = e.radius / BASE.boss;
     const rotation = time * 0.5;
     this.boss.push(set.normal, x, y, scale, scale, rotation, WHITE, 1);
-    this.boss.push(atlas.bossCore, x, y, scale, scale, -time * 1.4, WHITE, 1);
+    this.boss.push(matriarch ? atlas.matriarchCore : atlas.bossCore, x, y, scale, scale, -time * 1.4, WHITE, 1);
     if (e.flash > 0) this.boss.push(texture, x, y, scale, scale, rotation, WHITE, this.flashEnabled ? 0.45 : 0.25);
   }
 

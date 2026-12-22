@@ -18,11 +18,11 @@ export const RARITIES: Record<Rarity, RarityInfo> = {
   common: { name: 'Common', chance: 0.68, passive: 1, weapon: 0 },
 };
 
-/** roll is uniform in [0, 1). */
-export function rarityFor(roll: number): Rarity {
+/** roll is uniform in [0, 1). Each rank of Luck adds 15% to the odds of anything above Common. */
+export function rarityFor(roll: number, luck = 0): Rarity {
   let left = roll;
   for (const [rarity, info] of Object.entries(RARITIES) as [Rarity, RarityInfo][]) {
-    left -= info.chance;
+    left -= info.chance * (rarity === 'common' ? 1 : 1 + 0.15 * luck);
     if (left < 0) return rarity;
   }
   return 'common';
