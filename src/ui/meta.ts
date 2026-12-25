@@ -199,13 +199,17 @@ export function workshopPanel(
   back.dataset.choice = 'back';
   return el(
     'div',
-    'vs-panel vs-workshop',
+    'vs-panel vs-menu vs-workshop',
     title,
     chargeLabel(profile.charge),
     el('p', 'vs-muted', 'Each run pays 1 Charge per 1,000 score.'),
     grid,
-    el('section', 'vs-section', el('h3', '', 'Records'), stats),
-    el('section', 'vs-section', el('h3', '', 'Unlocks'), unlocks),
+    el(
+      'div',
+      'vs-columns',
+      el('section', 'vs-section', el('h3', '', 'Records'), stats),
+      el('section', 'vs-section', el('h3', '', 'Unlocks'), unlocks),
+    ),
     el('div', 'vs-row', back, refund),
   );
 }
@@ -230,7 +234,7 @@ export function achievementsPanel(profile: Profile, onBack: () => void): HTMLEle
   back.dataset.choice = 'back';
   return el(
     'div',
-    'vs-panel',
+    'vs-panel vs-menu',
     title,
     el('p', 'vs-muted', `${profile.achievements.length} of ${ACHIEVEMENT_IDS.length} earned`),
     list,

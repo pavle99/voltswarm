@@ -3,7 +3,7 @@ import { dashCooldown, DASHES } from '../sim/dash.ts';
 import { BOSSES } from '../sim/meta.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import type { World } from '../sim/types.ts';
-import { buildKey, buildList, modifierList } from './build.ts';
+import { buildKey, hudBuild, modifierList } from './build.ts';
 import { button, el, formatTime } from './dom.ts';
 import { icon } from './icons.ts';
 import { lettering, setLettering } from './lettering.ts';
@@ -226,7 +226,7 @@ export function createHud(onCycleSpeed: () => void) {
     const nextBuild = buildKey(world);
     if (nextBuild !== weapons) {
       weapons = nextBuild;
-      build.replaceChildren(buildList(world));
+      build.replaceChildren(...hudBuild(world));
     }
   }
 
