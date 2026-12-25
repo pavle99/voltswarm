@@ -142,19 +142,22 @@ function repairOffer(): Offer {
  * With too few free cards there is an extra one.
  */
 export function makeOffers(world: World): Offer[] {
-  const previous = world.offers;
-  const kept = new Set(previous.filter((o) => o.locked).map((o) => o.id));
+  const held = world.offers.flatMap((offer, i) => (offer.locked ? [{ offer, slot: offer.slot ?? i }] : []));
+  const locked = held.map((h) => h.offer);
+  const kept = new Set(locked.map((o) => o.id));
   const candidates = candidatesFor(world).filter((c) => !kept.has(c.id));
   const offers: Offer[] = [];
   const evolutions = evolutionOffers(world).filter((o) => !kept.has(o.id));
-  for (let i = 0; i < 3; i++) {
-    const old = previous[i];
-    if (old?.locked) offers.push(old);
-    else if (evolutions.length > 0) offers.push(evolutions.shift()!);
+  for (let i = held.length; i < 3; i++) {
+    if (evolutions.length > 0) offers.push(evolutions.shift()!);
     else if (candidates.length > 0) {
-      const shown = [...offers, ...previous.filter((o) => o.locked)];
-      offers.push(drawMythic(world, shown) ?? draw(world, candidates));
+      offers.push(drawMythic(world, [...offers, ...locked]) ?? draw(world, candidates));
     }
+  }
+  // Back where they were, or at the end if there are too few cards to reach that far.
+  for (const { offer, slot } of held) {
+    delete offer.slot;
+    offers.splice(slot, 0, offer);
   }
   offers.push(...evolutions);
   if (offers.length === 0) {
@@ -269,8 +272,7 @@ export function chooseUpgrade(world: World, index: number): void {
   world.events.push('choose', world.player.x, world.player.y);
   world.pendingLevels--;
   // Locked cards wait for the next level-up.
-  world.offers = world.offers.filter((o) => o !== offer && o.locked);
-  for (const o of world.offers) o.locked = 'held';
+  world.offers = world.offers.flatMap((o, slot) => (o !== offer && o.locked ? [{ ...o, locked: 'held', slot }] : []));
   world.status = 'playing';
   openPending(world);
 }
@@ -309,7 +311,7 @@ function refreshLocked(world: World): void {
       world.locks++;
       return [];
     }
-    return [{ ...offerFor(world, o.kind, id, o.rarity), locked: o.locked }];
+    return [{ ...offerFor(world, o.kind, id, o.rarity), locked: o.locked, slot: o.slot }];
   });
 }
 

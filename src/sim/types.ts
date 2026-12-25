@@ -286,6 +286,8 @@ export interface Offer {
   isNew: boolean;
   /** 'new' can still be taken back for its charge; 'held' survived a level-up. */
   locked?: 'new' | 'held';
+  /** Which card a locked offer was, while it waits for the next level-up. */
+  slot?: number;
 }
 
 export type Status = 'playing' | 'levelup' | 'chest' | 'won' | 'lost';

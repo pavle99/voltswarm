@@ -144,8 +144,20 @@ test('a locked card survives rerolls and picking another card', () => {
   rerollOffers(w);
   expect(w.offers[1]).toBe(kept);
   chooseUpgrade(w, 0);
-  expect(w.offers.includes(kept)).toBeTruthy();
+  expect(w.offers[1].id).toBe(kept.id);
   expect(new Set(w.offers.map((o) => o.id)).size).toBe(w.offers.length);
-  toggleLock(w, w.offers.indexOf(kept));
+  toggleLock(w, 1);
   expect(w.locks, 'a held card gives nothing back').toBe(0);
+});
+
+test('a locked third card is still third at the next level-up', () => {
+  const w = createWorld('lock-third');
+  w.pendingLevels = 3;
+  openLevelUp(w);
+  const { id } = w.offers[2];
+  toggleLock(w, 2);
+  chooseUpgrade(w, 0);
+  expect(w.offers.map((o) => o.id).indexOf(id)).toBe(2);
+  chooseUpgrade(w, 1);
+  expect(w.offers.map((o) => o.id).indexOf(id)).toBe(2);
 });
