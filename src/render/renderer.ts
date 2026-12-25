@@ -95,9 +95,9 @@ const PICKUP_WARN = 5;
 const ARROW_INSET_X = 46;
 const ARROW_INSET_Y = 74;
 /** Fading copies behind each Daybreak beam. */
-const DAYBREAK_GHOSTS = 6;
+const DAYBREAK_GHOSTS = 3;
 /** Room for eight beams. */
-const DAYBREAK_PARTICLES = 8 * (DAYBREAK_GHOSTS + 3);
+const DAYBREAK_PARTICLES = 8 * (DAYBREAK_GHOSTS + 4);
 /** Room for the Nova and Railgun charge-ups. */
 const CHARGE_PARTICLES = MAX_CIRCLE_SEGMENTS + 16;
 /** Particles in the additive layer besides effects and weapon rings: glows, trail, aura. */
@@ -1213,6 +1213,8 @@ class PixiRenderer implements Renderer {
       const head = w.sweepAngle! - DAYBREAK_TURN * (2 - alpha);
       const turned = (DAYBREAK.ticks - w.sweep) * DAYBREAK_TURN;
       const { line } = this.atlas;
+      // It sweeps the whole view over and over, so it stays faint, and fainter the more beams pass.
+      const dim = (this.flashEnabled ? 1 : 0.6) / Math.sqrt(beams);
       for (let i = 0; i < beams; i++) {
         const angle = head + (i / beams) * TAU;
         for (let g = 0; g <= DAYBREAK_GHOSTS; g++) {
@@ -1223,14 +1225,16 @@ class PixiRenderer implements Renderer {
           const ex = x + cos * BEAM_LENGTH;
           const ey = y + sin * BEAM_LENGTH;
           const k = 1 - g / (DAYBREAK_GHOSTS + 1);
-          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 1.6 * k, DAY_COLOR, 0.25 * k * k);
-          if (g > 0) continue;
-          // Bright where it burns at full strength.
-          const nx = x + cos * DAYBREAK_FADE.core * 1.6;
-          const ny = y + sin * DAYBREAK_FADE.core * 1.6;
-          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 0.7, DAY_COLOR, 0.6);
-          this.fx.segment(line, x, y, nx, ny, DAYBREAK.width, DAY_COLOR, 0.9);
-          this.fx.segment(line, x, y, nx, ny, DAYBREAK.width * 0.3, DAY_CORE, 1);
+          if (g > 0) {
+            this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 0.6 * k, DAY_COLOR, 0.08 * k * dim);
+            continue;
+          }
+          // Brighter only where it burns at full strength.
+          const nx = x + cos * DAYBREAK_FADE.core;
+          const ny = y + sin * DAYBREAK_FADE.core;
+          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 0.3, DAY_COLOR, 0.22 * dim);
+          this.fx.segment(line, x, y, nx, ny, DAYBREAK.width * 0.55, DAY_COLOR, 0.4 * dim);
+          this.fx.segment(line, x, y, nx, ny, DAYBREAK.width * 0.15, DAY_CORE, 0.7 * dim);
         }
       }
     }
