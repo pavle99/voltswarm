@@ -109,8 +109,39 @@ export interface Enemy extends Body {
   dead: boolean;
 }
 
-/** Left by an elite. Stays until the player touches it. */
+/** shrine: health for a mythic. zone: hold it for a cache. onslaught / calm: the two sides of a split. */
+export type SiteKind = 'shrine' | 'zone' | 'onslaught' | 'calm';
+
+/** An optional event standing on the map; see sites.ts. */
+export interface Site {
+  kind: SiteKind;
+  x: number;
+  y: number;
+  radius: number;
+  /** Seconds held, of the seconds it takes. */
+  progress: number;
+  need: number;
+  /** Seconds before it fades; does not run while it is being held. */
+  life: number;
+  /** Seconds left of an onslaught once chosen; 0 otherwise. */
+  timer: number;
+  /** Fraction of the next pressure spawn. */
+  budget: number;
+  /** What a shrine offers. */
+  mythic: MythicId | null;
+  dead: boolean;
+}
+
+export interface SiteSchedule {
+  /** Tick of the next event, and how many have come and gone. */
+  next: number;
+  count: number;
+}
+
+/** Left by an elite, or earned at a site. Stays until the player touches it. */
 export interface Chest extends Body {
+  /** Holds more than an ordinary one. */
+  rich: boolean;
   dead: boolean;
 }
 
@@ -300,8 +331,11 @@ export interface World {
     elite: Rng;
     chest: Rng;
     swarm: Rng;
+    site: Rng;
   };
   swarm: SwarmState;
+  sites: Pool<Site>;
+  siteSchedule: SiteSchedule;
   modifiers: readonly ModifierId[];
   rules: Rules;
   loadout: Loadout;
@@ -343,6 +377,8 @@ export interface World {
   chests: Pool<Chest>;
   /** Chests touched but not yet collected from. */
   pendingChests: number;
+  /** How many of those are rich. */
+  pendingRich: number;
   /** What the open chest holds. */
   reward: Offer[];
   /** When the next elite arrives, in seconds. */

@@ -79,6 +79,25 @@ const SWARM_NAMES: Record<World['swarm']['kind'], string> = {
   rush: 'Dart rush',
 };
 
+/** Countdown for a chosen onslaught, in the swarm banner's clothes. */
+function onslaughtBanner() {
+  const detail = el('span');
+  const root = el('div', 'vs-swarm', el('b', '', 'Onslaught'), detail);
+  root.hidden = true;
+  let shown = 0;
+  return {
+    root,
+    update({ items, count }: World['sites']): void {
+      let left = 0;
+      for (let i = 0; i < count; i++) left = Math.max(left, Math.ceil(items[i].timer));
+      if (left === shown) return;
+      shown = left;
+      root.hidden = left === 0;
+      detail.textContent = `Survive ${left}s`;
+    },
+  };
+}
+
 export function createHud(onCycleSpeed: () => void) {
   const xp = bar('vs-xp');
   const hp = bar('vs-hp');
@@ -91,6 +110,7 @@ export function createHud(onCycleSpeed: () => void) {
   const surge = buff('surge', SURGE_SECONDS);
   const stasis = buff('stasis', STASIS_SECONDS);
   const swarm = swarmBanner();
+  const onslaught = onslaughtBanner();
   const clock = lettering('00:00');
   const timer = el('div', 'vs-timer');
   timer.append(clock);
@@ -118,7 +138,7 @@ export function createHud(onCycleSpeed: () => void) {
     timer,
     kills,
     speed,
-    el('div', 'vs-hud-center', boss.root, surge.root, stasis.root, swarm.root),
+    el('div', 'vs-hud-center', boss.root, surge.root, stasis.root, swarm.root, onslaught.root),
     build,
     mods,
   );
@@ -195,6 +215,7 @@ export function createHud(onCycleSpeed: () => void) {
     surge.update(world.buffs.surge);
     stasis.update(world.buffs.stasis);
     swarm.update(world.swarm);
+    onslaught.update(world.sites);
 
     const nextBuild = buildKey(world);
     if (nextBuild !== weapons) {

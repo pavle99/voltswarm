@@ -9,6 +9,7 @@ import { updateMythics } from './mythics.ts';
 import { tickBuffs, updatePickups } from './pickups.ts';
 import { movePlayer } from './player.ts';
 import { updateShots } from './shots.ts';
+import { updateSites } from './sites.ts';
 import { updateSpawner } from './spawner.ts';
 import { updateSwarms } from './swarms.ts';
 import type { Input, World } from './types.ts';
@@ -25,6 +26,7 @@ export function step(world: World, input: Input): void {
   updateSpawner(world);
   updateElites(world);
   updateSwarms(world);
+  updateSites(world);
   updateEnemies(world);
   updateBoss(world);
   updateWeapons(world);

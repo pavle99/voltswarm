@@ -12,7 +12,7 @@ const SPAWN_MAX = 1200;
 const OPENING_SECONDS = 12;
 const OPENING_SCALE = 0.55;
 /** Spawning pauses above this so a weak build is not buried forever. */
-const MAX_ALIVE = 1100;
+export const MAX_ALIVE = 1100;
 /** From this time on, a ring of drifters closes in every SURGE_EVERY seconds. */
 const FIRST_SURGE = 120;
 const SURGE_EVERY = 45;
@@ -97,7 +97,7 @@ function spawnOne(world: World): void {
   addEnemy(world, kind, x + dx, y + dy, hpScale(world.time));
 }
 
-function atCap(world: World, kind: EnemyKind): boolean {
+export function atCap(world: World, kind: EnemyKind): boolean {
   const cap = KIND_CAPS[kind];
   if (cap === undefined) return false;
   let alive = 0;

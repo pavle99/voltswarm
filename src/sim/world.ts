@@ -8,6 +8,7 @@ import {
   MAX_PICKUPS,
   MAX_RINGS,
   MAX_SHOTS,
+  MAX_SITES,
 } from './constants.ts';
 import { EventQueue } from './events.ts';
 import { SpatialGrid } from './grid.ts';
@@ -15,6 +16,7 @@ import { defaultLoadout, type Loadout } from './meta.ts';
 import { rulesFor } from './modifiers.ts';
 import { Pool } from './pool.ts';
 import { createRng } from './rng.ts';
+import { createSchedule } from './sites.ts';
 import { computeStats } from './stats.ts';
 import { createSwarm } from './swarms.ts';
 import { applyThreat } from './threat.ts';
@@ -61,6 +63,7 @@ export function createWorld(
   const stats = computeStats({ loadout, rules, power: {}, passives: {}, mythics: [] });
   const { maxHp } = stats;
   const swarmRng = createRng(seed, 'swarm');
+  const siteRng = createRng(seed, 'site');
   return {
     seed,
     daily: null,
@@ -91,7 +94,22 @@ export function createWorld(
       elite: createRng(seed, 'elite'),
       chest: createRng(seed, 'chest'),
       swarm: swarmRng,
+      site: siteRng,
     },
+    sites: new Pool(MAX_SITES, () => ({
+      kind: 'zone' as const,
+      x: 0,
+      y: 0,
+      radius: 0,
+      progress: 0,
+      need: 0,
+      life: 0,
+      timer: 0,
+      budget: 0,
+      mythic: null,
+      dead: false,
+    })),
+    siteSchedule: createSchedule(siteRng),
     swarm: createSwarm(swarmRng),
     tick: 0,
     time: 0,
@@ -149,8 +167,9 @@ export function createWorld(
     events: new EventQueue(),
     offers: [],
     pendingLevels: 0,
-    chests: new Pool(MAX_CHESTS, () => ({ x: 0, y: 0, px: 0, py: 0, dead: false })),
+    chests: new Pool(MAX_CHESTS, () => ({ x: 0, y: 0, px: 0, py: 0, rich: false, dead: false })),
     pendingChests: 0,
+    pendingRich: 0,
     reward: [],
     nextElite: FIRST_ELITE,
     kills: 0,

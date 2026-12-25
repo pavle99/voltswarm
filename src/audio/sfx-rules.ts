@@ -36,6 +36,9 @@ export const SFX = {
   pull: 31,
   cleave: 32,
   collapse: 33,
+  site: 34,
+  siteStart: 35,
+  siteDone: 36,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -77,6 +80,9 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.4, duration: 1.2, priority: 1 }, // pull
   { interval: 0.2, duration: 0.6, priority: 2 }, // cleave
   { interval: 0.2, duration: 0.5, priority: 2 }, // collapse
+  { interval: 0.5, duration: 0.9, priority: 1 }, // site
+  { interval: 0.5, duration: 0.7, priority: 1 }, // siteStart
+  { interval: 0.2, duration: 0.9, priority: 2 }, // siteDone
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */
