@@ -1,8 +1,8 @@
-import { availableEvolution, evolutionOffers, evolve } from './evolutions.ts';
+import { evolutionOffers, evolve } from './evolutions.ts';
 import { MYTHIC_CHANCE, MYTHIC_IDS, MYTHIC_INFO, MYTHIC_MIN_LEVEL } from './mythics.ts';
 import { RARITIES, rarityFor } from './rarity.ts';
 import { computeStats, hpMultiplier } from './stats.ts';
-import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from './types.ts';
+import type { EvolutionId, MythicId, Offer, PassiveId, Rarity, World, WeaponId } from './types.ts';
 
 interface Info {
   name: string;
@@ -139,7 +139,8 @@ function repairOffer(): Offer {
 
 /**
  * Up to three distinct upgrades; a heal once there is nothing left. Locked cards stay where they are.
- * A ready evolution always takes a free card, without luck being involved.
+ * A ready evolution always takes two free cards, one per path, without luck being involved.
+ * With too few free cards there is an extra one.
  */
 export function makeOffers(world: World): Offer[] {
   const previous = world.offers;
@@ -156,6 +157,7 @@ export function makeOffers(world: World): Offer[] {
       offers.push(drawMythic(world, shown) ?? draw(world, candidates));
     }
   }
+  offers.push(...evolutions);
   if (offers.length === 0) {
     offers.push(repairOffer());
   }
@@ -227,7 +229,7 @@ function applyOffer(world: World, offer: Offer): void {
       owned.boost += weapon;
     } else world.weapons.push({ id, level: 1, boost: 1 + weapon, timer: 0 });
   } else if (offer.kind === 'evolution') {
-    evolve(world, offer.id as WeaponId);
+    evolve(world, offer.id as EvolutionId);
   } else if (offer.kind === 'mythic') {
     world.mythics.push(offer.id as MythicId);
     recomputeStats(world);
@@ -274,7 +276,7 @@ const CHEST_TWO = 0.2;
 /**
  * What a chest holds: one to three different upgrades, Rare or better, all of them
  * granted. They build on what the player already has, so none is unwanted.
- * A ready evolution is always inside.
+ * A ready evolution is always inside, as two cards of which one is taken.
  * Every chest reward is decided here.
  */
 export function chestReward(world: World): Offer[] {
@@ -284,9 +286,10 @@ export function chestReward(world: World): Offer[] {
   const open = candidatesFor(world);
   const owned = open.filter((c) => levelOf(world, c.kind, c.id) > 0);
   const candidates = owned.length > 0 ? owned : open;
-  const evolution = availableEvolution(world);
-  const reward: Offer[] = evolution ? [evolution] : [];
-  while (reward.length < count && candidates.length > 0) {
+  const reward: Offer[] = evolutionOffers(world);
+  // The two paths count as one of the chest's upgrades.
+  const size = reward.length > 0 ? count + 1 : count;
+  while (reward.length < size && candidates.length > 0) {
     const { kind, id } = candidates.splice(rng.int(candidates.length), 1)[0];
     const rolled = rarityFor(rng.next(), world.loadout.ranks.luck);
     reward.push(offerFor(world, kind, id, rolled === 'common' || rolled === 'uncommon' ? 'rare' : rolled));
@@ -309,10 +312,16 @@ function refreshLocked(world: World): void {
   });
 }
 
-/** Takes everything in the open chest, then moves on to whatever else is waiting. */
-export function claimChest(world: World): void {
+/**
+ * Takes everything in the open chest, then moves on to whatever else is waiting.
+ * Of two evolution cards only the one at `pick` is taken.
+ */
+export function claimChest(world: World, pick = 0): void {
   if (world.status !== 'chest') return;
-  for (const offer of world.reward) applyOffer(world, offer);
+  const chosen = world.reward[pick]?.kind === 'evolution' ? world.reward[pick] : null;
+  for (const offer of world.reward) {
+    if (offer.kind !== 'evolution' || !chosen || offer === chosen) applyOffer(world, offer);
+  }
   world.events.push('choose', world.player.x, world.player.y);
   world.reward = [];
   world.pendingChests--;

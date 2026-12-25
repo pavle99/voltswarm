@@ -178,8 +178,8 @@ async function main(): Promise<void> {
         ui.hide();
       }
     },
-    onClaim: () => {
-      claimChest(world);
+    onClaim: (pick) => {
+      claimChest(world, pick);
       persist();
       if (world.status === 'playing') {
         shownOffers = null;

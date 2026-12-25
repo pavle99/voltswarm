@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 
 import { addEnemy } from '../src/sim/enemies.ts';
-import { availableEvolution, EVOLUTIONS, evolve } from '../src/sim/evolutions.ts';
+import { EVOLUTION_PASSIVE, evolutionOffers, evolve, PATHS } from '../src/sim/evolutions.ts';
 import { restoreRun, serializeRun } from '../src/sim/save.ts';
 import { step } from '../src/sim/step.ts';
 import type { WeaponId, World } from '../src/sim/types.ts';
@@ -14,20 +14,20 @@ const still = { x: 0, y: 0 };
 function ready(id: WeaponId, seed = 'evo'): World {
   const w = createWorld(seed);
   w.weapons = [{ id, level: 5, boost: 1, timer: 0 }];
-  w.passives[EVOLUTIONS[id].passive] = 1;
+  w.passives[EVOLUTION_PASSIVE[id]] = 1;
   w.godMode = true;
   return w;
 }
 
 test('an evolution needs a maxed weapon and its passive', () => {
   const w = ready('arc');
-  expect(availableEvolution(w)?.name).toBe('Stormweb');
+  expect(evolutionOffers(w).map((o) => o.name)).toStrictEqual(['Stormweb', 'Thunderhead']);
   w.weapons[0].level = 4;
-  expect(availableEvolution(w)).toBe(null);
+  expect(evolutionOffers(w)).toStrictEqual([]);
   w.weapons[0].level = 5;
   w.passives = { magnet: 1 };
-  expect(availableEvolution(w)).toBe(null);
-  expect(evolve(w, 'arc')).toBe(false);
+  expect(evolutionOffers(w)).toStrictEqual([]);
+  expect(evolve(w, 'stormweb')).toBe(false);
 });
 
 test('a ready evolution is always offered, and survives reroll, banish and lock', () => {
@@ -44,8 +44,8 @@ test('a ready evolution is always offered, and survives reroll, banish and lock'
     expect([w.banishes, w.locks, w.offers[0].kind]).toStrictEqual([banishes, locks, 'evolution']);
     toggleLock(w, 1);
     chooseUpgrade(w, 0);
-    expect(w.weapons[0].evolved).toBe(true);
-    expect(availableEvolution(w)).toBe(null);
+    expect(w.weapons[0].evolved).toBe('undertow');
+    expect(evolutionOffers(w)).toStrictEqual([]);
   }
 });
 
@@ -65,7 +65,7 @@ test('locked cards keep their place and the evolution takes a free one', () => {
 test('Stormweb forks to far more enemies than Arc', () => {
   const struck = (evolved: boolean) => {
     const w = ready('arc');
-    if (evolved) evolve(w, 'arc');
+    if (evolved) evolve(w, 'stormweb');
     for (let i = 0; i < 40; i++) addEnemy(w, 'bulwark', 90 + (i % 8) * 60, (Math.floor(i / 8) - 2) * 60);
     step(w, still);
     return w.enemies.items.slice(0, w.enemies.count).filter((e) => e.hp < e.maxHp).length;
@@ -76,7 +76,7 @@ test('Stormweb forks to far more enemies than Arc', () => {
 
 test('Maelstrom blades reach both near and far', () => {
   const w = ready('orbit');
-  evolve(w, 'orbit');
+  evolve(w, 'maelstrom');
   let near = Infinity;
   let far = 0;
   for (let i = 0; i < 180; i++) {
@@ -92,7 +92,7 @@ test('Maelstrom blades reach both near and far', () => {
 
 test('an Undertow ring strikes twice, comes home and erases shots', () => {
   const w = ready('pulse');
-  evolve(w, 'pulse');
+  evolve(w, 'undertow');
   w.stats.critChance = 0;
   const e = addEnemy(w, 'bulwark', 200, 0)!;
   e.speed = 0;
@@ -117,7 +117,7 @@ test('an Undertow ring strikes twice, comes home and erases shots', () => {
 
 test('Daybreak hits all around once per sweep', () => {
   const w = ready('lance');
-  evolve(w, 'lance');
+  evolve(w, 'daybreak');
   w.stats.critChance = 0;
   const at = [
     [200, 0],
@@ -140,8 +140,8 @@ test('evolved weapons resume exactly, mid-sweep and mid-ring', () => {
   w.godMode = true;
   w.weapons = (['arc', 'orbit', 'pulse', 'lance'] as const).map((id) => ({ id, level: 5, boost: 1, timer: 0 }));
   for (const { id } of w.weapons) {
-    w.passives[EVOLUTIONS[id].passive] = 1;
-    evolve(w, id);
+    w.passives[EVOLUTION_PASSIVE[id]] = 1;
+    evolve(w, PATHS[id][0]);
   }
   const play = (world: World, ticks: number) => {
     for (let i = 0; i < ticks; i++) {

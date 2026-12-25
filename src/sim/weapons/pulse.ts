@@ -19,7 +19,7 @@ const HOMING = 0.12;
 
 export function updatePulse(world: World, weapon: WeaponState): void {
   if (weapon.timer > 0) return;
-  const stats = weapon.evolved ? UNDERTOW : pulseStats(weapon.level);
+  const stats = weapon.evolved === 'undertow' ? UNDERTOW : pulseStats(weapon.level);
   const { x, y } = world.player;
   for (let i = 0; i <= world.stats.extraProjectiles; i++) {
     const ring = world.rings.acquire();
@@ -33,7 +33,7 @@ export function updatePulse(world: World, weapon: WeaponState): void {
     ring.damage = stats.damage * weapon.boost;
     ring.id = world.nextId++;
     ring.hits.clear();
-    ring.undertow = weapon.evolved === true;
+    ring.undertow = weapon.evolved === 'undertow';
     ring.returning = false;
     ring.dead = false;
   }

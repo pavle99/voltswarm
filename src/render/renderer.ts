@@ -1123,7 +1123,7 @@ class PixiRenderer implements Renderer {
   private drawBlades(world: World, alpha: number): void {
     const { items, count } = world.blades;
     let storm = false;
-    for (const w of world.weapons) if (w.id === 'orbit') storm = w.evolved === true;
+    for (const w of world.weapons) if (w.id === 'orbit') storm = w.evolved === 'maelstrom';
     const scale = (storm ? MAELSTROM.size : BLADE_RADIUS) / BASE.blade;
     const texture = storm ? this.atlas.stormBlade : this.atlas.blade;
     const glow = 44 / BASE.glow;

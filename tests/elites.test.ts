@@ -131,5 +131,5 @@ test('a ready evolution is always in the chest', () => {
   expect(chestReward(w)[0].kind).toBe('evolution');
   openChest(w);
   claimChest(w);
-  expect(w.weapons[0].evolved).toBe(true);
+  expect(w.weapons[0].evolved).toBe('stormweb');
 });

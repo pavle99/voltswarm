@@ -1,82 +1,90 @@
-/** Weapon evolutions: a maxed weapon plus its matching passive turns into something new. */
+/** Weapon evolutions: a maxed weapon plus its matching passive turns into one of two new forms. */
 import type { EvolutionId, Offer, PassiveId, WeaponId, WeaponState, World } from './types.ts';
 import { WEAPON_INFO } from './upgrades.ts';
 
 export interface Evolution {
   id: EvolutionId;
+  weapon: WeaponId;
   name: string;
-  /** Owning any level of this is what the maxed weapon needs. */
-  passive: PassiveId;
   description: string;
 }
 
-export const EVOLUTIONS: Record<WeaponId, Evolution> = {
-  arc: {
-    id: 'stormweb',
-    name: 'Stormweb',
-    passive: 'capacitor',
-    description: 'Lightning forks at every enemy it strikes, weaving a web.',
-  },
-  orbit: {
-    id: 'maelstrom',
-    name: 'Maelstrom',
-    passive: 'magnet',
-    description: 'Great blades breathe in and out, sweeping the swarm around you.',
-  },
-  pulse: {
-    id: 'undertow',
-    name: 'Undertow',
-    passive: 'plating',
-    description: 'Rings surge out and crash back, striking twice and erasing enemy shots.',
-  },
-  lance: {
-    id: 'daybreak',
-    name: 'Daybreak',
-    passive: 'targeting',
-    description: 'The beam sweeps a full circle around you.',
-  },
+/** Owning any level of this is what the maxed weapon needs, for either path. */
+export const EVOLUTION_PASSIVE: Record<WeaponId, PassiveId> = {
+  arc: 'capacitor',
+  orbit: 'magnet',
+  pulse: 'plating',
+  lance: 'targeting',
+};
+
+const path = (weapon: WeaponId, id: EvolutionId, name: string, description: string): Evolution => ({
+  id,
+  weapon,
+  name,
+  description,
+});
+
+export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
+  stormweb: path('arc', 'stormweb', 'Stormweb', 'Lightning forks at every enemy it strikes, weaving a web.'),
+  thunderhead: path('arc', 'thunderhead', 'Thunderhead', 'Strikes the toughest enemy again and again.'),
+  maelstrom: path('orbit', 'maelstrom', 'Maelstrom', 'Great blades breathe in and out, sweeping the swarm around you.'),
+  grinder: path('orbit', 'grinder', 'Grinder', 'Tight, fast blades that block enemy shots.'),
+  undertow: path(
+    'pulse',
+    'undertow',
+    'Undertow',
+    'Rings surge out and crash back, striking twice and erasing enemy shots.',
+  ),
+  nova: path('pulse', 'nova', 'Nova', 'One huge, heavy blast after a long charge.'),
+  daybreak: path('lance', 'daybreak', 'Daybreak', 'The beam sweeps a full circle around you.'),
+  railgun: path('lance', 'railgun', 'Railgun', 'Charges, then fires one massive aimed shot.'),
+};
+
+/** The two forms each weapon can take: the crowd path first, the focus path second. */
+export const PATHS: Record<WeaponId, readonly [EvolutionId, EvolutionId]> = {
+  arc: ['stormweb', 'thunderhead'],
+  orbit: ['maelstrom', 'grinder'],
+  pulse: ['undertow', 'nova'],
+  lance: ['daybreak', 'railgun'],
 };
 
 export function canEvolve(world: World, weapon: WeaponState): boolean {
   return (
     !weapon.evolved &&
     weapon.level >= WEAPON_INFO[weapon.id].maxLevel &&
-    (world.passives[EVOLUTIONS[weapon.id].passive] ?? 0) > 0
+    (world.passives[EVOLUTION_PASSIVE[weapon.id]] ?? 0) > 0
   );
 }
 
-function offerFor(weapon: WeaponState): Offer {
-  const { name, description } = EVOLUTIONS[weapon.id];
+function offersFor(weapon: WeaponState): Offer[] {
   const { level } = weapon;
-  return {
+  return PATHS[weapon.id].map((id) => ({
     kind: 'evolution',
-    id: weapon.id,
+    id,
     rarity: 'legendary',
-    name,
-    description,
+    name: EVOLUTIONS[id].name,
+    description: EVOLUTIONS[id].description,
     level,
     maxLevel: level,
     isNew: true,
-  };
+  }));
 }
 
-/** A card for every weapon that is ready to evolve, in the order they were taken. */
+/**
+ * Both paths of the first weapon that is ready to evolve, or nothing.
+ * Picking one is the choice; another ready weapon gets its turn afterwards.
+ */
 export function evolutionOffers(world: World): Offer[] {
-  return world.weapons.filter((w) => canEvolve(world, w)).map(offerFor);
-}
-
-/** The evolution on offer right now, or null. Chests can grant it with evolve(). */
-export function availableEvolution(world: World): Offer | null {
   const weapon = world.weapons.find((w) => canEvolve(world, w));
-  return weapon ? offerFor(weapon) : null;
+  return weapon ? offersFor(weapon) : [];
 }
 
-/** Evolves the weapon if it is ready. */
-export function evolve(world: World, id: WeaponId): boolean {
-  const weapon = world.weapons.find((w) => w.id === id);
+/** Turns the weapon into this form if it is ready. */
+export function evolve(world: World, id: EvolutionId): boolean {
+  const weapon = world.weapons.find((w) => w.id === EVOLUTIONS[id].weapon);
   if (!weapon || !canEvolve(world, weapon)) return false;
-  weapon.evolved = true;
+  weapon.evolved = id;
   weapon.timer = 0;
-  world.events.push('evolve', world.player.x, world.player.y, 0, EVOLUTIONS[id].id);
+  world.events.push('evolve', world.player.x, world.player.y, 0, id);
   return true;
 }

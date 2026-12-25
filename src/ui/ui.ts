@@ -1,12 +1,12 @@
 import './ui.css';
 import { DEFAULT_SETTINGS, type Settings, type VolumeKind } from '../settings.ts';
 import { dailyKey, dailyModifiers } from '../sim/daily.ts';
-import { EVOLUTIONS } from '../sim/evolutions.ts';
+import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from '../sim/evolutions.ts';
 import type { Profile, RunResult, UpgradeId } from '../sim/meta.ts';
 import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import { RARITIES } from '../sim/rarity.ts';
-import type { ModifierId, Offer, PassiveId, PickupKind, StageId, WeaponId, World } from '../sim/types.ts';
+import type { EvolutionId, ModifierId, Offer, PassiveId, PickupKind, StageId, WeaponId, World } from '../sim/types.ts';
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
 import { buildList, damageList, modifierList, pips, recipeList } from './build.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
@@ -39,7 +39,7 @@ export interface UiCallbacks {
   onMenu(): void;
   onChoose(index: number): void;
   /** Takes what the open chest holds. */
-  onClaim(): void;
+  onClaim(pick: number): void;
   onReroll(): void;
   onBanish(index: number): void;
   onLock(index: number): void;
@@ -450,16 +450,21 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     lock: 'Pick a card to keep for later, or a locked one to release it',
   };
 
-  function claim(): void {
+  /** `index` says which evolution path was taken, when the chest offers two. */
+  function claim(index = 0): void {
     if (mode !== 'chest' || picked) return;
     if (performance.now() - openedAt < PICK_DELAY_MS) return;
     picked = true;
-    callbacks.onClaim();
+    callbacks.onClaim(index);
   }
 
   function pick(index: number): void {
-    // Any card collects the whole chest.
-    if (mode === 'chest') return claim();
+    // Any card collects the whole chest, unless there is an evolution path to choose.
+    if (mode === 'chest') {
+      if (offered[0]?.kind !== 'evolution') return claim();
+      if (offered[index]?.kind === 'evolution') claim(index);
+      return;
+    }
     if (mode !== 'levelup' || picked || index >= offerCount) return;
     if (performance.now() - openedAt < PICK_DELAY_MS) return;
     if (tool === 'lock') {
@@ -548,11 +553,12 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   function recipeLine(offer: Offer): HTMLElement | null {
     const world = latest;
     if (!world || (offer.kind !== 'weapon' && offer.kind !== 'passive')) return null;
-    const weapon = (Object.keys(EVOLUTIONS) as WeaponId[]).find((id) =>
-      offer.kind === 'weapon' ? id === offer.id : EVOLUTIONS[id].passive === (offer.id as PassiveId),
+    const weapon = (Object.keys(PATHS) as WeaponId[]).find((id) =>
+      offer.kind === 'weapon' ? id === offer.id : EVOLUTION_PASSIVE[id] === (offer.id as PassiveId),
     );
     if (!weapon || (weapon === 'lance' && !world.loadout.lance)) return null;
-    const { name, passive } = EVOLUTIONS[weapon];
+    const passive = EVOLUTION_PASSIVE[weapon];
+    const name = PATHS[weapon].map((id) => EVOLUTIONS[id].name).join(' or ');
     const owned = world.weapons.find((w) => w.id === weapon);
     const max = WEAPON_INFO[weapon].maxLevel;
     if (owned?.evolved) return null;
@@ -565,7 +571,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
 
   function offerCard(offer: Offer, index: number): HTMLButtonElement {
     const heal = offer.kind === 'heal';
-    const evolution = offer.kind === 'evolution' ? EVOLUTIONS[offer.id as WeaponId] : null;
+    const evolution = offer.kind === 'evolution' ? EVOLUTIONS[offer.id as EvolutionId] : null;
     const recipe = recipeLine(offer);
     const card = button(
       `vs-card vs-card-${offer.kind}${heal || evolution ? '' : ` vs-rarity-${offer.rarity}`}${offer.locked ? ' vs-locked' : ''}`,
@@ -580,7 +586,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         'span',
         offer.isNew ? 'vs-card-level vs-new' : 'vs-card-level',
         evolution
-          ? `${WEAPON_INFO[offer.id as WeaponId].name} + ${PASSIVE_INFO[evolution.passive].name}`
+          ? `${WEAPON_INFO[evolution.weapon].name} + ${PASSIVE_INFO[EVOLUTION_PASSIVE[evolution.weapon]].name}`
           : heal
             ? 'Instant'
             : offer.kind === 'mythic'
@@ -607,7 +613,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       return;
     }
     if (mode === 'levelup') {
-      const match = /^(?:Digit|Numpad)([123])$/.exec(e.code);
+      const match = /^(?:Digit|Numpad)([1234])$/.exec(e.code);
       if (match) {
         e.preventDefault();
         pick(Number(match[1]) - 1);
@@ -617,7 +623,8 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       else if (e.code === 'Escape' && tool) setTool(null);
     } else if (mode === 'chest') {
       // Enter goes to the focused Collect button.
-      if (/^(?:Digit|Numpad)[123]$/.test(e.code)) claim();
+      const digit = /^(?:Digit|Numpad)([123])$/.exec(e.code);
+      if (digit) pick(Number(digit[1]) - 1);
     } else if (closable() && e.code === 'Escape') {
       showMenu();
     } else if (mode === 'summary' && e.key === 'Enter') {
@@ -697,9 +704,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       }
       offered = offers;
       tool = null;
-      offerCount = Math.min(offers.length, 3);
+      offerCount = offers.length;
       picked = false;
-      const cards = el('div', 'vs-cards', ...offers.slice(0, offerCount).map(offerCard));
+      const cards = el('div', 'vs-cards', ...offers.map(offerCard));
       open(
         'levelup',
         el(

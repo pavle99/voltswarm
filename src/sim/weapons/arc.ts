@@ -70,7 +70,7 @@ function updateWeb(world: World, weapon: WeaponState): void {
 /** Chain lightning: strikes the nearest enemy, then jumps between neighbours. */
 export function updateArc(world: World, weapon: WeaponState): void {
   if (weapon.timer > 0) return;
-  if (weapon.evolved) return updateWeb(world, weapon);
+  if (weapon.evolved === 'stormweb') return updateWeb(world, weapon);
   const stats = arcStats(weapon.level);
   const targets = stats.targets + world.stats.extraProjectiles;
   hit.clear();

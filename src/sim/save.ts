@@ -8,7 +8,7 @@ import type { World } from './types.ts';
 import { createWorld } from './world.ts';
 
 /** Bump whenever World changes shape: older saves are then dropped. */
-const VERSION = 2;
+const VERSION = 3;
 
 const POOLS = ['pickups', 'enemies', 'shots', 'gems', 'rings', 'blades', 'chests'] as const;
 const STREAMS = [

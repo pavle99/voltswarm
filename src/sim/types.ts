@@ -16,7 +16,15 @@ export type PassiveId =
   | 'breaker';
 export type MythicId = 'chain' | 'conductor' | 'phoenix' | 'twin' | 'reactor';
 /** The evolved form of a weapon; see evolutions.ts. */
-export type EvolutionId = 'stormweb' | 'maelstrom' | 'undertow' | 'daybreak';
+export type EvolutionId =
+  | 'stormweb'
+  | 'thunderhead'
+  | 'maelstrom'
+  | 'grinder'
+  | 'undertow'
+  | 'nova'
+  | 'daybreak'
+  | 'railgun';
 /** What dealt a hit, for the damage breakdown on the summary. */
 export type DamageSource = WeaponId | MythicId | 'bomb' | 'dash';
 export type EnemyKind =
@@ -192,7 +200,7 @@ export interface WeaponState {
   boost: number;
   /** Seconds until it fires next. */
   timer: number;
-  evolved?: boolean;
+  evolved?: EvolutionId;
   /** Daybreak: ticks left in the current sweep, and where its first beam points. */
   sweep?: number;
   sweepAngle?: number;
@@ -231,7 +239,7 @@ export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'my
 export interface Offer {
   kind: 'weapon' | 'passive' | 'mythic' | 'evolution' | 'heal';
   rarity: Rarity;
-  id: WeaponId | PassiveId | MythicId | 'heal';
+  id: EvolutionId | WeaponId | PassiveId | MythicId | 'heal';
   name: string;
   description: string;
   /** Level the player will have after picking it. */

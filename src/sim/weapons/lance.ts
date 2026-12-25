@@ -88,7 +88,7 @@ function sweep(world: World, weapon: WeaponState): void {
 }
 
 export function updateLance(world: World, weapon: WeaponState): void {
-  if (weapon.evolved) return sweep(world, weapon);
+  if (weapon.evolved === 'daybreak') return sweep(world, weapon);
   if (weapon.timer > 0) return;
   const stats = lanceStats(weapon.level);
   const angle = aim(world);

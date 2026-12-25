@@ -29,6 +29,11 @@ const ICONS: Record<IconName, string> = {
   reactor: '<path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 2l-2 9 4 3-2 8"/>',
   splitter: '<path d="M12 21v-8L5 5M12 13l7-8M5 10V5h5M14 5h5v5"/>',
   // Evolutions
+  thunderhead: '<path d="M7 11a4 4 0 0 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1 0 6z"/><path d="M13 11l-4 6h4l-2 5"/>',
+  grinder:
+    '<circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
+  nova: '<circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5L19 19M19 5l-3.5 3.5M8.5 15.5L5 19"/>',
+  railgun: '<path d="M3 9h18M3 15h18M7 12h14M7 6v12"/>',
   stormweb: '<path d="M12 3v6l-6 5-2 7M12 9l6 5 2 7M6 14l5 3-1 4M18 14l-5 3 1 4"/><circle cx="12" cy="9" r="1.5"/>',
   maelstrom: '<path d="M12 12c0-3 4-3 4 0 0 5-8 5-8 0 0-7 12-7 12 0 0 9-16 9-16 0C4 6 9 2 15 3"/>',
   undertow:

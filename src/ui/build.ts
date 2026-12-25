@@ -1,5 +1,5 @@
 /** The build and modifier chips shared by the HUD, pause and summary screens. */
-import { EVOLUTIONS } from '../sim/evolutions.ts';
+import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from '../sim/evolutions.ts';
 import { MODIFIERS } from '../sim/modifiers.ts';
 import { MYTHIC_IDS, MYTHIC_INFO } from '../sim/mythics.ts';
 import type { DamageSource, ModifierId, PassiveId, WeaponId, World } from '../sim/types.ts';
@@ -39,7 +39,7 @@ export function buildList(world: World): HTMLElement {
       add('weapon', w.id, w.level);
       continue;
     }
-    const { id, name } = EVOLUTIONS[w.id];
+    const { id, name } = EVOLUTIONS[w.evolved];
     list.append(el('li', 'vs-chip vs-evolved', icon(id), el('span', 'vs-chip-name', name)));
   }
   for (const id of PASSIVE_IDS) {
@@ -72,20 +72,22 @@ export function recipeList(world: World): HTMLElement {
   const list = el('ul', 'vs-recipes');
   for (const id of WEAPON_IDS) {
     if (id === 'lance' && !world.loadout.lance) continue;
-    const { name, passive, description, id: evolved } = EVOLUTIONS[id];
+    const passive = EVOLUTION_PASSIVE[id];
     const weapon = world.weapons.find((w) => w.id === id);
     const max = WEAPON_INFO[id].maxLevel;
-    const done = weapon?.evolved === true;
+    const taken = weapon?.evolved;
+    const done = taken !== undefined;
+    const paths = (taken ? [taken] : PATHS[id]).map((path) => EVOLUTIONS[path]);
     const part = (met: boolean, text: string) => el('span', met ? 'vs-met' : '', met ? `✓ ${text}` : text);
     list.append(
       el(
         'li',
         done ? 'vs-done' : '',
-        icon(evolved),
-        el('b', '', name),
+        icon(paths[0].id),
+        el('b', '', paths.map((p) => p.name).join(' or ')),
         part(done || (weapon?.level ?? 0) >= max, `${WEAPON_INFO[id].name} Lv ${max}`),
         part(done || (world.passives[passive] ?? 0) > 0, PASSIVE_INFO[passive].name),
-        el('small', '', description),
+        el('small', '', paths.map((p) => (done ? p.description : `${p.name}: ${p.description}`)).join(' ')),
       ),
     );
   }
@@ -103,7 +105,7 @@ const SOURCE_NAMES: Partial<Record<DamageSource, string>> = { bomb: 'Overload', 
 
 function sourceName(world: World, id: DamageSource): string {
   const evolved = world.weapons.find((w) => w.id === id && w.evolved);
-  if (evolved) return EVOLUTIONS[evolved.id].name;
+  if (evolved?.evolved) return EVOLUTIONS[evolved.evolved].name;
   return WEAPON_INFO[id as WeaponId]?.name ?? MYTHIC_INFO[id as keyof typeof MYTHIC_INFO]?.name ?? SOURCE_NAMES[id]!;
 }
 

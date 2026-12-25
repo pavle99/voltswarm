@@ -27,7 +27,7 @@ function hit(world: World, e: Enemy, damage: number, rehit: number, sweep: boole
 
 /** Blades circling the player, cutting whatever they touch. */
 export function updateOrbit(world: World, weapon: WeaponState): void {
-  const evolved = weapon.evolved === true;
+  const evolved = weapon.evolved === 'maelstrom';
   const stats = evolved ? MAELSTROM : orbitStats(weapon.level);
   const size = evolved ? MAELSTROM.size : BLADE_RADIUS;
   const count = Math.min(MAX_BLADES, stats.blades + world.stats.extraProjectiles);
