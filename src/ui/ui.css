@@ -9,6 +9,8 @@
   --vs-panel: rgb(8 13 28 / 0.92);
   --vs-line: rgb(143 169 189 / 0.24);
   --vs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* One HUD unit: 1px up to 1440×810, then grows with the window, to 2.67px at 3840×2160. */
+  --vs-u: clamp(1px, min(100vw / 1440, 100vh / 810), 2.67px);
   color-scheme: dark;
 }
 
@@ -135,7 +137,7 @@ body {
   --vs-accent: #a8f0ff;
 }
 
-/* HUD */
+/* HUD: every size is in --vs-u, and everything stays at the edges. */
 
 .vs-hud {
   position: absolute;
@@ -145,13 +147,20 @@ body {
     0 1px 2px #000;
 }
 
+#ui .vs-hud kbd,
+#ui .vs-speed kbd {
+  min-width: calc(22 * var(--vs-u));
+  font-size: calc(12 * var(--vs-u));
+  line-height: calc(17 * var(--vs-u));
+}
+
 .vs-bar {
   position: relative;
   overflow: hidden;
-  height: 18px;
+  height: calc(22 * var(--vs-u));
   background: rgb(8 13 28 / 0.82);
-  border: 1px solid color-mix(in srgb, var(--vs-accent, var(--vs-cyan)) 60%, transparent);
-  border-radius: 4px;
+  border: calc(1.5 * var(--vs-u)) solid color-mix(in srgb, var(--vs-accent, var(--vs-cyan)) 60%, transparent);
+  border-radius: calc(5 * var(--vs-u));
 }
 
 .vs-fill {
@@ -167,12 +176,13 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
+  gap: calc(7 * var(--vs-u));
   height: 100%;
-  font-size: 11px;
+  font-size: calc(13 * var(--vs-u));
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .vs-xp,
@@ -181,9 +191,9 @@ body {
 }
 
 .vs-xp {
-  top: 8px;
-  left: 8px;
-  right: 8px;
+  top: calc(8 * var(--vs-u));
+  left: calc(8 * var(--vs-u));
+  right: calc(8 * var(--vs-u));
   box-shadow: 0 0 10px rgb(53 242 255 / 0.3);
 }
 
@@ -193,9 +203,14 @@ body {
 
 .vs-hp {
   --vs-accent: var(--vs-green);
-  top: 34px;
-  left: 8px;
-  width: min(260px, 30vw);
+  top: calc(38 * var(--vs-u));
+  left: calc(8 * var(--vs-u));
+  width: min(calc(360 * var(--vs-u)), 30vw);
+  height: calc(32 * var(--vs-u));
+}
+
+.vs-hp .vs-bar-label {
+  font-size: calc(16 * var(--vs-u));
 }
 
 .vs-hp.vs-low {
@@ -207,9 +222,10 @@ body {
 .vs-dash {
   --vs-accent: var(--vs-dim);
   position: absolute;
-  top: 56px;
-  left: 8px;
-  width: min(180px, 30vw);
+  top: calc(76 * var(--vs-u));
+  left: calc(8 * var(--vs-u));
+  width: min(calc(250 * var(--vs-u)), 30vw);
+  height: calc(25 * var(--vs-u));
   color: var(--vs-dim);
 }
 
@@ -221,20 +237,20 @@ body {
 
 .vs-timer {
   position: absolute;
-  top: 34px;
+  top: calc(38 * var(--vs-u));
   left: 50%;
   transform: translateX(-50%);
-  font-size: 30px;
+  font-size: calc(42 * var(--vs-u));
 }
 
 .vs-kills {
   position: absolute;
-  top: 34px;
-  right: 10px;
+  top: calc(36 * var(--vs-u));
+  right: calc(10 * var(--vs-u));
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  font-size: 11px;
+  gap: calc(9 * var(--vs-u));
+  font-size: calc(14 * var(--vs-u));
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -242,20 +258,20 @@ body {
 }
 
 .vs-kills b {
-  font-size: 19px;
+  font-size: calc(28 * var(--vs-u));
   letter-spacing: 0.02em;
   color: var(--vs-text);
 }
 
 .vs-hud-center {
   position: absolute;
-  top: 72px;
+  top: calc(94 * var(--vs-u));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: calc(7 * var(--vs-u));
 }
 
 /* Announces a swarm event. */
@@ -263,9 +279,9 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 8px;
-  padding: 6px 26px;
-  border-block: 2px solid var(--vs-pink);
+  margin-top: calc(8 * var(--vs-u));
+  padding: calc(6 * var(--vs-u)) calc(28 * var(--vs-u));
+  border-block: calc(2 * var(--vs-u)) solid var(--vs-pink);
   background: rgb(40 4 16 / 0.72);
   text-transform: uppercase;
   letter-spacing: 0.16em;
@@ -278,12 +294,12 @@ body {
 }
 
 .vs-swarm b {
-  font-size: 22px;
+  font-size: calc(26 * var(--vs-u));
   color: var(--vs-pink);
 }
 
 .vs-swarm span {
-  font-size: 11px;
+  font-size: calc(13 * var(--vs-u));
   font-weight: 700;
   color: var(--vs-text);
 }
@@ -297,8 +313,13 @@ body {
 
 .vs-boss {
   --vs-accent: var(--vs-pink);
-  width: min(560px, 70vw);
+  width: min(calc(640 * var(--vs-u)), 70vw);
+  height: calc(28 * var(--vs-u));
   box-shadow: 0 0 14px rgb(255 79 163 / 0.5);
+}
+
+.vs-boss .vs-bar-label {
+  font-size: calc(15 * var(--vs-u));
 }
 
 .vs-boss.vs-shielded {
@@ -313,18 +334,18 @@ body {
   inset: 0;
   background: linear-gradient(
     90deg,
-    transparent calc(33.33% - 1px),
+    transparent calc(33.33% - var(--vs-u)),
     #fff 33.33%,
-    transparent calc(33.33% + 1px),
-    transparent calc(66.66% - 1px),
+    transparent calc(33.33% + var(--vs-u)),
+    transparent calc(66.66% - var(--vs-u)),
     #fff 66.66%,
-    transparent calc(66.66% + 1px)
+    transparent calc(66.66% + var(--vs-u))
   );
   opacity: 0.7;
 }
 
 .vs-buff {
-  width: min(240px, 50vw);
+  width: min(calc(290 * var(--vs-u)), 50vw);
   box-shadow: 0 0 10px color-mix(in srgb, var(--vs-accent) 40%, transparent);
 }
 
@@ -333,8 +354,8 @@ body {
 }
 
 .vs-buff .vs-icon {
-  width: 13px;
-  height: 13px;
+  width: calc(16 * var(--vs-u));
+  height: calc(16 * var(--vs-u));
   color: var(--vs-accent);
 }
 
@@ -342,32 +363,145 @@ body {
   color: var(--vs-accent);
 }
 
+/* Weapons, passives and mythics, bottom left. */
 .vs-hud-build,
 .vs-hud-mods {
   position: absolute;
-  bottom: 8px;
+  bottom: calc(8 * var(--vs-u));
 }
 
 .vs-hud-build {
-  left: 8px;
-  max-width: 62vw;
+  left: calc(8 * var(--vs-u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--vs-u));
+  width: min(calc(330 * var(--vs-u)), 46vw);
 }
 
 .vs-hud-mods {
-  right: 8px;
+  right: calc(8 * var(--vs-u));
   max-width: 34vw;
 }
 
-.vs-hud .vs-build {
-  justify-content: flex-start;
+#ui .vs-hud-build ul {
+  display: grid;
+  gap: calc(4 * var(--vs-u));
 }
 
-.vs-hud .vs-mods-active {
-  justify-content: flex-end;
+.vs-hud-weapons {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.vs-hud .vs-chip-name {
-  display: none;
+.vs-hud-items {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vs-hud-weapon,
+.vs-hud-item {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--vs-u));
+  color: var(--vs-accent);
+  background: rgb(8 13 28 / 0.78);
+  border: 1px solid color-mix(in srgb, var(--vs-accent) 50%, transparent);
+  border-radius: calc(6 * var(--vs-u));
+}
+
+.vs-hud-weapon {
+  padding: calc(5 * var(--vs-u)) calc(10 * var(--vs-u));
+}
+
+.vs-hud-item {
+  min-width: 0;
+  padding: calc(4 * var(--vs-u)) calc(8 * var(--vs-u));
+  font-size: calc(13 * var(--vs-u));
+  font-weight: 600;
+}
+
+.vs-hud-weapon .vs-icon {
+  width: calc(30 * var(--vs-u));
+  height: calc(30 * var(--vs-u));
+}
+
+.vs-hud-item .vs-icon {
+  width: calc(18 * var(--vs-u));
+  height: calc(18 * var(--vs-u));
+}
+
+.vs-hud-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--vs-u));
+  line-height: 1.25;
+}
+
+.vs-hud-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(8 * var(--vs-u));
+  font-size: calc(15 * var(--vs-u));
+  font-weight: 700;
+  color: var(--vs-text);
+}
+
+.vs-hud-head b,
+.vs-hud-item b {
+  color: var(--vs-accent);
+  white-space: nowrap;
+}
+
+.vs-hud-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vs-text);
+}
+
+.vs-hud-weapon .vs-pips {
+  gap: calc(3 * var(--vs-u));
+}
+
+.vs-hud-weapon .vs-pips i {
+  flex: 1;
+  width: auto;
+  height: calc(5 * var(--vs-u));
+}
+
+.vs-hud-note {
+  font-size: calc(12 * var(--vs-u));
+  color: var(--vs-dim);
+}
+
+/* The passive is owned: only levels are missing. */
+.vs-state-passive .vs-hud-note {
+  color: var(--vs-violet);
+}
+
+/* Maxed, and only the passive is missing. */
+.vs-state-maxed .vs-hud-note {
+  color: var(--vs-pink);
+  font-weight: 700;
+}
+
+/* Two classes, to beat the weapon colour. */
+.vs-hud-weapon.vs-state-ready,
+.vs-hud-weapon.vs-state-evolved {
+  --vs-accent: var(--vs-gold);
+}
+
+.vs-state-ready .vs-hud-note {
+  color: var(--vs-gold);
+  font-weight: 800;
+  animation: vs-blink 1.2s ease-in-out infinite;
+}
+
+.vs-hud-weapon.vs-state-ready {
+  box-shadow: 0 0 calc(12 * var(--vs-u)) rgb(255 211 92 / 0.6);
 }
 
 .vs-build,
@@ -376,6 +510,21 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
+}
+
+.vs-hud .vs-mods-active {
+  justify-content: flex-end;
+}
+
+.vs-hud .vs-chip {
+  gap: calc(7 * var(--vs-u));
+  padding: calc(5 * var(--vs-u)) calc(10 * var(--vs-u));
+  font-size: calc(13 * var(--vs-u));
+}
+
+.vs-hud .vs-chip .vs-icon {
+  width: calc(18 * var(--vs-u));
+  height: calc(18 * var(--vs-u));
 }
 
 .vs-chip {
@@ -452,6 +601,8 @@ body {
 }
 
 .vs-mode-start,
+.vs-mode-setup,
+.vs-mode-help,
 .vs-mode-workshop,
 .vs-mode-achievements {
   background:
@@ -564,11 +715,51 @@ body {
 }
 
 .vs-launch {
+  align-items: center;
+  gap: 10px 18px;
+}
+
+/* What New run will start. */
+.vs-picks {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 10px 22px;
+  gap: 4px 18px;
+  color: var(--vs-dim);
+}
+
+#ui .vs-start-screen .vs-launch .vs-button {
+  min-height: 48px;
+}
+
+.vs-picks .vs-total-wrap {
+  width: auto;
+}
+
+/* Run setup and How to play */
+.vs-setup {
+  width: min(1180px, 100%);
+}
+
+.vs-help {
+  width: min(900px, 100%);
+}
+
+.vs-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+}
+
+.vs-setup .vs-columns {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.vs-setup .vs-mods {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .vs-seed-row,
@@ -665,8 +856,7 @@ body {
 }
 
 .vs-info {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: stretch;
   gap: 8px;
 }
 
@@ -1062,8 +1252,8 @@ body {
 
 #ui .vs-debug {
   position: absolute;
-  top: 58px;
-  left: 8px;
+  top: calc(108 * var(--vs-u));
+  left: calc(8 * var(--vs-u));
   margin: 0;
   padding: 8px 10px;
   font:
@@ -1081,7 +1271,8 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .vs-info {
+  .vs-columns,
+  .vs-setup .vs-columns {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1093,12 +1284,35 @@ body {
 
 @media (max-width: 440px) {
   .vs-mods,
+  .vs-setup .vs-mods,
   .vs-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .vs-controls {
     grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* Menus grow with large windows. The in-game HUD scales on its own, by --vs-u. */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .vs-start-screen,
+  .vs-menu {
+    zoom: 1.2;
+  }
+}
+
+@media (min-width: 2500px) and (min-height: 1350px) {
+  .vs-start-screen,
+  .vs-menu {
+    zoom: 1.6;
+  }
+}
+
+@media (min-width: 3400px) and (min-height: 1900px) {
+  .vs-start-screen,
+  .vs-menu {
+    zoom: 2.2;
   }
 }
 
@@ -1169,13 +1383,13 @@ body {
 /* Fast-forward, under the kill counter. */
 #ui .vs-speed {
   position: absolute;
-  top: 58px;
-  right: 8px;
+  top: calc(76 * var(--vs-u));
+  right: calc(8 * var(--vs-u));
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px 4px 12px;
-  font-size: 14px;
+  gap: calc(9 * var(--vs-u));
+  padding: calc(5 * var(--vs-u)) calc(9 * var(--vs-u)) calc(5 * var(--vs-u)) calc(14 * var(--vs-u));
+  font-size: calc(17 * var(--vs-u));
   pointer-events: auto;
 }
 
@@ -1306,12 +1520,17 @@ body {
 }
 
 .vs-workshop {
-  width: min(720px, 100%);
+  width: min(960px, 100%);
+}
+
+#ui .vs-workshop,
+#ui .vs-setup {
+  gap: 10px;
 }
 
 .vs-upgrades {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 8px;
   width: 100%;
 }
@@ -1463,20 +1682,25 @@ body {
 
 #ui .vs-statcard {
   position: absolute;
-  top: 92px;
-  right: 8px;
-  min-width: 220px;
-  padding: 10px 14px;
+  top: calc(122 * var(--vs-u));
+  right: calc(8 * var(--vs-u));
+  min-width: calc(250 * var(--vs-u));
+  padding: calc(10 * var(--vs-u)) calc(14 * var(--vs-u));
   background: var(--vs-panel);
   border: 1px solid rgb(53 242 255 / 0.4);
   border-radius: 10px;
   pointer-events: none;
 }
 
-.vs-statcard h3,
+.vs-statcard .vs-statlist {
+  gap: calc(3 * var(--vs-u)) calc(20 * var(--vs-u));
+  font-size: calc(14 * var(--vs-u));
+}
+
+#ui .vs-statcard h3,
 .vs-statcard p {
   margin: 0 0 6px;
-  font-size: 11px;
+  font-size: calc(12 * var(--vs-u));
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }

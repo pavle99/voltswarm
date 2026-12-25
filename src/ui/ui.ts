@@ -2,7 +2,7 @@ import './ui.css';
 import { DEFAULT_SETTINGS, type Settings, type VolumeKind } from '../settings.ts';
 import { dailyKey, dailyModifiers } from '../sim/daily.ts';
 import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from '../sim/evolutions.ts';
-import type { Profile, RunResult, UpgradeId } from '../sim/meta.ts';
+import { BOSSES, SHIPS, type Profile, type RunResult, type UpgradeId } from '../sim/meta.ts';
 import { MODIFIER_IDS, MODIFIERS, runScore, scoreMultiplier } from '../sim/modifiers.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import { RARITIES } from '../sim/rarity.ts';
@@ -116,7 +116,10 @@ const CONTROLS = [
   [['F6'], 'Drop test pickups'],
 ] as const;
 
-type Mode = 'none' | 'start' | 'workshop' | 'achievements' | 'pause' | 'levelup' | 'chest' | 'summary';
+/** Screens opened from the start screen, which close back to it. */
+const SUBMENUS = ['setup', 'help', 'workshop', 'achievements'] as const;
+type Submenu = (typeof SUBMENUS)[number];
+type Mode = 'none' | 'start' | Submenu | 'pause' | 'levelup' | 'chest' | 'summary';
 
 function heading(level: 'h1' | 'h2', text: string, className = ''): HTMLElement {
   const h = el(level, className);
@@ -172,9 +175,8 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     shownStats = key;
     statsCard.replaceChildren(el('h3', '', 'Stats'), statList(rows), el('p', 'vs-muted', 'Tab to close'));
   }
-  /** Screens that sit over the start screen and close back to it. */
-  const closable = (): boolean => mode === 'workshop' || mode === 'achievements';
-  // A click on the dimmed area closes the Workshop or Achievements. The press must start there too,
+  const closable = (): boolean => (SUBMENUS as readonly Mode[]).includes(mode);
+  // A click on the dimmed area closes a submenu. The press must start there too,
   // so a drag that ends outside the panel doesn't.
   let pressedOutside = false;
   overlay.addEventListener('pointerdown', (e) => (pressedOutside = e.target === overlay));
@@ -207,7 +209,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     overlay.replaceChildren(panel);
     overlay.hidden = false;
     overlay.scrollTop = 0;
-    hud.root.hidden = next === 'start' || next === 'workshop' || next === 'achievements';
+    hud.root.hidden = next === 'start' || closable();
     refreshStats();
   }
 
@@ -329,14 +331,12 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   }
 
   function achievementsButton(): HTMLButtonElement {
-    const b = button('vs-button', showAchievements, 'Achievements');
-    b.dataset.choice = 'achievements';
-    return b;
+    return menuButton('Achievements', 'achievements', showAchievements);
   }
 
   function showAchievements(): void {
     open('achievements', achievementsPanel(profile!, showMenu));
-    overlay.querySelector<HTMLElement>('[data-choice="back"]')?.focus({ preventScroll: true });
+    focusChoice('back');
   }
 
   /** Re-renders in place, keeping scroll position and keyboard focus. */
@@ -359,17 +359,117 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
 
   function showWorkshop(): void {
     open('workshop', workshop());
-    overlay.querySelector<HTMLElement>('[data-choice="back"]')?.focus({ preventScroll: true });
+    focusChoice('back');
+  }
+
+  function focusChoice(...choices: string[]): void {
+    for (const choice of choices) {
+      const target = overlay.querySelector<HTMLElement>(`[data-choice="${choice}"]`);
+      if (target) return target.focus({ preventScroll: true });
+    }
   }
 
   function showMenu(): void {
-    const { panel, start } = startPanel(lastSettings);
-    open('start', panel);
+    open('start', startPanel(lastSettings));
     // Continue, when there is one.
-    (panel.querySelector<HTMLElement>('[data-choice="continue"]') ?? start).focus({ preventScroll: true });
+    focusChoice('continue', 'start');
   }
 
-  function startPanel(settings: Settings): { panel: HTMLElement; start: HTMLButtonElement } {
+  function showSetup(): void {
+    open('setup', setupPanel());
+    focusChoice('start');
+  }
+
+  function showHelp(): void {
+    open('help', helpPanel());
+    focusChoice('back');
+  }
+
+  const selectedModifiers = (): ModifierId[] => MODIFIER_IDS.filter((id) => chosen.has(id));
+
+  /** Starts a run with what Run setup holds. */
+  function startButton(label: string, className: string): { b: HTMLButtonElement; begin: () => void } {
+    let begin = (): void => {};
+    const b = button(className, () => begin(), label);
+    begin = discardGuard(b, () => callbacks.onStart(seedText.trim(), selectedModifiers()));
+    b.dataset.choice = 'start';
+    return { b, begin };
+  }
+
+  /** The score multiplier of the current picks. */
+  function totalOutput(): { output: HTMLOutputElement; refresh: () => void } {
+    const output = el('output', 'vs-total');
+    const threat = pickedThreat(profile!);
+    const refresh = (): void => {
+      output.textContent = formatMultiplier(scoreMultiplier(selectedModifiers(), threat));
+      output.classList.toggle('vs-boosted', chosen.size > 0 || threat > 0);
+    };
+    refresh();
+    return { output, refresh };
+  }
+
+  function menuButton(label: string, choice: string, onClick: () => void): HTMLButtonElement {
+    const b = button('vs-button', onClick, label);
+    b.dataset.choice = choice;
+    return b;
+  }
+
+  function backButton(): HTMLButtonElement {
+    const b = button('vs-button', showMenu, 'Back');
+    b.dataset.choice = 'back';
+    return b;
+  }
+
+  /** One line saying what New run will start. */
+  function setupSummary(): HTMLElement {
+    const { stage, ship, weapon, boss } = profile!;
+    const picks = [
+      runLabel(stage, pickedThreat(profile!)),
+      SHIPS[ship].name,
+      WEAPON_INFO[weapon].name,
+      // The other stages bring their own boss.
+      ...(stage === 'grid' ? [BOSSES[boss].name] : []),
+      ...selectedModifiers().map((id) => MODIFIERS[id].name),
+      ...(seedText.trim() ? [`Seed ${seedText.trim()}`] : []),
+    ];
+    return el(
+      'p',
+      'vs-picks',
+      el('span', '', picks.join(' · ')),
+      el('span', 'vs-total-wrap', el('span', '', 'Score'), totalOutput().output),
+    );
+  }
+
+  function startPanel(settings: Settings): HTMLElement {
+    const primary = saved ? 'vs-button vs-start' : 'vs-button vs-primary vs-start';
+    const start = startButton(saved ? 'New run' : 'Start', primary);
+    return el(
+      'div',
+      'vs-start-screen',
+      el(
+        'header',
+        'vs-hero',
+        heading('h1', 'Voltswarm', 'vs-logo'),
+        el('p', 'vs-goal', 'Survive, grow, and destroy the boss that arrives at 9:00. At 10:00 the arena overloads.'),
+      ),
+      el('div', 'vs-row vs-launch', ...(saved ? [continueButton()] : []), start.b),
+      setupSummary(),
+      el(
+        'div',
+        'vs-row',
+        menuButton('Run setup', 'setup', showSetup),
+        dailyButton(),
+        workshopButton(),
+        achievementsButton(),
+        menuButton('How to play', 'help', showHelp),
+      ),
+      toggles(settings),
+    );
+  }
+
+  function setupPanel(): HTMLElement {
+    const start = startButton('Start', saved ? 'vs-button vs-start' : 'vs-button vs-primary vs-start');
+    const total = totalOutput();
     const seed = el('input', 'vs-seed');
     seed.type = 'text';
     seed.placeholder = 'random';
@@ -377,28 +477,13 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     seed.spellcheck = false;
     seed.autocomplete = 'off';
     seed.value = seedText;
+    seed.dataset.choice = 'seed';
     seed.addEventListener('input', () => (seedText = seed.value));
-    const selected = () => MODIFIER_IDS.filter((id) => chosen.has(id));
-    let begin = (): void => {};
     seed.addEventListener('keydown', (e) => {
       e.stopPropagation();
-      if (e.key === 'Enter' && !e.repeat) begin();
+      if (e.key === 'Enter' && !e.repeat) start.begin();
       else if (e.key === 'Escape') seed.blur();
     });
-    const start = button(
-      saved ? 'vs-button vs-start' : 'vs-button vs-primary vs-start',
-      () => begin(),
-      saved ? 'New run' : 'Start',
-    );
-    begin = discardGuard(start, () => callbacks.onStart(seed.value.trim(), selected()));
-
-    const total = el('output', 'vs-total');
-    const threat = pickedThreat(profile!);
-    const refreshTotal = () => {
-      total.textContent = formatMultiplier(scoreMultiplier(selected(), threat));
-      total.classList.toggle('vs-boosted', chosen.size > 0 || threat > 0);
-    };
-    refreshTotal();
 
     const cards = el('div', 'vs-mods');
     for (const id of MODIFIER_IDS) {
@@ -408,40 +493,52 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         () => {
           if (!chosen.delete(id)) chosen.add(id);
           card.setAttribute('aria-pressed', String(chosen.has(id)));
-          refreshTotal();
+          total.refresh();
         },
         icon(id),
         el('span', 'vs-mod-name', info.name),
         el('span', 'vs-mod-bonus', `+${info.bonus.toFixed(2)}`),
         el('span', 'vs-mod-text', info.description),
       );
+      card.dataset.choice = `mod-${id}`;
       card.setAttribute('aria-pressed', String(chosen.has(id)));
       cards.append(card);
     }
 
-    const panel = el(
+    return el(
       'div',
-      'vs-start-screen',
+      'vs-panel vs-menu vs-setup',
+      heading('h2', 'Run setup'),
       el(
-        'header',
-        'vs-hero',
-        heading('h1', 'Voltswarm', 'vs-logo'),
-        el('p', 'vs-goal', 'Survive, grow, and destroy the boss that arrives at 9:00. At 10:00 the arena overloads.'),
+        'div',
+        'vs-columns',
+        loadoutPicker(profile!, (equip) => callbacks.onEquip(equip)),
+        section('Modifiers: harder run, higher score', cards),
       ),
       el(
         'div',
-        'vs-launch',
+        'vs-row vs-launch',
+        backButton(),
         el('label', 'vs-seed-row', el('span', '', 'Seed'), seed),
-        start,
-        el('div', 'vs-total-wrap', el('span', '', 'Score'), total),
+        start.b,
+        el('div', 'vs-total-wrap', el('span', '', 'Score'), total.output),
       ),
-      el('div', 'vs-row', ...(saved ? [continueButton()] : []), dailyButton(), workshopButton(), achievementsButton()),
-      loadoutPicker(profile!, (equip) => callbacks.onEquip(equip)),
-      section('Modifiers: harder run, higher score', cards),
-      el('div', 'vs-info', section('Controls', controlsList()), section('Pickups', pickupLegend())),
-      toggles(settings),
     );
-    return { panel, start };
+  }
+
+  function helpPanel(): HTMLElement {
+    return el(
+      'div',
+      'vs-panel vs-menu vs-help',
+      heading('h2', 'How to play'),
+      el(
+        'p',
+        'vs-muted',
+        'Move and let your weapons fire. Take gems to level up and pick upgrades. A level 5 weapon with its matching passive can evolve.',
+      ),
+      el('div', 'vs-columns vs-info', section('Controls', controlsList()), section('Pickups', pickupLegend())),
+      backButton(),
+    );
   }
 
   const HINTS = {
@@ -655,7 +752,8 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
 
     setProfile(current) {
       profile = current;
-      if (mode === 'start') redraw(startPanel(lastSettings).panel);
+      if (mode === 'start') redraw(startPanel(lastSettings));
+      else if (mode === 'setup') redraw(setupPanel());
       else if (mode === 'workshop') redraw(workshop());
     },
 

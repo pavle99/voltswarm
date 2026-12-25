@@ -60,6 +60,18 @@ Music and effects have their own volume sliders on the start and pause screens (
 - **Your ship** is drawn above the swarm and the numbers on a dark backing. Sparks, flashes and damage numbers are fainter around it.
 - **Damage numbers** add up: hits close in time and place show as one total, with critical hits totalled separately. Around the ship they merge over a wider area.
 
+## Screens
+
+- **Start screen:** **Continue** (when a run is saved) and **New run**, one click each. Under them, a line saying what New run will start, with its score multiplier. Then **Run setup**, **Daily run**, **Workshop**, **Achievements** and **How to play**, and the settings.
+- **Run setup:** stage, ship, weapon, boss, threat level, modifiers and seed, with its own **Start**. The picks also apply to **New run**.
+- **How to play:** the controls and the pickups.
+
+Esc, **Back** or a click outside the panel returns to the start screen.
+
+## HUD
+
+XP along the top; health and the ship ability top left; the timer and boss bar top centre; kills and game speed top right. Bottom left lists each weapon with its level and how far it is from evolving (which passive it needs, ready, or the evolved form), then your passives and Mythics. The HUD grows with the window, up to 4K.
+
 ## Ship abilities
 
 **Space** uses your ship's ability. Spark dashes in the direction you're moving (or facing) and can't be hurt for an instant. Wisp blinks straight there, leaving an afterimage. Bastion leaps over the swarm, untouchable in the air, and lands in a shockwave that damages and throws back enemies. The HUD shows when it's ready again, and the Workshop's Reflex upgrade shortens the cooldown.
@@ -120,7 +132,7 @@ Take a weapon to level 5 while owning its matching passive and your next level-u
 
 Each weapon has two paths and you pick one. A plain Pulse ring hits hardest up close and weakens as it spreads.
 
-The pause screen shows your progress on each recipe.
+The HUD shows how far each of your weapons is from evolving, and the pause screen shows every recipe.
 
 ## Level-up tools
 
@@ -186,7 +198,7 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements
 
 ## Stages and threat levels
 
-Pick both on the start screen. **The Rift**, the second stage, opens once you win a run. It brings its own boss, so the boss picker is only there for The Grid.
+Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a run. It brings its own boss, so the boss picker is only there for The Grid.
 
 Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one, separately for each stage. Each level adds +0.25 to the score multiplier, and so to Charge. The daily run is always The Grid at Threat 0.
 
@@ -200,7 +212,7 @@ Threat levels make a stage harder, and each one adds to all the levels below it.
 
 ## Modifiers
 
-Pick any on the start screen. Each raises the score multiplier shown in the run summary. Only the daily run's best score is saved.
+Pick any in **Run setup**. Each raises the score multiplier shown in the run summary. Only the daily run's best score is saved.
 
 | Modifier  | Effect                                                        | Bonus |
 | --------- | ------------------------------------------------------------- | ----- |
@@ -226,7 +238,7 @@ The same options and `--seed` give the same numbers, so run it before and after 
 
 ## Seeds
 
-Type a seed on the start screen, or retry one from the run summary. A seed fixes the sequence of spawns (kind, angle, distance, timing), the timed pickup drops and the upgrade offers for the same picks, modifiers, ship, weapon, boss and Workshop ranks. Spawns are placed around the player, so their positions also depend on how you move.
+Type a seed in **Run setup**, or retry one from the run summary. A seed fixes the sequence of spawns (kind, angle, distance, timing), the timed pickup drops and the upgrade offers for the same picks, modifiers, ship, weapon, boss and Workshop ranks. Spawns are placed around the player, so their positions also depend on how you move.
 
 ## The Rift
 

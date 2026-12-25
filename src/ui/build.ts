@@ -6,6 +6,7 @@ import type { DamageSource, ModifierId, PassiveId, WeaponId, World } from '../si
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
 import { el } from './dom.ts';
 import { icon } from './icons.ts';
+import { weaponProgress } from './progress.ts';
 
 const WEAPON_IDS = Object.keys(WEAPON_INFO) as WeaponId[];
 const PASSIVE_IDS = Object.keys(PASSIVE_INFO) as PassiveId[];
@@ -19,6 +20,50 @@ export function pips(level: number, max: number, next = false): HTMLElement {
     row.append(el('i', i < level || (i === level && !next) ? 'vs-on' : i === level ? 'vs-next' : ''));
   }
   return row;
+}
+
+/** The HUD's build: each weapon with its way to evolving, then passives and mythics. */
+export function hudBuild(world: World): HTMLElement[] {
+  const weapons = el('ul', 'vs-hud-weapons');
+  for (const w of world.weapons) {
+    const { state, name, level, max, note } = weaponProgress(world, w);
+    const head = el('span', 'vs-hud-head', el('span', 'vs-hud-name', name));
+    head.append(el('b', '', state === 'evolved' ? '★' : `Lv ${level}/${max}`));
+    weapons.append(
+      el(
+        'li',
+        `vs-hud-weapon vs-weapon vs-state-${state}`,
+        icon(w.evolved ?? w.id),
+        el(
+          'span',
+          'vs-hud-body',
+          head,
+          ...(state === 'evolved' ? [] : [pips(level, max)]),
+          el('span', 'vs-hud-note', note),
+        ),
+      ),
+    );
+  }
+
+  const items = el('ul', 'vs-hud-items');
+  for (const id of PASSIVE_IDS) {
+    const level = world.passives[id];
+    if (!level) continue;
+    const { name, maxLevel } = PASSIVE_INFO[id];
+    items.append(
+      el(
+        'li',
+        'vs-hud-item vs-passive',
+        icon(id),
+        el('span', 'vs-hud-name', name),
+        el('b', '', `${level}/${maxLevel}`),
+      ),
+    );
+  }
+  for (const id of world.mythics) {
+    items.append(el('li', 'vs-hud-item vs-mythic', icon(id), el('span', 'vs-hud-name', MYTHIC_INFO[id].name)));
+  }
+  return [weapons, items];
 }
 
 export function buildList(world: World): HTMLElement {
