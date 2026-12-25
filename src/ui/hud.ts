@@ -6,6 +6,7 @@ import { buildKey, hudBuild, modifierList } from './build.ts';
 import { button, el, formatTime } from './dom.ts';
 import { icon } from './icons.ts';
 import { lettering, setLettering } from './lettering.ts';
+import { threatList } from './meta.ts';
 import { runLabel } from './threat.ts';
 
 function bar(className: string) {
@@ -150,9 +151,13 @@ export function createHud(onCycleSpeed: () => void) {
   function update(world: World): void {
     if (world !== shownWorld) {
       shownWorld = world;
-      const chips = modifierList(world.modifiers);
+      const chips = modifierList(world.modifiers, 'hover');
       const { stage, threat } = world.loadout;
-      if (stage !== 'grid' || threat) chips.append(el('li', 'vs-chip vs-threat-chip', runLabel(stage, threat)));
+      if (stage !== 'grid' || threat) {
+        const chip = el('li', 'vs-chip vs-threat-chip', runLabel(stage, threat));
+        if (threat) chip.append(el('div', 'vs-tip', threatList(threat)));
+        chips.append(chip);
+      }
       mods.replaceChildren(chips);
       // Only the first stage lets the boss be picked.
       boss.label.textContent = (stage === 'grid' ? BOSSES[world.loadout.boss].name : 'The Sunderer').toUpperCase();

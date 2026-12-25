@@ -316,10 +316,17 @@ export function recipeList(world: World): HTMLElement {
   return list;
 }
 
-export function modifierList(modifiers: readonly ModifierId[]): HTMLElement {
-  const list = el('ul', 'vs-mods-active');
+/** Chips for the active modifiers. `explain` says what each does, on hover or written out. */
+export function modifierList(modifiers: readonly ModifierId[], explain?: 'hover' | 'text'): HTMLElement {
+  const list = el('ul', explain === 'text' ? 'vs-mod-lines' : 'vs-mods-active');
   list.setAttribute('aria-label', 'Active modifiers');
-  for (const id of modifiers) list.append(el('li', 'vs-chip vs-mod-chip', icon(id), MODIFIERS[id].name));
+  for (const id of modifiers) {
+    const { name, description, bonus } = MODIFIERS[id];
+    const effect = `${description} +${Math.round(bonus * 100)}% score.`;
+    const chip = el('li', 'vs-chip vs-mod-chip', icon(id), name);
+    if (explain === 'hover') chip.append(el('div', 'vs-tip', effect));
+    list.append(explain === 'text' ? el('li', '', chip.firstChild!, el('b', '', name), el('span', '', effect)) : chip);
+  }
   return list;
 }
 

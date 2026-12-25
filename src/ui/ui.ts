@@ -861,7 +861,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
                 section('Damage dealt', damageList(world)),
                 // What this run was started with.
                 ...(threat ? [section(`Threat ${threat}`, threatList(threat))] : []),
-                ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
+                ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers, 'text'))] : []),
                 el('p', 'vs-seed-line', 'Seed ', el('code', '', world.seed)),
               ),
             ],

@@ -1335,6 +1335,42 @@ body {
   display: block;
 }
 
+/* The modifier and threat chips, bottom right: their cards open up and to the left. */
+.vs-hud-mods .vs-chip {
+  position: relative;
+  pointer-events: auto;
+}
+
+#ui .vs-hud-mods .vs-tip {
+  right: 0;
+  left: auto;
+  width: calc(240 * var(--vs-u));
+}
+
+#ui .vs-hud-mods .vs-chip:hover .vs-tip {
+  display: block;
+}
+
+.vs-mod-lines {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.vs-mod-lines li {
+  display: contents;
+}
+
+.vs-mod-lines span {
+  color: var(--vs-dim);
+}
+
 /* Pause: one section at a time. */
 .vs-panel.vs-pause {
   width: min(1040px, 100%);
