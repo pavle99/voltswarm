@@ -237,7 +237,7 @@ export interface WeaponState {
   /** Thunderhead: id of the enemy it is hammering, and how many strikes in a row beyond the first. */
   target?: number;
   ramp?: number;
-  /** Daybreak: ticks left in the current sweep, and where its first beam points. */
+  /** Daybreak: ticks left in the sweep and where its first beam points. Railgun: ticks left charging and its aim. */
   sweep?: number;
   sweepAngle?: number;
 }

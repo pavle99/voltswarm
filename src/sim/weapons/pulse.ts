@@ -2,6 +2,8 @@ import { cooldown, damageEnemy } from '../combat.ts';
 import { DT } from '../constants.ts';
 import { MAX_ENEMY_RADIUS } from '../enemies.ts';
 import type { Enemy, Ring, World, WeaponState } from '../types.ts';
+import { falloff } from './falloff.ts';
+import { toughest } from './focus.ts';
 
 const SPEED = 520;
 /** Distance between the rings Splitter adds, so they arrive one after another. */
@@ -9,16 +11,57 @@ const ECHO_GAP = 90;
 const KNOCKBACK = 16;
 
 export function pulseStats(level: number) {
-  return { damage: 14 + 7 * (level - 1), radius: 190 + 34 * level, cooldown: 3.2 - 0.25 * (level - 1) };
+  return { damage: 30 + 23 * (level - 1), radius: 230 + 18 * (level - 1), cooldown: 3.2 };
 }
 
-/** Undertow: the ring goes out and comes back to the player. */
-export const UNDERTOW = { damage: 36, radius: 390, cooldown: 2.5 };
+/** A plain ring hits hardest up close: full damage out to CORE of its radius, EDGE of it from FAR on. */
+export const PULSE_CORE = 0.52;
+const PULSE_FAR = 0.7;
+const PULSE_EDGE = 0.15;
+/** Damage of each extra ring Splitter adds, as a share of the first. */
+export const ECHO_SHARE = 0.35;
+
+/**
+ * Undertow, the control path: the ring goes out and comes back to the player, dragging in what it
+ * strikes (no closer than `hold`) and erasing enemy shots.
+ */
+export const UNDERTOW = { damage: 42, radius: 340, cooldown: 2.4, pullOut: 40, pullBack: 75, hold: 130 };
+
+/**
+ * Nova, the focus path: after a long charge, one blast. The toughest enemy, the boss and elites
+ * take all of it, everyone else in reach only `splash` of it. Each Splitter ring adds `echo`.
+ */
+export const NOVA = { damage: 780, radius: 360, cooldown: 5, splash: 0.025, echo: 0.2 };
 /** Share of the gap to the player a returning ring closes each tick. */
 const HOMING = 0.12;
 
+/** One instant blast around the player. It waits, charged, until something is in reach. */
+function nova(world: World, weapon: WeaponState): void {
+  const target = toughest(world, NOVA.radius);
+  if (!target) {
+    weapon.timer = 0.1;
+    return;
+  }
+  const { x, y } = world.player;
+  const damage = NOVA.damage * weapon.boost * (1 + NOVA.echo * world.stats.extraProjectiles);
+  world.events.push('fire', x, y, NOVA.radius, 'nova');
+  for (let i = 0; i < world.enemies.count; i++) {
+    const e = world.enemies.items[i];
+    if (e.dead) continue;
+    const dx = e.x - x;
+    const dy = e.y - y;
+    const d = Math.hypot(dx, dy);
+    if (d > NOVA.radius + e.radius) continue;
+    const full = e === target || e.elite || e.kind === 'boss';
+    const k = d > 0 ? (KNOCKBACK * 3) / d : 0;
+    damageEnemy(world, e, full ? damage : damage * NOVA.splash, 'pulse', dx * k, dy * k);
+  }
+  weapon.timer = cooldown(world, NOVA.cooldown);
+}
+
 export function updatePulse(world: World, weapon: WeaponState): void {
   if (weapon.timer > 0) return;
+  if (weapon.evolved === 'nova') return nova(world, weapon);
   const stats = weapon.evolved === 'undertow' ? UNDERTOW : pulseStats(weapon.level);
   const { x, y } = world.player;
   for (let i = 0; i <= world.stats.extraProjectiles; i++) {
@@ -30,7 +73,7 @@ export function updatePulse(world: World, weapon: WeaponState): void {
     ring.radius = ring.prevRadius = -i * ECHO_GAP;
     ring.maxRadius = stats.radius;
     ring.speed = SPEED;
-    ring.damage = stats.damage * weapon.boost;
+    ring.damage = stats.damage * weapon.boost * (i > 0 ? ECHO_SHARE : 1);
     ring.id = world.nextId++;
     ring.hits.clear();
     ring.undertow = weapon.evolved === 'undertow';
@@ -50,8 +93,15 @@ function strike(world: World, ring: Ring, e: Enemy): void {
   if (d > Math.max(ring.radius, ring.prevRadius) + e.radius || d < Math.min(ring.radius, ring.prevRadius) - e.radius)
     return;
   ring.hits.add(e.id);
+  if (ring.undertow) {
+    const pull = Math.min(ring.returning ? UNDERTOW.pullBack : UNDERTOW.pullOut, Math.max(0, d - UNDERTOW.hold));
+    const k = d > 0 ? -pull / d : 0;
+    damageEnemy(world, e, ring.damage, 'pulse', dx * k, dy * k);
+    return;
+  }
   const k = d > 0 ? KNOCKBACK / d : 0;
-  damageEnemy(world, e, ring.damage, 'pulse', dx * k, dy * k);
+  const share = falloff(d, ring.maxRadius * PULSE_CORE, ring.maxRadius * PULSE_FAR, PULSE_EDGE);
+  damageEnemy(world, e, ring.damage * share, 'pulse', dx * k, dy * k);
 }
 
 /** Removes enemy shots the ring swept over this tick. */

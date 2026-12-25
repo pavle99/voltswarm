@@ -97,7 +97,7 @@ A shrine or zone fades after 45 seconds away from it, the beacons after 22.
 
 ## Evolutions
 
-Take a weapon to level 5 while owning its matching passive and your next level-up offers its evolution. It's guaranteed, not a lucky draw.
+Take a weapon to level 5 while owning its matching passive and your next level-up offers its two evolutions. It's guaranteed, not a lucky draw.
 
 | Weapon | Passive   | Evolution                                                                            |
 | ------ | --------- | ------------------------------------------------------------------------------------ |
@@ -105,8 +105,12 @@ Take a weapon to level 5 while owning its matching passive and your next level-u
 | Arc    | Capacitor | **Thunderhead**: hammers the toughest enemy, harder each strike; barely spreads      |
 | Orbit  | Magnet    | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe         |
 | Orbit  | Magnet    | **Grinder**: tight, fast blades shred what's close and block shots; very short reach |
-| Pulse  | Plating   | **Undertow**: rings surge out and crash back, hitting twice and erasing enemy shots  |
-| Lance  | Targeting | **Daybreak**: the beam sweeps a full circle around you                               |
+| Pulse  | Plating   | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits          |
+| Pulse  | Plating   | **Nova** (focus): a slow, huge blast for the toughest foe. Weak on the rest          |
+| Lance  | Targeting | **Daybreak** (crowd): the beam sweeps all around you, fading with distance           |
+| Lance  | Targeting | **Railgun** (focus): charges, then one massive aimed shot. Poor on crowds            |
+
+Each weapon has two paths and you pick one. A plain Pulse ring hits hardest up close and weakens as it spreads.
 
 The pause screen shows your progress on each recipe.
 

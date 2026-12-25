@@ -19,8 +19,9 @@ import { HERALD_RADIUS } from '../sim/foes.ts';
 import { burstRadius, PULL_RADIUS } from '../sim/rift.ts';
 import { CLEAVE_HALF_WIDTH, CLEAVE_LENGTH, cleaveSpokes, COLLAPSE_RADIUS, collapseProgress } from '../sim/sunderer.ts';
 import type { Enemy, PickupKind, StageId, World, WeaponState } from '../sim/types.ts';
-import { DAYBREAK, DAYBREAK_TURN, LENGTH as BEAM_LENGTH } from '../sim/weapons/lance.ts';
+import { DAYBREAK, DAYBREAK_FADE, DAYBREAK_TURN, LENGTH as BEAM_LENGTH, RAILGUN } from '../sim/weapons/lance.ts';
 import { GRINDER, MAELSTROM } from '../sim/weapons/orbit.ts';
+import { NOVA, PULSE_CORE } from '../sim/weapons/pulse.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
 import { BACKDROPS, createArena, Parallax, vignetteTexture } from './background.ts';
 import { EFFECT_PARTICLES, Effects } from './effects.ts';
@@ -80,9 +81,19 @@ const ARROW_INSET_Y = 74;
 const DAYBREAK_GHOSTS = 6;
 /** Room for eight beams. */
 const DAYBREAK_PARTICLES = 8 * (DAYBREAK_GHOSTS + 3);
+/** Room for the Nova and Railgun charge-ups. */
+const CHARGE_PARTICLES = MAX_CIRCLE_SEGMENTS + 16;
 /** Particles in the additive layer besides effects and weapon rings: glows, trail, aura. */
 const FX_EXTRA =
-  MAX_PICKUPS + TRAIL_POINTS + AURA_SPOKES + GHOSTS + 8 + MAX_BLADES * 2 + MAX_CIRCLE_SEGMENTS + DAYBREAK_PARTICLES;
+  MAX_PICKUPS +
+  TRAIL_POINTS +
+  AURA_SPOKES +
+  GHOSTS +
+  8 +
+  MAX_BLADES * 2 +
+  MAX_CIRCLE_SEGMENTS +
+  DAYBREAK_PARTICLES +
+  CHARGE_PARTICLES;
 
 const KILL_COLORS = {
   drifter: bgr(0xff7a45),
@@ -117,6 +128,8 @@ const UNDERTOW_BACK = bgr(0xffd35c);
 const STORM_COLOR = bgr(0xd04bff);
 const DAY_COLOR = bgr(0xffc23d);
 const DAY_CORE = bgr(0xfff6d6);
+const NOVA_COLOR = bgr(0x8fd8ff);
+const RAIL_COLOR = bgr(0x7dffea);
 const SURGE_COLOR = bgr(PICKUP_COLORS.surge);
 const ICE_COLOR = bgr(PICKUP_COLORS.stasis);
 const TRAIL_COLOR = bgr(0x2fb8ff);
@@ -336,6 +349,7 @@ class PixiRenderer implements Renderer {
     this.drawEnemies(world, alpha);
     this.drawRings(world, alpha);
     this.drawDaybreak(world, alpha);
+    this.drawCharges(world, alpha);
     this.drawTrail(world, alpha, dt);
     this.drawGhosts(world, alpha, dt);
     this.drawAura(world, alpha, dt);
@@ -366,6 +380,10 @@ class PixiRenderer implements Renderer {
           break;
         case 'block':
           fx.burst(e.x, e.y, 6, 200, 0.2, 2.5, WHITE, true);
+          break;
+        case 'fire':
+          if (e.kind === 'nova') this.novaBlast(e.x, e.y, e.value);
+          else if (e.kind === 'railgun') this.railShot(e.x, e.y, e.x2, e.y2, e.value);
           break;
         case 'evolve':
           fx.burst(e.x, e.y, 90, 520, 0.9, 5, UNDERTOW_BACK, true);
@@ -1021,6 +1039,56 @@ class PixiRenderer implements Renderer {
     layer.segment(line, fx + ox, fy + oy, fx - ox, fy - oy, 4, WARN_HOT, 1);
   }
 
+  private novaBlast(x: number, y: number, radius: number): void {
+    const fx = this.effects;
+    fx.pop(x, y, radius, 0.35, NOVA_COLOR, this.flashEnabled ? 0.85 : 0.3);
+    fx.wave(x, y, 20, radius, 0.35, 18, NOVA_COLOR);
+    fx.wave(x, y, 10, radius * 0.7, 0.5, 7, WHITE);
+    fx.burst(x, y, 60, 700, 0.45, 5, NOVA_COLOR, true);
+    this.trauma = Math.min(1, this.trauma + 0.4);
+  }
+
+  private railShot(x: number, y: number, tx: number, ty: number, width: number): void {
+    const fx = this.effects;
+    fx.beam(x, y, tx, ty, width * 1.3, RAIL_COLOR);
+    fx.burst(x, y, 24, 420, 0.3, 4, RAIL_COLOR, true);
+    fx.wave(x, y, 60, 6, 0.2, 5, WHITE);
+    this.trauma = Math.min(1, this.trauma + 0.25);
+  }
+
+  /** Nova gathering light, and the Railgun's sight narrowing onto its target. */
+  private drawCharges(world: World, alpha: number): void {
+    if (world.status === 'lost') return;
+    const p = world.player;
+    const x = p.px + (p.x - p.px) * alpha;
+    const y = p.py + (p.y - p.py) * alpha;
+    const { line, glow } = this.atlas;
+    for (const w of world.weapons) {
+      if (w.evolved === 'nova') {
+        const full = NOVA.cooldown * world.stats.cooldownMul;
+        const t = Math.min(1, Math.max(0, 1 - w.timer / full));
+        const size = (20 + 50 * t * t) / BASE.glow;
+        this.fx.push(glow, x, y, size, size, 0, NOVA_COLOR, 0.15 + 0.5 * t * t);
+        // Over the last third a ring closes in on the ship.
+        if (t < 0.65) continue;
+        const k = (t - 0.65) / 0.35;
+        this.fx.circle(line, x, y, NOVA.radius * (1 - k) + 30, 2 + 4 * k, NOVA_COLOR, 0.15 + 0.6 * k);
+      } else if (w.evolved === 'railgun' && w.sweep) {
+        const t = 1 - w.sweep / RAILGUN.charge;
+        const angle = w.sweepAngle!;
+        const spread = 60 * (1 - t);
+        const ex = x + Math.cos(angle) * RAILGUN.range;
+        const ey = y + Math.sin(angle) * RAILGUN.range;
+        const ox = -Math.sin(angle) * spread;
+        const oy = Math.cos(angle) * spread;
+        this.fx.segment(line, x, y, ex + ox, ey + oy, 1 + 3 * t, RAIL_COLOR, 0.2 + 0.5 * t);
+        this.fx.segment(line, x, y, ex - ox, ey - oy, 1 + 3 * t, RAIL_COLOR, 0.2 + 0.5 * t);
+        const size = (16 + 40 * t) / BASE.glow;
+        this.fx.push(glow, x, y, size, size, 0, RAIL_COLOR, 0.3 + 0.6 * t);
+      }
+    }
+  }
+
   private drawRings(world: World, alpha: number): void {
     const { items, count } = world.rings;
     for (let i = 0; i < count; i++) {
@@ -1030,7 +1098,9 @@ class PixiRenderer implements Renderer {
       if (radius <= 1) continue;
       const fade = 1 - 0.65 * Math.min(1, radius / Math.max(1, r.maxRadius));
       if (!r.undertow) {
-        this.fx.circle(this.atlas.line, r.x, r.y, radius, 4, RING_COLOR, 0.75 * fade);
+        // Thick while it hits at full strength, thin once it has spent itself.
+        const near = radius <= r.maxRadius * PULSE_CORE;
+        this.fx.circle(this.atlas.line, r.x, r.y, radius, near ? 6 : 3, RING_COLOR, 0.75 * fade);
         continue;
       }
       // A double crest, gold on the way back.
@@ -1043,7 +1113,7 @@ class PixiRenderer implements Renderer {
   /** Drawn from the weapon's state, as the beam lasts many frames. */
   private drawDaybreak(world: World, alpha: number): void {
     for (const w of world.weapons) {
-      if (w.id !== 'lance' || !w.sweep || world.status === 'lost') continue;
+      if (w.evolved !== 'daybreak' || !w.sweep || world.status === 'lost') continue;
       const p = world.player;
       const x = p.px + (p.x - p.px) * alpha;
       const y = p.py + (p.y - p.py) * alpha;
@@ -1057,13 +1127,19 @@ class PixiRenderer implements Renderer {
         for (let g = 0; g <= DAYBREAK_GHOSTS; g++) {
           const back = g * 0.09;
           if (back > turned) break;
-          const ex = x + Math.cos(angle - back) * BEAM_LENGTH;
-          const ey = y + Math.sin(angle - back) * BEAM_LENGTH;
+          const cos = Math.cos(angle - back);
+          const sin = Math.sin(angle - back);
+          const ex = x + cos * BEAM_LENGTH;
+          const ey = y + sin * BEAM_LENGTH;
           const k = 1 - g / (DAYBREAK_GHOSTS + 1);
-          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 1.6 * k, DAY_COLOR, 0.45 * k * k);
+          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 1.6 * k, DAY_COLOR, 0.25 * k * k);
           if (g > 0) continue;
-          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width, DAY_COLOR, 0.9);
-          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 0.3, DAY_CORE, 1);
+          // Bright where it burns at full strength.
+          const nx = x + cos * DAYBREAK_FADE.core * 1.6;
+          const ny = y + sin * DAYBREAK_FADE.core * 1.6;
+          this.fx.segment(line, x, y, ex, ey, DAYBREAK.width * 0.7, DAY_COLOR, 0.6);
+          this.fx.segment(line, x, y, nx, ny, DAYBREAK.width, DAY_COLOR, 0.9);
+          this.fx.segment(line, x, y, nx, ny, DAYBREAK.width * 0.3, DAY_CORE, 1);
         }
       }
     }

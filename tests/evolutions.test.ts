@@ -6,6 +6,8 @@ import { restoreRun, serializeRun } from '../src/sim/save.ts';
 import { step } from '../src/sim/step.ts';
 import type { WeaponId, World } from '../src/sim/types.ts';
 import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from '../src/sim/upgrades.ts';
+import { DAYBREAK } from '../src/sim/weapons/lance.ts';
+import { UNDERTOW } from '../src/sim/weapons/pulse.ts';
 import { createWorld } from '../src/sim/world.ts';
 
 const still = { x: 0, y: 0 };
@@ -110,7 +112,7 @@ test('an Undertow ring strikes twice, comes home and erases shots', () => {
     dead: false,
   });
   for (let i = 0; i < 120; i++) step(w, still);
-  expect(w.damageBy.pulse).toBe(72);
+  expect(w.damageBy.pulse).toBe(2 * UNDERTOW.damage);
   expect(w.shots.count).toBe(0);
   expect(w.rings.count).toBe(0);
 });
@@ -120,11 +122,11 @@ test('Daybreak hits all around once per sweep', () => {
   evolve(w, 'daybreak');
   w.stats.critChance = 0;
   const at = [
-    [200, 0],
-    [0, 200],
-    [-200, 0],
-    [0, -200],
-    [150, 150],
+    [150, 0],
+    [0, 150],
+    [-150, 0],
+    [0, -150],
+    [110, 110],
   ] as const;
   for (const [x, y] of at) {
     const e = addEnemy(w, 'bulwark', x, y)!;
@@ -132,7 +134,7 @@ test('Daybreak hits all around once per sweep', () => {
     e.hp = e.maxHp = 1e6;
   }
   for (let i = 0; i < 60; i++) step(w, still);
-  expect(w.damageBy.lance).toBe(90 * at.length);
+  expect(w.damageBy.lance).toBe(DAYBREAK.damage * at.length);
 });
 
 test('evolved weapons resume exactly, mid-sweep and mid-ring', () => {

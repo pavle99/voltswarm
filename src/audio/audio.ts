@@ -49,6 +49,9 @@ function soundFor(e: GameEvent): SfxId | -1 {
       if (e.kind === 'orbit') return SFX.fireOrbit;
       if (e.kind === 'pulse') return SFX.firePulse;
       if (e.kind === 'lance') return SFX.fireLance;
+      if (e.kind === 'nova') return SFX.land;
+      if (e.kind === 'railcharge') return SFX.fuse;
+      if (e.kind === 'railgun') return SFX.cleave;
       return -1;
     case 'siteGone':
     case 'muster':

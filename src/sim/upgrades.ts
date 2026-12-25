@@ -34,8 +34,7 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
   pulse: {
     name: 'Pulse',
     maxLevel: 5,
-    describe: (l) =>
-      l === 1 ? 'A shockwave ring that hits everything around you.' : 'Bigger, stronger, more frequent rings.',
+    describe: (l) => (l === 1 ? 'A shockwave ring around you, strongest up close.' : 'Bigger, stronger rings.'),
   },
 };
 
