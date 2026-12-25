@@ -7,7 +7,7 @@ import { clearRun, loadProfile, loadRun, loadSettings, saveProfile, saveRun, sav
 import { createRenderer } from './render/renderer.ts';
 import { BOSS_SECONDS, DT } from './sim/constants.ts';
 import { createDailyWorld, dailyKey } from './sim/daily.ts';
-import { buy, loadoutFor, refund, settleRun, type Profile, type RunResult } from './sim/meta.ts';
+import { buy, loadoutFor, refund, sell, settleRun, type Profile, type RunResult } from './sim/meta.ts';
 import { spawnTestPickups } from './sim/pickups.ts';
 import { spawnStress } from './sim/spawner.ts';
 import { step } from './sim/step.ts';
@@ -240,6 +240,10 @@ async function main(): Promise<void> {
     },
     onBuy: (id) => {
       const next = buy(profile, id);
+      if (next) updateProfile(next);
+    },
+    onSell: (id) => {
+      const next = sell(profile, id);
       if (next) updateProfile(next);
     },
     onRefund: () => updateProfile(refund(profile)),

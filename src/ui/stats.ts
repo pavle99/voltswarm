@@ -1,4 +1,5 @@
 /** The player's current numbers, for the Tab card and the pause screen. */
+import { aboveCommon } from '../sim/rarity.ts';
 import { BASE_STATS } from '../sim/stats.ts';
 import type { World } from '../sim/types.ts';
 import { el, formatMultiplier } from './dom.ts';
@@ -20,7 +21,7 @@ export function statRows(world: World): [string, string][] {
     ['Move speed', change(s.moveSpeed / BASE_STATS.moveSpeed)],
     ['Pickup radius', change(s.pickupRadius / BASE_STATS.pickupRadius)],
     ['Extra projectiles', `+${s.extraProjectiles}`],
-    ['Luck', `rank ${world.loadout.ranks.luck}`],
+    ['Above Common odds', percent(aboveCommon(world.loadout.ranks.luck))],
     ['Reroll / banish / lock', `${world.rerolls} / ${world.banishes} / ${world.locks}`],
   ];
 }

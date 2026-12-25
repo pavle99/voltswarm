@@ -1761,9 +1761,24 @@ body {
   color: var(--vs-dim);
 }
 
+.vs-upgrade small {
+  display: block;
+  color: var(--vs-text);
+}
+
+.vs-trade {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+}
+
 #ui .vs-upgrade .vs-buy {
-  min-width: 100%;
-  padding: 5px 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 5px 2px;
+  font-size: 12px;
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .vs-unlocks {

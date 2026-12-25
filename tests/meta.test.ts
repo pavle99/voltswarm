@@ -8,6 +8,7 @@ import {
   loadoutFor,
   parseProfile,
   refund,
+  sell,
   settleRun,
   UPGRADE_IDS,
   UPGRADES,
@@ -25,6 +26,13 @@ test('buying costs Charge, stops at the last rank and refunds in full', () => {
   }
   expect(refund(p).charge).toBe(10_000);
   expect(buy(emptyProfile(), 'hull')).toBe(null);
+});
+
+test('one rank can be sold back for what it cost', () => {
+  const start = { ...emptyProfile(), charge: 100 };
+  const twice = buy(buy(start, 'hull')!, 'hull')!;
+  expect(sell(sell(twice, 'hull')!, 'hull')).toStrictEqual(start);
+  expect(sell(start, 'hull')).toBe(null);
 });
 
 test('a broken or edited save is cleaned up', () => {

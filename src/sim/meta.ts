@@ -82,7 +82,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
   drive: { name: 'Drive', description: '+2% move speed', max: 5, cost: 15 },
   collector: { name: 'Collector', description: '+10% pickup radius', max: 3, cost: 10 },
   optics: { name: 'Optics', description: '+2% critical hit chance', max: 5, cost: 20 },
-  luck: { name: 'Luck', description: 'Better rarity odds', max: 5, cost: 25 },
+  luck: { name: 'Luck', description: '+15% odds of better rarities and Mythics', max: 5, cost: 25 },
   reflex: { name: 'Reflex', description: '-7% dash, blink and leap cooldown', max: 3, cost: 25 },
   reroll: { name: 'Reroll', description: '+1 reroll of level-up cards per run', max: 3, cost: 40 },
   banish: { name: 'Banish', description: '+1 upgrade removed from the run', max: 3, cost: 40 },
@@ -216,6 +216,13 @@ export function buy(p: Profile, id: UpgradeId): Profile | null {
   const cost = upgradeCost(id, rank);
   if (rank >= UPGRADES[id].max || p.charge < cost) return null;
   return { ...p, charge: p.charge - cost, ranks: { ...p.ranks, [id]: rank + 1 } };
+}
+
+/** Sells back the latest rank of one upgrade at the price paid, or null if there is none. */
+export function sell(p: Profile, id: UpgradeId): Profile | null {
+  const rank = p.ranks[id];
+  if (rank <= 0) return null;
+  return { ...p, charge: p.charge + upgradeCost(id, rank - 1), ranks: { ...p.ranks, [id]: rank - 1 } };
 }
 
 /** Sells everything back at full price. */

@@ -21,6 +21,11 @@ export const RARITIES: Record<Rarity, RarityInfo> = {
   common: { name: 'Common', chance: 0.55, passive: 1, weapon: 0 },
 };
 
+/** The share of cards that come out better than Common. */
+export function aboveCommon(luck: number): number {
+  return (1 - RARITIES.common.chance) * (1 + 0.15 * luck);
+}
+
 /** roll is uniform in [0, 1). Each rank of Luck adds 15% to the odds of anything above Common. */
 export function rarityFor(roll: number, luck = 0): Rarity {
   let left = roll;

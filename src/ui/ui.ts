@@ -44,6 +44,7 @@ export interface UiCallbacks {
   onBanish(index: number): void;
   onLock(index: number): void;
   onBuy(id: UpgradeId): void;
+  onSell(id: UpgradeId): void;
   onRefund(): void;
   onEquip(equip: Equip): void;
   onCycleSpeed(): void;
@@ -389,6 +390,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   function workshop(): HTMLElement {
     return workshopPanel(profile!, {
       onBuy: (id) => callbacks.onBuy(id),
+      onSell: (id) => callbacks.onSell(id),
       onRefund: () => callbacks.onRefund(),
       onBack: showMenu,
     });

@@ -21,6 +21,7 @@ import {
   type StartWeapon,
   type UpgradeId,
 } from '../sim/meta.ts';
+import { aboveCommon } from '../sim/rarity.ts';
 import { MAX_THREAT, THREAT_BONUS, THREATS } from '../sim/threat.ts';
 import type { StageId } from '../sim/types.ts';
 import { WEAPON_INFO } from '../sim/upgrades.ts';
@@ -154,7 +155,7 @@ export function chargeLabel(amount: number): HTMLElement {
 
 export function workshopPanel(
   profile: Profile,
-  callbacks: { onBuy(id: UpgradeId): void; onRefund(): void; onBack(): void },
+  callbacks: { onBuy(id: UpgradeId): void; onSell(id: UpgradeId): void; onRefund(): void; onBack(): void },
 ): HTMLElement {
   const grid = el('div', 'vs-upgrades');
   for (const id of UPGRADE_IDS) {
@@ -166,8 +167,16 @@ export function workshopPanel(
     buy.disabled = maxed || profile.charge < cost;
     buy.dataset.choice = `buy-${id}`;
     buy.setAttribute('aria-label', maxed ? `${info.name} maxed` : `Buy ${info.name} for ${cost} Charge`);
+    const back = rank ? upgradeCost(id, rank - 1) : 0;
+    const sell = button('vs-button vs-buy', () => callbacks.onSell(id), rank ? `Refund · ${back}` : 'Refund');
+    sell.disabled = !rank;
+    sell.dataset.choice = `sell-${id}`;
+    sell.setAttribute('aria-label', `Refund one rank of ${info.name}${rank ? ` for ${back} Charge` : ''}`);
+    const text = el('span', '', info.description);
+    // Luck changes odds nobody can see, so say where they stand.
+    if (id === 'luck') text.append(el('small', '', `Above Common now: ${Math.round(100 * aboveCommon(rank))}%`));
     grid.append(
-      el('div', 'vs-upgrade', el('b', '', info.name), el('span', '', info.description), pips(rank, info.max), buy),
+      el('div', 'vs-upgrade', el('b', '', info.name), text, pips(rank, info.max), el('div', 'vs-trade', buy, sell)),
     );
   }
 
