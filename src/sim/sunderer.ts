@@ -3,6 +3,7 @@
  * circles under the player one after another. Below half health the cleave strikes twice and
  * the collapses come faster and throw shots.
  */
+import { chaseSeconds } from './boss.ts';
 import { DT } from './constants.ts';
 import { airborne } from './dash.ts';
 import { moveAlong, setPhase } from './enemies.ts';
@@ -164,6 +165,6 @@ export function updateSunderer(world: World, boss: Enemy): void {
       break;
     }
     default:
-      if (done) setPhase(boss, 'chase', enraged(boss) ? 1.3 : 2.2);
+      if (done) setPhase(boss, 'chase', chaseSeconds(world, 2.2));
   }
 }

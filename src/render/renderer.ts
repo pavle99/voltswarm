@@ -109,6 +109,7 @@ const KILL_COLORS = {
   siphon: bgr(0x4d7dff),
 };
 const RIFT_COLOR = bgr(0x2affc8);
+const SHIELD_COLOR = bgr(0x9fdcff);
 const BAR_BACK = bgr(0x05070f);
 const BAR_FILL = bgr(0xff4f7d);
 const MYTHIC_COLOR = bgr(0xff4d5e);
@@ -499,6 +500,11 @@ class PixiRenderer implements Renderer {
           fx.pop(e.x, e.y, 260, 0.6, WARN_COLOR, this.flashEnabled ? 0.8 : 0.3);
           this.intro = INTRO_SECONDS;
           this.trauma = Math.min(1, this.trauma + 0.6);
+          break;
+        case 'bossShield':
+          fx.wave(e.x, e.y, 60, 320, 0.5, 9, SHIELD_COLOR);
+          fx.wave(e.x, e.y, 40, 220, 0.4, 4, WHITE);
+          this.trauma = Math.min(1, this.trauma + 0.5);
           break;
         case 'bossAttack':
           this.trauma = Math.min(1, this.trauma + 0.5);
@@ -989,6 +995,12 @@ class PixiRenderer implements Renderer {
     }
 
     if (!this.visible(x, y, e.radius * 2)) return;
+    if (world.guard.shield > 0) {
+      const radius = e.radius * 1.25;
+      const scale = radius / BASE.disc;
+      this.warnings.push(atlas.disc, x, y, scale, scale, 0, SHIELD_COLOR, 0.18);
+      this.warnings.circle(atlas.line, x, y, radius, 5, SHIELD_COLOR, 0.9);
+    }
     const texture = e.flash > 0 ? (this.flashEnabled ? set.flash : set.soft) : set.normal;
     // A flash on every hit would strobe something this big, so it is blended over the normal shape.
     // Arrives oversized and settles: never drawn smaller than its hitbox.

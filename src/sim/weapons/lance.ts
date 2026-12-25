@@ -96,7 +96,7 @@ function sweep(world: World, weapon: WeaponState): void {
  * Railgun, the focus path: charges for `charge` ticks while following the toughest enemy, then fires.
  * That enemy takes all of it, others on the line `pierce` of it. Splitter adds weak side shots.
  */
-export const RAILGUN = { damage: 640, width: 26, range: 900, cooldown: 3.8, charge: 48, pierce: 0.3, side: 0.2 };
+export const RAILGUN = { damage: 640, width: 44, range: 900, cooldown: 2.2, charge: 30, pierce: 1, side: 0.45 };
 
 /** One shot along `angle`; `target` takes the full damage. */
 function slug(world: World, angle: number, damage: number, target: Enemy | null): void {

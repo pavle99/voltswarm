@@ -95,20 +95,24 @@ A few times a run something appears on the map. None of them is required: walk p
 
 A shrine or zone fades after 45 seconds away from it, the beacons after 22.
 
+## Bosses
+
+A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun) push through that limit far better than the rest.
+
 ## Evolutions
 
 Take a weapon to level 5 while owning its matching passive and your next level-up offers its two evolutions. It's guaranteed, not a lucky draw.
 
-| Weapon | Passive   | Evolution                                                                            |
-| ------ | --------- | ------------------------------------------------------------------------------------ |
-| Arc    | Capacitor | **Stormweb**: lightning webs across dozens of enemies and slows them; light hits     |
-| Arc    | Capacitor | **Thunderhead**: hammers the toughest enemy, harder each strike; barely spreads      |
-| Orbit  | Magnet    | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe         |
-| Orbit  | Magnet    | **Grinder**: tight, fast blades shred what's close and block shots; very short reach |
-| Pulse  | Plating   | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits          |
-| Pulse  | Plating   | **Nova** (focus): a slow, huge blast for the toughest foe. Weak on the rest          |
-| Lance  | Targeting | **Daybreak** (crowd): the beam sweeps all around you, fading with distance           |
-| Lance  | Targeting | **Railgun** (focus): charges, then one massive aimed shot. Poor on crowds            |
+| Weapon | Passive   | Evolution                                                                              |
+| ------ | --------- | -------------------------------------------------------------------------------------- |
+| Arc    | Capacitor | **Stormweb**: lightning webs across dozens of enemies and slows them; light hits       |
+| Arc    | Capacitor | **Thunderhead**: hammers the toughest enemy, harder each strike, with sparks around it |
+| Orbit  | Magnet    | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe           |
+| Orbit  | Magnet    | **Grinder**: tight, fast blades shred what's close and block shots; very short reach   |
+| Pulse  | Plating   | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits            |
+| Pulse  | Plating   | **Nova** (focus): a slow, huge blast for the toughest foe. Lighter on the rest         |
+| Lance  | Targeting | **Daybreak** (crowd): the beam sweeps all around you, fading with distance             |
+| Lance  | Targeting | **Railgun** (focus): charges, then one massive shot through everything in line         |
 
 Each weapon has two paths and you pick one. A plain Pulse ring hits hardest up close and weakens as it spreads.
 

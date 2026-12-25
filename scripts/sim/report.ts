@@ -1,4 +1,5 @@
 /** Turns many runs into the few numbers worth comparing. */
+import { BOSS_SECONDS } from '../../src/sim/constants.ts';
 import type { RunReport } from './run.ts';
 
 const clock = (seconds: number): string =>
@@ -23,6 +24,10 @@ export function summarize(runs: readonly RunReport[]): string {
   const early = runs.filter((r) => r.outcome === 'died').map((r) => r.time);
   if (early.length > 0)
     lines.push(`Deaths before the boss: median ${clock(median(early))}, earliest ${clock(Math.min(...early))}`);
+
+  const fights = runs.filter((r) => r.outcome === 'won').map((r) => r.time - BOSS_SECONDS);
+  if (fights.length > 0)
+    lines.push(`Boss fights won: median ${median(fights).toFixed(1)}s, fastest ${Math.min(...fights).toFixed(1)}s`);
 
   const damage = new Map<string, number>();
   for (const r of runs)

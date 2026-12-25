@@ -35,7 +35,7 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     'arc',
     'thunderhead',
     'Thunderhead',
-    'Hammers the toughest enemy, harder with every strike. Barely spreads.',
+    'Hammers the toughest enemy, harder with every strike, with sparks around it.',
   ),
   maelstrom: path(
     'orbit',
@@ -55,9 +55,14 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     'Undertow',
     'Rings crash back, dragging enemies in and erasing shots. Lighter hits.',
   ),
-  nova: path('pulse', 'nova', 'Nova', 'A huge blast every few seconds that crushes the toughest foe. Weak splash.'),
+  nova: path(
+    'pulse',
+    'nova',
+    'Nova',
+    'A huge blast every few seconds that crushes the toughest foe. Lighter on the rest.',
+  ),
   daybreak: path('lance', 'daybreak', 'Daybreak', 'The beam sweeps all around you. It fades with distance.'),
-  railgun: path('lance', 'railgun', 'Railgun', 'Charges, then blasts the toughest enemy. Poor against crowds.'),
+  railgun: path('lance', 'railgun', 'Railgun', 'Charges, then blasts through the toughest enemy and all in line.'),
 };
 
 /** The two forms each weapon can take: the crowd path first, the focus path second. */

@@ -1,6 +1,8 @@
 import { BOSS_SECONDS, DT, RUN_SECONDS } from './constants.ts';
 import { addEnemy, moveAlong, setPhase } from './enemies.ts';
+import { armGuard, tickGuard } from './guard.ts';
 import { updateMatriarch } from './matriarch.ts';
+import { hpScale } from './scaling.ts';
 import { updateSunderer } from './sunderer.ts';
 import type { Enemy, World } from './types.ts';
 
@@ -36,9 +38,13 @@ export function spawnBoss(world: World): void {
   boss.hp = boss.maxHp = boss.maxHp * world.rules.bossHp;
   setPhase(boss, 'chase', 3);
   world.boss = boss;
+  armGuard(world, boss);
   world.bossNova = false;
   world.events.push('bossSpawn', boss.x, boss.y);
 }
+
+/** The pause between attacks, shorter with every shield lost. */
+export const chaseSeconds = (world: World, base: number): number => base * (1 - 0.3 * world.guard.gates);
 
 function fireNova(world: World, boss: Enemy): void {
   // Below half health the ring gets denser.
@@ -59,6 +65,27 @@ function fireNova(world: World, boss: Enemy): void {
   }
 }
 
+/** Enemies called in when a shield goes up, around the boss. */
+const GUARDS = 24;
+const GUARD_RADIUS = 220;
+
+/** The answer to losing a third of its health: help arrives and the next attack is immediate. */
+function reinforce(world: World, boss: Enemy): void {
+  world.guard.broke = false;
+  const offset = world.rng.boss.range(0, Math.PI * 2);
+  for (let i = 0; i < GUARDS; i++) {
+    const a = offset + (i / GUARDS) * Math.PI * 2;
+    addEnemy(
+      world,
+      i % 3 === 0 ? 'dart' : i % 8 === 1 ? 'bulwark' : 'drifter',
+      boss.x + Math.cos(a) * GUARD_RADIUS,
+      boss.y + Math.sin(a) * GUARD_RADIUS,
+      hpScale(world.time),
+    );
+  }
+  setPhase(boss, 'chase', 0.2);
+}
+
 /**
  * Cycle: chase, then alternately a telegraphed dash or a telegraphed ring of
  * shots, each followed by a short pause.
@@ -67,6 +94,8 @@ export function updateBoss(world: World): void {
   if (!world.bossSpawned && world.time >= BOSS_SECONDS) spawnBoss(world);
   const boss = world.boss;
   if (!boss || boss.dead) return;
+  tickGuard(world, boss);
+  if (world.guard.broke) reinforce(world, boss);
   if (world.loadout.stage === 'rift') return updateSunderer(world, boss);
   if (world.loadout.boss === 'matriarch') return updateMatriarch(world, boss);
 
@@ -110,7 +139,7 @@ export function updateBoss(world: World): void {
       }
       break;
     default:
-      if (done) setPhase(boss, 'chase', boss.hp < boss.maxHp / 2 ? 1.2 : 2.2);
+      if (done) setPhase(boss, 'chase', chaseSeconds(world, 2.2));
   }
 }
 

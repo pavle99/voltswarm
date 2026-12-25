@@ -12,6 +12,7 @@ import {
 } from './constants.ts';
 import { EventQueue } from './events.ts';
 import { SpatialGrid } from './grid.ts';
+import { createGuard } from './guard.ts';
 import { defaultLoadout, type Loadout } from './meta.ts';
 import { rulesFor } from './modifiers.ts';
 import { Pool } from './pool.ts';
@@ -178,6 +179,7 @@ export function createWorld(
     chestsOpened: 0,
     damageBy: {},
     boss: null,
+    guard: createGuard(),
     bossSpawned: false,
     bossNova: false,
     spawnBudget: 0,

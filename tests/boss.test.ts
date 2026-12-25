@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 
 import { damageEnemy } from '../src/sim/combat.ts';
 import { BOSS_SECONDS, DT, RUN_SECONDS } from '../src/sim/constants.ts';
+import { EXCESS_SHARE, GATES, SHIELD_SECONDS } from '../src/sim/guard.ts';
 import { step } from '../src/sim/step.ts';
 import { createWorld } from '../src/sim/world.ts';
 
@@ -35,9 +36,37 @@ test('the boss arrives on time and uses both telegraphed attacks', () => {
 
 test('killing the boss wins the run', () => {
   const w = beforeBoss();
-  damageEnemy(w, w.boss!, 1e9, 'arc');
+  // A hit per shield, then the killing one.
+  for (let i = 0; i <= GATES.length; i++) {
+    w.guard.shield = 0;
+    w.guard.room = 1e9;
+    damageEnemy(w, w.boss!, 1e9, 'arc');
+  }
   step(w, still);
   expect(w.status).toBe('won');
+});
+
+test('a huge hit only takes the boss down to its next shield', () => {
+  const w = beforeBoss();
+  const boss = w.boss!;
+  w.guard.room = 1e9;
+  damageEnemy(w, boss, 1e9, 'arc');
+  expect(boss.hp).toBeCloseTo((boss.maxHp * 2) / 3);
+  expect(w.guard.shield).toBe(SHIELD_SECONDS);
+  damageEnemy(w, boss, 1e9, 'arc');
+  expect(boss.hp).toBeCloseTo((boss.maxHp * 2) / 3);
+  const before = w.enemies.count;
+  step(w, still);
+  expect(w.enemies.count).toBeGreaterThan(before + 10);
+});
+
+test('damage above the boss rate mostly glances off', () => {
+  const w = beforeBoss();
+  const boss = w.boss!;
+  w.stats.critChance = 0;
+  w.guard.room = 100;
+  damageEnemy(w, boss, 1100, 'arc');
+  expect(boss.maxHp - boss.hp).toBeCloseTo(100 + 1000 * EXCESS_SHARE);
 });
 
 test('the run is lost if the boss outlives the clock', () => {

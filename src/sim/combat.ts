@@ -2,6 +2,7 @@ import { DT } from './constants.ts';
 import { dropChest } from './elites.ts';
 import { splitCluster } from './foes.ts';
 import { dropGem } from './gems.ts';
+import { guardHit } from './guard.ts';
 import { CHAIN_RADIUS, CHAIN_SHARE, SPARK_SHARE } from './mythics.ts';
 import { maybeDrop } from './pickups.ts';
 import type { DamageSource, Enemy, World } from './types.ts';
@@ -21,8 +22,11 @@ export function damageEnemy(
   if (e.dead) return;
   // Its own stream, one roll per hit, so crits never shift spawns or offers.
   const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
-  const amount =
-    baseDamage * world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * (crit ? world.stats.critMul : 1);
+  let amount = baseDamage * world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * (crit ? world.stats.critMul : 1);
+  if (e.kind === 'boss') {
+    amount = guardHit(world, e, amount, source);
+    if (amount <= 0) return;
+  }
   // Overkill doesn't count.
   world.damageBy[source] = (world.damageBy[source] ?? 0) + Math.min(amount, Math.max(e.hp, 0));
   e.hp -= amount;

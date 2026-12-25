@@ -79,8 +79,8 @@ export const STORM = {
   range: 420,
   ramp: 0.1,
   maxRamp: 10,
-  splash: 12,
-  splashDamage: 55,
+  splash: 32,
+  splashDamage: 95,
 };
 
 /** The boss if in range, else the enemy with the most health; ties stay on the current one, then go to the nearest. */

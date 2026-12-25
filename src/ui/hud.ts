@@ -154,6 +154,7 @@ export function createHud(onCycleSpeed: () => void) {
   let seconds = -1;
   let killCount = -1;
   let bossFill = -1;
+  let bossShielded = false;
   let weapons = -1;
 
   function update(world: World): void {
@@ -210,6 +211,11 @@ export function createHud(onCycleSpeed: () => void) {
       bossFill = nextBoss;
       boss.root.hidden = bossFill < 0;
       if (bossFill >= 0) scale(boss.fill, bossFill);
+    }
+    const shielded = world.guard.shield > 0;
+    if (shielded !== bossShielded) {
+      bossShielded = shielded;
+      boss.root.classList.toggle('vs-shielded', shielded);
     }
 
     surge.update(world.buffs.surge);

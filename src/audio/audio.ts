@@ -64,6 +64,8 @@ function soundFor(e: GameEvent): SfxId | -1 {
       return SFX.hit;
     case 'kill':
       return SFX.kill;
+    case 'bossShield':
+      return SFX.bossPhase;
     case 'revive':
       return SFX.collectBomb;
     case 'dash':

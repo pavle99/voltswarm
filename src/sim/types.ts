@@ -327,6 +327,18 @@ export interface SwarmState {
   dirY: number;
 }
 
+/** The boss's defences; see guard.ts. */
+export interface BossGuard {
+  /** Damage it will still take in full right now. */
+  room: number;
+  /** Seconds left of the current shield. */
+  shield: number;
+  /** How many shields have gone up. */
+  gates: number;
+  /** A shield just went up, and its reinforcements are due. */
+  broke: boolean;
+}
+
 export interface World {
   seed: string;
   /** The UTC day of a daily run, else null. */
@@ -402,6 +414,7 @@ export interface World {
   /** Health actually removed, per source. */
   damageBy: Partial<Record<DamageSource, number>>;
   boss: Enemy | null;
+  guard: BossGuard;
   bossSpawned: boolean;
   /** The boss alternates attacks: true when a ring of shots is due. */
   bossNova: boolean;

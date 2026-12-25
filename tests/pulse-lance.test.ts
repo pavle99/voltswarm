@@ -70,6 +70,8 @@ test('Nova crushes the toughest enemy and the boss, splashes the rest and leaves
   w.boss = boss;
   w.bossSpawned = true;
   boss.phaseT = 1e9;
+  // Past the boss's own damage limit, which is tested with the boss.
+  w.guard.room = 1e9;
   Object.assign(w.shots.acquire()!, { x: 0, y: -300, vx: 0, vy: 0, radius: 6, damage: 1, life: 100 });
   run(w, 2);
   // The boss comes first, so the tough one is only splashed.
