@@ -16,17 +16,29 @@ import {
 import { airborne, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
 import { ENEMY_KINDS } from '../sim/enemies.ts';
 import { HERALD_RADIUS } from '../sim/foes.ts';
+import type { ShipId } from '../sim/meta.ts';
 import { burstRadius, PULL_RADIUS } from '../sim/rift.ts';
 import { CLEAVE_HALF_WIDTH, CLEAVE_LENGTH, cleaveSpokes, COLLAPSE_RADIUS, collapseProgress } from '../sim/sunderer.ts';
 import type { Enemy, PickupKind, StageId, World, WeaponState } from '../sim/types.ts';
 import { DAYBREAK, DAYBREAK_FADE, DAYBREAK_TURN, LENGTH as BEAM_LENGTH, RAILGUN } from '../sim/weapons/lance.ts';
 import { GRINDER, MAELSTROM } from '../sim/weapons/orbit.ts';
 import { NOVA, PULSE_CORE } from '../sim/weapons/pulse.ts';
-import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
+import {
+  BASE,
+  createAtlas,
+  PICKUP_COLORS,
+  SOLID_SIZE,
+  type Atlas,
+  type EnemyTextures,
+  type PartKind,
+} from './atlas.ts';
 import { BACKDROPS, createArena, Parallax, vignetteTexture } from './background.ts';
+import { cutPieces, Debris, MAX_DEBRIS, type Piece } from './debris.ts';
 import { EFFECT_PARTICLES, Effects } from './effects.ts';
 import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from './layer.ts';
 import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
+import { enemyPose, PART_LIMIT, type Pose } from './parts.ts';
+import { SHIP_SCALE, TRAILS } from './ships.ts';
 import { SiteView } from './sites.ts';
 
 export interface Renderer {
@@ -63,6 +75,8 @@ const INTRO_PAN = 220;
 const AFTERSHOCKS = 5;
 const AFTERSHOCK_GAP = 0.13;
 const MOTES = 140;
+/** Live sparks above which dead enemies no longer break into pieces. */
+const DEBRIS_MAX_LOAD = 1100;
 const TRAIL_POINTS = 18;
 const AURA_SPOKES = 6;
 /** World radius of a pickup badge. */
@@ -93,7 +107,10 @@ const FX_EXTRA =
   MAX_BLADES * 2 +
   MAX_CIRCLE_SEGMENTS +
   DAYBREAK_PARTICLES +
-  CHARGE_PARTICLES;
+  CHARGE_PARTICLES +
+  MAX_DEBRIS +
+  // The second ribbon of a two-engined trail.
+  TRAIL_POINTS;
 
 const KILL_COLORS = {
   drifter: bgr(0xff7a45),
@@ -133,7 +150,6 @@ const NOVA_COLOR = bgr(0x8fd8ff);
 const RAIL_COLOR = bgr(0x7dffea);
 const SURGE_COLOR = bgr(PICKUP_COLORS.surge);
 const ICE_COLOR = bgr(PICKUP_COLORS.stasis);
-const TRAIL_COLOR = bgr(0x2fb8ff);
 const MOTE_COLOR = bgr(0x7f9cff);
 const PICKUP_BGR: Record<PickupKind, number> = {
   heal: bgr(PICKUP_COLORS.heal),
@@ -173,6 +189,11 @@ class PixiRenderer implements Renderer {
   /** Back to front. */
   private readonly layers: readonly Layer[];
   private readonly effects = new Effects();
+  private readonly debris = new Debris();
+  private readonly enemyPieces = new Map<keyof typeof KILL_COLORS, Piece[]>();
+  private readonly shipPieces: Record<ShipId, Piece[]>;
+  /** Reused for every enemy. */
+  private readonly pose: Pose = { sx: 1, sy: 1, partAngle: 0, partScale: 1 };
   private readonly damage = new DamageNumbers();
   // Caps on the minor effects, so thousands of hits can't bury the screen or overwrite the big ones.
   private readonly hitSparks = new Budget(1200, 80);
@@ -223,11 +244,15 @@ class PixiRenderer implements Renderer {
     this.app = app;
     this.atlas = createAtlas();
     const base = this.atlas.base;
+    const { ships } = this.atlas;
+    this.shipPieces = { spark: cutPieces(ships.spark), wisp: cutPieces(ships.wisp), bastion: cutPieces(ships.bastion) };
+    for (const kind of Object.keys(KILL_COLORS) as (keyof typeof KILL_COLORS)[])
+      if (kind !== 'boss') this.enemyPieces.set(kind, cutPieces(this.atlas[kind].normal));
     this.motes = new Layer(MOTES, base, 'add');
     this.sites = new SiteView(this.atlas);
     this.gems = new Layer(MAX_GEMS, base);
-    // Extra room for the elites' auras.
-    this.enemies = new Layer(MAX_ENEMIES + 64, base);
+    // Extra room for moving parts, which stop above PART_LIMIT, and the elites' auras.
+    this.enemies = new Layer(MAX_ENEMIES + PART_LIMIT + 64, base);
     // One aim line per winding-up dart, plus the boss telegraph.
     this.warnings = new Layer(MAX_ENEMIES + 1024, base);
     this.boss = new Layer(4, base);
@@ -312,6 +337,7 @@ class PixiRenderer implements Renderer {
 
   reset(): void {
     this.effects.clear();
+    this.debris.clear();
     this.damage.clear();
     for (const g of this.ghosts) g.life = 0;
     this.lagX = 0;
@@ -355,6 +381,7 @@ class PixiRenderer implements Renderer {
     this.drawGhosts(world, alpha, dt);
     this.drawAura(world, alpha, dt);
     this.effects.draw(dt, this.fx, this.atlas);
+    this.debris.draw(dt, this.fx);
     this.dimEffects(world, dt);
     this.drawChests(world);
     this.drawSites(world);
@@ -447,7 +474,7 @@ class PixiRenderer implements Renderer {
           break;
         case 'kill':
           if (e.kind === 'boss') this.bossDown(e.x, e.y);
-          else this.killed(e.x, e.y, e.kind as keyof typeof KILL_COLORS);
+          else this.killed(world, e.x, e.y, e.kind as keyof typeof KILL_COLORS);
           break;
         case 'elite':
           this.trauma = Math.min(1, this.trauma + 0.25);
@@ -509,12 +536,17 @@ class PixiRenderer implements Renderer {
         case 'bossAttack':
           this.trauma = Math.min(1, this.trauma + 0.5);
           break;
-        case 'death':
+        case 'death': {
+          const { ship } = world.loadout;
+          const scale = (world.player.radius * SHIP_SCALE) / BASE.player;
+          const heading = Math.atan2(world.player.faceY, world.player.faceX);
+          this.debris.break(this.shipPieces[ship], e.x, e.y, scale, heading, 130, 1.3);
           fx.burst(e.x, e.y, 140, 440, 1.4, 6, PLAYER_COLOR);
           fx.burst(e.x, e.y, 40, 200, 1.1, 5, HURT_COLOR);
           this.trauma = 1;
           this.hurt = 1;
           break;
+        }
         case 'win':
           fx.burst(world.player.x, world.player.y, 160, 520, 1.6, 5, PLAYER_COLOR);
           break;
@@ -524,8 +556,8 @@ class PixiRenderer implements Renderer {
     }
   }
 
-  /** A regular enemy came apart: its shape flashes outwards, then shards. */
-  private killed(x: number, y: number, kind: keyof typeof KILL_COLORS): void {
+  /** A regular enemy came apart: its shape flashes outwards, then breaks into pieces. */
+  private killed(world: World, x: number, y: number, kind: keyof typeof KILL_COLORS): void {
     if (!this.visible(x, y, 60)) return;
     const fx = this.effects;
     const color = KILL_COLORS[kind] ?? KILL_COLORS.drifter;
@@ -538,7 +570,14 @@ class PixiRenderer implements Renderer {
     if (!heavy && !this.deaths.take()) return;
     fx.pop(x, y, heavy ? 60 : 30, 0.22, color, this.flashEnabled ? 0.8 : 0.35);
     fx.burst(x, y, heavy ? 8 : 4, 320, 0.3, 4, color, true);
-    fx.burst(x, y, heavy ? 6 : 3, 170, 0.45, 3.2, color);
+    // Pieces take the place of the slow sparks, unless the screen is already busy.
+    const pieces = this.enemyPieces.get(kind);
+    const busy = world.enemies.count > PART_LIMIT || fx.load > DEBRIS_MAX_LOAD;
+    if (pieces && !busy) {
+      const scale = ENEMY_KINDS[kind].radius / BASE.enemy;
+      this.debris.break(pieces, x, y, scale, Math.random() * TAU, heavy ? 260 : 210, heavy ? 0.55 : 0.4);
+    }
+    if (heavy || busy) fx.burst(x, y, heavy ? 6 : 3, 170, 0.45, 3.2, color);
     if (heavy) fx.wave(x, y, 10, 70, 0.3, 4, color);
   }
 
@@ -637,20 +676,12 @@ class PixiRenderer implements Renderer {
         PLAYER_COLOR,
       );
     }
-    const scale = (p.radius * 1.15) / BASE.player;
+    const scale = (p.radius * SHIP_SCALE) / BASE.player;
+    const hull = this.atlas.ships[world.loadout.ship];
     const strength = this.flashEnabled ? 1 : 0.6;
     for (const g of this.ghosts) {
       if (g.life <= 0) continue;
-      this.fx.push(
-        this.atlas.player,
-        g.x,
-        g.y,
-        scale,
-        scale,
-        g.angle,
-        g.color,
-        Math.min(1, g.life / GHOST_LIFE) * strength,
-      );
+      this.fx.push(hull, g.x, g.y, scale, scale, g.angle, g.color, Math.min(1, g.life / GHOST_LIFE) * strength);
       g.life -= dt;
     }
   }
@@ -768,6 +799,8 @@ class PixiRenderer implements Renderer {
     const time = this.spin;
     const frozen = world.buffs.stasis > 0;
     const player = world.player;
+    const pose = this.pose;
+    const crowded = count > PART_LIMIT;
     for (let i = 0; i < count; i++) {
       const e = items[i];
       if (e.dead) continue;
@@ -883,8 +916,27 @@ class PixiRenderer implements Renderer {
         this.enemies.push(atlas.glow, x, y, glow, glow, 0, ELITE_COLOR, 0.4 + 0.2 * pulse);
         this.enemies.push(atlas.pickupRing, x, y, ring, ring, this.clock * 1.5, ELITE_COLOR, 1);
       }
-      const texture = e.flash > 0 ? (this.flashEnabled ? set.flash : set.soft) : frozen ? set.ice : set.normal;
-      this.enemies.push(texture, x, y, scale, scale, rotation, e.slow > 0 ? SLOWED_TINT : WHITE, 1);
+      enemyPose(pose, e.kind, e.phase, progress(e), time, e.id);
+      const tint = e.slow > 0 ? SLOWED_TINT : WHITE;
+      // Shut jaws look like the whole crescent, so a spitter only needs them while it shoots.
+      const jointed =
+        (e.elite || !crowded) &&
+        (e.kind === 'spitter'
+          ? pose.partAngle > 0
+          : e.kind === 'drifter' || e.kind === 'bulwark' || e.kind === 'herald' || e.kind === 'siphon');
+      if (jointed) set = atlas.shells[e.kind as PartKind];
+      const state = e.flash > 0 ? (this.flashEnabled ? 'flash' : 'soft') : frozen ? 'ice' : 'normal';
+      this.enemies.push(set[state], x, y, scale * pose.sx, scale * pose.sy, rotation, tint, 1);
+      if (jointed) {
+        const part = atlas.parts[e.kind as PartKind][state];
+        if (e.kind === 'spitter') {
+          this.enemies.push(part, x, y, scale, scale, rotation + pose.partAngle, tint, 1);
+          this.enemies.push(part, x, y, scale, -scale, rotation - pose.partAngle, tint, 1);
+        } else {
+          const size = scale * pose.partScale;
+          this.enemies.push(part, x, y, size, size, pose.partAngle, tint, 1);
+        }
+      }
       // Only the tough ones, and only once hurt; elites wear theirs from the start.
       if (this.barsEnabled && e.elite) this.drawBar(x, y - e.radius * 1.5 - 8, e.radius * 2.4, e.hp / e.maxHp);
       else if (
@@ -1186,8 +1238,10 @@ class PixiRenderer implements Renderer {
   private drawTrail(world: World, alpha: number, dt: number): void {
     if (world.status === 'lost') return;
     const p = world.player;
-    const x = p.px + (p.x - p.px) * alpha - p.faceX * p.radius * 0.8;
-    const y = p.py + (p.y - p.py) * alpha - p.faceY * p.radius * 0.8;
+    const trail = TRAILS[world.loadout.ship];
+    const color = bgr(trail.color);
+    const x = p.px + (p.x - p.px) * alpha - p.faceX * p.radius * trail.back;
+    const y = p.py + (p.y - p.py) * alpha - p.faceY * p.radius * trail.back;
     const t = this.trail;
     if (this.trailStale) {
       for (let i = 0; i < TRAIL_POINTS; i++) {
@@ -1203,16 +1257,37 @@ class PixiRenderer implements Renderer {
       t[this.trailHead * 2] = x;
       t[this.trailHead * 2 + 1] = y;
       if (world.status === 'playing' && (p.x !== p.px || p.y !== p.py))
-        this.effects.burst(x, y, 1, 45, 0.35, 2.4, TRAIL_COLOR);
+        this.effects.burst(x, y, 1, 45, 0.35, 2.4, color);
     }
     let ax = x;
     let ay = y;
-    for (let i = 0; i < TRAIL_POINTS; i++) {
+    for (let i = 0; i < trail.points; i++) {
       const j = (this.trailHead - i + TRAIL_POINTS) % TRAIL_POINTS;
       const bx = t[j * 2];
       const by = t[j * 2 + 1];
-      const k = 1 - i / TRAIL_POINTS;
-      if (ax !== bx || ay !== by) this.fx.segment(this.atlas.line, ax, ay, bx, by, 9 * k, TRAIL_COLOR, 0.6 * k);
+      const k = 1 - i / trail.points;
+      const length = Math.hypot(bx - ax, by - ay);
+      if (length > 0) {
+        // Unit normal, for ribbons that run beside the path.
+        const nx = (ay - by) / length;
+        const ny = (bx - ax) / length;
+        const sway = trail.weave * Math.sin(this.clock * 14 - i * 0.8);
+        for (const strand of trail.strands) {
+          const off = strand.offset + Math.sign(strand.offset) * sway;
+          const ox = nx * off;
+          const oy = ny * off;
+          this.fx.segment(
+            this.atlas.line,
+            ax + ox,
+            ay + oy,
+            bx + ox,
+            by + oy,
+            strand.width * k,
+            color,
+            trail.alpha * k,
+          );
+        }
+      }
       ax = bx;
       ay = by;
     }
@@ -1420,11 +1495,11 @@ class PixiRenderer implements Renderer {
     // The halo keeps the player findable inside a crowd.
     this.top.push(this.atlas.halo, x, y - lift, scale * 1.4, scale * 1.4, 0, WHITE, 0.9);
     this.top.push(
-      this.atlas.player,
+      this.atlas.ships[world.loadout.ship],
       x,
       y - lift,
-      scale * 1.15,
-      scale * 1.15,
+      scale * SHIP_SCALE,
+      scale * SHIP_SCALE,
       Math.atan2(p.faceY, p.faceX),
       tint,
       opacity,

@@ -57,6 +57,7 @@ Music and effects have their own volume sliders on the start and pause screens (
 - **Hit stop:** destroying an elite, setting off Overload, pushing the boss below half health and destroying it freeze the game for a split second. Minor freezes are at least 2.5 s apart. It follows the screen shake setting (K), and the sim never sees it, so seeds and saves are unaffected.
 - **The boss** is announced by a warning just before 9:00, then arrives with a name card, and the camera leans towards it (also off with screen shake).
 - **Telegraphs and enemy shots** are drawn above your own effects and damage numbers, and those effects dim when the screen is crowded or the boss is attacking.
+- **Models:** each ship has its own hull and engine trail. Enemies move in their own way (darts stretch into a lunge, spitters open their jaws before a shot) and break into pieces of themselves. With more than 900 enemies alive, only elites keep separate moving parts and nothing breaks into pieces.
 
 ## Ship abilities
 
