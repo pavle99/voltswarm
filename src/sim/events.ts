@@ -35,6 +35,11 @@ export type EventType =
   | 'pull' // a siphon started dragging from (x, y)
   | 'cleave' // one spoke of the Rift boss's strike from (x, y) to (x2, y2); value = half width
   | 'collapse' // one of its circles went off at (x, y); value = radius
+  | 'site' // a map event appeared at (x, y); kind = site kind
+  | 'siteStart' // the player began holding it
+  | 'siteDone' // it was taken, or an onslaught survived
+  | 'siteGone' // it faded unused
+  | 'muster' // a site called in an enemy at (x, y)
   | 'win';
 
 export interface GameEvent {

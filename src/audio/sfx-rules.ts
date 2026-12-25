@@ -39,6 +39,9 @@ export const SFX = {
   bossWarning: 34,
   bossEnter: 35,
   bossPhase: 36,
+  site: 37,
+  siteStart: 38,
+  siteDone: 39,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -83,6 +86,9 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 1, duration: 1.4, priority: 2 }, // bossWarning
   { interval: 1, duration: 1.6, priority: 2 }, // bossEnter
   { interval: 1, duration: 1, priority: 2 }, // bossPhase
+  { interval: 0.5, duration: 0.9, priority: 1 }, // site
+  { interval: 0.5, duration: 0.7, priority: 1 }, // siteStart
+  { interval: 0.2, duration: 0.9, priority: 2 }, // siteDone
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

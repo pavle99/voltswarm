@@ -33,11 +33,12 @@ export function updateElites(world: World): void {
   world.events.push('elite', e.x, e.y, 0, e.kind);
 }
 
-export function dropChest(world: World, x: number, y: number): void {
+export function dropChest(world: World, x: number, y: number, rich = false): void {
   const chest = world.chests.acquire();
   if (!chest) return;
   chest.x = chest.px = clampToArena(x, 24);
   chest.y = chest.py = clampToArena(y, 24);
+  chest.rich = rich;
   chest.dead = false;
   world.events.push('eliteDown', chest.x, chest.y);
 }
@@ -50,5 +51,6 @@ export function updateChests(world: World): void {
     world.events.push('chest', chest.x, chest.y);
     chests.release(i);
     world.pendingChests++;
+    if (chest.rich) world.pendingRich++;
   }
 }

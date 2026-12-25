@@ -26,6 +26,7 @@ import { BACKDROPS, createArena, Parallax, vignetteTexture } from './background.
 import { EFFECT_PARTICLES, Effects } from './effects.ts';
 import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from './layer.ts';
 import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
+import { SiteView } from './sites.ts';
 
 export interface Renderer {
   /** alpha = interpolation factor between previous (px,py) and current (x,y); frameDt in seconds. Reads world.events (do not clear it). */
@@ -146,6 +147,7 @@ class PixiRenderer implements Renderer {
   /** Follows the camera but sits above the screen tints. */
   private readonly overlay = new Container();
   private readonly motes: Layer;
+  private readonly sites: SiteView;
   private readonly gems: Layer;
   private readonly enemies: Layer;
   private readonly warnings: Layer;
@@ -208,6 +210,7 @@ class PixiRenderer implements Renderer {
     this.atlas = createAtlas();
     const base = this.atlas.base;
     this.motes = new Layer(MOTES, base, 'add');
+    this.sites = new SiteView(this.atlas);
     this.gems = new Layer(MAX_GEMS, base);
     // Extra room for the elites' auras.
     this.enemies = new Layer(MAX_ENEMIES + 64, base);
@@ -223,6 +226,7 @@ class PixiRenderer implements Renderer {
     this.numbers = new Layer(NUMBER_PARTICLES, base);
     this.layers = [
       this.motes,
+      this.sites.ground,
       this.gems,
       this.enemies,
       this.boss,
@@ -250,6 +254,7 @@ class PixiRenderer implements Renderer {
     for (const layer of this.layers) {
       if (layer !== this.arrows) this.camera.addChild(layer.view);
     }
+    this.camera.addChild(this.sites.labels);
     this.overlay.addChild(this.arrows.view);
     this.frost.visible = false;
     this.vignette.visible = false;
@@ -337,6 +342,7 @@ class PixiRenderer implements Renderer {
     this.effects.draw(dt, this.fx, this.atlas);
     this.dimEffects(world, dt);
     this.drawChests(world);
+    this.drawSites(world);
     this.drawPickups(world, alpha);
     this.drawBlades(world, alpha);
     this.drawPlayer(world, alpha);
@@ -433,6 +439,13 @@ class PixiRenderer implements Renderer {
           fx.wave(e.x, e.y, 10, 130, 0.3, 5, WHITE);
           fx.pop(e.x, e.y, 150, 0.35, ELITE_COLOR, this.flashEnabled ? 0.9 : 0.35);
           this.trauma = Math.min(1, this.trauma + 0.5);
+          break;
+        case 'muster':
+          fx.wave(e.x, e.y, 34, 4, 0.3, 3, WARN_HOT);
+          break;
+        case 'siteDone':
+          fx.burst(e.x, e.y, 70, 480, 0.9, 5, ELITE_COLOR, true);
+          fx.wave(e.x, e.y, 20, 240, 0.5, 8, ELITE_COLOR);
           break;
         case 'chest':
           fx.burst(e.x, e.y, 80, 520, 1, 5, ELITE_COLOR, true);
@@ -1205,6 +1218,32 @@ class PixiRenderer implements Renderer {
       1,
     );
     return { ax: this.camX + dx * k, ay: this.camY + dy * k };
+  }
+
+  private drawSites(world: World): void {
+    this.sites.draw(
+      world,
+      this.clock,
+      (x, y, margin) => this.visible(x, y, margin),
+      (x, y, icon, iconScale, color, alpha) => {
+        const angle = Math.atan2(y - this.camY, x - this.camX);
+        const { ax, ay } = this.edgePoint(x, y);
+        const tip = 14 / BASE.arrow;
+        const core = 14 / BASE.glow;
+        this.arrows.push(icon, ax, ay, iconScale, iconScale, this.clock * 2, color, alpha);
+        this.arrows.push(this.atlas.glow, ax, ay, core, core, 0, color, alpha);
+        this.arrows.push(
+          this.atlas.arrow,
+          ax + Math.cos(angle) * 27,
+          ay + Math.sin(angle) * 27,
+          tip,
+          tip,
+          angle,
+          color,
+          alpha,
+        );
+      },
+    );
   }
 
   private drawChests(world: World): void {

@@ -79,6 +79,22 @@ Music and effects have their own volume sliders on the start and pause screens (
   - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
 
+## Map events
+
+A few times a run something appears on the map. None of them is required: walk past and it fades. Off screen, a coloured arrow points to it, and bells announce it. All of them are gone before the boss.
+
+| When (about) | Event        |
+| ------------ | ------------ |
+| 1:45, 5:20   | Shrine       |
+| 2:30, 6:40   | Hold zone    |
+| 3:50         | A split path |
+
+- **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. It won't take your last hit point: with that much or less, nothing happens.
+- **Hold zone.** Stay inside for 12 seconds. Extra enemies, tougher and quicker than usual, pour in, more of them the longer you hold, and the progress drains while you are outside. It pays out a cache.
+- **Split path.** Two beacons appear; stand in one for a second and the other vanishes. **Onslaught** throws 14 seconds of those enemies and Bulwarks at you, then leaves a rich cache: at least two upgrades. **Calm** repairs 20% of your max HP (with Famine it pulls in every gem instead).
+
+A shrine or zone fades after 45 seconds away from it, the beacons after 22.
+
 ## Evolutions
 
 Take a weapon to level 5 while owning its matching passive and your next level-up offers its evolution. It's guaranteed, not a lucky draw.

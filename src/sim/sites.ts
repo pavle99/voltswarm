@@ -1,0 +1,296 @@
+/**
+ * Optional risk and reward on the map: shrines, hold zones and a two-way split. Walking
+ * past costs nothing. Everything random here comes from the 'site' stream.
+ */
+import { ARENA_HALF, BOSS_SECONDS, DT } from './constants.ts';
+import { airborne } from './dash.ts';
+import { dropChest } from './elites.ts';
+import { addEnemy } from './enemies.ts';
+import { MYTHIC_IDS, MYTHIC_INFO } from './mythics.ts';
+import { applyPickup } from './pickups.ts';
+import { clampToArena } from './player.ts';
+import type { Rng } from './rng.ts';
+import { hpScale } from './scaling.ts';
+import { atCap, MAX_ALIVE, pickKind, spawnRate } from './spawner.ts';
+import type { MythicId, Site, SiteKind, SiteSchedule, World } from './types.ts';
+import { grantMythic } from './upgrades.ts';
+
+/** Seconds into the run, before jitter. All of them are over well ahead of the boss. */
+export const SITE_SCHEDULE: readonly { kind: 'shrine' | 'zone' | 'split'; at: number }[] = [
+  { kind: 'shrine', at: 105 },
+  { kind: 'zone', at: 150 },
+  { kind: 'split', at: 230 },
+  { kind: 'shrine', at: 320 },
+  { kind: 'zone', at: 400 },
+];
+const JITTER = 6;
+/** Anything still standing is withdrawn this long before the boss. */
+export const SITE_CUTOFF = BOSS_SECONDS - 20;
+
+/** radius; seconds inside to take it; seconds it stays while the player is elsewhere. */
+export const SITE_INFO: Record<SiteKind, { radius: number; need: number; life: number }> = {
+  shrine: { radius: 70, need: 2, life: 45 },
+  zone: { radius: 170, need: 12, life: 45 },
+  onslaught: { radius: 60, need: 1, life: 22 },
+  calm: { radius: 60, need: 1, life: 22 },
+};
+
+/** Share of max HP a shrine takes. */
+export const SHRINE_COST = 0.4;
+export const CALM_HEAL = 0.2;
+export const ONSLAUGHT_SECONDS = 14;
+/** Extra enemies, as multiples of the normal spawn rate. A zone ramps from the first to the second. */
+const ZONE_PRESSURE_START = 1;
+const ZONE_PRESSURE_END = 3.5;
+const ONSLAUGHT_PRESSURE = 2.5;
+const ONSLAUGHT_BULWARKS = 6;
+/** Pressure draws from the mix this far ahead. */
+const KIND_LEAD = 150;
+/** Pressure enemies are tougher and quicker than the ordinary swarm. */
+const PRESSURE_HP = 1.5;
+const PRESSURE_SPEED = 1.25;
+/** A zone drains this much faster than it fills. */
+const ZONE_DRAIN = 1.5;
+
+export function createSchedule(rng: Rng): SiteSchedule {
+  return { next: siteTick(rng, 0), count: 0 };
+}
+
+function siteTick(rng: Rng, index: number): number {
+  return Math.round((SITE_SCHEDULE[index].at + rng.range(-JITTER, JITTER)) / DT);
+}
+
+export function shrineCost(world: World): number {
+  return Math.round(world.player.maxHp * SHRINE_COST);
+}
+
+/** A shrine never takes the last of the player's health. */
+export function canPay(world: World): boolean {
+  return world.player.hp > shrineCost(world);
+}
+
+/** Famine turns the calm beacon's heal into a pull on every gem. */
+export function siteLabel(world: World, s: Site): { title: string; detail: string } {
+  switch (s.kind) {
+    case 'shrine': {
+      const name = s.mythic ? MYTHIC_INFO[s.mythic].name : '';
+      const cost = `${shrineCost(world)} HP`;
+      return { title: `Shrine: ${name}`, detail: canPay(world) ? `Costs ${cost}` : `Needs more than ${cost}` };
+    }
+    case 'zone':
+      return { title: 'Hold for a cache', detail: `${Math.ceil(s.need - s.progress)}s inside` };
+    case 'onslaught':
+      return { title: 'Onslaught', detail: `Survive ${ONSLAUGHT_SECONDS}s for a rich cache` };
+    case 'calm':
+      return {
+        title: 'Calm',
+        detail: world.rules.healDrops ? `Repair ${Math.round(world.player.maxHp * CALM_HEAL)} HP` : 'Pull every gem',
+      };
+  }
+}
+
+export function addSite(world: World, kind: SiteKind, x: number, y: number): Site | null {
+  const s = world.sites.acquire();
+  if (!s) return null;
+  const info = SITE_INFO[kind];
+  s.kind = kind;
+  s.x = clampToArena(x, info.radius);
+  s.y = clampToArena(y, info.radius);
+  s.radius = info.radius;
+  s.need = info.need;
+  s.life = info.life;
+  s.progress = 0;
+  s.timer = 0;
+  s.budget = 0;
+  s.mythic = null;
+  s.dead = false;
+  world.events.push('site', s.x, s.y, 0, kind);
+  return s;
+}
+
+function freeMythic(world: World): MythicId | null {
+  const left = MYTHIC_IDS.filter((id) => !world.mythics.includes(id) && !world.banished.has(id));
+  return left.length > 0 ? left[world.rng.site.int(left.length)] : null;
+}
+
+/** Somewhere near the edge of the view, mirrored back inside the arena. */
+function nearby(world: World, radius: number): { x: number; y: number } {
+  const rng = world.rng.site;
+  const angle = rng.range(0, Math.PI * 2);
+  const dist = rng.range(450, 600);
+  const { x, y } = world.player;
+  let dx = Math.cos(angle) * dist;
+  let dy = Math.sin(angle) * dist;
+  if (Math.abs(x + dx) > ARENA_HALF - radius) dx = -dx;
+  if (Math.abs(y + dy) > ARENA_HALF - radius) dy = -dy;
+  return { x: x + dx, y: y + dy };
+}
+
+export function openShrine(world: World): void {
+  const at = nearby(world, SITE_INFO.shrine.radius);
+  const mythic = freeMythic(world);
+  if (!mythic) return;
+  const s = addSite(world, 'shrine', at.x, at.y);
+  if (s) s.mythic = mythic;
+}
+
+export function openZone(world: World): void {
+  const at = nearby(world, SITE_INFO.zone.radius);
+  addSite(world, 'zone', at.x, at.y);
+}
+
+/** Two beacons, both on the arena's side of the player. */
+export function openSplit(world: World): void {
+  const rng = world.rng.site;
+  const { x, y } = world.player;
+  const jitter = rng.range(-0.4, 0.4);
+  const inward = Math.hypot(x, y) > 200 ? Math.atan2(-y, -x) : -Math.PI / 2;
+  const side = rng.next() < 0.5 ? 1 : -1;
+  const at = (turn: number) => {
+    const a = inward + jitter + turn;
+    return { x: x + Math.cos(a) * 340, y: y + Math.sin(a) * 340 };
+  };
+  const hard = at(side * 1.1);
+  const soft = at(-side * 1.1);
+  addSite(world, 'onslaught', hard.x, hard.y);
+  addSite(world, 'calm', soft.x, soft.y);
+}
+
+/** Extra enemies closing on (cx, cy). Always draws three numbers per spawn, whatever the pool holds. */
+function pressure(world: World, s: Site, cx: number, cy: number, times: number): void {
+  const rng = world.rng.site;
+  s.budget += spawnRate(world.time) * times * world.rules.spawnRate * DT;
+  while (s.budget >= 1) {
+    s.budget -= 1;
+    const angle = rng.range(0, Math.PI * 2);
+    const dist = rng.range(440, 580);
+    let kind = pickKind(world.time + KIND_LEAD, rng.next(), world.loadout.stage);
+    const x = cx + Math.cos(angle) * dist;
+    const y = cy + Math.sin(angle) * dist;
+    if (Math.abs(x) > ARENA_HALF || Math.abs(y) > ARENA_HALF) continue;
+    if (world.enemies.count >= MAX_ALIVE * world.rules.spawnRate) continue;
+    if (atCap(world, kind)) kind = 'drifter';
+    const e = addEnemy(world, kind, x, y, hpScale(world.time) * PRESSURE_HP);
+    if (!e) continue;
+    e.speed *= PRESSURE_SPEED;
+    world.events.push('muster', x, y);
+  }
+}
+
+function startOnslaught(world: World, s: Site): void {
+  s.timer = ONSLAUGHT_SECONDS;
+  const offset = world.rng.site.range(0, Math.PI * 2);
+  const { x, y } = world.player;
+  for (let i = 0; i < ONSLAUGHT_BULWARKS; i++) {
+    const a = offset + (i / ONSLAUGHT_BULWARKS) * Math.PI * 2;
+    const ex = x + Math.cos(a) * 500;
+    const ey = y + Math.sin(a) * 500;
+    if (Math.abs(ex) > ARENA_HALF || Math.abs(ey) > ARENA_HALF) continue;
+    if (addEnemy(world, 'bulwark', ex, ey, hpScale(world.time))) world.events.push('muster', ex, ey);
+  }
+}
+
+function complete(world: World, s: Site): void {
+  const p = world.player;
+  world.events.push('siteDone', s.x, s.y, 0, s.kind);
+  switch (s.kind) {
+    case 'shrine': {
+      const cost = shrineCost(world);
+      p.hp -= cost;
+      world.events.push('hurt', p.x, p.y, cost);
+      grantMythic(world, s.mythic!);
+      // A card still locked on the same mythic would hand it out twice: give the lock back.
+      world.offers = world.offers.filter((o) => {
+        if (o.id !== s.mythic) return true;
+        world.locks++;
+        return false;
+      });
+      s.dead = true;
+      break;
+    }
+    case 'zone':
+      dropChest(world, s.x, s.y);
+      s.dead = true;
+      break;
+    case 'calm':
+    case 'onslaught':
+      // Choosing one puts the other out.
+      for (let i = 0; i < world.sites.count; i++) {
+        const other = world.sites.items[i];
+        if (other !== s && (other.kind === 'calm' || other.kind === 'onslaught')) other.dead = true;
+      }
+      if (s.kind === 'onslaught') startOnslaught(world, s);
+      else {
+        s.dead = true;
+        if (!world.rules.healDrops) applyPickup(world, 'magnet');
+        else {
+          p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * CALM_HEAL));
+          world.events.push('collect', p.x, p.y, 0, 'heal');
+        }
+      }
+  }
+}
+
+function updateSite(world: World, s: Site): void {
+  const p = world.player;
+  // A chosen onslaught: it follows the player until it is over.
+  if (s.timer > 0) {
+    s.timer -= DT;
+    pressure(world, s, p.x, p.y, ONSLAUGHT_PRESSURE);
+    if (s.timer > 0) return;
+    s.dead = true;
+    world.events.push('siteDone', p.x, p.y, 0, 'cache');
+    dropChest(world, p.x, p.y, true);
+    return;
+  }
+  // A level-up can hand out the mythic a shrine was holding.
+  if (s.kind === 'shrine' && (world.mythics.includes(s.mythic!) || world.banished.has(s.mythic!))) {
+    s.mythic = freeMythic(world);
+    if (!s.mythic) {
+      s.dead = true;
+      return;
+    }
+  }
+  const inside = !airborne(world) && (p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.radius ** 2;
+  if (inside && (s.kind !== 'shrine' || canPay(world))) {
+    if (s.progress === 0) world.events.push('siteStart', s.x, s.y, 0, s.kind);
+    s.progress += DT;
+    if (s.kind === 'zone') {
+      const ramp = s.progress / s.need;
+      pressure(world, s, s.x, s.y, ZONE_PRESSURE_START + (ZONE_PRESSURE_END - ZONE_PRESSURE_START) * ramp);
+    }
+    // Rounding must not cost an extra tick.
+    if (s.progress >= s.need - DT / 2) complete(world, s);
+    return;
+  }
+  s.progress = s.kind === 'zone' ? Math.max(0, s.progress - DT * ZONE_DRAIN) : 0;
+  if (inside) return;
+  s.life -= DT;
+  if (s.life <= 0) {
+    s.dead = true;
+    world.events.push('siteGone', s.x, s.y, 0, s.kind);
+  }
+}
+
+export function updateSites(world: World): void {
+  const { sites, siteSchedule: schedule } = world;
+  if (world.bossSpawned || world.time >= SITE_CUTOFF) {
+    sites.clear();
+    return;
+  }
+  if (schedule.count < SITE_SCHEDULE.length && world.tick >= schedule.next) {
+    // Far past its time (a jump ahead): skip it.
+    if (world.tick - schedule.next < 1 / DT) {
+      const { kind } = SITE_SCHEDULE[schedule.count];
+      if (kind === 'shrine') openShrine(world);
+      else if (kind === 'zone') openZone(world);
+      else openSplit(world);
+    }
+    schedule.count++;
+    if (schedule.count < SITE_SCHEDULE.length) schedule.next = siteTick(world.rng.site, schedule.count);
+  }
+  for (let i = 0; i < sites.count; i++) {
+    if (!sites.items[i].dead) updateSite(world, sites.items[i]);
+  }
+  for (let i = sites.count - 1; i >= 0; i--) if (sites.items[i].dead) sites.release(i);
+}

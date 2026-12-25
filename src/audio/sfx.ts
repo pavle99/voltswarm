@@ -105,6 +105,19 @@ export function playSfx(
       tone(ctx, out, 'sawtooth', 70, 280, t, 0.8, 0.12, 0.1, 1100);
       noise(ctx, out, buf, 'bandpass', 400, 2400, t, 0.7, 0.08, 3);
       break;
+    case SFX.site: // two distant bells
+      tone(ctx, out, 'sine', 587.33, 587.33, t, 0.7, 0.12, 0.008);
+      tone(ctx, out, 'sine', 880, 880, t + 0.2, 0.7, 0.1, 0.008);
+      tone(ctx, out, 'triangle', 293.66, 293.66, t, 0.8, 0.05, 0.02);
+      break;
+    case SFX.siteStart: // a hum that winds up
+      tone(ctx, out, 'sawtooth', 146.83, 293.66, t, 0.65, 0.07, 0.2, 900);
+      tone(ctx, out, 'sine', 440, 587.33, t, 0.65, 0.07, 0.2);
+      break;
+    case SFX.siteDone: // a struck minor chord
+      for (const f of [220, 261.63, 329.63, 440]) tone(ctx, out, 'triangle', f, f, t, 0.85, 0.09, 0.004);
+      noise(ctx, out, buf, 'lowpass', 2000, 150, t, 0.3, 0.12);
+      break;
     case SFX.hit:
       noise(ctx, out, buf, 'bandpass', 2200 * jitter, 900, t, 0.045, 0.09, 1.5);
       break;

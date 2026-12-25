@@ -23,3 +23,4 @@ export const FIRST_ELITE = 65;
 export const ELITE_GAP_MIN = 60;
 export const ELITE_GAP_MAX = 75;
 export const MAX_CHESTS = 16;
+export const MAX_SITES = 4;

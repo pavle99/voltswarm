@@ -217,6 +217,12 @@ export function openLevelUp(world: World): void {
   world.status = 'levelup';
 }
 
+export function grantMythic(world: World, id: MythicId): void {
+  world.mythics.push(id);
+  recomputeStats(world);
+  world.player.hp = Math.min(world.player.hp, world.player.maxHp);
+}
+
 /** Gives the player what one card says. */
 function applyOffer(world: World, offer: Offer): void {
   const p = world.player;
@@ -231,9 +237,7 @@ function applyOffer(world: World, offer: Offer): void {
   } else if (offer.kind === 'evolution') {
     evolve(world, offer.id as EvolutionId);
   } else if (offer.kind === 'mythic') {
-    world.mythics.push(offer.id as MythicId);
-    recomputeStats(world);
-    p.hp = Math.min(p.hp, p.maxHp);
+    grantMythic(world, offer.id as MythicId);
   } else if (offer.kind === 'passive') {
     const id = offer.id as PassiveId;
     world.passives[id] = offer.level;
@@ -272,6 +276,8 @@ export function chooseUpgrade(world: World, index: number): void {
 /** Odds that a chest holds three upgrades, or at least two. */
 const CHEST_THREE = 0.03;
 const CHEST_TWO = 0.2;
+/** A rich chest always holds two, and this often three. */
+const RICH_THREE = 0.25;
 
 /**
  * What a chest holds: one to three different upgrades, Rare or better, all of them
@@ -282,7 +288,8 @@ const CHEST_TWO = 0.2;
 export function chestReward(world: World): Offer[] {
   const rng = world.rng.chest;
   const roll = rng.next();
-  const count = roll < CHEST_THREE ? 3 : roll < CHEST_TWO ? 2 : 1;
+  const rich = world.pendingRich > 0;
+  const count = roll < (rich ? RICH_THREE : CHEST_THREE) ? 3 : rich || roll < CHEST_TWO ? 2 : 1;
   const open = candidatesFor(world);
   const owned = open.filter((c) => levelOf(world, c.kind, c.id) > 0);
   const candidates = owned.length > 0 ? owned : open;
@@ -325,6 +332,7 @@ export function claimChest(world: World, pick = 0): void {
   world.events.push('choose', world.player.x, world.player.y);
   world.reward = [];
   world.pendingChests--;
+  if (world.pendingRich > 0) world.pendingRich--;
   world.chestsOpened++;
   refreshLocked(world);
   world.status = 'playing';
