@@ -33,11 +33,11 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     'pulse',
     'undertow',
     'Undertow',
-    'Rings surge out and crash back, striking twice and erasing enemy shots.',
+    'Rings crash back, dragging enemies in and erasing shots. Lighter hits.',
   ),
-  nova: path('pulse', 'nova', 'Nova', 'One huge, heavy blast after a long charge.'),
-  daybreak: path('lance', 'daybreak', 'Daybreak', 'The beam sweeps a full circle around you.'),
-  railgun: path('lance', 'railgun', 'Railgun', 'Charges, then fires one massive aimed shot.'),
+  nova: path('pulse', 'nova', 'Nova', 'A huge blast every few seconds that crushes the toughest foe. Weak splash.'),
+  daybreak: path('lance', 'daybreak', 'Daybreak', 'The beam sweeps all around you. It fades with distance.'),
+  railgun: path('lance', 'railgun', 'Railgun', 'Charges, then blasts the toughest enemy. Poor against crowds.'),
 };
 
 /** The two forms each weapon can take: the crowd path first, the focus path second. */

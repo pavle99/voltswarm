@@ -1,13 +1,15 @@
 import { cooldown, damageEnemy } from '../combat.ts';
 import { DT } from '../constants.ts';
-import type { World, WeaponState } from '../types.ts';
+import type { Enemy, World, WeaponState } from '../types.ts';
+import { falloff } from './falloff.ts';
+import { toughest } from './focus.ts';
 
 export const LENGTH = 620;
 /** Angle between the extra beams Splitter adds. */
 const FAN = 0.4;
 
 export function lanceStats(level: number) {
-  return { damage: 34 + 16 * (level - 1), width: 14 + 3 * level, cooldown: 2.4 - 0.18 * (level - 1) };
+  return { damage: 30 + 12 * (level - 1), width: 19 + 7 * level, cooldown: 2.4 - 0.18 * (level - 1) };
 }
 
 /** Direction of the closest enemy in reach, or null. */
@@ -43,7 +45,9 @@ function fire(world: World, angle: number, damage: number, width: number): void 
 }
 
 /** Daybreak: one full turn takes `ticks`; the cooldown runs from the start of a sweep. */
-export const DAYBREAK = { damage: 90, width: 22, cooldown: 1.9, ticks: 48 };
+export const DAYBREAK = { damage: 66, width: 22, cooldown: 1.9, ticks: 48 };
+/** The sweeping beam burns out with range: full damage up to `core`, `edge` of it from `far` on. */
+export const DAYBREAK_FADE = { core: 170, far: 400, edge: 0.25 };
 /** Radians the beam turns per tick. */
 export const DAYBREAK_TURN = (Math.PI * 2) / DAYBREAK.ticks;
 
@@ -81,14 +85,63 @@ function sweep(world: World, weapon: WeaponState): void {
     const past = (((Math.atan2(dy, dx) - from) % spacing) + spacing) % spacing;
     if (past >= DAYBREAK_TURN) continue;
     const k = d > 0 ? 8 / d : 0;
-    damageEnemy(world, e, damage, 'lance', dx * k, dy * k);
+    const share = falloff(d, DAYBREAK_FADE.core, DAYBREAK_FADE.far, DAYBREAK_FADE.edge);
+    damageEnemy(world, e, damage * share, 'lance', dx * k, dy * k);
   }
   weapon.sweepAngle = from + DAYBREAK_TURN;
   weapon.sweep--;
 }
 
+/**
+ * Railgun, the focus path: charges for `charge` ticks while following the toughest enemy, then fires.
+ * That enemy takes all of it, others on the line `pierce` of it. Splitter adds weak side shots.
+ */
+export const RAILGUN = { damage: 640, width: 26, range: 900, cooldown: 3.8, charge: 48, pierce: 0.3, side: 0.2 };
+
+/** One shot along `angle`; `target` takes the full damage. */
+function slug(world: World, angle: number, damage: number, target: Enemy | null): void {
+  const { x, y } = world.player;
+  const dx = Math.cos(angle);
+  const dy = Math.sin(angle);
+  const { range, width, pierce } = RAILGUN;
+  world.events.push('fire', x, y, width, 'railgun', x + dx * range, y + dy * range);
+  for (let i = 0; i < world.enemies.count; i++) {
+    const e = world.enemies.items[i];
+    if (e.dead) continue;
+    const along = Math.min(range, Math.max(0, (e.x - x) * dx + (e.y - y) * dy));
+    if (e !== target && Math.hypot(e.x - x - dx * along, e.y - y - dy * along) > e.radius + width) continue;
+    damageEnemy(world, e, e === target ? damage : damage * pierce, 'lance', dx * 24, dy * 24);
+  }
+}
+
+/** While charging, `sweep` counts the ticks left and `sweepAngle` is where the shot will go. */
+function railgun(world: World, weapon: WeaponState): void {
+  if (!weapon.sweep && weapon.timer > 0) return;
+  const { x, y } = world.player;
+  const target = toughest(world, RAILGUN.range);
+  if (target) weapon.sweepAngle = Math.atan2(target.y - y, target.x - x);
+  if (!weapon.sweep) {
+    if (!target) {
+      weapon.timer = 0.1;
+      return;
+    }
+    weapon.sweep = RAILGUN.charge;
+    weapon.timer = Math.max(cooldown(world, RAILGUN.cooldown), RAILGUN.charge * DT);
+    world.events.push('fire', x, y, 0, 'railcharge');
+  }
+  if (--weapon.sweep > 0) return;
+  const angle = weapon.sweepAngle!;
+  const damage = RAILGUN.damage * weapon.boost;
+  slug(world, angle, damage, target);
+  for (let i = 1; i <= world.stats.extraProjectiles; i++) {
+    const side = i % 2 === 1 ? (i + 1) / 2 : -i / 2;
+    slug(world, angle + side * FAN, damage * RAILGUN.side, null);
+  }
+}
+
 export function updateLance(world: World, weapon: WeaponState): void {
   if (weapon.evolved === 'daybreak') return sweep(world, weapon);
+  if (weapon.evolved === 'railgun') return railgun(world, weapon);
   if (weapon.timer > 0) return;
   const stats = lanceStats(weapon.level);
   const angle = aim(world);

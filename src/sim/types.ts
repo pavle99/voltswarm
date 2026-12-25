@@ -201,7 +201,7 @@ export interface WeaponState {
   /** Seconds until it fires next. */
   timer: number;
   evolved?: EvolutionId;
-  /** Daybreak: ticks left in the current sweep, and where its first beam points. */
+  /** Daybreak: ticks left in the sweep and where its first beam points. Railgun: ticks left charging and its aim. */
   sweep?: number;
   sweepAngle?: number;
 }

@@ -75,14 +75,18 @@ Music and effects have their own volume sliders on the start and pause screens (
 
 ## Evolutions
 
-Take a weapon to level 5 while owning its matching passive and your next level-up offers its evolution. It's guaranteed, not a lucky draw.
+Take a weapon to level 5 while owning its matching passive and your next level-up offers its two evolutions. It's guaranteed, not a lucky draw.
 
-| Weapon | Passive   | Evolution                                                                           |
-| ------ | --------- | ----------------------------------------------------------------------------------- |
-| Arc    | Capacitor | **Stormweb**: lightning forks at every enemy it strikes                             |
-| Orbit  | Magnet    | **Maelstrom**: big blades breathe in and out and sweep enemies around you           |
-| Pulse  | Plating   | **Undertow**: rings surge out and crash back, hitting twice and erasing enemy shots |
-| Lance  | Targeting | **Daybreak**: the beam sweeps a full circle around you                              |
+| Weapon | Passive   | Evolution                                                                   |
+| ------ | --------- | --------------------------------------------------------------------------- |
+| Arc    | Capacitor | **Stormweb**: lightning forks at every enemy it strikes                     |
+| Orbit  | Magnet    | **Maelstrom**: big blades breathe in and out and sweep enemies around you   |
+| Pulse  | Plating   | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits |
+| Pulse  | Plating   | **Nova** (focus): a slow, huge blast for the toughest foe. Weak on the rest |
+| Lance  | Targeting | **Daybreak** (crowd): the beam sweeps all around you, fading with distance  |
+| Lance  | Targeting | **Railgun** (focus): charges, then one massive aimed shot. Poor on crowds   |
+
+Each weapon has two paths and you pick one. A plain Pulse ring hits hardest up close and weakens as it spreads.
 
 The pause screen shows your progress on each recipe.
 
