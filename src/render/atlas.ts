@@ -663,7 +663,7 @@ export function createAtlas(): Atlas {
 
   const disc = bake(248, 248, (c) => dot(c, BASE.disc, '#ffffff'));
 
-  const digits = Array.from('0123456789!', (glyph) =>
+  const digits = Array.from('0123456789!/', (glyph) =>
     bake(32, 44, (c) => {
       c.font = '800 38px ui-sans-serif, system-ui, sans-serif';
       c.textAlign = 'center';

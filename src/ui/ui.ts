@@ -692,7 +692,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     );
     if (!weapon || (weapon === 'lance' && !world.loadout.lance)) return null;
     const passive = EVOLUTION_PASSIVE[weapon];
-    const name = PATHS[weapon].map((id) => EVOLUTIONS[id].name).join(' or ');
+    const names = PATHS[weapon].map((id) => EVOLUTIONS[id].name).join(' or ');
     const owned = world.weapons.find((w) => w.id === weapon);
     const max = WEAPON_INFO[weapon].maxLevel;
     if (owned?.evolved) return null;
@@ -700,7 +700,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       offer.kind === 'weapon'
         ? [PASSIVE_INFO[passive].name, (world.passives[passive] ?? 0) > 0]
         : [`${WEAPON_INFO[weapon].name} Lv ${max}`, (owned?.level ?? 0) >= max];
-    return el('span', ready ? 'vs-recipe vs-ready' : 'vs-recipe', `★ ${name}: with ${partner}`);
+    return el('span', ready ? 'vs-recipe vs-ready' : 'vs-recipe', `★ With ${partner}, choose ${names}`);
   }
 
   function offerCard(offer: Offer, index: number): HTMLButtonElement {

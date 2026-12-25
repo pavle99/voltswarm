@@ -31,6 +31,7 @@ import {
   type Atlas,
   type EnemyTextures,
   type PartKind,
+  DIGIT_ADVANCE,
 } from './atlas.ts';
 import { BACKDROPS, createArena, Parallax, vignetteTexture } from './background.ts';
 import { BossArmour } from './bossParts.ts';
@@ -129,6 +130,7 @@ const KILL_COLORS = {
 };
 const RIFT_COLOR = bgr(0x2affc8);
 const VITAL_WIDTH = 46;
+const VITAL_TEXT = 18;
 const VITAL_HP = bgr(0x5dff9e);
 const VITAL_READY = bgr(0x35e6ff);
 const VITAL_CHARGING = bgr(0x6b7a99);
@@ -265,7 +267,7 @@ class PixiRenderer implements Renderer {
     this.boss = new Layer(5, base);
     this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, 'add');
     this.pickups = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base);
-    this.top = new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 12, base);
+    this.top = new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 32, base);
     this.arrows = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS * 2 + 32, base);
     // Background, fill per enemy.
     this.bars = new Layer(MAX_ENEMIES * 2, base);
@@ -1538,6 +1540,19 @@ class PixiRenderer implements Renderer {
     const low = hp < 0.3;
     this.drawVital(x, y, 7, hp, low ? WARN_HOT : VITAL_HP);
     this.drawVital(x, y + 8, 4, charge, charge >= 1 ? VITAL_READY : VITAL_CHARGING);
+    // Shrines ask for a number of HP, so show the number.
+    this.drawHealthText(x, y + 21, `${Math.max(Math.ceil(p.hp), 0)}/${Math.round(p.maxHp)}`, low ? WARN_HOT : VITAL_HP);
+  }
+
+  private drawHealthText(x: number, y: number, text: string, color: number): void {
+    const { digits } = this.atlas;
+    const scale = VITAL_TEXT / digits[0].height;
+    const advance = DIGIT_ADVANCE * scale;
+    let at = x - (advance * (text.length - 1)) / 2;
+    for (const glyph of text) {
+      this.top.push(digits[glyph === '/' ? 11 : Number(glyph)], at, y, scale, scale, 0, color, 1);
+      at += advance;
+    }
   }
 
   private drawVital(x: number, y: number, height: number, share: number, color: number): void {

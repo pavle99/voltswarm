@@ -31,8 +31,8 @@ export function weaponProgress(world: World, weapon: WeaponState): WeaponProgres
     note,
   });
   if (weapon.evolved) return row('evolved', `Evolved ${name}`, EVOLUTIONS[weapon.evolved].name);
-  if (canEvolve(world, weapon)) return row('ready', '★ Ready to evolve: next level-up');
+  if (canEvolve(world, weapon)) return row('ready', '★ Next level-up: choose 1 of 2 forms');
   if (level >= max) return row('maxed', `Needs ${needs} to evolve`);
-  if ((world.passives[passive] ?? 0) > 0) return row('passive', `✓ ${needs} · evolves at Lv ${max}`);
-  return row('locked', `Evolves at Lv ${max} with ${needs}`);
+  if ((world.passives[passive] ?? 0) > 0) return row('passive', `✓ ${needs} · Lv ${max}: pick 1 of 2 forms`);
+  return row('locked', `Lv ${max} + ${needs}: pick 1 of 2 forms`);
 }

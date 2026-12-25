@@ -1089,6 +1089,11 @@ body {
   color: var(--vs-text);
 }
 
+.vs-recipe-icons {
+  display: flex;
+  gap: 2px;
+}
+
 .vs-recipes small {
   grid-column: 2 / -1;
 }

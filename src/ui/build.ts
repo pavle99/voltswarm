@@ -145,7 +145,7 @@ export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTM
         el(
           'p',
           owned ? 'vs-item-evolve vs-met' : 'vs-item-evolve',
-          `${owned ? '✓' : '○'} Lv ${info.maxLevel} + ${PASSIVE_INFO[partner].name} → ${paths}`,
+          `${owned ? '✓' : '○'} Lv ${info.maxLevel} + ${PASSIVE_INFO[partner].name} → choose ${paths}`,
         ),
       );
     }
@@ -290,7 +290,7 @@ export function recipeList(world: World): HTMLElement {
       el(
         'li',
         done ? 'vs-done' : '',
-        icon(paths[0].id),
+        el('span', 'vs-recipe-icons', ...paths.map((p) => icon(p.id))),
         el('b', '', paths.map((p) => p.name).join(' or ')),
         part(done || (weapon?.level ?? 0) >= max, `${WEAPON_INFO[id].name} Lv ${max}`),
         part(done || (world.passives[passive] ?? 0) > 0, PASSIVE_INFO[passive].name),
