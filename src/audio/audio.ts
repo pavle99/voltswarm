@@ -10,6 +10,8 @@ export interface GameAudio {
   unlock(): void;
   /** Plays effects for the events queued this frame (does not clear the queue). */
   handle(events: EventQueue): void;
+  /** Plays a sound that no sim event stands for. */
+  play(id: SfxId): void;
   /** Restarts the loop from the top. */
   startMusic(): void;
   stopMusic(): void;
@@ -144,6 +146,11 @@ export function createAudio(initial: Pick<Settings, 'muted' | VolumeKind>): Game
         const heavy = e.kind === 'bulwark' || e.kind === 'boss';
         playSfx(ctx, sfxBus, noiseBuffer, id, step, heavy);
       }
+    },
+
+    play(id) {
+      if (!ctx || !sfxBus || !noiseBuffer || paused || muted) return;
+      if (limiter.tryPlay(id, ctx.currentTime)) playSfx(ctx, sfxBus, noiseBuffer, id, 0, false);
     },
 
     startMusic() {

@@ -42,7 +42,7 @@ For the optimized build, run `pnpm build`, then `pnpm start`. `dist/` is static 
 | Esc / P             | pause                                                          |
 | F or the HUD button | game speed: 1×, 2×, 3×, 5×                                     |
 | M                   | mute                                                           |
-| K                   | screen shake on/off                                            |
+| K                   | screen shake and hit stop on/off                               |
 | N                   | damage numbers on/off                                          |
 | H                   | health bars on tough enemies on/off                            |
 | L                   | flashing on/off                                                |
@@ -51,6 +51,12 @@ For the optimized build, run `pnpm build`, then `pnpm start`. `dist/` is static 
 | F6                  | debug: drop one of each pickup around you                      |
 
 Music and effects have their own volume sliders on the start and pause screens (Tab to reach one, arrow keys to adjust). M mutes everything.
+
+## Impact and readability
+
+- **Hit stop:** destroying an elite, setting off Overload, pushing the boss below half health and destroying it freeze the game for a split second. Minor freezes are at least 2.5 s apart. It follows the screen shake setting (K), and the sim never sees it, so seeds and saves are unaffected.
+- **The boss** is announced by a warning just before 9:00, then arrives with a name card, and the camera leans towards it (also off with screen shake).
+- **Telegraphs and enemy shots** are drawn above your own effects and damage numbers, and those effects dim when the screen is crowded or the boss is attacking.
 
 ## Ship abilities
 

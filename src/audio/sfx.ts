@@ -93,6 +93,18 @@ export function playSfx(
       tone(ctx, out, 'sine', 95 * jitter, 28, t, 0.45, 0.42, 0.002);
       noise(ctx, out, buf, 'lowpass', 1400, 80, t, 0.35, 0.18);
       break;
+    case SFX.bossWarning: // three low, soft klaxon pulses
+      for (let i = 0; i < 3; i++) tone(ctx, out, 'square', 233, 220, t + i * 0.42, 0.3, 0.06, 0.03, 900);
+      break;
+    case SFX.bossEnter: // a sub hit under a dark rising fifth
+      tone(ctx, out, 'sine', 90, 30, t, 0.9, 0.3, 0.004);
+      tone(ctx, out, 'sawtooth', 110, 110, t + 0.15, 1.3, 0.07, 0.2, 900);
+      tone(ctx, out, 'sawtooth', 164.81, 164.81, t + 0.4, 1.1, 0.06, 0.2, 1200);
+      break;
+    case SFX.bossPhase: // a snarl that climbs
+      tone(ctx, out, 'sawtooth', 70, 280, t, 0.8, 0.12, 0.1, 1100);
+      noise(ctx, out, buf, 'bandpass', 400, 2400, t, 0.7, 0.08, 3);
+      break;
     case SFX.hit:
       noise(ctx, out, buf, 'bandpass', 2200 * jitter, 900, t, 0.045, 0.09, 1.5);
       break;

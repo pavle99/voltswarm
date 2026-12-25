@@ -1,4 +1,6 @@
 import { createAudio } from './audio/audio.ts';
+import { SFX } from './audio/sfx-rules.ts';
+import { HIT_STOP, HitStop, PhaseWatch, warningDue } from './feel.ts';
 import { createInput } from './input.ts';
 import { startLoop } from './loop.ts';
 import { clearRun, loadProfile, loadRun, loadSettings, saveProfile, saveRun, saveSettings } from './profile.ts';
@@ -13,6 +15,7 @@ import type { ModifierId, Offer, World } from './sim/types.ts';
 import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from './sim/upgrades.ts';
 import { createWorld } from './sim/world.ts';
 import { nextSpeed } from './speed.ts';
+import { bossCard, createAnnouncer } from './ui/announce.ts';
 import { createUi } from './ui/ui.ts';
 
 /** Lets the death or victory effects play before the summary covers them. */
@@ -41,6 +44,9 @@ async function main(): Promise<void> {
   let summaryShown = false;
   let modifiers: readonly ModifierId[] = [];
   let unsaved = 0;
+  const hitStop = new HitStop();
+  const phases = new PhaseWatch();
+  let warned = false;
 
   /** Player-chosen fast-forward; kept across runs. */
   let speed = settings.speed;
@@ -59,6 +65,36 @@ async function main(): Promise<void> {
     saveRun(world);
   };
 
+  const resetBeats = (): void => {
+    hitStop.reset();
+    announcer.clear();
+    warned = false;
+  };
+
+  /** Hit stop, the boss warning, its name card and its half-health beat. Read before events are cleared. */
+  const playBeats = (frameDt: number): void => {
+    // Impact effects like shake, so the same setting turns the freeze off.
+    hitStop.tick(frameDt);
+    if (screen !== 'run') return;
+    if (settings.shake) hitStop.observe(world.events);
+    for (let i = 0; i < world.events.count; i++) {
+      if (world.events.items[i].type !== 'bossSpawn') continue;
+      announcer.arrive(bossCard(world));
+      audio.play(SFX.bossEnter);
+    }
+    const warning = warningDue(world);
+    if (warning !== warned) {
+      warned = warning;
+      announcer.warn(warning, settings.flash);
+      if (warning) audio.play(SFX.bossWarning);
+    }
+    if (phases.crossed(world) && world.status === 'playing') {
+      renderer.enraged(world);
+      audio.play(SFX.bossPhase);
+      if (settings.shake) hitStop.request(HIT_STOP.enrage, true);
+    }
+  };
+
   /** Puts `next` on screen as the run being played. */
   const enterRun = (next: World): void => {
     world = next;
@@ -68,6 +104,7 @@ async function main(): Promise<void> {
     overFor = 0;
     summaryShown = false;
     renderer.reset();
+    resetBeats();
     ui.hide();
     audio.unlock();
     audio.setPaused(false);
@@ -163,6 +200,7 @@ async function main(): Promise<void> {
       world = createWorld(randomSeed());
       shownOffers = null;
       renderer.reset();
+      resetBeats();
       audio.setPaused(false);
       audio.stopMusic();
       showStart();
@@ -221,6 +259,8 @@ async function main(): Promise<void> {
       saveSettings(settings);
     },
   });
+  // After createUi, which replaces everything in uiEl.
+  const announcer = createAnnouncer(uiEl);
   renderer.setOptions(settings);
   ui.setSpeed(speed);
   showStart();
@@ -286,8 +326,12 @@ async function main(): Promise<void> {
     // A frozen world must not be interpolated, or it jitters between two ticks.
     const moving = screen === 'run' && world.status === 'playing';
     const t0 = performance.now();
-    renderer.draw(world, moving ? alpha : 1, screen === 'paused' ? 0 : frameDt);
+    const shownDt = screen === 'paused' ? 0 : frameDt;
+    // A hit stop holds the picture: no sim time passed, and effects don't age.
+    renderer.draw(world, moving ? alpha : 1, hitStop.active ? 0 : shownDt);
     audio.handle(world.events);
+    playBeats(shownDt);
+    announcer.tick(shownDt);
     world.events.clear();
     if (screen !== 'start') ui.updateHud(world);
     // CPU time only: the GPU finishes the frame later.
@@ -357,7 +401,10 @@ async function main(): Promise<void> {
     });
   }
 
-  startLoop(update, render, () => (screen === 'run' ? world.rules.timeScale * speed : 1));
+  startLoop(update, render, () => {
+    if (hitStop.active) return 0;
+    return screen === 'run' ? world.rules.timeScale * speed : 1;
+  });
 }
 
 void main();

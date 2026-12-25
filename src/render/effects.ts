@@ -1,3 +1,5 @@
+import type { Texture } from 'pixi.js';
+
 import { BASE, LINE_LENGTH, type Atlas } from './atlas.ts';
 import { bgr, MAX_CIRCLE_SEGMENTS, type Layer } from './layer.ts';
 
@@ -9,10 +11,17 @@ const MAX_POPS = 128;
 const MAX_WAVES = 16;
 const MAX_BEAMS = 16;
 const BEAM_LIFE = 0.22;
+const MAX_ECHOES = 96;
+const ECHO_LIFE = 0.14;
 
 /** Most particles draw() can append, for sizing the layer. */
 export const EFFECT_PARTICLES =
-  MAX_SPARKS + MAX_ARCS * (ARC_POINTS - 1) * 2 + MAX_POPS + MAX_BEAMS * 3 + MAX_WAVES * MAX_CIRCLE_SEGMENTS;
+  MAX_SPARKS +
+  MAX_ECHOES +
+  MAX_ARCS * (ARC_POINTS - 1) * 2 +
+  MAX_POPS +
+  MAX_BEAMS * 3 +
+  MAX_WAVES * MAX_CIRCLE_SEGMENTS;
 
 interface Spark {
   x: number;
@@ -116,7 +125,18 @@ export class Effects {
     life: 0,
     color: 0,
   }));
+  private readonly echoes = Array.from({ length: MAX_ECHOES }, () => ({
+    texture: null as Texture | null,
+    x: 0,
+    y: 0,
+    scale: 0,
+    angle: 0,
+    life: 0,
+  }));
+  private nextEcho = 0;
   private nextBeam = 0;
+  /** Sparks alive at the last draw: how busy the screen is. */
+  load = 0;
   private nextSpark = 0;
   private nextArc = 0;
   private nextPop = 0;
@@ -147,6 +167,47 @@ export class Effects {
       s.size = size;
       s.color = color;
       s.streak = streak;
+      s.angle = a;
+    }
+  }
+
+  /** A destroyed enemy's shape, swelling as it fades out. `scale` is the one it was drawn at. */
+  echo(texture: Texture, x: number, y: number, scale: number): void {
+    const e = this.echoes[this.nextEcho];
+    this.nextEcho = (this.nextEcho + 1) % MAX_ECHOES;
+    e.texture = texture;
+    e.x = x;
+    e.y = y;
+    e.scale = scale;
+    e.angle = Math.random() * Math.PI * 2;
+    e.life = ECHO_LIFE;
+  }
+
+  /** Shards thrown in a cone along `heading`, so a hit reads as coming from the other side. */
+  spray(
+    x: number,
+    y: number,
+    count: number,
+    heading: number,
+    speed: number,
+    life: number,
+    size: number,
+    color: number,
+  ): void {
+    for (let i = 0; i < count; i++) {
+      const s = this.sparks[this.nextSpark];
+      this.nextSpark = (this.nextSpark + 1) % MAX_SPARKS;
+      const a = heading + (Math.random() - 0.5) * 1.3;
+      const v = speed * (0.6 + Math.random() * 0.4);
+      s.x = x;
+      s.y = y;
+      s.vx = Math.cos(a) * v;
+      s.vy = Math.sin(a) * v;
+      s.dur = life * (0.6 + Math.random() * 0.4);
+      s.life = s.dur;
+      s.size = size;
+      s.color = color;
+      s.streak = true;
       s.angle = a;
     }
   }
@@ -206,11 +267,20 @@ export class Effects {
     for (const p of this.pops) p.life = 0;
     for (const w of this.waves) w.life = 0;
     for (const b of this.beams) b.life = 0;
+    for (const e of this.echoes) e.life = 0;
+    this.load = 0;
   }
 
   /** Advances by dt and appends to an additive layer. */
   draw(dt: number, layer: Layer, atlas: Atlas): void {
     const { spark, line, glow } = atlas;
+    for (const e of this.echoes) {
+      if (e.life <= 0 || !e.texture) continue;
+      const k = e.life / ECHO_LIFE;
+      const scale = e.scale * (1.6 - 0.6 * k);
+      layer.push(e.texture, e.x, e.y, scale, scale, e.angle, 0xffffff, k * 0.8);
+      e.life -= dt;
+    }
     // Decay happens after drawing so a new effect shows at least one frame.
     for (const p of this.pops) {
       if (p.life <= 0) continue;
@@ -253,8 +323,10 @@ export class Effects {
     }
 
     const drag = Math.exp(-3.5 * dt);
+    let live = 0;
     for (const s of this.sparks) {
       if (s.life <= 0) continue;
+      live++;
       const k = s.life / s.dur;
       const scale = (s.size / BASE.spark) * (0.4 + 0.6 * k);
       if (s.streak) layer.push(line, s.x, s.y, (s.size * 5 * k) / LINE_LENGTH, scale * 0.9, s.angle, s.color, k);
@@ -265,5 +337,6 @@ export class Effects {
       s.vy *= drag;
       s.life -= dt;
     }
+    this.load = live;
   }
 }

@@ -1,5 +1,6 @@
 import { Application, Container, Sprite } from 'pixi.js';
 
+import { Budget, effectOpacity, INTRO_SECONDS, introPan } from '../feel.ts';
 import {
   BOMB_RADIUS,
   DT,
@@ -13,6 +14,7 @@ import {
   VIEW_HEIGHT,
 } from '../sim/constants.ts';
 import { airborne, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
+import { ENEMY_KINDS } from '../sim/enemies.ts';
 import { HERALD_RADIUS } from '../sim/foes.ts';
 import { burstRadius, PULL_RADIUS } from '../sim/rift.ts';
 import { CLEAVE_HALF_WIDTH, CLEAVE_LENGTH, cleaveSpokes, COLLAPSE_RADIUS, collapseProgress } from '../sim/sunderer.ts';
@@ -31,6 +33,8 @@ export interface Renderer {
   /** Clear transient effects (particles, shake, flashes) for a new run. */
   reset(): void;
   setOptions(options: RenderOptions): void;
+  /** The boss dropped below half health. */
+  enraged(world: World): void;
   /** The canvas in device pixels, which is what the GPU has to fill. */
   canvasSize(): string;
 }
@@ -51,6 +55,11 @@ const SLOWED_TINT = bgr(0xc59bff);
 const LANE_LENGTH = 700;
 const NOVA_REACH = 220;
 const SHAKE_UNITS = 16;
+/** Furthest the camera leans towards an arriving boss: the ship stays well on screen. */
+const INTRO_PAN = 220;
+/** Explosions that follow the boss's death, and the seconds between them. */
+const AFTERSHOCKS = 5;
+const AFTERSHOCK_GAP = 0.13;
 const MOTES = 140;
 const TRAIL_POINTS = 18;
 const AURA_SPOKES = 6;
@@ -149,6 +158,15 @@ class PixiRenderer implements Renderer {
   private readonly layers: readonly Layer[];
   private readonly effects = new Effects();
   private readonly damage = new DamageNumbers();
+  // Caps on the minor effects, so thousands of hits can't bury the screen or overwrite the big ones.
+  private readonly hitSparks = new Budget(1200, 80);
+  private readonly deaths = new Budget(220, 30);
+  /** Real seconds left of the boss's arrival. */
+  private intro = 0;
+  private aftershocks = 0;
+  private aftershockT = 0;
+  private aftershockX = 0;
+  private aftershockY = 0;
   private readonly bars: Layer;
   private readonly numbers: Layer;
   private numbersEnabled = true;
@@ -198,7 +216,7 @@ class PixiRenderer implements Renderer {
     this.boss = new Layer(4, base);
     this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, 'add');
     this.pickups = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base);
-    this.top = new Layer(MAX_BLADES + MAX_SHOTS + MAX_CIRCLE_SEGMENTS + 5, base);
+    this.top = new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 5, base);
     this.arrows = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS * 2 + 32, base);
     // Background, fill per enemy.
     this.bars = new Layer(MAX_ENEMIES * 2, base);
@@ -207,13 +225,14 @@ class PixiRenderer implements Renderer {
       this.motes,
       this.gems,
       this.enemies,
-      this.warnings,
       this.boss,
-      this.bars,
+      // The player's own effects stay under everything that warns of or deals damage.
       this.fx,
+      this.bars,
+      this.numbers,
+      this.warnings,
       this.pickups,
       this.top,
-      this.numbers,
       this.arrows,
     ];
 
@@ -280,6 +299,9 @@ class PixiRenderer implements Renderer {
     this.lagY = 0;
     this.trauma = 0;
     this.hurt = 0;
+    this.intro = 0;
+    this.aftershocks = 0;
+    this.fx.view.alpha = 1;
     this.spin = 0;
     this.lastTime = 0;
     this.trailStale = true;
@@ -299,6 +321,9 @@ class PixiRenderer implements Renderer {
     this.showStage(world.loadout.stage);
     this.readEvents(world);
     this.updateCamera(world, alpha, dt);
+    this.hitSparks.refill(dt);
+    this.deaths.refill(dt);
+    this.updateAftershocks(dt);
 
     for (const layer of this.layers) layer.begin();
     this.drawMotes(world);
@@ -310,11 +335,13 @@ class PixiRenderer implements Renderer {
     this.drawGhosts(world, alpha, dt);
     this.drawAura(world, alpha, dt);
     this.effects.draw(dt, this.fx, this.atlas);
+    this.dimEffects(world, dt);
     this.drawChests(world);
     this.drawPickups(world, alpha);
     this.drawBlades(world, alpha);
-    this.drawShots(world, alpha);
     this.drawPlayer(world, alpha);
+    // Last, so nothing of the player's covers an enemy shot.
+    this.drawShots(world, alpha);
     this.damage.draw(dt, this.numbers, this.atlas);
     for (const layer of this.layers) layer.end();
 
@@ -380,29 +407,22 @@ class PixiRenderer implements Renderer {
           break;
         case 'crit':
           if (this.numbersEnabled && this.visible(e.x, e.y, 0)) this.damage.add(e.x, e.y, e.value, 'crit');
+          if (!this.visible(e.x, e.y, 40) || !this.hitSparks.take(6)) break;
           fx.burst(e.x, e.y, 5, 320, 0.22, 3.4, CRIT_COLOR, true);
+          fx.pop(e.x, e.y, 26, 0.12, CRIT_COLOR, this.flashEnabled ? 0.9 : 0.4);
           break;
         case 'hit':
           // Numbers only for what is on screen, or they'd crowd out the visible ones.
           if (this.numbersEnabled && this.visible(e.x, e.y, 0))
             this.damage.add(e.x, e.y, e.value, world.buffs.surge > 0 ? 'surge' : 'normal');
-          fx.burst(e.x, e.y, 2, 190, 0.2, 2.6, HIT_COLOR, true);
+          if (!this.visible(e.x, e.y, 40) || !this.hitSparks.take(3)) break;
+          // Thrown away from the player, with a bright point where it landed.
+          fx.spray(e.x, e.y, 3, Math.atan2(e.y - world.player.y, e.x - world.player.x), 340, 0.18, 3, HIT_COLOR);
+          fx.pop(e.x, e.y, 13, 0.08, HIT_COLOR, this.flashEnabled ? 0.8 : 0.3);
           break;
         case 'kill':
-          if (e.kind === 'boss') {
-            fx.burst(e.x, e.y, 220, 620, 1.3, 7, KILL_COLORS.boss);
-            fx.burst(e.x, e.y, 80, 360, 1, 6, WARN_HOT, true);
-            fx.pop(e.x, e.y, 320, 0.8, WARN_HOT, this.flashEnabled ? 0.9 : 0.35);
-            fx.wave(e.x, e.y, 40, 520, 0.9, 14, KILL_COLORS.boss);
-            this.trauma = 1;
-          } else {
-            const color = KILL_COLORS[e.kind as keyof typeof KILL_COLORS] ?? KILL_COLORS.drifter;
-            const heavy = e.kind === 'bulwark';
-            fx.pop(e.x, e.y, heavy ? 60 : 30, 0.22, color, this.flashEnabled ? 0.8 : 0.35);
-            fx.burst(e.x, e.y, heavy ? 8 : 4, 320, 0.3, 4, color, true);
-            fx.burst(e.x, e.y, heavy ? 6 : 3, 170, 0.45, 3.2, color);
-            if (heavy) fx.wave(e.x, e.y, 10, 70, 0.3, 4, color);
-          }
+          if (e.kind === 'boss') this.bossDown(e.x, e.y);
+          else this.killed(e.x, e.y, e.kind as keyof typeof KILL_COLORS);
           break;
         case 'elite':
           this.trauma = Math.min(1, this.trauma + 0.25);
@@ -410,6 +430,8 @@ class PixiRenderer implements Renderer {
         case 'eliteDown':
           fx.burst(e.x, e.y, 60, 460, 0.8, 5, ELITE_COLOR, true);
           fx.wave(e.x, e.y, 20, 220, 0.5, 8, ELITE_COLOR);
+          fx.wave(e.x, e.y, 10, 130, 0.3, 5, WHITE);
+          fx.pop(e.x, e.y, 150, 0.35, ELITE_COLOR, this.flashEnabled ? 0.9 : 0.35);
           this.trauma = Math.min(1, this.trauma + 0.5);
           break;
         case 'chest':
@@ -440,6 +462,11 @@ class PixiRenderer implements Renderer {
           break;
         case 'bossSpawn':
           fx.burst(e.x, e.y, 90, 500, 0.9, 6, KILL_COLORS.boss);
+          fx.wave(e.x, e.y, 520, 80, 0.7, 10, WARN_COLOR);
+          fx.wave(e.x, e.y, 360, 80, 0.5, 6, WARN_HOT);
+          fx.wave(e.x, e.y, 70, 420, 0.9, 5, WHITE);
+          fx.pop(e.x, e.y, 260, 0.6, WARN_COLOR, this.flashEnabled ? 0.8 : 0.3);
+          this.intro = INTRO_SECONDS;
           this.trauma = Math.min(1, this.trauma + 0.6);
           break;
         case 'bossAttack':
@@ -458,6 +485,73 @@ class PixiRenderer implements Renderer {
           break;
       }
     }
+  }
+
+  /** A regular enemy came apart: its shape flashes outwards, then shards. */
+  private killed(x: number, y: number, kind: keyof typeof KILL_COLORS): void {
+    if (!this.visible(x, y, 60)) return;
+    const fx = this.effects;
+    const color = KILL_COLORS[kind] ?? KILL_COLORS.drifter;
+    const heavy = kind === 'bulwark';
+    if (kind !== 'boss') {
+      const set = this.atlas[kind] ?? this.atlas.drifter;
+      fx.echo(this.flashEnabled ? set.flash : set.normal, x, y, ENEMY_KINDS[kind].radius / BASE.enemy);
+    }
+    // Over budget, the echo alone says it died.
+    if (!heavy && !this.deaths.take()) return;
+    fx.pop(x, y, heavy ? 60 : 30, 0.22, color, this.flashEnabled ? 0.8 : 0.35);
+    fx.burst(x, y, heavy ? 8 : 4, 320, 0.3, 4, color, true);
+    fx.burst(x, y, heavy ? 6 : 3, 170, 0.45, 3.2, color);
+    if (heavy) fx.wave(x, y, 10, 70, 0.3, 4, color);
+  }
+
+  private bossDown(x: number, y: number): void {
+    const fx = this.effects;
+    fx.burst(x, y, 220, 620, 1.3, 7, KILL_COLORS.boss);
+    fx.burst(x, y, 80, 360, 1, 6, WARN_HOT, true);
+    fx.pop(x, y, 320, 0.8, WARN_HOT, this.flashEnabled ? 0.9 : 0.35);
+    fx.wave(x, y, 40, 520, 0.9, 14, KILL_COLORS.boss);
+    fx.wave(x, y, 20, 320, 0.6, 7, WHITE);
+    this.trauma = 1;
+    this.intro = 0;
+    this.aftershocks = AFTERSHOCKS;
+    this.aftershockT = AFTERSHOCK_GAP;
+    this.aftershockX = x;
+    this.aftershockY = y;
+  }
+
+  private updateAftershocks(dt: number): void {
+    if (this.aftershocks <= 0) return;
+    this.aftershockT -= dt;
+    if (this.aftershockT > 0) return;
+    this.aftershockT += AFTERSHOCK_GAP;
+    this.aftershocks--;
+    const fx = this.effects;
+    const x = this.aftershockX + (Math.random() - 0.5) * 150;
+    const y = this.aftershockY + (Math.random() - 0.5) * 150;
+    fx.burst(x, y, 30, 380, 0.6, 5, WARN_HOT, true);
+    fx.pop(x, y, 90, 0.25, KILL_COLORS.boss, this.flashEnabled ? 0.8 : 0.3);
+    fx.wave(x, y, 6, 110, 0.35, 5, KILL_COLORS.boss);
+    this.trauma = Math.min(1, this.trauma + 0.25);
+  }
+
+  enraged(world: World): void {
+    const boss = world.boss;
+    if (!boss) return;
+    const color = world.loadout.stage === 'rift' ? RIFT_COLOR : WARN_COLOR;
+    this.effects.wave(boss.x, boss.y, boss.radius, 440, 0.6, 12, color);
+    this.effects.wave(boss.x, boss.y, boss.radius, 300, 0.45, 5, WHITE);
+    this.effects.burst(boss.x, boss.y, 90, 560, 0.7, 5.5, color, true);
+    this.trauma = Math.min(1, this.trauma + 0.6);
+  }
+
+  /** Turns the additive effects down when they would compete with what has to be read. */
+  private dimEffects(world: World, dt: number): void {
+    const boss = world.boss;
+    const attacking = boss !== null && !boss.dead && boss.phase !== 'chase' && boss.phase !== 'recover';
+    const target = effectOpacity(this.effects.load, attacking);
+    const view = this.fx.view;
+    view.alpha += (target - view.alpha) * (1 - Math.exp(-8 * dt));
   }
 
   private ghost(x: number, y: number, angle: number, life: number, color: number): void {
@@ -564,6 +658,18 @@ class PixiRenderer implements Renderer {
     this.camY = p.py + (p.y - p.py) * alpha + this.lagY;
     this.halfW = width / scale / 2;
     this.halfH = VIEW_HEIGHT / 2;
+
+    // Lean towards an arriving boss. It is camera motion, so it follows the shake setting.
+    this.intro = Math.max(0, this.intro - dt);
+    const boss = world.boss;
+    if (this.intro > 0 && boss && this.shakeEnabled) {
+      const dx = boss.x - this.camX;
+      const dy = boss.y - this.camY;
+      const far = Math.hypot(dx, dy) || 1;
+      const lean = (Math.min(INTRO_PAN, far * 0.35) * introPan(1 - this.intro / INTRO_SECONDS)) / far;
+      this.camX += dx * lean;
+      this.camY += dy * lean;
+    }
 
     this.trauma = Math.max(0, this.trauma - dt * 1.8);
     const shake = this.shakeEnabled ? this.trauma * this.trauma * SHAKE_UNITS : 0;
@@ -854,7 +960,9 @@ class PixiRenderer implements Renderer {
     if (!this.visible(x, y, e.radius * 2)) return;
     const texture = e.flash > 0 ? (this.flashEnabled ? set.flash : set.soft) : set.normal;
     // A flash on every hit would strobe something this big, so it is blended over the normal shape.
-    const scale = e.radius / BASE.boss;
+    // Arrives oversized and settles: never drawn smaller than its hitbox.
+    const arriving = Math.max(0, (this.intro - INTRO_SECONDS * 0.6) / (INTRO_SECONDS * 0.4));
+    const scale = (e.radius / BASE.boss) * (1 + 0.7 * arriving * arriving);
     const rotation = time * 0.5;
     this.boss.push(set.normal, x, y, scale, scale, rotation, WHITE, 1);
     this.boss.push(core, x, y, scale, scale, -time * 1.4, WHITE, 1);
@@ -1207,6 +1315,9 @@ class PixiRenderer implements Renderer {
       const y = s.py + (s.y - s.py) * alpha;
       if (!this.visible(x, y, 40)) continue;
       const scale = (s.radius * 1.2) / BASE.shot;
+      // A dark rim keeps a shot readable over bright effects.
+      const rim = (s.radius * 1.7) / BASE.disc;
+      this.top.push(this.atlas.disc, x, y, rim, rim, 0, 0, 0.55);
       this.top.push(texture, x, y, scale, scale, 0, WHITE, 1);
     }
   }
