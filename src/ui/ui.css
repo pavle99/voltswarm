@@ -1385,6 +1385,12 @@ body {
 /* Pause: one section at a time. */
 .vs-panel.vs-pause {
   width: min(1040px, 100%);
+  /* The same height on every tab; a percentage, since large windows zoom this panel. */
+  height: min(780px, 100%);
+}
+
+.vs-pause > * {
+  flex: none;
 }
 
 .vs-tabs {
@@ -1428,8 +1434,30 @@ body {
 
 .vs-tabpanel {
   width: 100%;
-  min-height: 330px;
   font-size: 15px;
+}
+
+/* Only the section under the tabs scrolls. */
+.vs-pause > .vs-tabpanel {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(53 242 255 / 0.4) transparent;
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Too short to leave the section any room: let the whole screen scroll instead. */
+@media (max-height: 560px) {
+  .vs-panel.vs-pause {
+    height: auto;
+  }
+
+  .vs-pause > .vs-tabpanel {
+    flex: none;
+    overflow: visible;
+  }
 }
 
 /* Switching sections is instant. */
