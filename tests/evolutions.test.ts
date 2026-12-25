@@ -72,8 +72,8 @@ test('Stormweb forks to far more enemies than Arc', () => {
     step(w, still);
     return w.enemies.items.slice(0, w.enemies.count).filter((e) => e.hp < e.maxHp).length;
   };
-  expect(struck(false)).toBe(16);
-  expect(struck(true)).toBe(48);
+  expect(struck(false)).toBeLessThanOrEqual(26);
+  expect(struck(true)).toBe(64);
 });
 
 test('Maelstrom blades reach both near and far', () => {

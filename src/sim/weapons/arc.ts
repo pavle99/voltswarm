@@ -5,8 +5,8 @@ const RANGE = 340;
 const JUMP = 185;
 
 export function arcStats(level: number) {
-  const targets = 3 + Math.floor((level - 1) * 3.25);
-  return { damage: 14 + 6 * (level - 1), targets, cooldown: 1.15 - 0.08 * (level - 1) };
+  const targets = 3 + Math.floor((level - 1) * 5.75);
+  return { damage: 14 + 8.5 * (level - 1), targets, cooldown: 1.15 - 0.08 * (level - 1) };
 }
 
 /** Closest living enemy within range that this bolt has not hit yet. */
@@ -35,7 +35,7 @@ function nearest(world: World, x: number, y: number, range: number, hit: Set<num
 const hit = new Set<number>();
 
 /** Stormweb: very many enemies, each hit lightly and slowed. */
-export const WEB = { damage: 23, targets: 48, forks: 3, cooldown: 0.56, slow: 0.3 };
+export const WEB = { damage: 32, targets: 64, forks: 3, cooldown: 0.56, slow: 0.3 };
 /** Struck enemies still waiting to fork. */
 const web: Enemy[] = [];
 
@@ -79,8 +79,8 @@ export const STORM = {
   range: 420,
   ramp: 0.1,
   maxRamp: 10,
-  splash: 6,
-  splashDamage: 30,
+  splash: 12,
+  splashDamage: 55,
 };
 
 /** The boss if in range, else the enemy with the most health; ties stay on the current one, then go to the nearest. */
