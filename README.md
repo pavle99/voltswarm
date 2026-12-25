@@ -203,6 +203,19 @@ Pick any on the start screen. Each raises the score multiplier shown in the run 
 | Fragile   | half max HP                                                   | +0.30 |
 | Famine    | no Repair, half as many pickups                               | +0.20 |
 
+## Simulated runs
+
+`pnpm sim` plays whole runs without graphics, several at once, and reports the win rate, when runs ended, damage by weapon and how each evolution fared.
+
+```sh
+pnpm sim                                     # 30 runs, Spark with Arc on the Grid
+pnpm sim --runs 200 --evolve nova,railgun    # aim for particular evolutions
+pnpm sim --stage rift --threat 2 --upgrades  # harder stage, maxed Workshop
+pnpm sim --help                              # every option
+```
+
+The same options and `--seed` give the same numbers, so run it before and after a balance change and compare. The bot is far worse than a person at reading a crowd: trust the differences, not the win rate itself. It also says nothing about how the game looks, sounds or feels.
+
 ## Seeds
 
 Type a seed on the start screen, or retry one from the run summary. A seed fixes the sequence of spawns (kind, angle, distance, timing), the timed pickup drops and the upgrade offers for the same picks, modifiers, ship, weapon, boss and Workshop ranks. Spawns are placed around the player, so their positions also depend on how you move.
@@ -218,9 +231,10 @@ The second stage, opened by winning a run. It has a teal floor of hexagons and c
 
 ## Layout
 
-| Path          | Contents                                                         |
-| ------------- | ---------------------------------------------------------------- |
-| `src/sim/`    | game logic: fixed 60 Hz step, no DOM or PixiJS, testable in Node |
-| `src/render/` | PixiJS drawing, textures generated in code                       |
-| `src/audio/`  | Web Audio effects and music, no audio files                      |
-| `src/ui/`     | DOM HUD and screens                                              |
+| Path           | Contents                                                         |
+| -------------- | ---------------------------------------------------------------- |
+| `src/sim/`     | game logic: fixed 60 Hz step, no DOM or PixiJS, testable in Node |
+| `src/render/`  | PixiJS drawing, textures generated in code                       |
+| `scripts/sim/` | Headless runs played by a bot (`pnpm sim`)                       |
+| `src/audio/`   | Web Audio effects and music, no audio files                      |
+| `src/ui/`      | DOM HUD and screens                                              |

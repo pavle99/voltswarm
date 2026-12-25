@@ -1,0 +1,53 @@
+/** Turns many runs into the few numbers worth comparing. */
+import type { RunReport } from './run.ts';
+
+const clock = (seconds: number): string =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+const median = (values: number[]): number => {
+  const sorted = values.toSorted((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+
+const percent = (part: number, whole: number): string => `${Math.round((100 * part) / Math.max(whole, 1))}%`;
+
+export function summarize(runs: readonly RunReport[]): string {
+  const n = runs.length;
+  const count = (outcome: RunReport['outcome']) => runs.filter((r) => r.outcome === outcome).length;
+  const lines = [
+    `Won ${percent(count('won'), n)} of ${n} runs`,
+    `Lost: ${count('died')} died before the boss, ${count('boss')} died to it, ${count('timeout')} ran out of time`,
+    `Median: ended ${clock(median(runs.map((r) => r.time)))}, level ${median(runs.map((r) => r.level))}, ${Math.round(median(runs.map((r) => r.kills)))} kills`,
+  ];
+  const early = runs.filter((r) => r.outcome === 'died').map((r) => r.time);
+  if (early.length > 0)
+    lines.push(`Deaths before the boss: median ${clock(median(early))}, earliest ${clock(Math.min(...early))}`);
+
+  const damage = new Map<string, number>();
+  for (const r of runs)
+    for (const [source, value] of Object.entries(r.damage)) damage.set(source, (damage.get(source) ?? 0) + value);
+  const total = [...damage.values()].reduce((a, b) => a + b, 0);
+  lines.push(
+    `Damage: ${[...damage]
+      .toSorted((a, b) => b[1] - a[1])
+      .map(([source, value]) => `${source} ${percent(value, total)}`)
+      .join(', ')}`,
+  );
+
+  const forms = new Map<string, { taken: number; won: number }>();
+  for (const r of runs)
+    for (const form of r.forms) {
+      const f = forms.get(form) ?? { taken: 0, won: 0 };
+      f.taken++;
+      if (r.outcome === 'won') f.won++;
+      forms.set(form, f);
+    }
+  if (forms.size > 0) lines.push('Evolutions, among the runs that got that far:');
+  for (const [form, f] of [...forms].toSorted((a, b) => b[1].taken - a[1].taken))
+    lines.push(`  ${form.padEnd(12)} in ${f.taken} runs, ${percent(f.won, f.taken)} won`);
+
+  for (const failed of runs.filter((r) => r.error).slice(0, 3))
+    lines.push(`CRASH seed ${failed.seed}: ${failed.error}`);
+  return lines.join('\n');
+}

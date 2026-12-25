@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
     "test": "vitest run --dir tests",
     "test:watch": "vitest --dir tests",
     "build": "pnpm typecheck && vite build",
     "start": "vite preview",
+    "sim": "node scripts/sim/cli.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
