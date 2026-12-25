@@ -168,10 +168,11 @@ export function workshopPanel(
     buy.dataset.choice = `buy-${id}`;
     buy.setAttribute('aria-label', maxed ? `${info.name} maxed` : `Buy ${info.name} for ${cost} Charge`);
     const back = rank ? upgradeCost(id, rank - 1) : 0;
-    const sell = button('vs-button vs-buy', () => callbacks.onSell(id), rank ? `Refund · ${back}` : 'Refund');
+    const sell = button('vs-button vs-sell', () => callbacks.onSell(id), '↺');
     sell.disabled = !rank;
     sell.dataset.choice = `sell-${id}`;
-    sell.setAttribute('aria-label', `Refund one rank of ${info.name}${rank ? ` for ${back} Charge` : ''}`);
+    sell.title = rank ? `Refund one rank: +${back} Charge` : 'Nothing to refund';
+    sell.setAttribute('aria-label', `${info.name}. ${sell.title}`);
     const text = el('span', '', info.description);
     // Luck changes odds nobody can see, so say where they stand.
     if (id === 'luck') text.append(el('small', '', `Above Common now: ${Math.round(100 * aboveCommon(rank))}%`));

@@ -1799,10 +1799,22 @@ body {
 #ui .vs-upgrade .vs-buy {
   flex: 1;
   min-width: 0;
-  padding: 5px 2px;
-  font-size: 12px;
-  letter-spacing: 0;
+  padding: 5px 8px;
   white-space: nowrap;
+}
+
+/* Selling back is the rarer choice: a small square beside Buy. */
+#ui .vs-upgrade .vs-sell {
+  flex: none;
+  min-width: 0;
+  width: 32px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--vs-dim);
+}
+
+#ui .vs-upgrade .vs-sell:not(:disabled):hover {
+  color: var(--vs-text);
 }
 
 .vs-unlocks {
