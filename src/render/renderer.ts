@@ -24,6 +24,7 @@ import { GRINDER, MAELSTROM } from '../sim/weapons/orbit.ts';
 import { NOVA, PULSE_CORE } from '../sim/weapons/pulse.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
 import { BACKDROPS, createArena, Parallax, vignetteTexture } from './background.ts';
+import { BossArmour } from './bossParts.ts';
 import { SOFT_FLASH_RADIUS } from './clarity.ts';
 import { EFFECT_PARTICLES, Effects } from './effects.ts';
 import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from './layer.ts';
@@ -174,6 +175,7 @@ class PixiRenderer implements Renderer {
   /** Back to front. */
   private readonly layers: readonly Layer[];
   private readonly effects = new Effects();
+  private readonly armour = new BossArmour();
   private readonly damage = new DamageNumbers();
   // Caps on the minor effects, so thousands of hits can't bury the screen or overwrite the big ones.
   private readonly hitSparks = new Budget(1200, 80);
@@ -231,7 +233,7 @@ class PixiRenderer implements Renderer {
     this.enemies = new Layer(MAX_ENEMIES + 64, base);
     // One aim line per winding-up dart, plus the boss telegraph.
     this.warnings = new Layer(MAX_ENEMIES + 1024, base);
-    this.boss = new Layer(4, base);
+    this.boss = new Layer(5, base);
     this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, 'add');
     this.pickups = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base);
     this.top = new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 8, base);
@@ -245,6 +247,7 @@ class PixiRenderer implements Renderer {
       this.gems,
       this.enemies,
       this.boss,
+      this.armour.layer,
       // The player's own effects stay under everything that warns of or deals damage.
       this.fx,
       this.bars,
@@ -313,6 +316,7 @@ class PixiRenderer implements Renderer {
 
   reset(): void {
     this.effects.clear();
+    this.armour.clear();
     this.damage.clear();
     for (const g of this.ghosts) g.life = 0;
     this.lagX = 0;
@@ -350,6 +354,7 @@ class PixiRenderer implements Renderer {
     this.drawMotes(world);
     this.drawGems(world, alpha);
     this.drawEnemies(world, alpha);
+    this.armour.drawDebris(dt);
     this.drawRings(world, alpha);
     this.drawDaybreak(world, alpha);
     this.drawCharges(world, alpha);
@@ -513,6 +518,7 @@ class PixiRenderer implements Renderer {
           this.trauma = Math.min(1, this.trauma + 0.6);
           break;
         case 'bossShield':
+          if (world.boss) this.armour.shed(world, world.boss, world.time, fx, this.flashEnabled);
           fx.wave(e.x, e.y, 60, 320, 0.5, 9, SHIELD_COLOR);
           fx.wave(e.x, e.y, 40, 220, 0.4, 4, WHITE);
           this.trauma = Math.min(1, this.trauma + 0.5);
@@ -1021,8 +1027,9 @@ class PixiRenderer implements Renderer {
     const scale = (e.radius / BASE.boss) * (1 + 0.7 * arriving * arriving);
     const rotation = time * 0.5;
     this.boss.push(set.normal, x, y, scale, scale, rotation, WHITE, 1);
-    this.boss.push(core, x, y, scale, scale, -time * 1.4, WHITE, 1);
+    this.armour.drawCore(world, this.boss, atlas, core, e, x, y, scale, time, this.clock, this.flashEnabled);
     if (e.flash > 0) this.boss.push(texture, x, y, scale, scale, rotation, WHITE, this.flashEnabled ? 0.45 : 0.25);
+    this.armour.draw(world, e, x, y, scale, time, t, this.flashEnabled);
   }
 
   /** Dash warning: a lane along (dx, dy) that fills up as the windup runs out. */
