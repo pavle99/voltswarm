@@ -1424,10 +1424,15 @@ body {
 
 .vs-build-details {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   width: 100%;
   text-align: left;
+}
+
+/* A weapon takes the full width, so its levels fit side by side. */
+.vs-build-weapons {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .vs-build-details li {
@@ -1518,13 +1523,60 @@ body {
   background: none;
 }
 
-.vs-item-weapon .vs-item-text {
-  min-height: 2.7em;
+.vs-gains span + span::before {
+  content: ' · ';
 }
 
-/* Two lines each, so the rows line up across weapons. */
-.vs-item-weapon .vs-ranks li {
-  min-height: 2.9em;
+/* In the pause screen levels run left to right: every card of a kind is one height. */
+.vs-build-details .vs-ranks {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.vs-build-details .vs-ranks li {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 6px;
+  padding: 4px 7px;
+}
+
+.vs-build-details .vs-gains {
+  grid-column: 1 / -1;
+}
+
+.vs-build-details .vs-gains span {
+  display: block;
+}
+
+.vs-build-details .vs-gains span + span::before {
+  content: none;
+}
+
+/* Two to a row, so a cell is wide enough for "Legendary". */
+.vs-build-rest {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Narrow cells: the position says which level it is. */
+.vs-build-rest .vs-ranks li {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: 4px 1px;
+}
+
+.vs-build-rest .vs-ranks b {
+  display: none;
+}
+
+.vs-build-rest .vs-rank-rarity {
+  min-height: 1.35em;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .vs-build-rest {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .vs-item-evolve {

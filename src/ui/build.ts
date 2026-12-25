@@ -84,7 +84,9 @@ function levelRows(maxLevel: number, level: number, rows: (at: number) => [Rarit
     }
     const [rarity, label, gain] = rows(at);
     const state = at > level ? 'vs-rank-next' : rarity ? `vs-r-${rarity}` : 'vs-rank-plain';
-    list.append(el('li', state, el('b', '', String(at)), el('span', 'vs-rank-rarity', label), el('span', '', gain)));
+    // One span a gain, so a column can stack them.
+    const gains = el('span', 'vs-gains', ...gain.split(' · ').map((part) => el('span', '', part)));
+    list.append(el('li', state, el('b', '', String(at)), el('span', 'vs-rank-rarity', label), gains));
   }
   return list;
 }
@@ -111,7 +113,7 @@ export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTM
     const form = weapon.evolved ? EVOLUTIONS[weapon.evolved] : null;
     const card = el(
       'div',
-      `vs-item vs-r-${best}`,
+      `vs-item vs-item-weapon vs-r-${best}`,
       cardHead(
         weapon.evolved ?? weapon.id,
         form ? form.name : info.name,
@@ -168,13 +170,18 @@ export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTM
   );
 }
 
-/** Everything owned: weapons on one row, then passives and mythics. */
+/** Everything owned: a row per weapon, then passives and mythics side by side. */
 export function buildDetails(world: World): HTMLElement {
   const weapons = world.weapons.map((w) => w.id);
   const rest = [...PASSIVE_IDS.filter((id) => world.passives[id]), ...world.mythics];
-  const grid = (ids: (WeaponId | PassiveId | MythicId)[]) =>
-    el('ul', 'vs-build-details', ...ids.map((id) => el('li', '', itemCard(world, id))));
-  return el('div', 'vs-section', grid(weapons), ...(rest.length ? [grid(rest)] : []));
+  const grid = (kind: string, ids: (WeaponId | PassiveId | MythicId)[]) =>
+    el('ul', `vs-build-details ${kind}`, ...ids.map((id) => el('li', '', itemCard(world, id))));
+  return el(
+    'div',
+    'vs-section',
+    grid('vs-build-weapons', weapons),
+    ...(rest.length ? [grid('vs-build-rest', rest)] : []),
+  );
 }
 
 const tip = (world: World, id: WeaponId | PassiveId | MythicId): HTMLElement =>
