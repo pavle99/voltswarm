@@ -1,6 +1,8 @@
 import { CanvasSource, Rectangle, Texture } from 'pixi.js';
 
+import type { ShipId } from '../sim/meta.ts';
 import type { PickupKind } from '../sim/types.ts';
+import { HULLS, SHIP_SCALE } from './ships.ts';
 
 /** Radius in atlas pixels of the shape inside each texture: particle scale = world radius / BASE. */
 export const BASE = {
@@ -44,6 +46,8 @@ export interface EnemyTextures {
   ice: Texture;
 }
 
+export type PartKind = 'drifter' | 'bulwark' | 'spitter' | 'herald' | 'siphon';
+
 export interface Atlas {
   base: Texture;
   drifter: EnemyTextures;
@@ -63,7 +67,11 @@ export interface Atlas {
   bossCore: Texture;
   matriarch: EnemyTextures;
   matriarchCore: Texture;
-  player: Texture;
+  ships: Record<ShipId, Texture>;
+  /** Each drifter, bulwark, herald and siphon without its moving part, a spitter without its jaws. */
+  shells: Record<PartKind, EnemyTextures>;
+  /** The moving parts, drawn over the shells; the spitter's is one jaw, mirrored for the other. */
+  parts: Record<PartKind, EnemyTextures>;
   halo: Texture;
   gem: Texture;
   gemBig: Texture;
@@ -93,7 +101,7 @@ type Ctx = CanvasRenderingContext2D;
 type Path = (ctx: Ctx, r: number) => void;
 
 const WIDTH = 2048;
-const HEIGHT = 2048;
+const HEIGHT = 3072;
 const PAD = 4;
 
 function polygon(ctx: Ctx, points: readonly number[], r: number): void {
@@ -201,6 +209,37 @@ export function createAtlas(): Atlas {
     c.stroke();
   }
 
+  /** A moving part in the four states of an enemy; `fill` is its dark body colour. */
+  function part(color: string, dark: string, draw: (ctx: Ctx, color: string, fill: string) => void): EnemyTextures {
+    const make = (stroke: string, fill: string): Texture => bake(96, 96, (c) => draw(c, stroke, fill));
+    return {
+      normal: make(color, dark),
+      flash: make('#ffffff', '#ffe9d6'),
+      soft: make('#ffd9bd', dark),
+      ice: make('#d6f6ff', '#0d2c4a'),
+    };
+  }
+
+  const shells = {} as Record<PartKind, EnemyTextures>;
+  const parts = {} as Record<PartKind, EnemyTextures>;
+  /** Bakes a kind whose inner detail moves: whole, without the part, and the part alone. */
+  function jointed(
+    kind: PartKind,
+    path: Path,
+    color: string,
+    dark: string,
+    still: (ctx: Ctx, color: string) => void,
+    moving: (ctx: Ctx, color: string) => void,
+  ): EnemyTextures {
+    shells[kind] = enemy(96, BASE.enemy, path, color, dark, still);
+    parts[kind] = part(color, dark, moving);
+    return enemy(96, BASE.enemy, path, color, dark, (c, inner) => {
+      still(c, inner);
+      moving(c, inner);
+    });
+  }
+  const nothing = (): void => {};
+
   const bossPoints = regular(12, 0.7);
   const boss = enemy(
     336,
@@ -252,12 +291,12 @@ export function createAtlas(): Atlas {
   });
 
   const hex = regular(6);
-  const drifter = enemy(
-    96,
-    BASE.enemy,
+  const drifter = jointed(
+    'drifter',
     (c, r) => polygon(c, hex, r),
     '#ff6a3d',
     '#2b0d08',
+    nothing,
     (c, color) => {
       strokePath(c, regular(3), BASE.enemy * 0.62, color, 3.5);
       dot(c, BASE.enemy * 0.2, color);
@@ -278,12 +317,12 @@ export function createAtlas(): Atlas {
     },
   );
   const slab = [0.6, 1, -0.6, 1, -1, 0.6, -1, -0.6, -0.6, -1, 0.6, -1, 1, -0.6, 1, 0.6];
-  const bulwark = enemy(
-    96,
-    BASE.enemy,
+  const bulwark = jointed(
+    'bulwark',
     (c, r) => polygon(c, slab, r),
     '#e8305a',
     '#300a18',
+    nothing,
     (c, color) => {
       strokePath(c, regular(4), BASE.enemy * 0.68, color, 5);
       polygon(c, regular(4), BASE.enemy * 0.26);
@@ -296,18 +335,20 @@ export function createAtlas(): Atlas {
   const jaws = [
     1.1, 0.55, 0.35, 1, -0.6, 0.85, -1.05, 0, -0.6, -0.85, 0.35, -1, 1.1, -0.55, 0.25, -0.38, -0.05, 0, 0.25, 0.38,
   ];
-  const spitter = enemy(
-    96,
-    BASE.enemy,
-    (c, r) => polygon(c, jaws, r),
-    '#e45cff',
-    '#26062e',
-    (c, color) => {
-      c.save();
-      c.translate(-BASE.enemy * 0.5, 0);
-      dot(c, BASE.enemy * 0.22, color);
-      c.restore();
-    },
+  const throat = (c: Ctx, color: string): void => {
+    c.save();
+    c.translate(-BASE.enemy * 0.5, 0);
+    dot(c, BASE.enemy * 0.22, color);
+    c.restore();
+  };
+  const spitter = enemy(96, BASE.enemy, (c, r) => polygon(c, jaws, r), '#e45cff', '#26062e', throat);
+  // The crescent with its horns cut off, and one horn to put back on each side.
+  const stump = [
+    0.5, 0.9, 0.35, 1, -0.6, 0.85, -1.05, 0, -0.6, -0.85, 0.35, -1, 0.5, -0.9, 0.25, -0.38, -0.05, 0, 0.25, 0.38,
+  ];
+  shells.spitter = enemy(96, BASE.enemy, (c, r) => polygon(c, stump, r), '#e45cff', '#26062e', throat);
+  parts.spitter = part('#e45cff', '#26062e', (c, color, fill) =>
+    glowShape(c, (g, r) => polygon(g, [0.3, 0.98, 1.1, 0.55, 0.25, 0.38], r), BASE.enemy, color, fill, 4),
   );
   // Three fused cells: what it breaks into.
   const lobes: Path = (c, r) => {
@@ -337,12 +378,12 @@ export function createAtlas(): Atlas {
     '#052a24',
     (c, color) => dot(c, BASE.enemy * 0.22, color),
   );
-  const herald = enemy(
-    96,
-    BASE.enemy,
+  const herald = jointed(
+    'herald',
     (c, r) => polygon(c, regular(4, 0.38), r * 1.25),
     '#e9f2ff',
     '#1b2236',
+    nothing,
     (c, color) => {
       strokePath(c, regular(24), BASE.enemy * 0.34, color, 4);
       dot(c, BASE.enemy * 0.13, color);
@@ -370,16 +411,21 @@ export function createAtlas(): Atlas {
       dot(c, BASE.enemy * 0.12, '#ffffff');
     },
   );
-  // Rings within a triangle of hooks.
-  const siphon = enemy(
-    96,
-    BASE.enemy,
+  // A ring within a triangle of hooks, with three motes circling inside.
+  const siphon = jointed(
+    'siphon',
     (c, r) => polygon(c, regular(3, 0.56), r * 1.2),
     '#4d7dff',
     '#08123a',
+    (c, color) => strokePath(c, regular(24), BASE.enemy * 0.42, color, 4),
     (c, color) => {
-      strokePath(c, regular(24), BASE.enemy * 0.42, color, 4);
-      strokePath(c, regular(24), BASE.enemy * 0.18, color, 3);
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2;
+        c.save();
+        c.translate(Math.cos(a) * BASE.enemy * 0.21, Math.sin(a) * BASE.enemy * 0.21);
+        dot(c, BASE.enemy * 0.11, color);
+        c.restore();
+      }
     },
   );
   // A broken crown of long shards.
@@ -402,16 +448,23 @@ export function createAtlas(): Atlas {
     dot(c, r * 0.12, '#04241e');
   });
 
-  const hull = [1.2, 0, 0.1, 0.4, -0.75, 0.9, -0.45, 0.28, -0.75, 0, -0.45, -0.28, -0.75, -0.9, 0.1, -0.4];
-  const player = bake(128, 128, (c) => {
-    const r = BASE.player;
-    // The faint circle marks the real hit radius.
-    strokePath(c, regular(32), r, 'rgba(53,230,255,0.55)', 2.5);
-    glowShape(c, (g, rr) => polygon(g, hull, rr), r, '#35e6ff', '#0b5066', 6);
-    polygon(c, [0.75, 0, -0.1, 0.2, -0.3, 0, -0.1, -0.2], r);
-    c.fillStyle = '#ffffff';
-    c.fill();
-  });
+  const bakeShip = ({ outline, rim, fill, details }: (typeof HULLS)[ShipId]): Texture =>
+    bake(128, 128, (c) => {
+      const r = BASE.player;
+      // The faint circle marks the real hit radius, so it is baked smaller than the hull is scaled up.
+      strokePath(c, regular(32), r / SHIP_SCALE, 'rgba(53,230,255,0.55)', 2.5);
+      glowShape(c, (g, rr) => polygon(g, outline, rr), r, rim, fill, 6);
+      for (const detail of details) {
+        polygon(c, detail.points, r);
+        c.fillStyle = detail.color;
+        c.fill();
+      }
+    });
+  const ships: Record<ShipId, Texture> = {
+    spark: bakeShip(HULLS.spark),
+    wisp: bakeShip(HULLS.wisp),
+    bastion: bakeShip(HULLS.bastion),
+  };
 
   const halo = bake(160, 160, (c) => {
     const g = c.createRadialGradient(0, 0, 20, 0, 0, 80);
@@ -657,7 +710,9 @@ export function createAtlas(): Atlas {
     bossCore,
     matriarch,
     matriarchCore,
-    player,
+    ships,
+    shells,
+    parts,
     halo,
     gem,
     gemBig,

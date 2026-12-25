@@ -59,6 +59,7 @@ Music and effects have their own volume sliders on the start and pause screens (
 - **Telegraphs and enemy shots** are drawn above your own effects and damage numbers, and those effects dim when the screen is crowded or the boss is attacking.
 - **Your ship** is drawn above the swarm and the numbers on a dark backing. Sparks, flashes and damage numbers are fainter around it.
 - **Damage numbers** add up: hits close in time and place show as one total, with critical hits totalled separately. Around the ship they merge over a wider area.
+- **Models:** each ship has its own hull and engine trail. Enemies move in their own way (darts stretch into a lunge, spitters open their jaws before a shot) and break into pieces of themselves. With more than 900 enemies alive, only elites keep separate moving parts and nothing breaks into pieces.
 
 ## Screens
 
