@@ -337,7 +337,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: calc(6 * var(--vs-u));
-  width: min(calc(330 * var(--vs-u)), 46vw);
 }
 
 .vs-hud-mods {
@@ -347,107 +346,67 @@ body {
 
 #ui .vs-hud-build ul {
   display: grid;
+  justify-content: start;
   gap: calc(4 * var(--vs-u));
 }
 
 .vs-hud-weapons {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(4, calc(48 * var(--vs-u)));
 }
 
 .vs-hud-items {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(5, calc(37.6 * var(--vs-u)));
 }
 
 .vs-hud-weapon,
 .vs-hud-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: calc(8 * var(--vs-u));
+  justify-content: center;
+  gap: calc(4 * var(--vs-u));
+  aspect-ratio: 1;
   color: var(--vs-accent);
   background: rgb(8 13 28 / 0.78);
   border: 1px solid color-mix(in srgb, var(--vs-accent) 50%, transparent);
   border-radius: calc(6 * var(--vs-u));
 }
 
-.vs-hud-weapon {
-  padding: calc(5 * var(--vs-u)) calc(10 * var(--vs-u));
-}
-
-.vs-hud-item {
-  min-width: 0;
-  padding: calc(4 * var(--vs-u)) calc(8 * var(--vs-u));
-  font-size: calc(13 * var(--vs-u));
-  font-weight: 600;
-}
-
 .vs-hud-weapon .vs-icon {
-  width: calc(30 * var(--vs-u));
-  height: calc(30 * var(--vs-u));
+  width: calc(28 * var(--vs-u));
+  height: calc(28 * var(--vs-u));
 }
 
 .vs-hud-item .vs-icon {
-  width: calc(18 * var(--vs-u));
-  height: calc(18 * var(--vs-u));
+  width: calc(21 * var(--vs-u));
+  height: calc(21 * var(--vs-u));
 }
 
-.vs-hud-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+/* A level or a mark, in the corner. */
+.vs-hud-weapon > b,
+.vs-hud-item > b {
+  position: absolute;
+  right: calc(3 * var(--vs-u));
+  bottom: 0;
+  font-size: calc(11 * var(--vs-u));
+  color: var(--vs-text);
+}
+
+.vs-hud-weapon > b {
+  top: 0;
+  bottom: auto;
+  color: var(--vs-gold);
+}
+
+.vs-hud-weapon > .vs-pips {
   gap: calc(2 * var(--vs-u));
-  line-height: 1.25;
+  width: 78%;
 }
 
-.vs-hud-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: calc(8 * var(--vs-u));
-  font-size: calc(15 * var(--vs-u));
-  font-weight: 700;
-  color: var(--vs-text);
-}
-
-.vs-hud-head b,
-.vs-hud-item b {
-  color: var(--vs-accent);
-  white-space: nowrap;
-}
-
-.vs-hud-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--vs-text);
-}
-
-.vs-hud-weapon .vs-pips {
-  gap: calc(3 * var(--vs-u));
-}
-
-.vs-hud-weapon .vs-pips i {
+.vs-hud-weapon > .vs-pips i {
   flex: 1;
   width: auto;
-  height: calc(5 * var(--vs-u));
-}
-
-.vs-hud-note {
-  font-size: calc(12 * var(--vs-u));
-  color: var(--vs-dim);
-}
-
-/* The passive is owned: only levels are missing. */
-.vs-state-passive .vs-hud-note {
-  color: var(--vs-violet);
-}
-
-/* Maxed, and only the passive is missing. */
-.vs-state-maxed .vs-hud-note {
-  color: var(--vs-pink);
-  font-weight: 700;
+  height: calc(4 * var(--vs-u));
 }
 
 /* Two classes, to beat the weapon colour. */
@@ -456,9 +415,7 @@ body {
   --vs-accent: var(--vs-gold);
 }
 
-.vs-state-ready .vs-hud-note {
-  color: var(--vs-gold);
-  font-weight: 800;
+.vs-state-ready > b {
   animation: vs-blink 1.2s ease-in-out infinite;
 }
 
@@ -1354,14 +1311,15 @@ body {
 
 #ui .vs-tip {
   position: absolute;
-  bottom: 0;
-  left: calc(100% + 8 * var(--vs-u));
+  bottom: calc(100% + 6 * var(--vs-u));
+  left: 0;
   z-index: 2;
   display: none;
   width: calc(290 * var(--vs-u));
   padding: calc(10 * var(--vs-u)) calc(12 * var(--vs-u));
   font-size: calc(14 * var(--vs-u));
   font-weight: 500;
+  color: var(--vs-text);
   line-height: 1.45;
   letter-spacing: normal;
   text-align: left;
@@ -1370,11 +1328,6 @@ body {
   background: rgb(8 13 28 / 0.96);
   border: 1px solid rgb(53 242 255 / 0.5);
   border-radius: calc(8 * var(--vs-u));
-}
-
-#ui .vs-hud-items li:nth-child(even) .vs-tip {
-  left: calc(50% + 8 * var(--vs-u));
-  bottom: calc(100% + 6 * var(--vs-u));
 }
 
 #ui .vs-hud-weapon:hover .vs-tip,
