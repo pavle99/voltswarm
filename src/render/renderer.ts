@@ -24,6 +24,7 @@ import { GRINDER, MAELSTROM } from '../sim/weapons/orbit.ts';
 import { NOVA, PULSE_CORE } from '../sim/weapons/pulse.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
 import { BACKDROPS, createArena, Parallax, vignetteTexture } from './background.ts';
+import { SOFT_FLASH_RADIUS } from './clarity.ts';
 import { EFFECT_PARTICLES, Effects } from './effects.ts';
 import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from './layer.ts';
 import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
@@ -233,7 +234,7 @@ class PixiRenderer implements Renderer {
     this.boss = new Layer(4, base);
     this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, 'add');
     this.pickups = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base);
-    this.top = new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 5, base);
+    this.top = new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 8, base);
     this.arrows = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS * 2 + 32, base);
     // Background, fill per enemy.
     this.bars = new Layer(MAX_ENEMIES * 2, base);
@@ -338,6 +339,7 @@ class PixiRenderer implements Renderer {
     }
     this.lastTime = time;
     this.showStage(world.loadout.stage);
+    this.focusShip(world);
     this.readEvents(world);
     this.updateCamera(world, alpha, dt);
     this.hitSparks.refill(dt);
@@ -367,6 +369,15 @@ class PixiRenderer implements Renderer {
     for (const layer of this.layers) layer.end();
 
     this.app.render();
+  }
+
+  /** Effects and damage numbers give way around the ship, while there is one. */
+  private focusShip(world: World): void {
+    const lost = world.status === 'lost';
+    const x = lost ? Infinity : world.player.x;
+    const y = lost ? Infinity : world.player.y;
+    this.effects.focus(x, y);
+    this.damage.focus(x, y);
   }
 
   private readEvents(world: World): void {
@@ -471,7 +482,7 @@ class PixiRenderer implements Renderer {
           fx.pop(e.x, e.y, 120, 0.4, ELITE_COLOR, this.flashEnabled ? 0.8 : 0.35);
           break;
         case 'hurt':
-          fx.burst(e.x, e.y, 18, 300, 0.4, 4, HURT_COLOR);
+          fx.burst(e.x, e.y, 18, 300, 0.4, 4, HURT_COLOR, false, true);
           this.hurt = 1;
           this.trauma = Math.min(1, this.trauma + 0.45);
           break;
@@ -883,7 +894,9 @@ class PixiRenderer implements Renderer {
         this.enemies.push(atlas.glow, x, y, glow, glow, 0, ELITE_COLOR, 0.4 + 0.2 * pulse);
         this.enemies.push(atlas.pickupRing, x, y, ring, ring, this.clock * 1.5, ELITE_COLOR, 1);
       }
-      const texture = e.flash > 0 ? (this.flashEnabled ? set.flash : set.soft) : frozen ? set.ice : set.normal;
+      // A white flash right beside the ship would hide it.
+      const bright = this.flashEnabled && (x - player.x) ** 2 + (y - player.y) ** 2 > SOFT_FLASH_RADIUS ** 2;
+      const texture = e.flash > 0 ? (bright ? set.flash : set.soft) : frozen ? set.ice : set.normal;
       this.enemies.push(texture, x, y, scale, scale, rotation, e.slow > 0 ? SLOWED_TINT : WHITE, 1);
       // Only the tough ones, and only once hurt; elites wear theirs from the start.
       if (this.barsEnabled && e.elite) this.drawBar(x, y - e.radius * 1.5 - 8, e.radius * 2.4, e.hp / e.maxHp);
@@ -1417,18 +1430,15 @@ class PixiRenderer implements Renderer {
     let opacity = 1;
     if (p.invuln > 0) opacity = this.flashEnabled ? 0.7 + 0.3 * Math.cos(this.clock * TAU * 5) : 0.75;
     const tint = this.flashEnabled && this.hurt > 0.4 ? bgr(0xff9a9a) : WHITE;
-    // The halo keeps the player findable inside a crowd.
+    const angle = Math.atan2(p.faceY, p.faceX);
+    // Darkness clears a space in the crowd, the halo marks it, and a black rim cuts the hull out of both.
+    const shade = (p.radius * 4.5) / BASE.glow;
+    const back = (p.radius * 1.8) / BASE.disc;
+    this.top.push(this.atlas.glow, x, y - lift, shade, shade, 0, 0, 0.85);
+    this.top.push(this.atlas.disc, x, y - lift, back, back, 0, 0, 0.5);
     this.top.push(this.atlas.halo, x, y - lift, scale * 1.4, scale * 1.4, 0, WHITE, 0.9);
-    this.top.push(
-      this.atlas.player,
-      x,
-      y - lift,
-      scale * 1.15,
-      scale * 1.15,
-      Math.atan2(p.faceY, p.faceX),
-      tint,
-      opacity,
-    );
+    this.top.push(this.atlas.player, x, y - lift, scale * 1.5, scale * 1.5, angle, 0, 0.9);
+    this.top.push(this.atlas.player, x, y - lift, scale * 1.15, scale * 1.15, angle, tint, opacity);
   }
 
   /** Above all weapon effects: enemy shots must stay visible. */

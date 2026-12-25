@@ -57,6 +57,8 @@ Music and effects have their own volume sliders on the start and pause screens (
 - **Hit stop:** destroying an elite, setting off Overload, pushing the boss below half health and destroying it freeze the game for a split second. Minor freezes are at least 2.5 s apart. It follows the screen shake setting (K), and the sim never sees it, so seeds and saves are unaffected.
 - **The boss** is announced by a warning just before 9:00, then arrives with a name card, and the camera leans towards it (also off with screen shake).
 - **Telegraphs and enemy shots** are drawn above your own effects and damage numbers, and those effects dim when the screen is crowded or the boss is attacking.
+- **Your ship** is drawn above the swarm and the numbers on a dark backing. Sparks, flashes and damage numbers are fainter around it.
+- **Damage numbers** add up: hits close in time and place show as one total, with critical hits totalled separately. Around the ship they merge over a wider area.
 
 ## Ship abilities
 

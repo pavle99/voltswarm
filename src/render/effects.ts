@@ -1,6 +1,7 @@
 import type { Texture } from 'pixi.js';
 
 import { BASE, LINE_LENGTH, type Atlas } from './atlas.ts';
+import { shipFade } from './clarity.ts';
 import { bgr, MAX_CIRCLE_SEGMENTS, type Layer } from './layer.ts';
 
 const MAX_SPARKS = 1600;
@@ -13,6 +14,10 @@ const MAX_BEAMS = 16;
 const BEAM_LIFE = 0.22;
 const MAX_ECHOES = 96;
 const ECHO_LIFE = 0.14;
+/** Opacity of sparks, flashes and echoes on top of the ship. */
+const NEAR_ALPHA = 0.25;
+/** Glows bigger than this mark big moments and keep their strength. */
+const BIG_POP = 100;
 
 /** Most particles draw() can append, for sizing the layer. */
 export const EFFECT_PARTICLES =
@@ -35,6 +40,8 @@ interface Spark {
   /** Drawn as a shard along its heading. */
   streak: boolean;
   angle: number;
+  /** Not faded near the ship. */
+  loud: boolean;
 }
 
 type ArcStyle = 'arc' | 'web' | 'thunder';
@@ -90,6 +97,7 @@ export class Effects {
     color: 0,
     streak: false,
     angle: 0,
+    loud: false,
   }));
   private readonly arcs: Arc[] = Array.from({ length: MAX_ARCS }, () => ({
     points: new Float32Array(ARC_POINTS * 2),
@@ -141,6 +149,14 @@ export class Effects {
   private nextArc = 0;
   private nextPop = 0;
   private nextWave = 0;
+  private shipX = Infinity;
+  private shipY = Infinity;
+
+  /** Where the ship is; sparks and flashes fade around it. */
+  focus(x: number, y: number): void {
+    this.shipX = x;
+    this.shipY = y;
+  }
 
   /** color is BGR. */
   burst(
@@ -152,6 +168,7 @@ export class Effects {
     size: number,
     color: number,
     streak = false,
+    loud = false,
   ): void {
     for (let i = 0; i < count; i++) {
       const s = this.sparks[this.nextSpark];
@@ -168,6 +185,7 @@ export class Effects {
       s.color = color;
       s.streak = streak;
       s.angle = a;
+      s.loud = loud;
     }
   }
 
@@ -209,6 +227,7 @@ export class Effects {
       s.color = color;
       s.streak = true;
       s.angle = a;
+      s.loud = false;
     }
   }
 
@@ -278,7 +297,8 @@ export class Effects {
       if (e.life <= 0 || !e.texture) continue;
       const k = e.life / ECHO_LIFE;
       const scale = e.scale * (1.6 - 0.6 * k);
-      layer.push(e.texture, e.x, e.y, scale, scale, e.angle, 0xffffff, k * 0.8);
+      const alpha = k * 0.8 * shipFade(e.x - this.shipX, e.y - this.shipY, NEAR_ALPHA);
+      layer.push(e.texture, e.x, e.y, scale, scale, e.angle, 0xffffff, alpha);
       e.life -= dt;
     }
     // Decay happens after drawing so a new effect shows at least one frame.
@@ -286,7 +306,8 @@ export class Effects {
       if (p.life <= 0) continue;
       const k = p.life / p.dur;
       const scale = (p.radius * (1.3 - 0.6 * k)) / BASE.glow;
-      layer.push(glow, p.x, p.y, scale, scale, 0, p.color, p.alpha * k);
+      const fade = p.radius > BIG_POP ? 1 : shipFade(p.x - this.shipX, p.y - this.shipY, NEAR_ALPHA);
+      layer.push(glow, p.x, p.y, scale, scale, 0, p.color, p.alpha * k * fade);
       p.life -= dt;
     }
 
@@ -329,8 +350,9 @@ export class Effects {
       live++;
       const k = s.life / s.dur;
       const scale = (s.size / BASE.spark) * (0.4 + 0.6 * k);
-      if (s.streak) layer.push(line, s.x, s.y, (s.size * 5 * k) / LINE_LENGTH, scale * 0.9, s.angle, s.color, k);
-      else layer.push(spark, s.x, s.y, scale, scale, 0, s.color, k);
+      const alpha = s.loud ? k : k * shipFade(s.x - this.shipX, s.y - this.shipY, NEAR_ALPHA);
+      if (s.streak) layer.push(line, s.x, s.y, (s.size * 5 * k) / LINE_LENGTH, scale * 0.9, s.angle, s.color, alpha);
+      else layer.push(spark, s.x, s.y, scale, scale, 0, s.color, alpha);
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.vx *= drag;
