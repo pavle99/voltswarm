@@ -124,6 +124,17 @@ test('an open chest survives save and resume', () => {
   expect(serializeRun(copy)).toBe(serializeRun(w));
 });
 
+test('a chest holds as many upgrades as it showed on the ground', () => {
+  for (const size of [1, 2, 3]) {
+    const w = createWorld(`size${size}`);
+    w.passives = { overcharge: 1, magnet: 1, plating: 1 };
+    dropChest(w, w.player.x, w.player.y);
+    w.chests.items[0].size = size;
+    step(w, still);
+    expect(w.reward.length).toBe(size);
+  }
+});
+
 test('a ready evolution is always in the chest', () => {
   const w = createWorld('evolving chest');
   w.weapons[0].level = 5;

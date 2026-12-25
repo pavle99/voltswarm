@@ -33,12 +33,26 @@ export function updateElites(world: World): void {
   world.events.push('elite', e.x, e.y, 0, e.kind);
 }
 
+/** Odds that a chest holds three upgrades, or at least two. */
+const CHEST_THREE = 0.03;
+const CHEST_TWO = 0.2;
+/** A rich chest always holds two, and this often three. */
+const RICH_THREE = 0.25;
+
+/** How many upgrades a chest holds. roll is uniform in [0, 1). */
+function chestSize(roll: number, rich: boolean): number {
+  if (roll < (rich ? RICH_THREE : CHEST_THREE)) return 3;
+  return rich || roll < CHEST_TWO ? 2 : 1;
+}
+
 export function dropChest(world: World, x: number, y: number, rich = false): void {
   const chest = world.chests.acquire();
   if (!chest) return;
   chest.x = chest.px = clampToArena(x, 24);
   chest.y = chest.py = clampToArena(y, 24);
   chest.rich = rich;
+  // Rolled now, so the chest can show what it holds.
+  chest.size = chestSize(world.rng.chest.next(), rich);
   chest.dead = false;
   world.events.push('eliteDown', chest.x, chest.y);
 }
@@ -51,6 +65,6 @@ export function updateChests(world: World): void {
     world.events.push('chest', chest.x, chest.y);
     chests.release(i);
     world.pendingChests++;
-    if (chest.rich) world.pendingRich++;
+    world.chestSizes.push(chest.size || (chest.rich ? 2 : 1));
   }
 }

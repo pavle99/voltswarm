@@ -129,6 +129,7 @@ const KILL_COLORS = {
   siphon: bgr(0x4d7dff),
 };
 const RIFT_COLOR = bgr(0x2affc8);
+const CHEST_COLORS = [bgr(0xe8894a), bgr(0xcfe0ff), bgr(0xffc23d)];
 const VITAL_WIDTH = 46;
 const VITAL_TEXT = 18;
 const VITAL_HP = bgr(0x5dff9e);
@@ -1439,28 +1440,21 @@ class PixiRenderer implements Renderer {
     const { items, count } = world.chests;
     const atlas = this.atlas;
     for (let i = 0; i < count; i++) {
-      const { x, y } = items[i];
+      const { x, y, size } = items[i];
+      const texture = atlas.chests[(size || 1) - 1];
+      const color = CHEST_COLORS[(size || 1) - 1];
       if (!this.visible(x, y, 30)) {
         const angle = Math.atan2(y - this.camY, x - this.camX);
         const { ax, ay } = this.edgePoint(x, y);
         const tip = 13 / BASE.arrow;
-        this.arrows.push(atlas.chest, ax, ay, 0.45, 0.45, 0, WHITE, 1);
-        this.arrows.push(
-          atlas.arrow,
-          ax + Math.cos(angle) * 26,
-          ay + Math.sin(angle) * 26,
-          tip,
-          tip,
-          angle,
-          ELITE_COLOR,
-          1,
-        );
+        this.arrows.push(texture, ax, ay, 0.45, 0.45, 0, WHITE, 1);
+        this.arrows.push(atlas.arrow, ax + Math.cos(angle) * 26, ay + Math.sin(angle) * 26, tip, tip, angle, color, 1);
         continue;
       }
       const glow = 80 / BASE.glow;
       const bob = 1 + 0.06 * Math.sin(this.clock * 5);
-      this.fx.push(atlas.glow, x, y, glow, glow, 0, ELITE_COLOR, 0.6);
-      this.pickups.push(atlas.chest, x, y, 0.75 * bob, 0.75 * bob, 0, WHITE, 1);
+      this.fx.push(atlas.glow, x, y, glow, glow, 0, color, 0.6);
+      this.pickups.push(texture, x, y, 0.75 * bob, 0.75 * bob, 0, WHITE, 1);
     }
   }
 

@@ -2079,6 +2079,14 @@ body {
   --vs-accent: var(--vs-gold);
 }
 
+.vs-chest-bronze {
+  --vs-accent: #e8894a;
+}
+
+.vs-chest-silver {
+  --vs-accent: #cfe0ff;
+}
+
 .vs-daily-button small {
   font-size: 11px;
   color: var(--vs-dim);

@@ -157,6 +157,7 @@ test('choosing the onslaught removes calm and leaves a rich cache', () => {
   expect(w.enemies.count).toBeGreaterThan(100);
   expect(w.sites.count).toBe(0);
   expect(w.chests.items[0].rich).toBe(true);
+  expect(w.chests.items[0].size).toBeGreaterThanOrEqual(2);
 });
 
 test('choosing calm heals and removes the onslaught', () => {
@@ -175,13 +176,13 @@ test('a rich cache holds at least two upgrades and is used up', () => {
   for (let i = 0; i < 20; i++) {
     const w = createWorld(`rich${i}`);
     w.passives = { overcharge: 1, magnet: 1 };
-    w.pendingRich = 1;
+    w.chestSizes = [2];
     w.pendingChests = 1;
     w.reward = chestReward(w);
     w.status = 'chest';
     expect(w.reward.length).toBeGreaterThanOrEqual(2);
     claimChest(w);
-    expect(w.pendingRich).toBe(0);
+    expect(w.chestSizes).toStrictEqual([]);
   }
 });
 

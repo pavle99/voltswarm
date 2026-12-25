@@ -904,12 +904,15 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       // No number keys on these: there is nothing to choose between.
       cards.querySelectorAll('.vs-key').forEach((key) => key.remove());
       const collect = button('vs-button vs-primary', claim, reward.length > 1 ? 'Collect all' : 'Collect');
+      // The two evolution paths count as one upgrade.
+      const size = Math.min(3, reward.length - (reward[0]?.kind === 'evolution' ? 1 : 0));
+      const metal = ['bronze', 'silver', 'gold'][Math.max(size, 1) - 1];
       open(
         'chest',
         el(
           'div',
-          'vs-levelup-wrap vs-chest-wrap',
-          heading('h2', 'Cache opened'),
+          `vs-levelup-wrap vs-chest-wrap vs-chest-${metal}`,
+          heading('h2', `${metal} cache`),
           el('p', 'vs-hint', reward.length > 1 ? `${reward.length} free upgrades` : 'A free upgrade'),
           cards,
           collect,

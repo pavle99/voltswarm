@@ -150,6 +150,8 @@ export interface SiteSchedule {
 
 /** Left by an elite, or earned at a site. Stays until the player touches it. */
 export interface Chest extends Body {
+  /** How many upgrades are inside, 1 to 3. */
+  size: number;
   /** Holds more than an ordinary one. */
   rich: boolean;
   dead: boolean;
@@ -404,8 +406,8 @@ export interface World {
   chests: Pool<Chest>;
   /** Chests touched but not yet collected from. */
   pendingChests: number;
-  /** How many of those are rich. */
-  pendingRich: number;
+  /** The size of each of those, oldest first. */
+  chestSizes: number[];
   /** What the open chest holds. */
   reward: Offer[];
   /** When the next elite arrives, in seconds. */

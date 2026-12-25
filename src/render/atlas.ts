@@ -94,7 +94,8 @@ export interface Atlas {
   digits: Texture[];
   disc: Texture;
   /** An elite's reward, lying on the ground. */
-  chest: Texture;
+  /** By size: bronze, silver, gold. */
+  chests: Texture[];
 }
 
 type Ctx = CanvasRenderingContext2D;
@@ -677,19 +678,31 @@ export function createAtlas(): Atlas {
     }),
   );
 
-  // A gold-banded power cell: unlike the round pickups, it has corners and a lid.
-  const chest = bake(112, 112, (c) => {
-    const box = [-1, -0.45, -0.7, -0.8, 0.7, -0.8, 1, -0.45, 1, 0.75, -1, 0.75];
-    const r = 36;
-    glowShape(c, (g, rr) => polygon(g, box, rr), r, '#ffc23d', '#3a2504', 6);
-    c.fillStyle = '#ffc23d';
-    c.fillRect(-r, -r * 0.16, r * 2, r * 0.18);
-    c.fillRect(-r * 0.62, -r * 0.8, r * 0.16, r * 1.55);
-    c.fillRect(r * 0.46, -r * 0.8, r * 0.16, r * 1.55);
-    polygon(c, [0, -0.4, 0.3, -0.07, 0, 0.26, -0.3, -0.07], r);
-    c.fillStyle = '#ffffff';
-    c.fill();
-  });
+  // A banded power cell: unlike the round pickups, it has corners and a lid.
+  // Bronze, silver or gold, with as many gems as it holds upgrades.
+  const chests = (
+    [
+      ['#e8894a', '#341a08'],
+      ['#cfe0ff', '#232c42'],
+      ['#ffc23d', '#3a2504'],
+    ] as const
+  ).map(([metal, dark], at) =>
+    bake(112, 112, (c) => {
+      const box = [-1, -0.45, -0.7, -0.8, 0.7, -0.8, 1, -0.45, 1, 0.75, -1, 0.75];
+      const r = 36;
+      glowShape(c, (g, rr) => polygon(g, box, rr), r, metal, dark, 6);
+      c.fillStyle = metal;
+      c.fillRect(-r, -r * 0.16, r * 2, r * 0.18);
+      c.fillRect(-r * 0.78, -r * 0.8, r * 0.14, r * 1.55);
+      c.fillRect(r * 0.64, -r * 0.8, r * 0.14, r * 1.55);
+      c.fillStyle = '#ffffff';
+      for (let n = 0; n <= at; n++) {
+        const x = (n - at / 2) * 0.4;
+        polygon(c, [x, 0.12, x + 0.17, 0.35, x, 0.58, x - 0.17, 0.35], r);
+        c.fill();
+      }
+    }),
+  );
 
   source.update();
   return {
@@ -730,6 +743,6 @@ export function createAtlas(): Atlas {
     solid,
     digits,
     disc,
-    chest,
+    chests,
   };
 }
