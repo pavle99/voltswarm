@@ -185,12 +185,8 @@ body {
   white-space: nowrap;
 }
 
-.vs-xp,
-.vs-hp {
-  position: absolute;
-}
-
 .vs-xp {
+  position: absolute;
   top: calc(8 * var(--vs-u));
   left: calc(8 * var(--vs-u));
   right: calc(8 * var(--vs-u));
@@ -199,40 +195,6 @@ body {
 
 .vs-xp .vs-fill {
   background: linear-gradient(90deg, #0d5f8c, #1cb8d6);
-}
-
-.vs-hp {
-  --vs-accent: var(--vs-green);
-  top: calc(38 * var(--vs-u));
-  left: calc(8 * var(--vs-u));
-  width: min(calc(360 * var(--vs-u)), 30vw);
-  height: calc(32 * var(--vs-u));
-}
-
-.vs-hp .vs-bar-label {
-  font-size: calc(16 * var(--vs-u));
-}
-
-.vs-hp.vs-low {
-  --vs-accent: var(--vs-pink);
-  box-shadow: 0 0 12px rgb(255 79 163 / 0.6);
-}
-
-/* The ship's Space ability: fills up, then lights when ready. */
-.vs-dash {
-  --vs-accent: var(--vs-dim);
-  position: absolute;
-  top: calc(76 * var(--vs-u));
-  left: calc(8 * var(--vs-u));
-  width: min(calc(250 * var(--vs-u)), 30vw);
-  height: calc(25 * var(--vs-u));
-  color: var(--vs-dim);
-}
-
-.vs-dash.vs-ready {
-  --vs-accent: var(--vs-cyan);
-  color: var(--vs-text);
-  box-shadow: 0 0 10px rgb(53 242 255 / 0.45);
 }
 
 .vs-timer {
@@ -1067,7 +1029,7 @@ body {
   animation-delay: calc(var(--n) * 60ms);
 }
 
-#ui .vs-card:is(:hover, :focus-visible) {
+#ui .vs-card:is(:hover, :focus) {
   background-image: linear-gradient(
     180deg,
     color-mix(in srgb, var(--vs-accent) 32%, transparent),
@@ -1297,23 +1259,156 @@ body {
 /* Menus grow with large windows. The in-game HUD scales on its own, by --vs-u. */
 @media (min-width: 1800px) and (min-height: 1000px) {
   .vs-start-screen,
-  .vs-menu {
+  .vs-menu,
+  .vs-pause {
     zoom: 1.2;
   }
 }
 
 @media (min-width: 2500px) and (min-height: 1350px) {
   .vs-start-screen,
-  .vs-menu {
+  .vs-menu,
+  .vs-pause {
     zoom: 1.6;
   }
 }
 
 @media (min-width: 3400px) and (min-height: 1900px) {
   .vs-start-screen,
-  .vs-menu {
+  .vs-menu,
+  .vs-pause {
     zoom: 2.2;
   }
+}
+
+/* Hovering a weapon or passive in the HUD explains it. */
+.vs-hud-weapon,
+.vs-hud-item {
+  position: relative;
+  pointer-events: auto;
+}
+
+#ui .vs-tip {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 8 * var(--vs-u));
+  z-index: 2;
+  display: none;
+  width: calc(320 * var(--vs-u));
+  padding: calc(10 * var(--vs-u)) calc(12 * var(--vs-u));
+  font-size: calc(14 * var(--vs-u));
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  background: rgb(8 13 28 / 0.96);
+  border: 1px solid rgb(53 242 255 / 0.5);
+  border-radius: calc(8 * var(--vs-u));
+}
+
+#ui .vs-hud-items li:nth-child(even) .vs-tip {
+  left: calc(50% + 8 * var(--vs-u));
+  bottom: calc(100% + 6 * var(--vs-u));
+}
+
+#ui .vs-hud-weapon:hover .vs-tip,
+#ui .vs-hud-item:hover .vs-tip {
+  display: block;
+}
+
+.vs-detail p {
+  margin: 0;
+}
+
+.vs-detail p + p {
+  margin-top: 4px;
+  color: var(--vs-dim);
+}
+
+/* Pause: one section at a time. */
+.vs-panel.vs-pause {
+  width: min(760px, 100%);
+}
+
+.vs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  border-bottom: 1px solid rgb(53 242 255 / 0.25);
+}
+
+#ui .vs-tabs button {
+  padding: 8px 16px;
+  font: 700 15px/1.2 inherit;
+  font-family: inherit;
+  color: var(--vs-dim);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+}
+
+#ui .vs-tabs button[aria-selected='true'] {
+  color: var(--vs-text);
+  border-bottom-color: var(--vs-cyan);
+}
+
+.vs-tabpanel {
+  width: 100%;
+  min-height: 330px;
+  font-size: 15px;
+}
+
+/* Switching sections is instant. */
+.vs-panel > .vs-tabpanel {
+  animation: none;
+}
+
+.vs-tabpanel[hidden] {
+  display: none;
+}
+
+.vs-build-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+
+.vs-build-details li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgb(8 13 28 / 0.6);
+  border: 1px solid rgb(53 242 255 / 0.25);
+  border-radius: 8px;
+}
+
+.vs-build-details .vs-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.vs-pause .vs-recipes {
+  gap: 14px;
+  font-size: 15px;
+}
+
+.vs-pause .vs-recipes small {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.vs-pause .vs-statlist {
+  font-size: 15px;
+  text-align: left;
 }
 
 /* Motion */
@@ -1374,7 +1469,7 @@ body {
   }
 
   #ui button:hover,
-  #ui .vs-card:is(:hover, :focus-visible),
+  #ui .vs-card:is(:hover, :focus),
   #ui button:active {
     transform: none;
   }

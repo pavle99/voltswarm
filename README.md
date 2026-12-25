@@ -71,7 +71,11 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; health and the ship ability top left; the timer and boss bar top centre; kills and game speed top right. Bottom left lists each weapon with its level and how far it is from evolving (which passive it needs, ready, or the evolved form), then your passives and Mythics. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right. Health and the ship ability sit under your ship. Bottom left lists each weapon with its level and how far it is from evolving (which passive it needs, ready, or the evolved form), then your passives and Mythics. Hover any of them to see what it does. The HUD grows with the window, up to 4K.
+
+The pause screen is split into Build, Evolutions, Stats, This run and Settings (click, or press 1 to 5).
+
+On level-up, ← and → move between the cards and Space or Enter takes one. Number keys still work.
 
 ## Ship abilities
 

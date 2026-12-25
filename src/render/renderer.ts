@@ -13,7 +13,7 @@ import {
   MAX_SHOTS,
   VIEW_HEIGHT,
 } from '../sim/constants.ts';
-import { airborne, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
+import { airborne, dashCooldown, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
 import { ENEMY_KINDS } from '../sim/enemies.ts';
 import { HERALD_RADIUS } from '../sim/foes.ts';
 import type { ShipId } from '../sim/meta.ts';
@@ -128,6 +128,10 @@ const KILL_COLORS = {
   siphon: bgr(0x4d7dff),
 };
 const RIFT_COLOR = bgr(0x2affc8);
+const VITAL_WIDTH = 46;
+const VITAL_HP = bgr(0x5dff9e);
+const VITAL_READY = bgr(0x35e6ff);
+const VITAL_CHARGING = bgr(0x6b7a99);
 const SHIELD_COLOR = bgr(0x9fdcff);
 const BAR_BACK = bgr(0x05070f);
 const BAR_FILL = bgr(0xff4f7d);
@@ -261,7 +265,7 @@ class PixiRenderer implements Renderer {
     this.boss = new Layer(5, base);
     this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, 'add');
     this.pickups = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base);
-    this.top = new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 8, base);
+    this.top = new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 12, base);
     this.arrows = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS * 2 + 32, base);
     // Background, fill per enemy.
     this.bars = new Layer(MAX_ENEMIES * 2, base);
@@ -1522,6 +1526,25 @@ class PixiRenderer implements Renderer {
     const hull = this.atlas.ships[world.loadout.ship];
     this.top.push(hull, x, y - lift, scale * SHIP_SCALE * 1.3, scale * SHIP_SCALE * 1.3, angle, 0, 0.9);
     this.top.push(hull, x, y - lift, scale * SHIP_SCALE, scale * SHIP_SCALE, angle, tint, opacity);
+    this.drawVitals(world, x, y - lift + p.radius * 2.2);
+  }
+
+  /** Health and the ship ability sit under the ship, where the eyes already are. */
+  private drawVitals(world: World, x: number, y: number): void {
+    const p = world.player;
+    const hp = Math.max(0, Math.min(1, p.hp / p.maxHp));
+    const total = dashCooldown(world);
+    const charge = Math.max(0, Math.min(1, 1 - world.dash.cooldown / total));
+    const low = hp < 0.3;
+    this.drawVital(x, y, 7, hp, low ? WARN_HOT : VITAL_HP);
+    this.drawVital(x, y + 8, 4, charge, charge >= 1 ? VITAL_READY : VITAL_CHARGING);
+  }
+
+  private drawVital(x: number, y: number, height: number, share: number, color: number): void {
+    const { solid } = this.atlas;
+    const fill = VITAL_WIDTH * share;
+    this.top.push(solid, x, y, (VITAL_WIDTH + 3) / SOLID_SIZE, (height + 2) / SOLID_SIZE, 0, BAR_BACK, 0.85);
+    this.top.push(solid, x - (VITAL_WIDTH - fill) / 2, y, fill / SOLID_SIZE, (height - 1) / SOLID_SIZE, 0, color, 1);
   }
 
   /** Above all weapon effects: enemy shots must stay visible. */

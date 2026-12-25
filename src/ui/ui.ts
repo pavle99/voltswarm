@@ -8,7 +8,7 @@ import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import { RARITIES } from '../sim/rarity.ts';
 import type { EvolutionId, ModifierId, Offer, PassiveId, PickupKind, StageId, WeaponId, World } from '../sim/types.ts';
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
-import { buildList, damageList, modifierList, pips, recipeList } from './build.ts';
+import { buildDetails, buildList, damageList, modifierList, pips, recipeList } from './build.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
 import { createHud } from './hud.ts';
 import { icon } from './icons.ts';
@@ -129,6 +129,43 @@ function heading(level: 'h1' | 'h2', text: string, className = ''): HTMLElement 
 
 function section(title: string, ...children: Node[]): HTMLElement {
   return el('section', 'vs-section', el('h3', '', title), ...children);
+}
+
+/** Which pause section was last looked at. */
+let openTab = 0;
+
+/** Adds tabs to a panel, one section shown at a time. Number keys and left/right switch. */
+function tabbed(panel: HTMLElement, tabs: [string, HTMLElement][]): HTMLElement {
+  const strip = el('div', 'vs-tabs');
+  strip.setAttribute('role', 'tablist');
+  const pages = tabs.map(([, content]) => el('div', 'vs-tabpanel', content));
+  const select = (index: number) => {
+    openTab = (index + tabs.length) % tabs.length;
+    buttons.forEach((b, i) => {
+      b.setAttribute('aria-selected', String(i === openTab));
+      pages[i].hidden = i !== openTab;
+    });
+  };
+  const buttons = tabs.map(([name], i) => {
+    const b = button('', () => select(i), name);
+    b.setAttribute('role', 'tab');
+    b.title = `${name} (${i + 1})`;
+    pages[i].setAttribute('role', 'tabpanel');
+    return b;
+  });
+  strip.append(...buttons);
+  panel.addEventListener('keydown', (e) => {
+    const digit = Number(e.key) - 1;
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (tabs[digit]) select(digit);
+    else if (step && buttons.includes(e.target as HTMLButtonElement)) {
+      select(openTab + step);
+      buttons[openTab].focus();
+    }
+  });
+  panel.append(strip, ...pages);
+  select(openTab);
+  return panel;
 }
 
 function controlsList(): HTMLElement {
@@ -542,7 +579,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   }
 
   const HINTS = {
-    take: 'Click a card or press its number',
+    take: 'Click a card, press its number, or use ← → and Space',
     banish: 'Pick the upgrade to remove from this run',
     lock: 'Pick a card to keep for later, or a locked one to release it',
   };
@@ -697,10 +734,39 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       ...(recipe ? [recipe] : []),
     );
     card.style.setProperty('--n', String(index));
+    // Mouse and keyboard share one selection.
+    card.addEventListener('mouseenter', () => selectCard(card));
     return card;
   }
 
+  /** Makes one card the selected one. */
+  function selectCard(card: HTMLElement | undefined): void {
+    card?.focus({ preventScroll: true });
+  }
+
+  /** Arrows move between the cards, Space and Enter take the selected one. */
+  function cardKeys(e: KeyboardEvent): boolean {
+    const cards = Array.from(overlay.querySelectorAll<HTMLButtonElement>('.vs-card'));
+    const at = cards.indexOf(e.target as HTMLButtonElement);
+    const step = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0;
+    if (step) {
+      e.preventDefault();
+      selectCard(cards.at(at < 0 ? 0 : (at + step) % cards.length));
+      return true;
+    }
+    const confirm = e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter';
+    // Other buttons (Reroll, Collect) handle these keys themselves.
+    if (!confirm || (at < 0 && e.target instanceof HTMLButtonElement)) return false;
+    e.preventDefault();
+    // A held key is one press, and a dash tapped as the cards appear must not pick one.
+    if (e.repeat || performance.now() - openedAt < ENTER_DELAY_MS) return true;
+    if (at < 0) selectCard(cards[0]);
+    else pick(at);
+    return true;
+  }
+
   window.addEventListener('keydown', (e) => {
+    if ((mode === 'levelup' || mode === 'chest') && !e.ctrlKey && !e.metaKey && !e.altKey && cardKeys(e)) return;
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Tab' && !e.shiftKey && (mode === 'none' || mode === 'levelup' || mode === 'chest')) {
       e.preventDefault();
@@ -763,29 +829,39 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         return;
       }
       const resume = button('vs-button vs-primary', () => callbacks.onResume(), 'Resume');
+      const { stage, threat } = world.loadout;
       open(
         'pause',
-        el(
-          'div',
-          'vs-panel',
-          heading('h2', 'Paused'),
-          el('p', 'vs-muted', runLabel(world.loadout.stage, world.loadout.threat)),
+        tabbed(
           el(
             'div',
-            'vs-row',
-            resume,
-            button('vs-button', () => callbacks.onRestart(''), 'Restart'),
-            button('vs-button', () => callbacks.onMenu(), 'Save & quit'),
+            'vs-panel vs-pause',
+            heading('h2', 'Paused'),
+            el('p', 'vs-muted', runLabel(stage, threat)),
+            el(
+              'div',
+              'vs-row',
+              resume,
+              button('vs-button', () => callbacks.onRestart(''), 'Restart'),
+              button('vs-button', () => callbacks.onMenu(), 'Save & quit'),
+            ),
           ),
-          section('Build', buildList(world)),
-          section('Evolutions', recipeList(world)),
-          section('Stats', statList(statRows(world))),
-          ...(world.loadout.threat
-            ? [section(`Threat ${world.loadout.threat}`, threatList(world.loadout.threat))]
-            : []),
-          ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
-          el('p', 'vs-seed-line', 'Seed ', el('code', '', world.seed)),
-          toggles(settings),
+          [
+            ['Build', buildDetails(world)],
+            ['Evolutions', recipeList(world)],
+            ['Stats', el('div', 'vs-section', statList(statRows(world)), section('Damage dealt', damageList(world)))],
+            [
+              'This run',
+              el(
+                'div',
+                'vs-section',
+                ...(threat ? [section(`Threat ${threat}`, threatList(threat))] : []),
+                ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
+                el('p', 'vs-seed-line', 'Seed ', el('code', '', world.seed)),
+              ),
+            ],
+            ['Settings', toggles(settings)],
+          ],
         ),
       );
       resume.focus({ preventScroll: true });
@@ -817,6 +893,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
         ),
       );
       refreshTools();
+      selectCard(cards.querySelector<HTMLElement>('.vs-card') ?? undefined);
     },
 
     showChest(reward) {
@@ -836,7 +913,8 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
           collect,
         ),
       );
-      collect.focus({ preventScroll: true });
+      // With an evolution path to choose, the cards are what gets selected.
+      selectCard(reward[0]?.kind === 'evolution' ? (cards.firstElementChild as HTMLElement) : collect);
     },
 
     showSummary(world, result) {

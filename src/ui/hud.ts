@@ -1,5 +1,4 @@
 import { STASIS_SECONDS, SURGE_SECONDS } from '../sim/constants.ts';
-import { dashCooldown, DASHES } from '../sim/dash.ts';
 import { BOSSES } from '../sim/meta.ts';
 import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import type { World } from '../sim/types.ts';
@@ -100,13 +99,9 @@ function onslaughtBanner() {
 
 export function createHud(onCycleSpeed: () => void) {
   const xp = bar('vs-xp');
-  const hp = bar('vs-hp');
   const boss = bar('vs-boss');
   boss.label.textContent = 'BOSS';
   boss.root.hidden = true;
-  const dash = bar('vs-dash');
-  const dashName = el('span');
-  dash.label.append(el('kbd', '', 'Space'), dashName);
   const surge = buff('surge', SURGE_SECONDS);
   const stasis = buff('stasis', STASIS_SECONDS);
   const swarm = swarmBanner();
@@ -133,8 +128,6 @@ export function createHud(onCycleSpeed: () => void) {
     'div',
     'vs-hud',
     xp.root,
-    hp.root,
-    dash.root,
     timer,
     kills,
     speed,
@@ -148,9 +141,6 @@ export function createHud(onCycleSpeed: () => void) {
   let shownWorld: World | null = null;
   let level = -1;
   let xpFill = -1;
-  let hpNow = -1;
-  let hpMax = -1;
-  let dashFill = -1;
   let seconds = -1;
   let killCount = -1;
   let bossFill = -1;
@@ -166,7 +156,6 @@ export function createHud(onCycleSpeed: () => void) {
       mods.replaceChildren(chips);
       // Only the first stage lets the boss be picked.
       boss.label.textContent = (stage === 'grid' ? BOSSES[world.loadout.boss].name : 'The Sunderer').toUpperCase();
-      dashName.textContent = DASHES[world.loadout.ship].name;
     }
 
     const p = world.player;
@@ -176,24 +165,6 @@ export function createHud(onCycleSpeed: () => void) {
     }
     const nextXp = permille(p.xp, p.xpToNext);
     if (nextXp !== xpFill) scale(xp.fill, (xpFill = nextXp));
-
-    const nextHp = Math.max(Math.ceil(p.hp), 0);
-    const nextMax = Math.round(p.maxHp);
-    if (nextHp !== hpNow || nextMax !== hpMax) {
-      hpNow = nextHp;
-      hpMax = nextMax;
-      hp.label.textContent = `HP ${hpNow} / ${hpMax}`;
-      scale(hp.fill, permille(hpNow, hpMax));
-      hp.root.classList.toggle('vs-low', hpNow < hpMax * 0.3);
-    }
-
-    const total = dashCooldown(world);
-    const nextDash = permille(total - world.dash.cooldown, total);
-    if (nextDash !== dashFill) {
-      dashFill = nextDash;
-      scale(dash.fill, dashFill);
-      dash.root.classList.toggle('vs-ready', dashFill === 1000);
-    }
 
     const nextSeconds = Math.floor(world.time);
     if (nextSeconds !== seconds) {

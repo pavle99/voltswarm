@@ -2,7 +2,7 @@
 import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from '../sim/evolutions.ts';
 import { MODIFIERS } from '../sim/modifiers.ts';
 import { MYTHIC_IDS, MYTHIC_INFO } from '../sim/mythics.ts';
-import type { DamageSource, ModifierId, PassiveId, WeaponId, World } from '../sim/types.ts';
+import type { DamageSource, ModifierId, MythicId, PassiveId, WeaponId, World } from '../sim/types.ts';
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
 import { el } from './dom.ts';
 import { icon } from './icons.ts';
@@ -21,6 +21,47 @@ export function pips(level: number, max: number, next = false): HTMLElement {
   }
   return row;
 }
+
+/** What an owned weapon, passive or mythic does, for the HUD's hover card and the pause screen. */
+export function itemDetail(world: World, id: WeaponId | PassiveId | MythicId): HTMLElement {
+  const detail = el('div', 'vs-detail');
+  const weapon = world.weapons.find((w) => w.id === id);
+  if (weapon) {
+    const info = WEAPON_INFO[weapon.id];
+    const form = weapon.evolved ? EVOLUTIONS[weapon.evolved] : null;
+    detail.append(el('p', '', el('b', '', form ? form.name : `${info.name} · Lv ${weapon.level}/${info.maxLevel}`)));
+    detail.append(el('p', '', form ? form.description : info.describe(1, 1)));
+    if (!form) {
+      const passive = PASSIVE_INFO[EVOLUTION_PASSIVE[weapon.id]].name;
+      detail.append(el('p', '', `Evolves at Lv ${info.maxLevel} with ${passive}, into one of:`));
+      for (const path of PATHS[weapon.id]) {
+        detail.append(el('p', '', `${EVOLUTIONS[path].name}: ${EVOLUTIONS[path].description}`));
+      }
+    }
+  } else if (id in MYTHIC_INFO) {
+    const { name, description } = MYTHIC_INFO[id as MythicId];
+    detail.append(el('p', '', el('b', '', `${name} · Mythic`)), el('p', '', description));
+  } else {
+    const info = PASSIVE_INFO[id as PassiveId];
+    const level = world.passives[id as PassiveId] ?? 0;
+    detail.append(el('p', '', el('b', '', `${info.name} · Lv ${level}/${info.maxLevel}`)));
+    detail.append(el('p', '', `A common level: ${info.describe(2, 1)}`));
+  }
+  return detail;
+}
+
+/** Everything owned, each with its explanation. */
+export function buildDetails(world: World): HTMLElement {
+  const owned = [
+    ...world.weapons.map((w) => ({ id: w.id, icon: w.evolved ?? w.id })),
+    ...PASSIVE_IDS.filter((id) => world.passives[id]).map((id) => ({ id, icon: id })),
+    ...world.mythics.map((id) => ({ id, icon: id })),
+  ];
+  return el('ul', 'vs-build-details', ...owned.map((o) => el('li', '', icon(o.icon), itemDetail(world, o.id))));
+}
+
+const tip = (world: World, id: WeaponId | PassiveId | MythicId): HTMLElement =>
+  el('div', 'vs-tip', itemDetail(world, id));
 
 /** The HUD's build: each weapon with its way to evolving, then passives and mythics. */
 export function hudBuild(world: World): HTMLElement[] {
@@ -41,6 +82,7 @@ export function hudBuild(world: World): HTMLElement[] {
           ...(state === 'evolved' ? [] : [pips(level, max)]),
           el('span', 'vs-hud-note', note),
         ),
+        tip(world, w.id),
       ),
     );
   }
@@ -57,11 +99,14 @@ export function hudBuild(world: World): HTMLElement[] {
         icon(id),
         el('span', 'vs-hud-name', name),
         el('b', '', `${level}/${maxLevel}`),
+        tip(world, id),
       ),
     );
   }
   for (const id of world.mythics) {
-    items.append(el('li', 'vs-hud-item vs-mythic', icon(id), el('span', 'vs-hud-name', MYTHIC_INFO[id].name)));
+    items.append(
+      el('li', 'vs-hud-item vs-mythic', icon(id), el('span', 'vs-hud-name', MYTHIC_INFO[id].name), tip(world, id)),
+    );
   }
   return [weapons, items];
 }
