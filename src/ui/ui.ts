@@ -8,7 +8,7 @@ import { PICKUP_INFO } from '../sim/pickup-info.ts';
 import { RARITIES } from '../sim/rarity.ts';
 import type { EvolutionId, ModifierId, Offer, PassiveId, PickupKind, StageId, WeaponId, World } from '../sim/types.ts';
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
-import { buildDetails, buildList, damageList, modifierList, pips, recipeList } from './build.ts';
+import { buildList, damageList, modifierList, pips, recipeList, upgradeDetails, weaponDetails } from './build.ts';
 import { button, el, formatMultiplier, formatTime } from './dom.ts';
 import { createHud } from './hud.ts';
 import { icon } from './icons.ts';
@@ -849,14 +849,17 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
             ),
           ),
           [
-            ['Build', buildDetails(world)],
+            ['Weapons', weaponDetails(world)],
+            ['Upgrades', upgradeDetails(world)],
             ['Evolutions', recipeList(world)],
-            ['Stats', el('div', 'vs-section', statList(statRows(world)), section('Damage dealt', damageList(world)))],
             [
-              'This run',
+              'Stats',
               el(
                 'div',
                 'vs-section',
+                statList(statRows(world)),
+                section('Damage dealt', damageList(world)),
+                // What this run was started with.
                 ...(threat ? [section(`Threat ${threat}`, threatList(threat))] : []),
                 ...(world.modifiers.length ? [section('Modifiers', modifierList(world.modifiers))] : []),
                 el('p', 'vs-seed-line', 'Seed ', el('code', '', world.seed)),

@@ -170,18 +170,22 @@ export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTM
   );
 }
 
-/** Everything owned: a row per weapon, then passives and mythics side by side. */
-export function buildDetails(world: World): HTMLElement {
-  const weapons = world.weapons.map((w) => w.id);
-  const rest = [...PASSIVE_IDS.filter((id) => world.passives[id]), ...world.mythics];
-  const grid = (kind: string, ids: (WeaponId | PassiveId | MythicId)[]) =>
-    el('ul', `vs-build-details ${kind}`, ...ids.map((id) => el('li', '', itemCard(world, id))));
-  return el(
-    'div',
-    'vs-section',
-    grid('vs-build-weapons', weapons),
-    ...(rest.length ? [grid('vs-build-rest', rest)] : []),
+const cardGrid = (world: World, kind: string, ids: (WeaponId | PassiveId | MythicId)[]) =>
+  el('ul', `vs-build-details ${kind}`, ...ids.map((id) => el('li', '', itemCard(world, id))));
+
+/** A full-width card for each weapon. */
+export function weaponDetails(world: World): HTMLElement {
+  return cardGrid(
+    world,
+    'vs-build-weapons',
+    world.weapons.map((w) => w.id),
   );
+}
+
+/** Passives and Mythics, side by side. */
+export function upgradeDetails(world: World): HTMLElement {
+  const ids = [...PASSIVE_IDS.filter((id) => world.passives[id]), ...world.mythics];
+  return ids.length ? cardGrid(world, 'vs-build-rest', ids) : el('p', 'vs-muted', 'No upgrades yet.');
 }
 
 const tip = (world: World, id: WeaponId | PassiveId | MythicId): HTMLElement =>

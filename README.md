@@ -73,7 +73,7 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 XP along the top; the timer and boss bar top centre; kills and game speed top right. Health and the ship ability sit under your ship. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
-The pause screen is split into Build, Evolutions, Stats, This run and Settings (click, or press 1 to 5).
+The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
 On level-up, ← and → move between the cards and Space or Enter takes one. Number keys still work.
 
