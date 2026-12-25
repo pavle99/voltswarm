@@ -992,21 +992,27 @@ body {
   --vs-accent: var(--vs-green);
 }
 /* Rarity takes over the accent; the kind stays written in the corner. */
+.vs-r-common,
 .vs-card.vs-rarity-common {
   --vs-accent: #aebbd0;
 }
+.vs-r-uncommon,
 .vs-card.vs-rarity-uncommon {
   --vs-accent: #4ee08a;
 }
+.vs-r-rare,
 .vs-card.vs-rarity-rare {
   --vs-accent: #4da3ff;
 }
+.vs-r-epic,
 .vs-card.vs-rarity-epic {
   --vs-accent: #c07bff;
 }
+.vs-r-legendary,
 .vs-card.vs-rarity-legendary {
   --vs-accent: #ffc23d;
 }
+.vs-r-mythic,
 .vs-card.vs-rarity-mythic {
   --vs-accent: #ff4d5e;
 }
@@ -1294,7 +1300,7 @@ body {
   left: calc(100% + 8 * var(--vs-u));
   z-index: 2;
   display: none;
-  width: calc(320 * var(--vs-u));
+  width: calc(290 * var(--vs-u));
   padding: calc(10 * var(--vs-u)) calc(12 * var(--vs-u));
   font-size: calc(14 * var(--vs-u));
   font-weight: 500;
@@ -1318,43 +1324,48 @@ body {
   display: block;
 }
 
-.vs-detail p {
-  margin: 0;
-}
-
-.vs-detail p + p {
-  margin-top: 4px;
-  color: var(--vs-dim);
-}
-
 /* Pause: one section at a time. */
 .vs-panel.vs-pause {
-  width: min(760px, 100%);
+  width: min(1040px, 100%);
 }
 
 .vs-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 4px;
   width: 100%;
-  border-bottom: 1px solid rgb(53 242 255 / 0.25);
+  margin-block: 4px 8px;
+  padding: 4px;
+  background: rgb(3 6 16 / 0.7);
+  border: 1px solid rgb(53 242 255 / 0.2);
+  border-radius: 12px;
 }
 
-#ui .vs-tabs button {
-  padding: 8px 16px;
-  font: 700 15px/1.2 inherit;
-  font-family: inherit;
+/* A segmented control: none of the lift or glow other buttons have. */
+#ui .vs-tabs button,
+#ui .vs-tabs button:hover,
+#ui .vs-tabs button:active {
+  padding: 10px 8px;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--vs-dim);
-  cursor: pointer;
   background: none;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-radius: 8px;
+  box-shadow: none;
+  transform: none;
+}
+
+#ui .vs-tabs button:hover {
+  color: var(--vs-text);
+  background: rgb(53 242 255 / 0.09);
 }
 
 #ui .vs-tabs button[aria-selected='true'] {
-  color: var(--vs-text);
-  border-bottom-color: var(--vs-cyan);
+  color: #031018;
+  text-shadow: none;
+  background: var(--vs-cyan);
 }
 
 .vs-tabpanel {
@@ -1374,7 +1385,7 @@ body {
 
 .vs-build-details {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
   gap: 10px;
   width: 100%;
   text-align: left;
@@ -1382,18 +1393,116 @@ body {
 
 .vs-build-details li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: start;
-  gap: 10px;
-  padding: 10px 12px;
-  background: rgb(8 13 28 / 0.6);
-  border: 1px solid rgb(53 242 255 / 0.25);
-  border-radius: 8px;
 }
 
-.vs-build-details .vs-icon {
-  width: 30px;
-  height: 30px;
+.vs-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  font-size: 12px;
+  line-height: 1.35;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--vs-accent) 13%, transparent), transparent 70px);
+  border: 1px solid color-mix(in srgb, var(--vs-accent) 55%, transparent);
+  border-top-width: 3px;
+  border-radius: 9px;
+}
+
+.vs-item p,
+.vs-ranks {
+  margin: 0;
+  padding: 0;
+}
+
+.vs-item-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.25em;
+}
+
+.vs-item-head .vs-icon {
+  width: 1.2em;
+  height: 1.2em;
+  color: var(--vs-accent);
+}
+
+.vs-item-tag {
+  margin-left: auto;
+  font-size: 0.8em;
+  font-weight: 800;
+  color: var(--vs-accent);
+}
+
+.vs-item-text {
+  color: var(--vs-dim);
+}
+
+.vs-item-total {
+  font-size: 1.08em;
+  font-weight: 700;
+}
+
+.vs-ranks {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+}
+
+.vs-ranks li {
+  display: grid;
+  grid-template-columns: 0.75em 6em minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 1.75em;
+  padding: 2px 6px;
+  background: color-mix(in srgb, var(--vs-accent, #8a99b5) 13%, transparent);
+  border-radius: 4px;
+}
+
+.vs-ranks .vs-rank-rarity {
+  font-weight: 800;
+  color: var(--vs-accent);
+}
+
+.vs-ranks .vs-rank-plain {
+  --vs-accent: #8a99b5;
+}
+
+.vs-ranks .vs-rank-next {
+  --vs-accent: #8a99b5;
+  background: none;
+  opacity: 0.45;
+}
+
+.vs-ranks .vs-rank-none {
+  background: none;
+}
+
+.vs-item-weapon .vs-item-text {
+  min-height: 2.7em;
+}
+
+/* Two lines each, so the rows line up across weapons. */
+.vs-item-weapon .vs-ranks li {
+  min-height: 2.9em;
+}
+
+.vs-item-evolve {
+  margin-top: auto !important;
+  color: var(--vs-dim);
+}
+
+.vs-item-evolve.vs-met {
+  color: var(--vs-gold);
+}
+
+/* In the HUD's hover card the card is the whole box. */
+#ui .vs-tip .vs-item {
+  font-size: calc(12 * var(--vs-u));
+  border: 0;
+  background: none;
+  padding: 0;
 }
 
 .vs-pause .vs-recipes {

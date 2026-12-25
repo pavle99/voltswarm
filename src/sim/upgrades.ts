@@ -226,6 +226,9 @@ export function grantMythic(world: World, id: MythicId): void {
 function applyOffer(world: World, offer: Offer): void {
   const p = world.player;
   const { passive, weapon } = RARITIES[offer.rarity];
+  if (offer.kind === 'weapon' || offer.kind === 'passive') {
+    (world.history[offer.id as WeaponId | PassiveId] ??= [])[offer.level - 1] = offer.rarity;
+  }
   if (offer.kind === 'weapon') {
     const id = offer.id as WeaponId;
     const owned = world.weapons.find((w) => w.id === id);

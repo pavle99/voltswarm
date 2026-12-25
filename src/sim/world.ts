@@ -136,6 +136,7 @@ export function createWorld(
     weapons: [{ id: loadout.weapon, level: 1, boost: 1, timer: 0.5 }],
     passives: {},
     power: {},
+    history: {},
     enemies: new Pool(MAX_ENEMIES, createEnemy),
     shots: new Pool(MAX_SHOTS, () => ({
       x: 0,

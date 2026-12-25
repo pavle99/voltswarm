@@ -389,6 +389,8 @@ export interface World {
   passives: Partial<Record<PassiveId, number>>;
   /** Summed rarity multipliers per passive: a common level counts 1. */
   power: Partial<Record<PassiveId, number>>;
+  /** The rarity each level was taken at, by level - 1. A starting level has none. */
+  history: Partial<Record<WeaponId | PassiveId, Rarity[]>>;
   enemies: Pool<Enemy>;
   shots: Pool<Shot>;
   gems: Pool<Gem>;

@@ -1,9 +1,15 @@
-/** The build and modifier chips shared by the HUD, pause and summary screens. */
 import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from '../sim/evolutions.ts';
 import { MODIFIERS } from '../sim/modifiers.ts';
 import { MYTHIC_IDS, MYTHIC_INFO } from '../sim/mythics.ts';
-import type { DamageSource, ModifierId, MythicId, PassiveId, WeaponId, World } from '../sim/types.ts';
+/** The build and modifier chips shared by the HUD, pause and summary screens. */
+import { RARITIES } from '../sim/rarity.ts';
+import { hpMultiplier } from '../sim/stats.ts';
+import type { DamageSource, ModifierId, MythicId, PassiveId, Rarity, WeaponId, World } from '../sim/types.ts';
 import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
+import { arcStats } from '../sim/weapons/arc.ts';
+import { lanceStats } from '../sim/weapons/lance.ts';
+import { orbitStats } from '../sim/weapons/orbit.ts';
+import { pulseStats } from '../sim/weapons/pulse.ts';
 import { el } from './dom.ts';
 import { icon } from './icons.ts';
 import { weaponProgress } from './progress.ts';
@@ -22,46 +28,157 @@ export function pips(level: number, max: number, next = false): HTMLElement {
   return row;
 }
 
-/** What an owned weapon, passive or mythic does, for the HUD's hover card and the pause screen. */
-export function itemDetail(world: World, id: WeaponId | PassiveId | MythicId): HTMLElement {
-  const detail = el('div', 'vs-detail');
+type Numbers = Record<string, number>;
+
+const WEAPON_NUMBERS: Record<WeaponId, (level: number) => Numbers> = {
+  arc: arcStats,
+  orbit: orbitStats,
+  lance: lanceStats,
+  pulse: pulseStats,
+};
+
+/** How each weapon number reads, as a gain over the level before. */
+const GAIN: Record<string, (n: number) => string> = {
+  damage: (n) => `+${n} dmg`,
+  targets: (n) => `+${n} targets`,
+  blades: (n) => `+${n} blade`,
+  radius: (n) => `+${n} reach`,
+  width: (n) => `+${n} width`,
+  cooldown: () => 'faster',
+};
+
+function weaponGain(id: WeaponId, level: number, rarity: Rarity | null): string {
+  const now = WEAPON_NUMBERS[id](level);
+  const before = WEAPON_NUMBERS[id](level - 1);
+  const gains = Object.keys(now)
+    .filter((key) => GAIN[key] && Math.abs(now[key] - before[key]) > 0.001)
+    .map((key) => GAIN[key](now[key] - before[key]));
+  const bonus = rarity ? RARITIES[rarity].weapon : 0;
+  if (bonus) gains.push(`+${Math.round(bonus * 100)}% bonus`);
+  return gains.join(' · ');
+}
+
+/** What a passive is worth at a summed rarity multiplier. */
+function passiveGain(world: World, id: PassiveId, power: number, levels: number): string {
+  const percent = (n: number) => `+${Math.round(n)}%`;
+  const text: Record<PassiveId, () => string> = {
+    thrusters: () => `${percent(8 * power)} move speed`,
+    plating: () => `+${Math.round(20 * power * hpMultiplier(world.loadout, world.rules))} max HP`,
+    magnet: () => `${percent(40 * power)} pickup radius`,
+    capacitor: () => `${percent(100 * (1 - 0.92 ** power))} faster recharge`,
+    overcharge: () => `${percent(12 * power)} damage`,
+    targeting: () => `${percent(8 * power)} crit chance`,
+    breaker: () => `${percent(30 * power)} crit damage`,
+    splitter: () => `+${levels} projectiles`,
+  };
+  return text[id]();
+}
+
+/** One line per possible level, so every card has the same shape. */
+function levelRows(maxLevel: number, level: number, rows: (at: number) => [Rarity | null, string, string]): Node {
+  const list = el('ol', 'vs-ranks');
+  for (let at = 1; at <= 5; at++) {
+    if (at > maxLevel) {
+      list.append(el('li', 'vs-rank-none'));
+      continue;
+    }
+    const [rarity, label, gain] = rows(at);
+    const state = at > level ? 'vs-rank-next' : rarity ? `vs-r-${rarity}` : 'vs-rank-plain';
+    list.append(el('li', state, el('b', '', String(at)), el('span', 'vs-rank-rarity', label), el('span', '', gain)));
+  }
+  return list;
+}
+
+const rarityName = (rarity: Rarity | null): string => (rarity ? RARITIES[rarity].name : '');
+
+const ORDER: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
+
+function cardHead(iconId: Parameters<typeof icon>[0], name: string, tag: string): Node {
+  return el('div', 'vs-item-head', icon(iconId), el('b', '', name), el('span', 'vs-item-tag', tag));
+}
+
+/** An owned weapon, passive or mythic: what it does, and what each level gave. */
+export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTMLElement {
+  if (id in MYTHIC_INFO) {
+    const { name, description } = MYTHIC_INFO[id as MythicId];
+    return el('div', 'vs-item vs-r-mythic', cardHead(id, name, 'Mythic'), el('p', 'vs-item-text', description));
+  }
+  const history = world.history[id as WeaponId | PassiveId] ?? [];
+  const best = history.reduce<Rarity>((top, r) => (r && ORDER.indexOf(r) > ORDER.indexOf(top) ? r : top), 'common');
   const weapon = world.weapons.find((w) => w.id === id);
   if (weapon) {
     const info = WEAPON_INFO[weapon.id];
     const form = weapon.evolved ? EVOLUTIONS[weapon.evolved] : null;
-    detail.append(el('p', '', el('b', '', form ? form.name : `${info.name} · Lv ${weapon.level}/${info.maxLevel}`)));
-    detail.append(el('p', '', form ? form.description : info.describe(1, 1)));
+    const card = el(
+      'div',
+      `vs-item vs-r-${best}`,
+      cardHead(
+        weapon.evolved ?? weapon.id,
+        form ? form.name : info.name,
+        form ? 'Evolved' : `Lv ${weapon.level}/${info.maxLevel}`,
+      ),
+      el('p', 'vs-item-text', form ? form.description : info.describe(1, 1)),
+    );
     if (!form) {
-      const passive = PASSIVE_INFO[EVOLUTION_PASSIVE[weapon.id]].name;
-      detail.append(el('p', '', `Evolves at Lv ${info.maxLevel} with ${passive}, into one of:`));
-      for (const path of PATHS[weapon.id]) {
-        detail.append(el('p', '', `${EVOLUTIONS[path].name}: ${EVOLUTIONS[path].description}`));
-      }
+      const now = WEAPON_NUMBERS[weapon.id](weapon.level);
+      const stats = [`${Math.round(now.damage * weapon.boost)} dmg`];
+      if (now.targets) stats.push(`${now.targets} targets`);
+      if (now.blades) stats.push(`${now.blades} blades`);
+      if (now.cooldown) stats.push(`every ${now.cooldown.toFixed(2)}s`);
+      card.append(el('p', 'vs-item-total', stats.join(' · ')));
     }
-  } else if (id in MYTHIC_INFO) {
-    const { name, description } = MYTHIC_INFO[id as MythicId];
-    detail.append(el('p', '', el('b', '', `${name} · Mythic`)), el('p', '', description));
-  } else {
-    const info = PASSIVE_INFO[id as PassiveId];
-    const level = world.passives[id as PassiveId] ?? 0;
-    detail.append(el('p', '', el('b', '', `${info.name} · Lv ${level}/${info.maxLevel}`)));
-    detail.append(el('p', '', `A common level: ${info.describe(2, 1)}`));
+    card.append(
+      levelRows(info.maxLevel, weapon.level, (at) => {
+        const rarity = history[at - 1] ?? null;
+        return [
+          rarity,
+          at === 1 && !rarity ? 'Start' : rarityName(rarity),
+          at === 1 ? 'New weapon' : weaponGain(weapon.id, at, rarity),
+        ];
+      }),
+    );
+    if (!form) {
+      const partner = EVOLUTION_PASSIVE[weapon.id];
+      const owned = !!world.passives[partner];
+      const paths = PATHS[weapon.id].map((path) => EVOLUTIONS[path].name).join(' or ');
+      card.append(
+        el(
+          'p',
+          owned ? 'vs-item-evolve vs-met' : 'vs-item-evolve',
+          `${owned ? '✓' : '○'} Lv ${info.maxLevel} + ${PASSIVE_INFO[partner].name} → ${paths}`,
+        ),
+      );
+    }
+    return card;
   }
-  return detail;
+  const passive = id as PassiveId;
+  const info = PASSIVE_INFO[passive];
+  const level = world.passives[passive] ?? 0;
+  return el(
+    'div',
+    `vs-item vs-r-${best}`,
+    cardHead(passive, info.name, `Lv ${level}/${info.maxLevel}`),
+    el('p', 'vs-item-total', passiveGain(world, passive, world.power[passive] ?? level, level)),
+    levelRows(info.maxLevel, level, (at) => {
+      const rarity = history[at - 1] ?? null;
+      const mult = rarity ? RARITIES[rarity].passive : 1;
+      // The card's total names the stat, so a row only needs the number.
+      return [rarity, rarityName(rarity), passiveGain(world, passive, mult, 1).split(' ', 1)[0]];
+    }),
+  );
 }
 
-/** Everything owned, each with its explanation. */
+/** Everything owned: weapons on one row, then passives and mythics. */
 export function buildDetails(world: World): HTMLElement {
-  const owned = [
-    ...world.weapons.map((w) => ({ id: w.id, icon: w.evolved ?? w.id })),
-    ...PASSIVE_IDS.filter((id) => world.passives[id]).map((id) => ({ id, icon: id })),
-    ...world.mythics.map((id) => ({ id, icon: id })),
-  ];
-  return el('ul', 'vs-build-details', ...owned.map((o) => el('li', '', icon(o.icon), itemDetail(world, o.id))));
+  const weapons = world.weapons.map((w) => w.id);
+  const rest = [...PASSIVE_IDS.filter((id) => world.passives[id]), ...world.mythics];
+  const grid = (ids: (WeaponId | PassiveId | MythicId)[]) =>
+    el('ul', 'vs-build-details', ...ids.map((id) => el('li', '', itemCard(world, id))));
+  return el('div', 'vs-section', grid(weapons), ...(rest.length ? [grid(rest)] : []));
 }
 
 const tip = (world: World, id: WeaponId | PassiveId | MythicId): HTMLElement =>
-  el('div', 'vs-tip', itemDetail(world, id));
+  el('div', 'vs-tip', itemCard(world, id));
 
 /** The HUD's build: each weapon with its way to evolving, then passives and mythics. */
 export function hudBuild(world: World): HTMLElement[] {

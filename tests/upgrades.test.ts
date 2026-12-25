@@ -90,3 +90,13 @@ test('rarity odds cover the whole roll', () => {
   expect(rarityFor(0.999999)).toBe('common');
   expect(Math.abs(Object.values(RARITIES).reduce((n, r) => n + r.chance, 0) - 1)).toBeLessThan(1e-9);
 });
+
+test('each level remembers the rarity it was taken at', () => {
+  const w = createWorld('history');
+  gainXp(w, w.player.xpToNext);
+  step(w, still);
+  const offer = w.offers[0];
+  chooseUpgrade(w, 0);
+  const id = offer.id as keyof typeof w.history;
+  expect(w.history[id]?.[offer.level - 1]).toBe(offer.rarity);
+});
