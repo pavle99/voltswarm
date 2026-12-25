@@ -1,0 +1,59 @@
+.vs-warning,
+.vs-bosscard {
+  position: absolute;
+  top: 24%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  /* A thin band that fades out sideways, so the arena stays readable through it. */
+  background: linear-gradient(90deg, transparent, rgb(40 4 18 / 0.6) 30% 70%, transparent);
+  padding: 8px 0;
+}
+
+.vs-warning b {
+  font-size: 30px;
+  letter-spacing: 0.5em;
+  color: var(--vs-pink);
+  animation: vs-warning-pulse 0.8s ease-in-out infinite;
+}
+
+.vs-warning.vs-steady b {
+  animation: none;
+}
+
+.vs-warning span,
+.vs-bosscard span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--vs-text);
+}
+
+.vs-bosscard {
+  animation: vs-bosscard-in 0.45s var(--vs-ease);
+}
+
+.vs-bosscard b {
+  font-size: 40px;
+  letter-spacing: 0.3em;
+  color: var(--vs-pink);
+  text-shadow: 0 0 18px rgb(255 79 163 / 0.7);
+}
+
+@keyframes vs-warning-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes vs-bosscard-in {
+  from {
+    opacity: 0;
+    transform: scaleX(1.5);
+  }
+}
