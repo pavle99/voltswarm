@@ -114,6 +114,8 @@ export interface Enemy extends Body {
   elite: boolean;
   /** Seconds of a herald's speed boost left. */
   haste: number;
+  /** Seconds left crawling after a Stormweb strike. */
+  slow: number;
   dead: boolean;
 }
 
@@ -201,6 +203,9 @@ export interface WeaponState {
   /** Seconds until it fires next. */
   timer: number;
   evolved?: EvolutionId;
+  /** Thunderhead: id of the enemy it is hammering, and how many strikes in a row beyond the first. */
+  target?: number;
+  ramp?: number;
   /** Daybreak: ticks left in the current sweep, and where its first beam points. */
   sweep?: number;
   sweepAngle?: number;

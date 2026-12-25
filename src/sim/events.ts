@@ -27,6 +27,7 @@ export type EventType =
   | 'eliteDown' // an elite died and left a chest at (x, y)
   | 'chest' // the chest at (x, y) was opened
   | 'spit' // a spitter fired from (x, y)
+  | 'block' // a Grinder blade destroyed an enemy shot at (x, y)
   | 'swarm' // a swarm event was announced; kind = swarm kind
   | 'warp' // a blinker teleported from (x, y) to (x2, y2)
   | 'fuse' // a burster lit up at (x, y)

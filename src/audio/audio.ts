@@ -53,6 +53,7 @@ function soundFor(e: GameEvent): SfxId | -1 {
     case 'arc': // one segment of a chain; the 'fire' event already made the sound
       return -1;
     case 'hit':
+    case 'block':
       return SFX.hit;
     case 'kill':
       return SFX.kill;

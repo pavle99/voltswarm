@@ -77,12 +77,14 @@ Music and effects have their own volume sliders on the start and pause screens (
 
 Take a weapon to level 5 while owning its matching passive and your next level-up offers its evolution. It's guaranteed, not a lucky draw.
 
-| Weapon | Passive   | Evolution                                                                           |
-| ------ | --------- | ----------------------------------------------------------------------------------- |
-| Arc    | Capacitor | **Stormweb**: lightning forks at every enemy it strikes                             |
-| Orbit  | Magnet    | **Maelstrom**: big blades breathe in and out and sweep enemies around you           |
-| Pulse  | Plating   | **Undertow**: rings surge out and crash back, hitting twice and erasing enemy shots |
-| Lance  | Targeting | **Daybreak**: the beam sweeps a full circle around you                              |
+| Weapon | Passive   | Evolution                                                                            |
+| ------ | --------- | ------------------------------------------------------------------------------------ |
+| Arc    | Capacitor | **Stormweb**: lightning webs across dozens of enemies and slows them; light hits     |
+| Arc    | Capacitor | **Thunderhead**: hammers the toughest enemy, harder each strike; barely spreads      |
+| Orbit  | Magnet    | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe         |
+| Orbit  | Magnet    | **Grinder**: tight, fast blades shred what's close and block shots; very short reach |
+| Pulse  | Plating   | **Undertow**: rings surge out and crash back, hitting twice and erasing enemy shots  |
+| Lance  | Targeting | **Daybreak**: the beam sweeps a full circle around you                               |
 
 The pause screen shows your progress on each recipe.
 

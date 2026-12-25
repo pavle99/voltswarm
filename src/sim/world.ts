@@ -47,6 +47,7 @@ function createEnemy(): Enemy {
     bladeCd: 0,
     elite: false,
     haste: 0,
+    slow: 0,
     dead: false,
   };
 }

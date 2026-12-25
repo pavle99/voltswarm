@@ -77,6 +77,8 @@ export interface Atlas {
   blade: Texture;
   /** Maelstrom's blade. */
   stormBlade: Texture;
+  /** Grinder's saw tooth. */
+  grinderBlade: Texture;
   spark: Texture;
   line: Texture;
   solid: Texture;
@@ -563,6 +565,17 @@ export function createAtlas(): Atlas {
     );
   });
 
+  const grinderBlade = bake(112, 112, (c) => {
+    glowShape(
+      c,
+      (g, r) => polygon(g, [1.25, 0, 0.5, 0.75, 0.2, 0.35, -0.5, 0.8, -1.1, 0, -0.3, -0.25, 0.4, -0.2], r),
+      BASE.blade,
+      '#ff8a1f',
+      '#fff0d0',
+      4,
+    );
+  });
+
   const spark = bake(32, 32, (c) => {
     c.shadowColor = '#ffffff';
     c.shadowBlur = 8;
@@ -656,6 +669,7 @@ export function createAtlas(): Atlas {
     arrow,
     blade,
     stormBlade,
+    grinderBlade,
     spark,
     line,
     solid,

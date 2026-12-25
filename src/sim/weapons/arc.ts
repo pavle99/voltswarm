@@ -2,10 +2,11 @@ import { cooldown, damageEnemy } from '../combat.ts';
 import type { Enemy, World, WeaponState } from '../types.ts';
 
 const RANGE = 340;
-const JUMP = 170;
+const JUMP = 185;
 
 export function arcStats(level: number) {
-  return { damage: 12 + 5 * (level - 1), targets: 2 + level, cooldown: 1.15 - 0.08 * (level - 1) };
+  const targets = 3 + Math.floor((level - 1) * 3.25);
+  return { damage: 14 + 6 * (level - 1), targets, cooldown: 1.15 - 0.08 * (level - 1) };
 }
 
 /** Closest living enemy within range that this bolt has not hit yet. */
@@ -33,15 +34,15 @@ function nearest(world: World, x: number, y: number, range: number, hit: Set<num
 
 const hit = new Set<number>();
 
-/** Stormweb: how many enemies it can reach, and how many ways it forks at each. */
-export const WEB = { targets: 13, forks: 2, cooldown: 0.9 };
+/** Stormweb: very many enemies, each hit lightly and slowed. */
+export const WEB = { damage: 23, targets: 48, forks: 3, cooldown: 0.56, slow: 0.3 };
 /** Struck enemies still waiting to fork. */
 const web: Enemy[] = [];
 
 /** Every struck enemy passes the charge on, so the bolt spreads as a tree. */
 function updateWeb(world: World, weapon: WeaponState): void {
   const targets = WEB.targets + 2 * world.stats.extraProjectiles;
-  const damage = arcStats(weapon.level).damage * weapon.boost;
+  const damage = WEB.damage * weapon.boost;
   const { x, y } = world.player;
   hit.clear();
   web.length = 0;
@@ -49,6 +50,7 @@ function updateWeb(world: World, weapon: WeaponState): void {
     world.events.push('arc', fromX, fromY, 0, 'stormweb', e.x, e.y);
     hit.add(e.id);
     web.push(e);
+    e.slow = WEB.slow;
     damageEnemy(world, e, damage, 'arc');
   };
   const first = nearest(world, x, y, RANGE, hit);
@@ -67,10 +69,73 @@ function updateWeb(world: World, weapon: WeaponState): void {
   weapon.timer = first ? cooldown(world, WEB.cooldown) : 0.1;
 }
 
+/**
+ * Thunderhead: hammers one enemy, harder with every strike in a row (up to maxRamp of them),
+ * with a few weak sparks to its neighbours.
+ */
+export const STORM = {
+  damage: 30,
+  cooldown: 0.34,
+  range: 420,
+  ramp: 0.1,
+  maxRamp: 10,
+  splash: 6,
+  splashDamage: 30,
+};
+
+/** The boss if in range, else the enemy with the most health; ties stay on the current one, then go to the nearest. */
+function toughest(world: World, x: number, y: number, current: number | undefined): Enemy | null {
+  const { boss, enemies, grid } = world;
+  if (boss && !boss.dead && Math.hypot(boss.x - x, boss.y - y) - boss.radius < STORM.range) return boss;
+  const n = grid.query(x, y, STORM.range);
+  let best: Enemy | null = null;
+  let bestD = Infinity;
+  for (let k = 0; k < n; k++) {
+    const e = enemies.items[grid.found[k]];
+    if (e.dead || e.kind === 'boss') continue;
+    const d = (e.x - x) ** 2 + (e.y - y) ** 2;
+    if (d >= STORM.range * STORM.range) continue;
+    const rank = e.id === current ? -1 : d;
+    if (!best || e.maxHp > best.maxHp || (e.maxHp === best.maxHp && rank < bestD)) {
+      best = e;
+      bestD = rank;
+    }
+  }
+  return best;
+}
+
+function updateThunderhead(world: World, weapon: WeaponState): void {
+  const { x, y } = world.player;
+  const e = toughest(world, x, y, weapon.target);
+  if (!e) {
+    weapon.target = undefined;
+    weapon.timer = 0.1;
+    return;
+  }
+  weapon.ramp = e.id === weapon.target ? Math.min(STORM.maxRamp, (weapon.ramp ?? 0) + 1) : 0;
+  weapon.target = e.id;
+  const damage = STORM.damage * (1 + STORM.ramp * weapon.ramp) * weapon.boost;
+  world.events.push('fire', x, y, 0, 'arc');
+  // The value is how far the ramp has built, for the look of the bolt.
+  world.events.push('arc', x, y, weapon.ramp / STORM.maxRamp, 'thunderhead', e.x, e.y);
+  hit.clear();
+  hit.add(e.id);
+  damageEnemy(world, e, damage, 'arc');
+  for (let i = 0; i < STORM.splash + world.stats.extraProjectiles; i++) {
+    const near = nearest(world, e.x, e.y, JUMP, hit);
+    if (!near) break;
+    hit.add(near.id);
+    world.events.push('arc', e.x, e.y, 0, 'arc', near.x, near.y);
+    damageEnemy(world, near, STORM.splashDamage * weapon.boost, 'arc');
+  }
+  weapon.timer = cooldown(world, STORM.cooldown);
+}
+
 /** Chain lightning: strikes the nearest enemy, then jumps between neighbours. */
 export function updateArc(world: World, weapon: WeaponState): void {
   if (weapon.timer > 0) return;
   if (weapon.evolved === 'stormweb') return updateWeb(world, weapon);
+  if (weapon.evolved === 'thunderhead') return updateThunderhead(world, weapon);
   const stats = arcStats(weapon.level);
   const targets = stats.targets + world.stats.extraProjectiles;
   hit.clear();

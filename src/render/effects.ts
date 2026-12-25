@@ -28,12 +28,15 @@ interface Spark {
   angle: number;
 }
 
+type ArcStyle = 'arc' | 'web' | 'thunder';
+
 interface Arc {
   /** x, y pairs, jittered once at spawn. */
   points: Float32Array;
   life: number;
-  /** Stormweb bolts are heavier and violet. */
-  web: boolean;
+  /** Stormweb bolts are heavier and violet; Thunderhead's are gold and grow with `weight`. */
+  style: ArcStyle;
+  weight: number;
 }
 
 /** A soft glow that swells and fades. */
@@ -63,6 +66,7 @@ const ARC_GLOW = bgr(0x3d8bff);
 const ARC_CORE = bgr(0xe6fbff);
 const WEB_GLOW = bgr(0xb46bff);
 const BEAM_GLOW = bgr(0x35ffb0);
+const THUNDER_GLOW = bgr(0xffc02e);
 
 /** Pooled cosmetic effects. All pools are rings: a new effect overwrites the oldest. */
 export class Effects {
@@ -81,7 +85,8 @@ export class Effects {
   private readonly arcs: Arc[] = Array.from({ length: MAX_ARCS }, () => ({
     points: new Float32Array(ARC_POINTS * 2),
     life: 0,
-    web: false,
+    style: 'arc',
+    weight: 1,
   }));
   private readonly pops: Pop[] = Array.from({ length: MAX_POPS }, () => ({
     x: 0,
@@ -175,7 +180,7 @@ export class Effects {
     Object.assign(b, { x1, y1, x2, y2, width, life: BEAM_LIFE, color });
   }
 
-  arc(x1: number, y1: number, x2: number, y2: number, web = false): void {
+  arc(x1: number, y1: number, x2: number, y2: number, style: ArcStyle = 'arc', weight = 1): void {
     const arc = this.arcs[this.nextArc];
     this.nextArc = (this.nextArc + 1) % MAX_ARCS;
     const dx = x2 - x1;
@@ -191,7 +196,8 @@ export class Effects {
       arc.points[i * 2 + 1] = y1 + dy * t + ny * off;
     }
     arc.life = ARC_LIFE;
-    arc.web = web;
+    arc.style = style;
+    arc.weight = weight;
   }
 
   clear(): void {
@@ -235,18 +241,13 @@ export class Effects {
       if (arc.life <= 0) continue;
       const fade = Math.min(1, (arc.life / ARC_LIFE) * 1.6);
       const p = arc.points;
+      const { style, weight } = arc;
+      const halo = style === 'web' ? 9 : style === 'thunder' ? 9 * weight : 4.5;
+      const core = style === 'web' ? 2.6 : style === 'thunder' ? 3 * weight : 1.6;
+      const color = style === 'web' ? WEB_GLOW : style === 'thunder' ? THUNDER_GLOW : ARC_GLOW;
       for (let i = 0; i + 3 < p.length; i += 2) {
-        layer.segment(
-          line,
-          p[i],
-          p[i + 1],
-          p[i + 2],
-          p[i + 3],
-          arc.web ? 9 : 4.5,
-          arc.web ? WEB_GLOW : ARC_GLOW,
-          fade * 0.8,
-        );
-        layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], arc.web ? 2.6 : 1.6, ARC_CORE, fade);
+        layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], halo, color, fade * 0.8);
+        layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], core, ARC_CORE, fade);
       }
       arc.life -= dt;
     }

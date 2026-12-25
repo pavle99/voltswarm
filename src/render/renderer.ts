@@ -16,9 +16,9 @@ import { airborne, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
 import { HERALD_RADIUS } from '../sim/foes.ts';
 import { burstRadius, PULL_RADIUS } from '../sim/rift.ts';
 import { CLEAVE_HALF_WIDTH, CLEAVE_LENGTH, cleaveSpokes, COLLAPSE_RADIUS, collapseProgress } from '../sim/sunderer.ts';
-import type { Enemy, PickupKind, StageId, World } from '../sim/types.ts';
+import type { Enemy, PickupKind, StageId, World, WeaponState } from '../sim/types.ts';
 import { DAYBREAK, DAYBREAK_TURN, LENGTH as BEAM_LENGTH } from '../sim/weapons/lance.ts';
-import { MAELSTROM } from '../sim/weapons/orbit.ts';
+import { GRINDER, MAELSTROM } from '../sim/weapons/orbit.ts';
 import { BASE, createAtlas, PICKUP_COLORS, SOLID_SIZE, type Atlas, type EnemyTextures } from './atlas.ts';
 import { BACKDROPS, createArena, Parallax, vignetteTexture } from './background.ts';
 import { EFFECT_PARTICLES, Effects } from './effects.ts';
@@ -45,6 +45,9 @@ export interface RenderOptions {
 const TAU = Math.PI * 2;
 /** World units a blade is drawn with; blades carry no radius of their own. */
 const BLADE_RADIUS = 14;
+const GRINDER_COLOR = bgr(0xffa53d);
+const THUNDER_COLOR = bgr(0xffd84a);
+const SLOWED_TINT = bgr(0xc59bff);
 const LANE_LENGTH = 700;
 const NOVA_REACH = 220;
 const SHAKE_UNITS = 16;
@@ -68,7 +71,8 @@ const DAYBREAK_GHOSTS = 6;
 /** Room for eight beams. */
 const DAYBREAK_PARTICLES = 8 * (DAYBREAK_GHOSTS + 3);
 /** Particles in the additive layer besides effects and weapon rings: glows, trail, aura. */
-const FX_EXTRA = MAX_PICKUPS + TRAIL_POINTS + AURA_SPOKES + GHOSTS + 8 + MAX_BLADES + DAYBREAK_PARTICLES;
+const FX_EXTRA =
+  MAX_PICKUPS + TRAIL_POINTS + AURA_SPOKES + GHOSTS + 8 + MAX_BLADES * 2 + MAX_CIRCLE_SEGMENTS + DAYBREAK_PARTICLES;
 
 const KILL_COLORS = {
   drifter: bgr(0xff7a45),
@@ -324,7 +328,11 @@ class PixiRenderer implements Renderer {
       const e = events.items[i];
       switch (e.type) {
         case 'arc':
-          fx.arc(e.x, e.y, e.x2, e.y2, e.kind === 'stormweb');
+          if (e.kind === 'thunderhead') this.thunder(e.x2, e.y2, e.value);
+          else fx.arc(e.x, e.y, e.x2, e.y2, e.kind === 'stormweb' ? 'web' : 'arc');
+          break;
+        case 'block':
+          fx.burst(e.x, e.y, 6, 200, 0.2, 2.5, WHITE, true);
           break;
         case 'evolve':
           fx.burst(e.x, e.y, 90, 520, 0.9, 5, UNDERTOW_BACK, true);
@@ -733,7 +741,7 @@ class PixiRenderer implements Renderer {
         this.enemies.push(atlas.pickupRing, x, y, ring, ring, this.clock * 1.5, ELITE_COLOR, 1);
       }
       const texture = e.flash > 0 ? (this.flashEnabled ? set.flash : set.soft) : frozen ? set.ice : set.normal;
-      this.enemies.push(texture, x, y, scale, scale, rotation, WHITE, 1);
+      this.enemies.push(texture, x, y, scale, scale, rotation, e.slow > 0 ? SLOWED_TINT : WHITE, 1);
       // Only the tough ones, and only once hurt; elites wear theirs from the start.
       if (this.barsEnabled && e.elite) this.drawBar(x, y - e.radius * 1.5 - 8, e.radius * 2.4, e.hp / e.maxHp);
       else if (
@@ -1120,18 +1128,36 @@ class PixiRenderer implements Renderer {
     }
   }
 
+  /** A Thunderhead strike from overhead, heavier as the ramp (0 to 1) builds. */
+  private thunder(x: number, y: number, ramp: number): void {
+    const fx = this.effects;
+    fx.arc(x + (Math.random() - 0.5) * 60, y - 300, x, y, 'thunder', 1 + ramp);
+    fx.pop(x, y, 34 + 36 * ramp, 0.18, THUNDER_COLOR, this.flashEnabled ? 0.8 : 0.3);
+    fx.burst(x, y, 4 + Math.round(6 * ramp), 260, 0.25, 3, THUNDER_COLOR, true);
+  }
+
   private drawBlades(world: World, alpha: number): void {
     const { items, count } = world.blades;
-    let storm = false;
-    for (const w of world.weapons) if (w.id === 'orbit') storm = w.evolved === 'maelstrom';
-    const scale = (storm ? MAELSTROM.size : BLADE_RADIUS) / BASE.blade;
-    const texture = storm ? this.atlas.stormBlade : this.atlas.blade;
+    let form: WeaponState['evolved'];
+    for (const w of world.weapons) if (w.id === 'orbit') form = w.evolved;
+    const storm = form === 'maelstrom';
+    const grinder = form === 'grinder';
+    const scale = (storm ? MAELSTROM.size : grinder ? GRINDER.size : BLADE_RADIUS) / BASE.blade;
+    const texture = storm ? this.atlas.stormBlade : grinder ? this.atlas.grinderBlade : this.atlas.blade;
+    if (grinder && count > 0) {
+      // The edge that stops shots.
+      const p = world.player;
+      const x = p.px + (p.x - p.px) * alpha;
+      const y = p.py + (p.y - p.py) * alpha;
+      this.fx.circle(this.atlas.line, x, y, GRINDER.radius + GRINDER.size, 3, GRINDER_COLOR, 0.4);
+    }
     const glow = 44 / BASE.glow;
     for (let i = 0; i < count; i++) {
       const b = items[i];
       const x = b.px + (b.x - b.px) * alpha;
       const y = b.py + (b.y - b.py) * alpha;
       if (storm) this.fx.push(this.atlas.glow, x, y, glow, glow, 0, STORM_COLOR, 0.55);
+      if (grinder) this.fx.push(this.atlas.glow, x, y, glow, glow, 0, GRINDER_COLOR, 0.45);
       this.top.push(texture, x, y, scale, scale, b.angle + Math.PI / 2, WHITE, 1);
     }
   }

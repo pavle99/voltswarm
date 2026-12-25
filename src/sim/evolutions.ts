@@ -25,10 +25,30 @@ const path = (weapon: WeaponId, id: EvolutionId, name: string, description: stri
 });
 
 export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
-  stormweb: path('arc', 'stormweb', 'Stormweb', 'Lightning forks at every enemy it strikes, weaving a web.'),
-  thunderhead: path('arc', 'thunderhead', 'Thunderhead', 'Strikes the toughest enemy again and again.'),
-  maelstrom: path('orbit', 'maelstrom', 'Maelstrom', 'Great blades breathe in and out, sweeping the swarm around you.'),
-  grinder: path('orbit', 'grinder', 'Grinder', 'Tight, fast blades that block enemy shots.'),
+  stormweb: path(
+    'arc',
+    'stormweb',
+    'Stormweb',
+    'Lightning webs across dozens of enemies and slows them. Each hit is light.',
+  ),
+  thunderhead: path(
+    'arc',
+    'thunderhead',
+    'Thunderhead',
+    'Hammers the toughest enemy, harder with every strike. Barely spreads.',
+  ),
+  maelstrom: path(
+    'orbit',
+    'maelstrom',
+    'Maelstrom',
+    'Great blades sweep wide through the swarm. Weak against a single foe.',
+  ),
+  grinder: path(
+    'orbit',
+    'grinder',
+    'Grinder',
+    'Tight, fast blades shred what is close and block shots. Very short reach.',
+  ),
   undertow: path(
     'pulse',
     'undertow',

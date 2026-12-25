@@ -66,12 +66,12 @@ test('Stormweb forks to far more enemies than Arc', () => {
   const struck = (evolved: boolean) => {
     const w = ready('arc');
     if (evolved) evolve(w, 'stormweb');
-    for (let i = 0; i < 40; i++) addEnemy(w, 'bulwark', 90 + (i % 8) * 60, (Math.floor(i / 8) - 2) * 60);
+    for (let i = 0; i < 80; i++) addEnemy(w, 'bulwark', 90 + (i % 10) * 60, (Math.floor(i / 10) - 4) * 60);
     step(w, still);
     return w.enemies.items.slice(0, w.enemies.count).filter((e) => e.hp < e.maxHp).length;
   };
-  expect(struck(false)).toBe(7);
-  expect(struck(true)).toBe(13);
+  expect(struck(false)).toBe(16);
+  expect(struck(true)).toBe(48);
 });
 
 test('Maelstrom blades reach both near and far', () => {

@@ -65,6 +65,7 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.bladeCd = 0;
   e.elite = false;
   e.haste = 0;
+  e.slow = 0;
   e.dead = false;
   return e;
 }
@@ -88,6 +89,9 @@ export function setPhase(e: Enemy, phase: Enemy['phase'], seconds: number): void
   e.phase = phase;
   e.phaseT = e.phaseDur = seconds;
 }
+
+/** Share of its walking speed a slowed enemy keeps. Lunges and teleports are unaffected. */
+export const SLOWED_SPEED = 0.4;
 
 const LUNGE_RANGE = 260;
 const LUNGE_SPEED = 520;
@@ -135,8 +139,12 @@ export function updateEnemies(world: World): void {
     const dy = player.y - e.y;
     const dist = Math.hypot(dx, dy) || 1;
     if (e.haste > 0) e.haste -= DT;
-    const speed = e.haste > 0 ? e.speed * HASTE_SPEED : e.speed;
-    if (e.phase === 'march') updateMarch(world, e);
+    let speed = e.haste > 0 ? e.speed * HASTE_SPEED : e.speed;
+    if (e.slow > 0) {
+      e.slow -= DT;
+      speed *= SLOWED_SPEED;
+    }
+    if (e.phase === 'march') updateMarch(world, e, e.slow > 0 ? SLOWED_SPEED : 1);
     else if (e.kind === 'dart') updateDart(e, dx, dy, dist, speed);
     else if (e.kind === 'spitter') updateSpitter(world, e, dx, dy, dist, speed);
     else if (e.kind === 'herald') updateHerald(e, dx, dy, dist, speed);
@@ -153,8 +161,8 @@ export function updateEnemies(world: World): void {
 }
 
 /** A swarm event's straight run; afterwards it chases like any other. */
-function updateMarch(world: World, e: Enemy): void {
-  moveAlong(e, e.dirX, e.dirY, e.speed);
+function updateMarch(world: World, e: Enemy, pace: number): void {
+  moveAlong(e, e.dirX, e.dirY, e.speed * pace);
   e.phaseT -= DT;
   if (e.phaseT > 0) return;
   e.speed = ENEMY_KINDS[e.kind].speed * speedScale(world.time) * world.rules.enemySpeed;
