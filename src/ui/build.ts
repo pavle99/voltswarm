@@ -283,18 +283,32 @@ export function recipeList(world: World): HTMLElement {
     const weapon = world.weapons.find((w) => w.id === id);
     const max = WEAPON_INFO[id].maxLevel;
     const taken = weapon?.evolved;
-    const done = taken !== undefined;
-    const paths = (taken ? [taken] : PATHS[id]).map((path) => EVOLUTIONS[path]);
-    const part = (met: boolean, text: string) => el('span', met ? 'vs-met' : '', met ? `✓ ${text}` : text);
+    const level = weapon?.level ?? 0;
+    const owned = (world.passives[passive] ?? 0) > 0;
+    const need = (met: boolean, text: string) =>
+      el('span', met ? 'vs-need vs-met' : 'vs-need', `${met ? '✓' : '○'} ${text}`);
+    const form = (path: (typeof PATHS)[WeaponId][number]) => {
+      const { name, description } = EVOLUTIONS[path];
+      const state = !taken ? '' : taken === path ? ' vs-taken' : ' vs-passed';
+      return el('div', `vs-form${state}`, icon(path), el('b', '', name), el('p', '', description));
+    };
     list.append(
       el(
         'li',
-        done ? 'vs-done' : '',
-        el('span', 'vs-recipe-icons', ...paths.map((p) => icon(p.id))),
-        el('b', '', paths.map((p) => p.name).join(' or ')),
-        part(done || (weapon?.level ?? 0) >= max, `${WEAPON_INFO[id].name} Lv ${max}`),
-        part(done || (world.passives[passive] ?? 0) > 0, PASSIVE_INFO[passive].name),
-        el('small', '', paths.map((p) => (done ? p.description : `${p.name}: ${p.description}`)).join(' ')),
+        '',
+        el(
+          'div',
+          'vs-recipe-head',
+          el('b', '', WEAPON_INFO[id].name),
+          ...(taken
+            ? [el('span', 'vs-need vs-met', '★ Evolved')]
+            : [
+                need(level >= max, `Lv ${max}${level && level < max ? ` (now ${level})` : ''}`),
+                need(owned, PASSIVE_INFO[passive].name),
+                el('span', 'vs-recipe-pick', 'then choose one'),
+              ]),
+        ),
+        el('div', 'vs-forms', ...PATHS[id].map(form)),
       ),
     );
   }

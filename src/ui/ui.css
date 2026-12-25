@@ -1071,37 +1071,90 @@ body {
 .vs-recipes {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 14px;
   width: 100%;
-  font-size: 12px;
   text-align: left;
 }
 
-.vs-recipes li {
-  display: grid;
-  grid-template-columns: auto 6.5em 1fr 1fr;
+.vs-recipe-head {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  column-gap: 8px;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.vs-recipe-head > b {
+  min-width: 4em;
+  font-size: 17px;
+}
+
+.vs-need {
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--vs-dim);
+  border: 1px solid rgb(138 153 181 / 0.4);
+  border-radius: 999px;
+}
+
+.vs-need.vs-met {
+  color: var(--vs-gold);
+  border-color: var(--vs-gold);
+}
+
+.vs-recipe-pick {
+  font-size: 13px;
   color: var(--vs-dim);
 }
 
-.vs-recipes b {
-  color: var(--vs-text);
+.vs-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.vs-recipe-icons {
-  display: flex;
-  gap: 2px;
+.vs-form {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  background: rgb(8 13 28 / 0.6);
+  border: 1px solid rgb(53 242 255 / 0.25);
+  border-radius: 9px;
 }
 
-.vs-recipes small {
-  grid-column: 2 / -1;
+.vs-form .vs-icon {
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+  color: var(--vs-cyan);
 }
 
-.vs-recipes .vs-met,
-.vs-recipes .vs-done,
-.vs-recipes .vs-done b {
+.vs-form b {
+  font-size: 16px;
+}
+
+.vs-form p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--vs-dim);
+}
+
+.vs-form.vs-taken {
+  border-color: var(--vs-gold);
+}
+
+.vs-form.vs-taken .vs-icon,
+.vs-form.vs-taken b {
   color: var(--vs-gold);
+}
+
+.vs-form.vs-passed {
+  opacity: 0.4;
 }
 
 .vs-card-kind {
@@ -1508,16 +1561,6 @@ body {
   border: 0;
   background: none;
   padding: 0;
-}
-
-.vs-pause .vs-recipes {
-  gap: 14px;
-  font-size: 15px;
-}
-
-.vs-pause .vs-recipes small {
-  font-size: 14px;
-  line-height: 1.45;
 }
 
 .vs-pause .vs-statlist {
