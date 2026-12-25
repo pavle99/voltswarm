@@ -93,8 +93,6 @@ function levelRows(maxLevel: number, level: number, rows: (at: number) => [Rarit
 
 const rarityName = (rarity: Rarity | null): string => (rarity ? RARITIES[rarity].name : '');
 
-const ORDER: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
-
 function cardHead(iconId: Parameters<typeof icon>[0], name: string, tag: string): Node {
   return el('div', 'vs-item-head', icon(iconId), el('b', '', name), el('span', 'vs-item-tag', tag));
 }
@@ -106,14 +104,13 @@ export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTM
     return el('div', 'vs-item vs-r-mythic', cardHead(id, name, 'Mythic'), el('p', 'vs-item-text', description));
   }
   const history = world.history[id as WeaponId | PassiveId] ?? [];
-  const best = history.reduce<Rarity>((top, r) => (r && ORDER.indexOf(r) > ORDER.indexOf(top) ? r : top), 'common');
   const weapon = world.weapons.find((w) => w.id === id);
   if (weapon) {
     const info = WEAPON_INFO[weapon.id];
     const form = weapon.evolved ? EVOLUTIONS[weapon.evolved] : null;
     const card = el(
       'div',
-      `vs-item vs-item-weapon vs-r-${best}`,
+      form ? 'vs-item vs-item-weapon vs-evolved' : 'vs-item vs-item-weapon vs-weapon',
       cardHead(
         weapon.evolved ?? weapon.id,
         form ? form.name : info.name,
@@ -158,7 +155,7 @@ export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTM
   const level = world.passives[passive] ?? 0;
   return el(
     'div',
-    `vs-item vs-r-${best}`,
+    'vs-item vs-passive',
     cardHead(passive, info.name, `Lv ${level}/${info.maxLevel}`),
     el('p', 'vs-item-total', passiveGain(world, passive, world.power[passive] ?? level, level)),
     levelRows(info.maxLevel, level, (at) => {

@@ -2,7 +2,7 @@
   --vs-cyan: #35f2ff;
   --vs-pink: #ff4fa3;
   --vs-gold: #ffd35c;
-  --vs-violet: #b18cff;
+  --vs-lime: #b8e63a;
   --vs-green: #7dff9b;
   --vs-text: #e4f6ff;
   --vs-dim: #8fa9bd;
@@ -464,7 +464,7 @@ body {
   --vs-accent: var(--vs-cyan);
 }
 .vs-passive {
-  --vs-accent: var(--vs-violet);
+  --vs-accent: var(--vs-lime);
 }
 .vs-mod-chip {
   --vs-accent: var(--vs-pink);
@@ -943,7 +943,7 @@ body {
   --vs-accent: var(--vs-cyan);
 }
 .vs-card-passive {
-  --vs-accent: var(--vs-violet);
+  --vs-accent: var(--vs-lime);
 }
 .vs-card-heal {
   --vs-accent: var(--vs-green);
