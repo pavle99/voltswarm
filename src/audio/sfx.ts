@@ -38,18 +38,19 @@ export function playSfx(
       tone(ctx, out, 'sawtooth', 1900 * jitter, 220, t, 0.24, 0.07, 0.002, 4200);
       noise(ctx, out, buf, 'highpass', 3000, 900, t, 0.16, 0.07);
       break;
-    case SFX.dash: // a short rush of air with a rising zip
-      noise(ctx, out, buf, 'bandpass', 800 * jitter, 4200, t, 0.16, 0.16, 2);
-      tone(ctx, out, 'triangle', 320 * jitter, 980, t, 0.12, 0.08);
+    case SFX.dash: // a rush of air with a rising zip over a low kick
+      noise(ctx, out, buf, 'bandpass', 800 * jitter, 4200, t, 0.22, 0.42, 1.2);
+      tone(ctx, out, 'triangle', 320 * jitter, 980, t, 0.16, 0.2);
+      tone(ctx, out, 'sine', 150 * jitter, 55, t, 0.14, 0.22, 0.002);
       break;
     case SFX.blink: // falls away and pops back an octave up
-      tone(ctx, out, 'sine', 1400 * jitter, 180, t, 0.12, 0.13);
-      tone(ctx, out, 'sine', 360 * jitter, 2800, t + 0.07, 0.14, 0.1);
+      tone(ctx, out, 'sine', 1400 * jitter, 180, t, 0.12, 0.28);
+      tone(ctx, out, 'sine', 360 * jitter, 2800, t + 0.07, 0.14, 0.22);
       tone(ctx, out, 'square', 2800 * jitter, 2800, t + 0.19, 0.1, 0.025, 0.002, 6000);
       break;
     case SFX.leap: // thruster shove that climbs
-      tone(ctx, out, 'sawtooth', 90 * jitter, 360, t, 0.45, 0.14, 0.05, 1100);
-      noise(ctx, out, buf, 'lowpass', 300, 2600, t, 0.4, 0.13);
+      tone(ctx, out, 'sawtooth', 90 * jitter, 360, t, 0.45, 0.24, 0.05, 1100);
+      noise(ctx, out, buf, 'lowpass', 300, 2600, t, 0.4, 0.24);
       break;
     case SFX.land: // heavy thud and grit
       tone(ctx, out, 'sine', 140 * jitter, 30, t, 0.55, 0.5, 0.002);
