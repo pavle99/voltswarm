@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 
 import { DT, STASIS_SECONDS } from "../src/sim/constants.ts";
-import { addPickup, pickPickupKind } from "../src/sim/drops.ts";
-import { addEnemy } from "../src/sim/enemy-core.ts";
-import { dropGem } from "../src/sim/gems.ts";
-import { applyPickup } from "../src/sim/pickups.ts";
+import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
+import { addPickup, pickPickupKind } from "../src/sim/loot/drops.ts";
+import { dropGem } from "../src/sim/loot/gems.ts";
+import { applyPickup } from "../src/sim/loot/pickups.ts";
 import { step } from "../src/sim/step.ts";
 import type { PickupKind, World } from "../src/sim/types.ts";
 import { createWorld } from "../src/sim/world.ts";

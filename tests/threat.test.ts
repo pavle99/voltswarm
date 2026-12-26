@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 
-import { emptyProfile, loadoutFor, parseProfile, settleRun } from "../src/sim/meta.ts";
-import { rulesFor } from "../src/sim/modifiers.ts";
-import { applyThreat, MAX_THREAT } from "../src/sim/threat.ts";
+import { emptyProfile, loadoutFor, parseProfile, settleRun } from "../src/sim/meta/meta.ts";
+import { rulesFor } from "../src/sim/meta/modifiers.ts";
+import { applyThreat, MAX_THREAT } from "../src/sim/meta/threat.ts";
 import { createWorld } from "../src/sim/world.ts";
 import { openedThreat, pickedThreat, runLabel } from "../src/ui/threat.ts";
 

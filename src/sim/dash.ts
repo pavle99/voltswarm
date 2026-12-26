@@ -5,8 +5,8 @@
 import { clampToArena } from "./arena.ts";
 import { damageEnemy } from "./combat.ts";
 import { DT } from "./constants.ts";
-import { MAX_ENEMY_RADIUS } from "./enemy-core.ts";
-import type { ShipId } from "./meta.ts";
+import { MAX_ENEMY_RADIUS } from "./enemies/enemy-core.ts";
+import type { ShipId } from "./meta/meta.ts";
 import { hpScale } from "./scaling.ts";
 import type { Enemy, World } from "./types.ts";
 

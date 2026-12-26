@@ -1,17 +1,17 @@
 import { expect, test, vi } from "vitest";
 
+import { cleaveSpokes, updateSunderer } from "../src/sim/bosses/sunderer.ts";
 import { damageEnemy, removeDeadEnemies } from "../src/sim/combat.ts";
 import { BOSS_SECONDS, DT } from "../src/sim/constants.ts";
-import { updateEnemies } from "../src/sim/enemies.ts";
-import { addEnemy, makeElite } from "../src/sim/enemy-core.ts";
-import { defaultLoadout } from "../src/sim/meta.ts";
-import { BLINK_SECONDS, BURST_RADIUS, FUSE_SECONDS, pickRiftKind } from "../src/sim/rift.ts";
-import { restoreRun, serializeRun } from "../src/sim/save.ts";
-import { pickKind } from "../src/sim/spawner.ts";
+import { updateEnemies } from "../src/sim/enemies/enemies.ts";
+import { addEnemy, makeElite } from "../src/sim/enemies/enemy-core.ts";
+import { BLINK_SECONDS, BURST_RADIUS, FUSE_SECONDS, pickRiftKind } from "../src/sim/enemies/rift.ts";
+import { pickKind } from "../src/sim/enemies/spawner.ts";
+import { defaultLoadout } from "../src/sim/meta/meta.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
-import { cleaveSpokes, updateSunderer } from "../src/sim/sunderer.ts";
 import type { EnemyKind, World } from "../src/sim/types.ts";
-import { chooseUpgrade, claimChest } from "../src/sim/upgrades.ts";
+import { chooseUpgrade, claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };
@@ -233,7 +233,7 @@ test("the atlas still has room for every texture", async () => {
     },
   }));
   // A computed path keeps the DOM code out of the test typecheck, which has no DOM types.
-  const path: string = "../src/render/atlas.ts";
+  const path: string = "../src/render/art/atlas.ts";
   const { createAtlas } = (await import(path)) as { createAtlas: () => unknown };
   expect(createAtlas).not.toThrow();
   vi.unstubAllGlobals();

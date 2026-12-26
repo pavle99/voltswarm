@@ -1,5 +1,5 @@
 /** Stage and threat level as the screens word them. No DOM, so it can be tested in Node. */
-import { STAGES, type Profile } from "../sim/meta.ts";
+import { STAGES, type Profile } from "../sim/meta/meta.ts";
 import type { StageId } from "../sim/types.ts";
 
 /** The level a new run would use: the pick, held to what is open on the picked stage. */

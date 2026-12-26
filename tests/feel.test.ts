@@ -10,7 +10,7 @@ import {
   PhaseWatch,
   warningDue,
 } from "../src/feel.ts";
-import { spawnBoss } from "../src/sim/boss.ts";
+import { spawnBoss } from "../src/sim/bosses/boss.ts";
 import { BOSS_SECONDS } from "../src/sim/constants.ts";
 import { EventQueue } from "../src/sim/events.ts";
 import { createWorld } from "../src/sim/world.ts";

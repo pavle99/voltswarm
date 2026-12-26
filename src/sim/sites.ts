@@ -3,17 +3,17 @@
  * past costs nothing. Everything random here comes from the 'site' stream.
  */
 import { clampToArena } from "./arena.ts";
-import { dropChest } from "./chests.ts";
 import { ARENA_HALF, BOSS_SECONDS, DT } from "./constants.ts";
 import { airborne } from "./dash.ts";
-import { addEnemy, mirrorInside } from "./enemy-core.ts";
-import { MYTHIC_IDS, MYTHIC_INFO } from "./mythics.ts";
-import { applyPickup } from "./pickups.ts";
+import { addEnemy, mirrorInside } from "./enemies/enemy-core.ts";
+import { atCap, MAX_ALIVE, pickKind, spawnRate } from "./enemies/spawner.ts";
+import { dropChest } from "./loot/chests.ts";
+import { applyPickup } from "./loot/pickups.ts";
 import type { Rng } from "./rng.ts";
 import { hpScale } from "./scaling.ts";
-import { atCap, MAX_ALIVE, pickKind, spawnRate } from "./spawner.ts";
 import type { MythicId, Site, SiteKind, SiteSchedule, World } from "./types.ts";
-import { grantMythic } from "./upgrades.ts";
+import { MYTHIC_IDS, MYTHIC_INFO } from "./upgrades/mythics.ts";
+import { grantMythic } from "./upgrades/upgrades.ts";
 
 /** Seconds into the run, before jitter. All of them are over well ahead of the boss. */
 export const SITE_SCHEDULE: readonly { kind: "shrine" | "zone" | "split"; at: number }[] = [

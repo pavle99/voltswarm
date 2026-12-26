@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 
-import { addEnemy } from "../src/sim/enemy-core.ts";
-import { EVOLUTION_PASSIVE, evolve } from "../src/sim/evolutions.ts";
-import { restoreRun, serializeRun } from "../src/sim/save.ts";
+import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
 import type { EnemyKind, EvolutionId, WeaponId, World } from "../src/sim/types.ts";
-import { updateWeapons } from "../src/sim/weapons/index.ts";
+import { EVOLUTION_PASSIVE, evolve } from "../src/sim/upgrades/evolutions.ts";
 import { DAYBREAK, DAYBREAK_FADE, RAILGUN } from "../src/sim/weapons/lance.ts";
 import { ECHO_SHARE, NOVA, pulseStats, UNDERTOW } from "../src/sim/weapons/pulse.ts";
+import { updateWeapons } from "../src/sim/weapons/update.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };

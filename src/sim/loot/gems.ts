@@ -1,0 +1,88 @@
+import { DT } from "../constants.ts";
+import type { Gem, World } from "../types.ts";
+
+const PULL_START = 120;
+const PULL_ACCEL = 1400;
+/** Past this many gems on the floor, those lying close together combine. */
+export const GEM_MERGE_FROM = 200;
+const MERGE_EVERY = 30;
+const MERGE_CELL = 70;
+/** Which gem holds each cell during one merge. Reused, so merging doesn't allocate every time. */
+const cells = new Map<number, Gem>();
+
+/** Folds each resting gem into the first one found in its cell. The total XP stays the same. */
+function mergeGems(world: World): void {
+  const { gems } = world;
+  cells.clear();
+  for (let i = gems.count - 1; i >= 0; i--) {
+    const g = gems.items[i];
+    // Gems already flying to the player are left alone.
+    if (g.pulled) continue;
+    const key = Math.floor(g.x / MERGE_CELL) * 100_000 + Math.floor(g.y / MERGE_CELL);
+    const into = cells.get(key);
+    if (!into) {
+      cells.set(key, g);
+      continue;
+    }
+    into.value += g.value;
+    gems.release(i);
+  }
+}
+
+export function xpForLevel(level: number): number {
+  return Math.floor(5 + (level - 1) * 5 + (level - 1) ** 2 * 0.5);
+}
+
+export function dropGem(world: World, x: number, y: number, value: number): void {
+  const g = world.gems.acquire();
+  if (!g) {
+    // Full: fold the XP into an existing gem so none is lost.
+    world.gems.items[world.nextId++ % world.gems.count].value += value;
+    return;
+  }
+  g.x = g.px = x;
+  g.y = g.py = y;
+  g.value = value;
+  g.pulled = false;
+  g.speed = PULL_START;
+  g.dead = false;
+}
+
+export function gainXp(world: World, amount: number): void {
+  const p = world.player;
+  p.xp += amount;
+  while (p.xp >= p.xpToNext) {
+    p.xp -= p.xpToNext;
+    p.level++;
+    p.xpToNext = xpForLevel(p.level);
+    world.pendingLevels++;
+    world.events.push("levelup", p.x, p.y);
+  }
+}
+
+export function updateGems(world: World): void {
+  const { gems, player, stats } = world;
+  const range2 = stats.pickupRadius * stats.pickupRadius;
+  if (gems.count > GEM_MERGE_FROM && world.tick % MERGE_EVERY === 0) mergeGems(world);
+  for (let i = gems.count - 1; i >= 0; i--) {
+    const g = gems.items[i];
+    g.px = g.x;
+    g.py = g.y;
+    const dx = player.x - g.x;
+    const dy = player.y - g.y;
+    const d2 = dx * dx + dy * dy;
+    if (!g.pulled && d2 > range2) continue;
+    g.pulled = true;
+    g.speed += PULL_ACCEL * DT;
+    const d = Math.sqrt(d2);
+    const move = g.speed * DT;
+    if (d <= move + player.radius) {
+      world.events.push("pickup", g.x, g.y, g.value);
+      gainXp(world, g.value);
+      gems.release(i);
+      continue;
+    }
+    g.x += (dx / d) * move;
+    g.y += (dy / d) * move;
+  }
+}

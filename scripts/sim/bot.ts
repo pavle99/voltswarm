@@ -1,3 +1,4 @@
+import { CLEAVE_HALF_WIDTH, cleaveSpokes, COLLAPSE_RADIUS } from "../../src/sim/bosses/sunderer.ts";
 /**
  * A player stand-in for headless runs. It steers away from whatever is about to hurt, drifts
  * towards loot, and takes upgrades by a fixed preference. It is much worse than a person at
@@ -5,11 +6,10 @@
  */
 import { ARENA_HALF, DT } from "../../src/sim/constants.ts";
 import { dashCooldown } from "../../src/sim/dash.ts";
-import { EVOLUTION_PASSIVE, EVOLUTIONS } from "../../src/sim/evolutions.ts";
-import { burstRadius, FUSE_SECONDS } from "../../src/sim/rift.ts";
+import { burstRadius, FUSE_SECONDS } from "../../src/sim/enemies/rift.ts";
 import { canPay } from "../../src/sim/sites.ts";
-import { CLEAVE_HALF_WIDTH, cleaveSpokes, COLLAPSE_RADIUS } from "../../src/sim/sunderer.ts";
 import type { Enemy, EvolutionId, Input, Offer, PassiveId, Site, WeaponId, World } from "../../src/sim/types.ts";
+import { EVOLUTION_PASSIVE, EVOLUTIONS } from "../../src/sim/upgrades/evolutions.ts";
 
 export interface BotOptions {
   /** Forms to aim for, one per weapon at most. Others get one of the two at random per seed. */

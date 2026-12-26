@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
 
 import { damageEnemy } from "../src/sim/combat.ts";
-import { gainXp } from "../src/sim/gems.ts";
-import { RARITIES, rarityFor } from "../src/sim/rarity.ts";
+import { gainXp } from "../src/sim/loot/gems.ts";
 import { computeStats, MAX_CRIT_CHANCE } from "../src/sim/stats.ts";
 import { step } from "../src/sim/step.ts";
-import { chooseUpgrade, PASSIVE_INFO } from "../src/sim/upgrades.ts";
-import { WEAPON_INFO } from "../src/sim/weapon-info.ts";
+import { RARITIES, rarityFor } from "../src/sim/upgrades/rarity.ts";
+import { chooseUpgrade, PASSIVE_INFO } from "../src/sim/upgrades/upgrades.ts";
+import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };

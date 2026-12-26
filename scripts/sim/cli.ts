@@ -3,11 +3,11 @@ import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 
-import { EVOLUTIONS } from "../../src/sim/evolutions.ts";
-import { defaultLoadout, type Loadout, SHIPS, STAGE_IDS, UPGRADE_IDS, UPGRADES } from "../../src/sim/meta.ts";
-import { MODIFIER_IDS } from "../../src/sim/modifiers.ts";
-import { MAX_THREAT } from "../../src/sim/threat.ts";
+import { defaultLoadout, type Loadout, SHIPS, STAGE_IDS, UPGRADE_IDS, UPGRADES } from "../../src/sim/meta/meta.ts";
+import { MODIFIER_IDS } from "../../src/sim/meta/modifiers.ts";
+import { MAX_THREAT } from "../../src/sim/meta/threat.ts";
 import type { EvolutionId } from "../../src/sim/types.ts";
+import { EVOLUTIONS } from "../../src/sim/upgrades/evolutions.ts";
 import { summarize } from "./report.ts";
 import { playRun, type RunReport, type RunSpec } from "./run.ts";
 

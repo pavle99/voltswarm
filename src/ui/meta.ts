@@ -1,5 +1,5 @@
 /** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
-import { ACHIEVEMENT_IDS, ACHIEVEMENTS } from "../sim/achievements.ts";
+import { ACHIEVEMENT_IDS, ACHIEVEMENTS } from "../sim/meta/achievements.ts";
 import {
   BOSSES,
   canUseBoss,
@@ -20,11 +20,11 @@ import {
   type ShipId,
   type StartWeapon,
   type UpgradeId,
-} from "../sim/meta.ts";
-import { aboveCommon } from "../sim/rarity.ts";
-import { MAX_THREAT, THREAT_BONUS, THREATS } from "../sim/threat.ts";
+} from "../sim/meta/meta.ts";
+import { MAX_THREAT, THREAT_BONUS, THREATS } from "../sim/meta/threat.ts";
 import type { StageId } from "../sim/types.ts";
-import { WEAPON_INFO } from "../sim/weapon-info.ts";
+import { aboveCommon } from "../sim/upgrades/rarity.ts";
+import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { pips } from "./build.ts";
 import { button, el, formatMultiplier, formatTime } from "./dom.ts";
 import { icon } from "./icons.ts";

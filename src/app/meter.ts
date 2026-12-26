@@ -1,7 +1,7 @@
-import type { Renderer } from "../render/renderer.ts";
+import type { Renderer } from "../render/renderer/renderer.ts";
 import { DT } from "../sim/constants.ts";
 import type { World } from "../sim/types.ts";
-import type { Ui } from "../ui/ui.ts";
+import type { Ui } from "../ui/types.ts";
 
 /** Frame rate and timings for the F3 overlay. */
 export class Meter {

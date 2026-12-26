@@ -1,19 +1,17 @@
 import "./ui.css";
-import type { RunResult } from "../sim/meta.ts";
+import type { RunResult } from "../sim/meta/meta.ts";
 import type { World } from "../sim/types.ts";
-import { createChoices } from "./choice.ts";
 import { el } from "./dom.ts";
-import { createHud } from "./hud.ts";
-import { createMenu } from "./menu.ts";
-import { pausePanel } from "./pause.ts";
+import { createHud } from "./hud/hud.ts";
 import { createScreen, type Mode } from "./screen.ts";
-import { createStatCard } from "./statcard.ts";
-import { summaryPanel } from "./summary.ts";
+import { createChoices } from "./screens/choice.ts";
+import { createMenu } from "./screens/menu.ts";
+import { pausePanel } from "./screens/pause.ts";
+import { createStatCard } from "./screens/statcard.ts";
+import { summaryPanel } from "./screens/summary.ts";
+import { createToggles } from "./screens/toggles.ts";
 import { openedThreat } from "./threat.ts";
-import { createToggles } from "./toggles.ts";
 import type { Ui, UiCallbacks } from "./types.ts";
-
-export type { Ui, UiCallbacks } from "./types.ts";
 
 /** Summary ignores Enter this long. */
 const ENTER_DELAY_MS = 700;

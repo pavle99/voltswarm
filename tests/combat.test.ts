@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
-import { addEnemy } from "../src/sim/enemy-core.ts";
-import { gainXp } from "../src/sim/gems.ts";
+import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
+import { gainXp } from "../src/sim/loot/gems.ts";
 import { step } from "../src/sim/step.ts";
 import { createWorld } from "../src/sim/world.ts";
 

@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 
-import { createDailyWorld, dailyKey, dailyModifiers } from "../src/sim/daily.ts";
-import { defaultLoadout, emptyProfile, parseProfile, settleRun } from "../src/sim/meta.ts";
-import { restoreRun, serializeRun } from "../src/sim/save.ts";
+import { createDailyWorld, dailyKey, dailyModifiers } from "../src/sim/meta/daily.ts";
+import { defaultLoadout, emptyProfile, parseProfile, settleRun } from "../src/sim/meta/meta.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 
 test("the day is UTC and decides the whole setup", () => {
   expect(dailyKey(new Date("2026-12-22T23:30:00-05:00"))).toBe("2026-12-23");

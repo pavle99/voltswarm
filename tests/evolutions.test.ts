@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 
-import { addEnemy } from "../src/sim/enemy-core.ts";
-import { EVOLUTION_PASSIVE, evolutionOffers, evolve, PATHS } from "../src/sim/evolutions.ts";
-import { restoreRun, serializeRun } from "../src/sim/save.ts";
+import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
 import type { WeaponId, World } from "../src/sim/types.ts";
-import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from "../src/sim/upgrades.ts";
+import { EVOLUTION_PASSIVE, evolutionOffers, evolve, PATHS } from "../src/sim/upgrades/evolutions.ts";
+import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from "../src/sim/upgrades/upgrades.ts";
 import { DAYBREAK } from "../src/sim/weapons/lance.ts";
 import { UNDERTOW } from "../src/sim/weapons/pulse.ts";
 import { createWorld } from "../src/sim/world.ts";

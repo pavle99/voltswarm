@@ -1,10 +1,10 @@
 import type { GameAudio } from "../audio/audio.ts";
 import { SFX } from "../audio/sfx-rules.ts";
 import { HIT_STOP, HitStop, PhaseWatch, warningDue } from "../feel.ts";
-import type { Renderer } from "../render/renderer.ts";
+import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
 import type { World } from "../sim/types.ts";
-import { bossCard, type createAnnouncer } from "../ui/announce.ts";
+import { bossCard, type createAnnouncer } from "../ui/hud/announce.ts";
 
 type Announcer = ReturnType<typeof createAnnouncer>;
 

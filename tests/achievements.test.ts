@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 
-import { ACHIEVEMENTS } from "../src/sim/achievements.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
-import { emptyProfile, parseProfile, settleRun } from "../src/sim/meta.ts";
-import { claimChest } from "../src/sim/upgrades.ts";
+import { ACHIEVEMENTS } from "../src/sim/meta/achievements.ts";
+import { emptyProfile, parseProfile, settleRun } from "../src/sim/meta/meta.ts";
+import { claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 test("an achievement pays its Charge once", () => {

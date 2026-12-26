@@ -1,8 +1,4 @@
-import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../sim/evolutions.ts";
-import { MODIFIERS } from "../sim/modifiers.ts";
-import { MYTHIC_IDS, MYTHIC_INFO } from "../sim/mythics.ts";
-/** The build and modifier chips shared by the HUD, pause and summary screens. */
-import { RARITIES } from "../sim/rarity.ts";
+import { MODIFIERS } from "../sim/meta/modifiers.ts";
 import { hpMultiplier } from "../sim/stats.ts";
 import type {
   DamageSource,
@@ -15,8 +11,12 @@ import type {
   WeaponState,
   World,
 } from "../sim/types.ts";
-import { PASSIVE_INFO } from "../sim/upgrades.ts";
-import { WEAPON_INFO } from "../sim/weapon-info.ts";
+import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../sim/upgrades/evolutions.ts";
+import { MYTHIC_IDS, MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
+/** The build and modifier chips shared by the HUD, pause and summary screens. */
+import { RARITIES } from "../sim/upgrades/rarity.ts";
+import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
+import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { arcStats } from "../sim/weapons/arc.ts";
 import { lanceStats } from "../sim/weapons/lance.ts";
 import { orbitStats } from "../sim/weapons/orbit.ts";

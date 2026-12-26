@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 
 import { BOSS_SECONDS, DT } from "../src/sim/constants.ts";
-import { defaultLoadout } from "../src/sim/meta.ts";
-import { restoreRun, serializeRun } from "../src/sim/save.ts";
+import { defaultLoadout } from "../src/sim/meta/meta.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import {
   addSite,
   CALM_HEAL,
@@ -18,7 +18,7 @@ import {
 } from "../src/sim/sites.ts";
 import { step } from "../src/sim/step.ts";
 import type { Site, StageId, World } from "../src/sim/types.ts";
-import { chestReward, claimChest } from "../src/sim/upgrades.ts";
+import { chestReward, claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };

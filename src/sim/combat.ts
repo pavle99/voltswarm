@@ -1,9 +1,9 @@
-import { dropChest } from "./chests.ts";
+import { guardHit } from "./bosses/guard.ts";
 import { CHAIN_RADIUS, CHAIN_SHARE, DT, SPARK_SHARE } from "./constants.ts";
-import { maybeDrop } from "./drops.ts";
-import { splitCluster } from "./foes.ts";
-import { dropGem } from "./gems.ts";
-import { guardHit } from "./guard.ts";
+import { splitCluster } from "./enemies/foes.ts";
+import { dropChest } from "./loot/chests.ts";
+import { maybeDrop } from "./loot/drops.ts";
+import { dropGem } from "./loot/gems.ts";
 import type { DamageSource, Enemy, World } from "./types.ts";
 
 const HIT_FLASH = 0.09;

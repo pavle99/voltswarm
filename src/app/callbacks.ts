@@ -1,9 +1,9 @@
 /** What each button and choice in the UI does. */
 import { saveSettings } from "../profile.ts";
-import { buy, refund, sell, type Profile } from "../sim/meta.ts";
-import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from "../sim/upgrades.ts";
+import { buy, refund, sell, type Profile } from "../sim/meta/meta.ts";
+import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from "../sim/upgrades/upgrades.ts";
 import { nextSpeed } from "../speed.ts";
-import type { UiCallbacks } from "../ui/ui.ts";
+import type { UiCallbacks } from "../ui/types.ts";
 import type { Game } from "./game.ts";
 
 type RunCallbacks = Pick<UiCallbacks, "onStart" | "onDaily" | "onContinue" | "onMenu" | "onRestart" | "onResume">;

@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { step } from "../src/sim/step.ts";
 import type { MythicId, World } from "../src/sim/types.ts";
-import { banishOffer, chooseUpgrade, openLevelUp } from "../src/sim/upgrades.ts";
+import { banishOffer, chooseUpgrade, openLevelUp } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 function take(w: World, id: MythicId): void {

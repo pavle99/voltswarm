@@ -1,6 +1,6 @@
 import type { EventQueue } from "./events.ts";
 import type { SpatialGrid } from "./grid.ts";
-import type { Loadout } from "./meta.ts";
+import type { Loadout } from "./meta/meta.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
 

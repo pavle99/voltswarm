@@ -1,3 +1,4 @@
+import { createGuard } from "./bosses/guard.ts";
 import {
   ARENA_HALF,
   FIRST_ELITE,
@@ -10,18 +11,17 @@ import {
   MAX_SHOTS,
   MAX_SITES,
 } from "./constants.ts";
+import { createSwarm } from "./enemies/swarms.ts";
 import { EventQueue } from "./events.ts";
-import { xpForLevel } from "./gems.ts";
 import { SpatialGrid } from "./grid.ts";
-import { createGuard } from "./guard.ts";
-import { defaultLoadout, type Loadout } from "./meta.ts";
-import { rulesFor } from "./modifiers.ts";
+import { xpForLevel } from "./loot/gems.ts";
+import { defaultLoadout, type Loadout } from "./meta/meta.ts";
+import { rulesFor } from "./meta/modifiers.ts";
+import { applyThreat } from "./meta/threat.ts";
 import { Pool } from "./pool.ts";
 import { createRng } from "./rng.ts";
 import { createSchedule } from "./sites.ts";
 import { computeStats } from "./stats.ts";
-import { createSwarm } from "./swarms.ts";
-import { applyThreat } from "./threat.ts";
 import type { Enemy, ModifierId, World } from "./types.ts";
 
 function createEnemy(): Enemy {

@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 
+import { spawnStress } from "../src/sim/enemies/spawner.ts";
 import { SpatialGrid } from "../src/sim/grid.ts";
 import { Pool } from "../src/sim/pool.ts";
-import { spawnStress } from "../src/sim/spawner.ts";
 import { step } from "../src/sim/step.ts";
 import { createWorld } from "../src/sim/world.ts";
 

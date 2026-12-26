@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 
 import { dashCooldown, DASHES } from "../src/sim/dash.ts";
-import { addEnemy } from "../src/sim/enemy-core.ts";
-import { defaultLoadout, type ShipId } from "../src/sim/meta.ts";
-import { restoreRun, serializeRun } from "../src/sim/save.ts";
+import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
+import { defaultLoadout, type ShipId } from "../src/sim/meta/meta.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
 import type { World } from "../src/sim/types.ts";
 import { createWorld } from "../src/sim/world.ts";

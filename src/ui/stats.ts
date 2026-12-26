@@ -1,7 +1,7 @@
-/** The player's current numbers, for the Tab card and the pause screen. */
-import { aboveCommon } from "../sim/rarity.ts";
 import { BASE_STATS } from "../sim/stats.ts";
 import type { World } from "../sim/types.ts";
+/** The player's current numbers, for the Tab card and the pause screen. */
+import { aboveCommon } from "../sim/upgrades/rarity.ts";
 import { el, formatMultiplier } from "./dom.ts";
 
 const percent = (n: number): string => `${Math.round(n * 100)}%`;

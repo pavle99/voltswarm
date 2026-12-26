@@ -1,6 +1,6 @@
 /** What the UI asks of the game, and what the game hands to the UI. */
 import type { Settings, VolumeKind } from "../settings.ts";
-import type { Profile, RunResult, UpgradeId } from "../sim/meta.ts";
+import type { Profile, RunResult, UpgradeId } from "../sim/meta/meta.ts";
 import type { ModifierId, Offer, StageId, World } from "../sim/types.ts";
 import type { Equip } from "./meta.ts";
 

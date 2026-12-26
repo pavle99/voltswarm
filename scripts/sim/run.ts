@@ -1,8 +1,8 @@
 /** Plays one whole run without graphics. */
-import type { Loadout } from "../../src/sim/meta.ts";
+import type { Loadout } from "../../src/sim/meta/meta.ts";
 import { step } from "../../src/sim/step.ts";
 import type { DamageSource, EvolutionId, Input, ModifierId, World } from "../../src/sim/types.ts";
-import { chooseUpgrade, claimChest } from "../../src/sim/upgrades.ts";
+import { chooseUpgrade, claimChest } from "../../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../../src/sim/world.ts";
 import { type BotOptions, chooseCard, steer, THINK_EVERY } from "./bot.ts";
 

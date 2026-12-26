@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
 
-import { addEnemy } from "../src/sim/enemy-core.ts";
-import { EVOLUTION_PASSIVE, evolve } from "../src/sim/evolutions.ts";
-import { restoreRun, serializeRun } from "../src/sim/save.ts";
+import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { computeStats } from "../src/sim/stats.ts";
 import { step } from "../src/sim/step.ts";
 import type { Enemy, EvolutionId, WeaponId, World } from "../src/sim/types.ts";
+import { EVOLUTION_PASSIVE, evolve } from "../src/sim/upgrades/evolutions.ts";
 import { STORM } from "../src/sim/weapons/arc.ts";
 import { createWorld } from "../src/sim/world.ts";
 

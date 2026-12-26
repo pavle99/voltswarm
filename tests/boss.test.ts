@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 
+import { EXCESS_SHARE, GATES, SHIELD_SECONDS } from "../src/sim/bosses/guard.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { BOSS_SECONDS, DT, RUN_SECONDS } from "../src/sim/constants.ts";
-import { EXCESS_SHARE, GATES, SHIELD_SECONDS } from "../src/sim/guard.ts";
 import { step } from "../src/sim/step.ts";
 import { createWorld } from "../src/sim/world.ts";
 

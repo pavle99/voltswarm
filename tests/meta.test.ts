@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
-import { spawnBoss, updateBoss } from "../src/sim/boss.ts";
+import { spawnBoss, updateBoss } from "../src/sim/bosses/boss.ts";
+import { spawnStress } from "../src/sim/enemies/spawner.ts";
 import {
   buy,
   defaultLoadout,
@@ -12,10 +13,9 @@ import {
   settleRun,
   UPGRADE_IDS,
   UPGRADES,
-} from "../src/sim/meta.ts";
-import { spawnStress } from "../src/sim/spawner.ts";
+} from "../src/sim/meta/meta.ts";
 import { step } from "../src/sim/step.ts";
-import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from "../src/sim/upgrades.ts";
+import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 test("buying costs Charge, stops at the last rank and refunds in full", () => {

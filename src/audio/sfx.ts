@@ -1,7 +1,6 @@
 /** Sound effects and their limits. */
 import { streakNote } from "./limiter.ts";
 import { SFX, type SfxId } from "./sfx-rules.ts";
-export { SFX, SFX_RULES, type SfxId } from "./sfx-rules.ts";
 import { noise, tone } from "./synth.ts";
 
 const LEVELUP_NOTES = [523.25, 659.25, 783.99, 1174.66];

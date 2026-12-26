@@ -1,21 +1,21 @@
-import { checkRunEnd, updateBoss } from "./boss.ts";
-import { updateChests } from "./chests.ts";
+import { checkRunEnd, updateBoss } from "./bosses/boss.ts";
 import { removeDeadEnemies } from "./combat.ts";
 import { DT } from "./constants.ts";
 import { updateDash } from "./dash.ts";
-import { updateElites } from "./elites.ts";
-import { damagePlayerOnContact, updateEnemies } from "./enemies.ts";
-import { updateGems } from "./gems.ts";
-import { updateMythics } from "./mythics.ts";
-import { tickBuffs, updatePickups } from "./pickups.ts";
+import { updateElites } from "./enemies/elites.ts";
+import { damagePlayerOnContact, updateEnemies } from "./enemies/enemies.ts";
+import { updateSpawner } from "./enemies/spawner.ts";
+import { updateSwarms } from "./enemies/swarms.ts";
+import { updateChests } from "./loot/chests.ts";
+import { updateGems } from "./loot/gems.ts";
+import { tickBuffs, updatePickups } from "./loot/pickups.ts";
 import { movePlayer } from "./player.ts";
 import { updateShots } from "./shots.ts";
 import { updateSites } from "./sites.ts";
-import { updateSpawner } from "./spawner.ts";
-import { updateSwarms } from "./swarms.ts";
 import type { Input, World } from "./types.ts";
-import { openPending } from "./upgrades.ts";
-import { updateWeapons } from "./weapons/index.ts";
+import { updateMythics } from "./upgrades/mythics.ts";
+import { openPending } from "./upgrades/upgrades.ts";
+import { updateWeapons } from "./weapons/update.ts";
 
 /** Advances the simulation by one fixed tick. Does nothing unless playing. */
 export function step(world: World, input: Input): void {

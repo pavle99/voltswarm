@@ -1,7 +1,7 @@
 /** Saves progress in the browser. Storage can be blocked or full: the game then just forgets. */
 import { parseSettings, type Settings } from "./settings.ts";
-import { parseProfile, type Profile } from "./sim/meta.ts";
-import { restoreRun, serializeRun } from "./sim/save.ts";
+import { parseProfile, type Profile } from "./sim/meta/meta.ts";
+import { restoreRun, serializeRun } from "./sim/meta/save.ts";
 import type { World } from "./sim/types.ts";
 
 const KEY = "voltswarm.profile";

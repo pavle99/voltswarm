@@ -1,14 +1,15 @@
 import type { GameAudio } from "../audio/audio.ts";
 import { createInput } from "../input.ts";
 import { clearRun, loadProfile, loadRun, saveProfile, saveRun, saveSettings } from "../profile.ts";
-import type { Renderer } from "../render/renderer.ts";
+import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
-import { createDailyWorld, dailyKey } from "../sim/daily.ts";
-import { loadoutFor, settleRun, type Profile, type RunResult } from "../sim/meta.ts";
+import { createDailyWorld, dailyKey } from "../sim/meta/daily.ts";
+import { loadoutFor, settleRun, type Profile, type RunResult } from "../sim/meta/meta.ts";
 import type { ModifierId, Offer, World } from "../sim/types.ts";
 import { createWorld } from "../sim/world.ts";
-import { createAnnouncer } from "../ui/announce.ts";
-import { createUi, type Ui, type UiCallbacks } from "../ui/ui.ts";
+import { createAnnouncer } from "../ui/hud/announce.ts";
+import type { Ui, UiCallbacks } from "../ui/types.ts";
+import { createUi } from "../ui/ui.ts";
 import { Beats } from "./beats.ts";
 
 /** Seconds between autosaves, for crashes; leaving the page saves too. */

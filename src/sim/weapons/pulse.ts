@@ -1,6 +1,6 @@
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
-import { MAX_ENEMY_RADIUS } from "../enemy-core.ts";
+import { MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
 import type { Enemy, Ring, World, WeaponState } from "../types.ts";
 import { falloff } from "./falloff.ts";
 import { distanceInReach, toughest } from "./focus.ts";

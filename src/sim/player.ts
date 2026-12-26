@@ -1,8 +1,8 @@
 import { clampToArena } from "./arena.ts";
 import { DT } from "./constants.ts";
 import { dashMove } from "./dash.ts";
-import { tryRevive } from "./mythics.ts";
 import type { Input, World } from "./types.ts";
+import { tryRevive } from "./upgrades/mythics.ts";
 
 export function movePlayer(world: World, input: Input): void {
   const p = world.player;

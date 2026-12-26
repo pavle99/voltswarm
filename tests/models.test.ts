@@ -2,11 +2,11 @@
 /// <reference lib="dom" />
 import { expect, test, vi } from "vitest";
 
-import { createAtlas } from "../src/render/atlas.ts";
-import { enemyPose, PIECES, type Pose } from "../src/render/parts.ts";
-import { HULLS, TRAILS } from "../src/render/ships.ts";
-import { ENEMY_KINDS } from "../src/sim/enemy-core.ts";
-import { SHIPS } from "../src/sim/meta.ts";
+import { createAtlas } from "../src/render/art/atlas.ts";
+import { enemyPose, PIECES, type Pose } from "../src/render/art/parts.ts";
+import { HULLS, TRAILS } from "../src/render/art/ships.ts";
+import { ENEMY_KINDS } from "../src/sim/enemies/enemy-core.ts";
+import { SHIPS } from "../src/sim/meta/meta.ts";
 import type { EnemyKind, EnemyPhase } from "../src/sim/types.ts";
 
 const PHASES: EnemyPhase[] = ["chase", "windup", "lunge", "recover", "aim", "blinkWindup", "fuse", "pull", "march"];

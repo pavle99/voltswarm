@@ -1,5 +1,5 @@
 /** The player's numbers: base values, then ship, Workshop ranks and passives. */
-import { SHIPS, type Loadout } from "./meta.ts";
+import { SHIPS, type Loadout } from "./meta/meta.ts";
 import type { PassiveId, Rules, Stats, World } from "./types.ts";
 
 /** However much is stacked, some hits stay ordinary. */

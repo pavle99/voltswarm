@@ -1,6 +1,6 @@
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT, MAX_BLADES } from "../constants.ts";
-import { MAX_ENEMY_RADIUS, touches } from "../enemy-core.ts";
+import { MAX_ENEMY_RADIUS, touches } from "../enemies/enemy-core.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
 
 const BLADE_RADIUS = 14;

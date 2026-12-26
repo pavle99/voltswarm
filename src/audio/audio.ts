@@ -3,7 +3,8 @@ import type { Settings, VolumeKind } from "../settings.ts";
 import type { EventQueue, EventType, GameEvent } from "../sim/events.ts";
 import { Combo, VoiceLimiter } from "./limiter.ts";
 import { Music } from "./music.ts";
-import { playSfx, SFX, SFX_RULES, type SfxId } from "./sfx.ts";
+import { SFX, SFX_RULES, type SfxId } from "./sfx-rules.ts";
+import { playSfx } from "./sfx.ts";
 
 export interface GameAudio {
   /** Call from a user gesture; creates/resumes the AudioContext. Safe to call repeatedly. */

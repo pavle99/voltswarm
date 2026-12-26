@@ -6,7 +6,7 @@ import { Meter } from "./app/meter.ts";
 import { createAudio } from "./audio/audio.ts";
 import { startLoop } from "./loop.ts";
 import { loadSettings } from "./profile.ts";
-import { createRenderer } from "./render/renderer.ts";
+import { createRenderer } from "./render/renderer/renderer.ts";
 
 async function main(): Promise<void> {
   const gameEl = document.getElementById("game")!;

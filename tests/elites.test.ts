@@ -1,15 +1,15 @@
 import { expect, test } from "vitest";
 
-import { dropChest } from "../src/sim/chests.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { FIRST_ELITE } from "../src/sim/constants.ts";
-import { updateElites } from "../src/sim/elites.ts";
-import { addEnemy, ENEMY_KINDS, makeElite, MAX_ENEMY_RADIUS } from "../src/sim/enemy-core.ts";
-import { gainXp } from "../src/sim/gems.ts";
-import { restoreRun, serializeRun } from "../src/sim/save.ts";
+import { updateElites } from "../src/sim/enemies/elites.ts";
+import { addEnemy, ENEMY_KINDS, makeElite, MAX_ENEMY_RADIUS } from "../src/sim/enemies/enemy-core.ts";
+import { dropChest } from "../src/sim/loot/chests.ts";
+import { gainXp } from "../src/sim/loot/gems.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
 import type { EnemyKind, World } from "../src/sim/types.ts";
-import { chestReward, claimChest } from "../src/sim/upgrades.ts";
+import { chestReward, claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };

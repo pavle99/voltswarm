@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { dropGem, GEM_MERGE_FROM, updateGems } from "../src/sim/gems.ts";
+import { dropGem, GEM_MERGE_FROM, updateGems } from "../src/sim/loot/gems.ts";
 import type { World } from "../src/sim/types.ts";
 import { createWorld } from "../src/sim/world.ts";
 

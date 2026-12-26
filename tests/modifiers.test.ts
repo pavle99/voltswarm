@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
-import { addEnemy } from "../src/sim/enemy-core.ts";
-import { MODIFIER_IDS, rulesFor, scoreMultiplier } from "../src/sim/modifiers.ts";
+import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
+import { MODIFIER_IDS, rulesFor, scoreMultiplier } from "../src/sim/meta/modifiers.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 test("modifiers change enemies and the player", () => {

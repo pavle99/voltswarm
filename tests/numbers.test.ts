@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { QUIET_OUTER, shipFade } from "../src/render/clarity.ts";
-import { MERGE_CELL, MERGE_WINDOW, NumberPool } from "../src/render/number-pool.ts";
+import { MERGE_CELL, MERGE_WINDOW, NumberPool } from "../src/render/effects/number-pool.ts";
 
 const live = (pool: NumberPool) => pool.items.filter((n) => n.life > 0);
 const age = (pool: NumberPool, seconds: number): void => {

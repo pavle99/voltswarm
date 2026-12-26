@@ -1,0 +1,285 @@
+/** Turns the simulation's events into effects, shake and damage numbers. */
+import { INTRO_SECONDS } from "../../feel.ts";
+import { BOMB_RADIUS } from "../../sim/constants.ts";
+import type { EventType, GameEvent } from "../../sim/events.ts";
+import type { PickupKind, World } from "../../sim/types.ts";
+import { bgr, WHITE } from "../layer.ts";
+import { bossDown, enemyKilled, shipDown } from "./deaths.ts";
+import {
+  ELITE_COLOR,
+  HURT_COLOR,
+  KILL_COLORS,
+  NOVA_COLOR,
+  PICKUP_BGR,
+  PLAYER_COLOR,
+  RAIL_COLOR,
+  RIFT_COLOR,
+  SHIELD_COLOR,
+  SLAM_COLOR,
+  UNDERTOW_BACK,
+  WARN_COLOR,
+  WARN_HOT,
+  type KillKind,
+} from "./palette.ts";
+import type { Scene } from "./scene.ts";
+import { GHOST_LIFE } from "./state.ts";
+
+const THUNDER_COLOR = bgr(0xffd84a);
+const MYTHIC_COLOR = bgr(0xff4d5e);
+const CRIT_COLOR = bgr(0xff5ce1);
+const HIT_COLOR = bgr(0xfff1d0);
+const PICKUP_COLOR = bgr(0x9dff5c);
+const BLINK_COLOR = bgr(0xb98bff);
+
+type Handler = (scene: Scene, e: GameEvent, world: World) => void;
+
+const HANDLERS: Partial<Record<EventType, Handler>> = {
+  arc: (scene, e) => {
+    if (e.kind === "thunderhead") thunder(scene, e.x2, e.y2, e.value);
+    else scene.effects.arc(e.x, e.y, e.x2, e.y2, e.kind === "stormweb" ? "web" : "arc");
+  },
+  block: ({ effects: fx }, e) => {
+    fx.burst(e.x, e.y, 6, 200, 0.2, 2.5, WHITE, true);
+  },
+  fire: (scene, e) => {
+    if (e.kind === "nova") novaBlast(scene, e.x, e.y, e.value);
+    else if (e.kind === "railgun") railShot(scene, e.x, e.y, e.x2, e.y2, e.value);
+  },
+  evolve: ({ effects: fx }, e) => {
+    fx.burst(e.x, e.y, 90, 520, 0.9, 5, UNDERTOW_BACK, true);
+    fx.wave(e.x, e.y, 10, 320, 0.7, 10, UNDERTOW_BACK);
+    fx.wave(e.x, e.y, 10, 220, 0.5, 5, WHITE);
+  },
+  blast: ({ effects: fx }, e) => {
+    fx.wave(e.x, e.y, 8, e.value, 0.28, 3, MYTHIC_COLOR);
+  },
+  revive: ({ effects: fx }, e) => {
+    fx.burst(e.x, e.y, 120, 620, 1, 6, MYTHIC_COLOR, true);
+    fx.wave(e.x, e.y, 20, 420, 0.6, 8, MYTHIC_COLOR);
+  },
+  dash: (scene, e, world) => {
+    dashed(scene, e.x, e.y, e.x2, e.y2, e.kind, world);
+  },
+  land: ({ effects: fx, view }, e) => {
+    fx.wave(e.x, e.y, 20, e.value, 0.32, 12, SLAM_COLOR);
+    fx.wave(e.x, e.y, 10, e.value * 0.7, 0.45, 5, WHITE);
+    fx.burst(e.x, e.y, 34, 520, 0.45, 4.5, SLAM_COLOR, true);
+    fx.pop(e.x, e.y, e.value, 0.3, SLAM_COLOR, view.flashed(0.8, 0.25));
+    view.jolt(0.5);
+  },
+  warp: ({ effects: fx }, e) => {
+    fx.wave(e.x, e.y, 30, 4, 0.25, 3, KILL_COLORS.blinker);
+    fx.wave(e.x2, e.y2, 4, 40, 0.3, 3, KILL_COLORS.blinker);
+    fx.burst(e.x2, e.y2, 10, 220, 0.3, 3, KILL_COLORS.blinker, true);
+  },
+  burst: ({ effects: fx, view }, e) => {
+    fx.wave(e.x, e.y, 10, e.value, 0.3, 9, KILL_COLORS.burster);
+    fx.burst(e.x, e.y, 26, 420, 0.4, 4.5, KILL_COLORS.burster, true);
+    fx.pop(e.x, e.y, e.value, 0.25, KILL_COLORS.burster, view.flashed(0.8, 0.3));
+  },
+  cleave: ({ effects: fx, view }, e) => {
+    fx.beam(e.x, e.y, e.x2, e.y2, e.value, RIFT_COLOR);
+    view.jolt(0.15);
+  },
+  collapse: ({ effects: fx, view }, e) => {
+    fx.wave(e.x, e.y, e.value, 10, 0.3, 10, RIFT_COLOR);
+    fx.burst(e.x, e.y, 40, 380, 0.5, 4.5, RIFT_COLOR, true);
+    view.jolt(0.3);
+  },
+  beam: ({ effects: fx }, e) => {
+    fx.beam(e.x, e.y, e.x2, e.y2, e.value);
+  },
+  crit: (scene, e) => {
+    showNumber(scene, e, "crit");
+    if (!takeHitSparks(scene, e, 6)) return;
+    scene.effects.burst(e.x, e.y, 5, 320, 0.22, 3.4, CRIT_COLOR, true);
+    scene.effects.pop(e.x, e.y, 26, 0.12, CRIT_COLOR, scene.view.flashed(0.9, 0.4));
+  },
+  hit: enemyHit,
+  kill: (scene, e, world) => {
+    if (e.kind === "boss") bossDown(scene, e.x, e.y);
+    else enemyKilled(scene, world, e.x, e.y, e.kind as KillKind);
+  },
+  elite: ({ view }) => {
+    view.jolt(0.25);
+  },
+  eliteDown: ({ effects: fx, view }, e) => {
+    fx.burst(e.x, e.y, 60, 460, 0.8, 5, ELITE_COLOR, true);
+    fx.wave(e.x, e.y, 20, 220, 0.5, 8, ELITE_COLOR);
+    fx.wave(e.x, e.y, 10, 130, 0.3, 5, WHITE);
+    fx.pop(e.x, e.y, 150, 0.35, ELITE_COLOR, view.flashed(0.9, 0.35));
+    view.jolt(0.5);
+  },
+  muster: ({ effects: fx }, e) => {
+    fx.wave(e.x, e.y, 34, 4, 0.3, 3, WARN_HOT);
+  },
+  siteDone: ({ effects: fx }, e) => {
+    fx.burst(e.x, e.y, 70, 480, 0.9, 5, ELITE_COLOR, true);
+    fx.wave(e.x, e.y, 20, 240, 0.5, 8, ELITE_COLOR);
+  },
+  chest: ({ effects: fx, view }, e) => {
+    fx.burst(e.x, e.y, 80, 520, 1, 5, ELITE_COLOR, true);
+    fx.pop(e.x, e.y, 120, 0.4, ELITE_COLOR, view.flashed(0.8, 0.35));
+  },
+  hurt: ({ effects: fx, view }, e) => {
+    fx.burst(e.x, e.y, 18, 300, 0.4, 4, HURT_COLOR, false, true);
+    view.hurt = 1;
+    view.jolt(0.45);
+  },
+  pickup: ({ effects: fx }, e) => {
+    fx.burst(e.x, e.y, 2, 90, 0.25, 2.5, PICKUP_COLOR);
+  },
+  levelup: ({ effects: fx }, _e, world) => {
+    fx.burst(world.player.x, world.player.y, 60, 420, 0.7, 4.5, PLAYER_COLOR);
+    fx.wave(world.player.x, world.player.y, 10, 170, 0.5, 6, PLAYER_COLOR);
+  },
+  drop: ({ effects: fx, view }, e) => {
+    const color = PICKUP_BGR[e.kind as PickupKind] ?? WHITE;
+    fx.wave(e.x, e.y, 110, 24, 0.45, 4, color);
+    fx.pop(e.x, e.y, 70, 0.45, color, view.flashed(0.8, 0.4));
+    fx.burst(e.x, e.y, 14, 170, 0.5, 3, color);
+  },
+  collect: (scene, e) => {
+    collect(scene, e.x, e.y, e.kind as PickupKind);
+  },
+  bossSpawn: ({ effects: fx, view }, e) => {
+    fx.burst(e.x, e.y, 90, 500, 0.9, 6, KILL_COLORS.boss);
+    fx.wave(e.x, e.y, 520, 80, 0.7, 10, WARN_COLOR);
+    fx.wave(e.x, e.y, 360, 80, 0.5, 6, WARN_HOT);
+    fx.wave(e.x, e.y, 70, 420, 0.9, 5, WHITE);
+    fx.pop(e.x, e.y, 260, 0.6, WARN_COLOR, view.flashed(0.8, 0.3));
+    view.intro = INTRO_SECONDS;
+    view.jolt(0.6);
+  },
+  bossShield: shieldRaised,
+  bossAttack: ({ view }) => {
+    view.jolt(0.5);
+  },
+  death: (scene, e, world) => {
+    shipDown(scene, world, e.x, e.y);
+  },
+  win: ({ effects: fx }, _e, world) => {
+    fx.burst(world.player.x, world.player.y, 160, 520, 1.6, 5, PLAYER_COLOR);
+  },
+};
+
+function enemyHit(scene: Scene, e: GameEvent, world: World): void {
+  showNumber(scene, e, world.buffs.surge > 0 ? "surge" : "normal");
+  if (!takeHitSparks(scene, e, 3)) return;
+  // Thrown away from the player, with a bright point where it landed.
+  const heading = Math.atan2(e.y - world.player.y, e.x - world.player.x);
+  scene.effects.spray(e.x, e.y, 3, heading, 340, 0.18, 3, HIT_COLOR);
+  scene.effects.pop(e.x, e.y, 13, 0.08, HIT_COLOR, scene.view.flashed(0.8, 0.3));
+}
+
+function shieldRaised(scene: Scene, e: GameEvent, world: World): void {
+  const { effects: fx, view } = scene;
+  if (world.boss) scene.armour.shed(world, world.boss, world.time, fx, view.flashEnabled);
+  fx.wave(e.x, e.y, 60, 320, 0.5, 9, SHIELD_COLOR);
+  fx.wave(e.x, e.y, 40, 220, 0.4, 4, WHITE);
+  view.jolt(0.5);
+}
+
+/** Reads world.events without clearing it. */
+export function readEvents(scene: Scene, world: World): void {
+  const { events } = world;
+  for (let i = 0; i < events.count; i++) {
+    const e = events.items[i];
+    HANDLERS[e.type]?.(scene, e, world);
+  }
+}
+
+/** Numbers only for what is on screen, or they'd crowd out the visible ones. */
+function showNumber(scene: Scene, e: GameEvent, style: "crit" | "surge" | "normal"): void {
+  if (scene.view.numbersEnabled && scene.view.visible(e.x, e.y, 0)) scene.damage.add(e.x, e.y, e.value, style);
+}
+
+function takeHitSparks(scene: Scene, e: GameEvent, cost: number): boolean {
+  return scene.view.visible(e.x, e.y, 40) && scene.hitSparks.take(cost);
+}
+
+function dashed(scene: Scene, x: number, y: number, tx: number, ty: number, ship: string, world: World): void {
+  const fx = scene.effects;
+  if (ship === "wisp") blinked(scene, x, y, tx, ty, world);
+  else if (ship === "bastion") {
+    fx.wave(x, y, 10, 60, 0.3, 5, SLAM_COLOR);
+    fx.burst(x, y, 14, 220, 0.4, 3.5, SLAM_COLOR);
+  } else {
+    fx.burst(x, y, 12, 260, 0.3, 3, PLAYER_COLOR, true);
+  }
+}
+
+function blinked(scene: Scene, x: number, y: number, tx: number, ty: number, world: World): void {
+  const { effects: fx, view, wake } = scene;
+  const angle = Math.atan2(world.player.faceY, world.player.faceX);
+  // The afterimage stays where it was, fading out along the way to the new spot.
+  for (let i = 0; i < 5; i++) {
+    const k = i / 5;
+    wake.ghost(x + (tx - x) * k, y + (ty - y) * k, angle, GHOST_LIFE * (1.4 - k), BLINK_COLOR);
+  }
+  fx.wave(x, y, 34, 4, 0.25, 4, BLINK_COLOR);
+  fx.wave(tx, ty, 4, 46, 0.3, 4, BLINK_COLOR);
+  fx.burst(tx, ty, 16, 240, 0.35, 3.2, BLINK_COLOR, true);
+  if (view.flashEnabled) fx.pop(tx, ty, 70, 0.25, BLINK_COLOR, 0.8);
+  view.lagX += x - tx;
+  view.lagY += y - ty;
+  wake.trailStale = true;
+}
+
+type Flourish = (scene: Scene, x: number, y: number, color: number) => void;
+
+const FLOURISHES: Partial<Record<PickupKind, Flourish>> = {
+  bomb: ({ effects: fx, view }, x, y, color) => {
+    fx.wave(x, y, 0, BOMB_RADIUS, 0.65, 34, color);
+    fx.wave(x, y, 0, BOMB_RADIUS, 0.8, 10, WHITE);
+    fx.wave(x, y, 0, BOMB_RADIUS * 0.7, 0.55, 12, WARN_HOT);
+    fx.burst(x, y, 140, 1500, 0.7, 7, color, true);
+    if (view.flashEnabled) fx.pop(x, y, 560, 0.45, color, 0.7);
+    view.trauma = 1;
+  },
+  // Closing rings read as "everything comes to you".
+  magnet: ({ effects: fx }, x, y, color) => {
+    fx.wave(x, y, 620, 20, 0.6, 7, color);
+    fx.wave(x, y, 420, 20, 0.45, 4, color);
+  },
+  stasis: ({ effects: fx }, x, y, color) => {
+    fx.wave(x, y, 0, 800, 0.7, 12, color);
+    fx.burst(x, y, 60, 800, 0.8, 4, color, true);
+  },
+};
+
+const ripple: Flourish = ({ effects: fx }, x, y, color) => {
+  fx.wave(x, y, 10, 120, 0.4, 6, color);
+};
+
+function collect(scene: Scene, x: number, y: number, kind: PickupKind): void {
+  const color = PICKUP_BGR[kind] ?? WHITE;
+  scene.effects.burst(x, y, 30, 340, 0.55, 4, color);
+  scene.effects.pop(x, y, 90, 0.35, color, scene.view.flashed(0.8, 0.35));
+  (FLOURISHES[kind] ?? ripple)(scene, x, y, color);
+}
+
+/** A Thunderhead strike from overhead, heavier as the ramp (0 to 1) builds. */
+function thunder(scene: Scene, x: number, y: number, ramp: number): void {
+  const fx = scene.effects;
+  scene.effects.arc(x + (Math.random() - 0.5) * 60, y - 300, x, y, "thunder", 1 + ramp);
+  fx.pop(x, y, 34 + 36 * ramp, 0.18, THUNDER_COLOR, scene.view.flashed(0.8, 0.3));
+  fx.burst(x, y, 4 + Math.round(6 * ramp), 260, 0.25, 3, THUNDER_COLOR, true);
+}
+
+function novaBlast(scene: Scene, x: number, y: number, radius: number): void {
+  const fx = scene.effects;
+  fx.pop(x, y, radius, 0.35, NOVA_COLOR, scene.view.flashed(0.85, 0.3));
+  fx.wave(x, y, 20, radius, 0.35, 18, NOVA_COLOR);
+  fx.wave(x, y, 10, radius * 0.7, 0.5, 7, WHITE);
+  fx.burst(x, y, 60, 700, 0.45, 5, NOVA_COLOR, true);
+  scene.view.jolt(0.4);
+}
+
+function railShot(scene: Scene, x: number, y: number, tx: number, ty: number, width: number): void {
+  const fx = scene.effects;
+  scene.effects.beam(x, y, tx, ty, width * 1.3, RAIL_COLOR);
+  fx.burst(x, y, 24, 420, 0.3, 4, RAIL_COLOR, true);
+  fx.wave(x, y, 60, 6, 0.2, 5, WHITE);
+  scene.view.jolt(0.25);
+}

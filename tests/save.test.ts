@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 
-import { restoreRun, serializeRun } from "../src/sim/save.ts";
-import { spawnStress } from "../src/sim/spawner.ts";
+import { spawnStress } from "../src/sim/enemies/spawner.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
 import type { World } from "../src/sim/types.ts";
-import { chooseUpgrade, claimChest } from "../src/sim/upgrades.ts";
+import { chooseUpgrade, claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 function play(w: World, ticks: number): void {

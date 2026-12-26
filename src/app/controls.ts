@@ -1,6 +1,6 @@
+import { spawnStress } from "../sim/enemies/spawner.ts";
 /** Keyboard shortcuts, and what happens when the page is left. */
-import { spawnTestPickups } from "../sim/pickups.ts";
-import { spawnStress } from "../sim/spawner.ts";
+import { spawnTestPickups } from "../sim/loot/pickups.ts";
 import { nextSpeed } from "../speed.ts";
 import type { Game } from "./game.ts";
 import type { Meter } from "./meter.ts";
