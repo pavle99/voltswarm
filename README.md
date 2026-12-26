@@ -74,11 +74,11 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; the timer and boss bar top centre; kills and game speed top right. Health and the ship ability sit under your ship. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right. Health and the ship ability sit under your ship. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
 The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
-On level-up, ← and → move between the cards and Space or Enter takes one. Number keys still work.
+A card for a new weapon or passive says which slot it would take. On level-up, ← and → move between the cards and Space or Enter takes one. Number keys still work.
 
 ## Ship abilities
 
@@ -86,8 +86,9 @@ On level-up, ← and → move between the cards and Space or Enter takes one. Nu
 
 ## The game
 
-- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave.
-- **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade and ring).
+- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving; standing still lays nothing. Wake is in the card pool from the first run, but you can't start with it.
+- **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions and Mythics take no slot. Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
+- **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring and beam, and a 20% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)).
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
 - **Late-run enemies.** From 3:00, Spitters hang back and fire a shot after showing its path, so step aside. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
 - **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
@@ -120,7 +121,7 @@ A shrine or zone fades after 45 seconds away from it, the beacons after 22.
 
 ## Bosses
 
-A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun) push through that limit far better than the rest.
+A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun, Afterburner) push through that limit far better than the rest.
 
 Each boss wears two layers, and each shield breaks one off: first the outer plates, then the casing over the core, which leaves it bare and burning. The hull underneath never shrinks. Their parts also show what's coming: the Core pushes out prongs before a dash, the Matriarch's spiral shots leave from nozzles, and the Sunderer points a blade down every cleave line.
 
@@ -128,24 +129,36 @@ Each boss wears two layers, and each shield breaks one off: first the outer plat
 
 Take a weapon to level 5 while owning its matching passive and your next level-up offers its two evolutions. It's guaranteed, not a lucky draw.
 
-| Weapon | Passive   | Evolution                                                                              |
-| ------ | --------- | -------------------------------------------------------------------------------------- |
-| Arc    | Capacitor | **Stormweb**: lightning webs across dozens of enemies and slows them; light hits       |
-| Arc    | Capacitor | **Thunderhead**: hammers the toughest enemy, harder each strike, with sparks around it |
-| Orbit  | Magnet    | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe           |
-| Orbit  | Magnet    | **Grinder**: tight, fast blades shred what's close and block shots; very short reach   |
-| Pulse  | Plating   | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits            |
-| Pulse  | Plating   | **Nova** (focus): a slow, huge blast for the toughest foe. Lighter on the rest         |
-| Lance  | Targeting | **Daybreak** (crowd): the beam sweeps all around you, fading with distance             |
-| Lance  | Targeting | **Railgun** (focus): charges, then one massive shot through everything in line         |
+| Weapon | Passive   | Evolution                                                                                                       |
+| ------ | --------- | --------------------------------------------------------------------------------------------------------------- |
+| Arc    | Capacitor | **Stormweb**: lightning webs across dozens of enemies and slows them; light hits                                |
+| Arc    | Capacitor | **Thunderhead**: hammers the toughest enemy, harder each strike, with sparks around it                          |
+| Orbit  | Magnet    | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe                                    |
+| Orbit  | Magnet    | **Grinder**: tight, fast blades shred what's close and block shots; very short reach                            |
+| Pulse  | Plating   | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits                                     |
+| Pulse  | Plating   | **Nova** (focus): a slow, huge blast for the toughest foe. Lighter on the rest                                  |
+| Lance  | Targeting | **Daybreak** (crowd): the beam sweeps all around you, fading with distance                                      |
+| Lance  | Targeting | **Railgun** (focus): charges, then one massive shot through everything in line                                  |
+| Wake   | Thrusters | **Livewire** (crowd): a long, wide trail that stays and burns whatever crosses it. Lighter hits                 |
+| Wake   | Thrusters | **Afterburner** (focus): a short, white-hot trail that scorches the toughest enemy near it. Lighter on the rest |
 
 Each weapon has two paths and you pick one. A plain Pulse ring hits hardest up close and weakens as it spreads.
 
-A weapon's hover card in the HUD says what it needs to evolve, and the pause screen shows every recipe.
+A weapon's hover card in the HUD says what it needs to evolve, and the pause screen shows the recipes this run can still complete. If the matching passive was banished or has no slot left, both say so for the weapons you own.
 
 ## Level-up tools
 
-Every run starts with one reroll, one banish and one lock; the Workshop sells more. A locked card stays through rerolls and later level-ups until you take it or unlock it.
+Every run starts with one reroll, one banish and one lock; the Workshop sells more. A locked card stays through rerolls and later level-ups until you take it or unlock it. If your slots fill up and it no longer fits, it goes away and you get the lock back.
+
+## Amplify
+
+When there aren't enough normal upgrades left to fill the cards, **Amplify** cards fill the gaps: more damage for one weapon you own, as many times as you like. They never replace a normal upgrade or an evolution, and one level-up never shows two for the same weapon. Repair only comes up when even those run out.
+
+An Amplify card can be rerolled and locked. It can't be banished, and trying to costs nothing. A weapon you banished gets no Amplify cards.
+
+| Rarity        | Common | Uncommon | Rare | Epic | Legendary |
+| ------------- | ------ | -------- | ---- | ---- | --------- |
+| Weapon damage | +8%    | +10%     | +12% | +16% | +24%      |
 
 ## Saved runs
 
@@ -167,13 +180,13 @@ There are 13 achievements, listed under **Achievements** on the start screen. Ea
 
 From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run.
 
-| Mythic         | What it does                                           |
-| -------------- | ------------------------------------------------------ |
-| Chain Reaction | destroyed enemies explode, and those kills explode too |
-| Conductor      | critical hits arc lightning to two more enemies        |
-| Phoenix Core   | once, come back at full HP and blast the swarm         |
-| Twin Core      | two more jumps, blades, rings and beams                |
-| Glass Reactor  | 2.5× damage, half max HP                               |
+| Mythic         | What it does                                                  |
+| -------------- | ------------------------------------------------------------- |
+| Chain Reaction | destroyed enemies explode, and those kills explode too        |
+| Conductor      | critical hits arc lightning to two more enemies               |
+| Phoenix Core   | once, come back at full HP and blast the swarm                |
+| Twin Core      | two more jumps, blades, rings and beams, and a 40% wider Wake |
+| Glass Reactor  | 2.5× damage, half max HP                                      |
 
 ## Critical hits
 
@@ -197,13 +210,13 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements
 
 **Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Everything can be refunded at full price.
 
-| Unlock                                 | How                              |
-| -------------------------------------- | -------------------------------- |
-| Start with Orbit / Pulse               | take that weapon to level 5      |
-| Wisp (faster, less HP)                 | survive 5 minutes                |
-| Bastion (more HP, slower)              | destroy 3,000 enemies in one run |
-| Lance (fourth weapon, a piercing beam) | win with a modifier on           |
-| Matriarch (second boss)                | win with two modifiers on        |
+| Unlock                                  | How                              |
+| --------------------------------------- | -------------------------------- |
+| Start with Orbit / Pulse                | take that weapon to level 5      |
+| Wisp (faster, less HP)                  | survive 5 minutes                |
+| Bastion (more HP, slower)               | destroy 3,000 enemies in one run |
+| Lance (a fifth weapon, a piercing beam) | win with a modifier on           |
+| Matriarch (second boss)                 | win with two modifiers on        |
 
 ## Stages and threat levels
 
