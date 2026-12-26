@@ -47,6 +47,8 @@ export interface Records {
   fastestBoss: number;
   /** Highest score multiplier won with; 0 until the first win. */
   topMultiplier: number;
+  /** Most seconds survived past a win; 0 until the first endless run. */
+  longestEndless: number;
 }
 
 export interface Profile {
@@ -150,7 +152,7 @@ export const emptyProfile = (): Profile => ({
   charge: 0,
   ranks: noRanks(),
   unlocked: [],
-  records: { runs: 0, wins: 0, bestScore: 0, fastestBoss: 0, topMultiplier: 0 },
+  records: { runs: 0, wins: 0, bestScore: 0, fastestBoss: 0, topMultiplier: 0, longestEndless: 0 },
   ship: "spark",
   weapon: "arc",
   boss: "core",

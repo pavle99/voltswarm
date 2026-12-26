@@ -2,7 +2,7 @@
  * Game feel that lives outside the simulation: hit stop, boss beats and effect limits.
  * Nothing here changes the world, so seeds and saves are unaffected. Pure, so it can be tested in Node.
  */
-import { BOSS_SECONDS } from "./sim/constants.ts";
+import { bossDue } from "./sim/endless.ts";
 import type { EventQueue } from "./sim/events.ts";
 import type { World } from "./sim/types.ts";
 
@@ -52,7 +52,7 @@ export class HitStop {
 const WARNING_LEAD = 5;
 
 export function warningDue(world: World): boolean {
-  return world.status !== "lost" && !world.bossSpawned && world.time >= BOSS_SECONDS - WARNING_LEAD;
+  return world.status !== "lost" && !world.bossSpawned && world.time >= bossDue(world) - WARNING_LEAD;
 }
 
 const belowHalf = (world: World): boolean => {
@@ -60,14 +60,17 @@ const belowHalf = (world: World): boolean => {
   return boss !== null && !boss.dead && boss.hp < boss.maxHp / 2;
 };
 
-/** Says once when the boss drops below half health. A loaded run already past it stays quiet. */
+/** Says once per boss when it drops below half health. A loaded run already past it stays quiet. */
 export class PhaseWatch {
   private world: World | null = null;
+  private boss = -1;
   private done = false;
 
   crossed(world: World): boolean {
-    if (world !== this.world) {
+    const boss = world.boss?.id ?? -1;
+    if (world !== this.world || boss !== this.boss) {
       this.world = world;
+      this.boss = boss;
       this.done = belowHalf(world);
       return false;
     }

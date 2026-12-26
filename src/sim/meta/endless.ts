@@ -1,0 +1,91 @@
+/** Going on after a won run: starting it, its bosses, and paying for it once it ends. */
+import { BOSS_GAP } from "../endless.ts";
+import type { World } from "../types.ts";
+import { BOSSES, type BossId, type Loadout, type Profile } from "./meta.ts";
+import { basePoints, scoreMultiplier } from "./modifiers.ts";
+
+/** Seconds the player can't be hurt after choosing to go on. */
+const SAFE_SECONDS = 2;
+/** Seconds to the first elite and the first swarm event. */
+const FIRST_ELITE_IN = 25;
+/** Points for each boss destroyed after the first. */
+const BOSS_POINTS = 5000;
+/** Score per Charge: twice what a normal run asks, so starting a new one stays worth it. */
+const ENDLESS_SCORE_PER_CHARGE = 2000;
+
+export interface EndlessResult {
+  profile: Profile;
+  earned: number;
+  /** Points made since the win. */
+  score: number;
+  /** Seconds survived since the win. */
+  seconds: number;
+  bosses: number;
+  /** The longest one so far. */
+  record: boolean;
+}
+
+/** A daily's score has to stay comparable, and a run only goes on from its win. */
+export const canKeepGoing = (world: World): boolean =>
+  world.status === "won" && world.endless === null && world.daily === null;
+
+/** The next boss of the stage. Only the first stage has several to take turns. */
+function rotated(loadout: Loadout): Loadout {
+  if (loadout.stage !== "grid") return loadout;
+  const ids = Object.keys(BOSSES) as BossId[];
+  return { ...loadout, boss: ids[(ids.indexOf(loadout.boss) + 1) % ids.length] };
+}
+
+/** Clears the stage of the boss that just fell and sets when the next one comes. */
+function awaitBoss(world: World): void {
+  world.boss = null;
+  world.bossSpawned = false;
+  world.guard.shield = 0;
+  // Everything that shows or drives the boss reads it from the loadout.
+  world.loadout = rotated(world.loadout);
+  world.endless!.nextBoss = world.time + BOSS_GAP;
+}
+
+/**
+ * Turns a won run back into a running one. It must have been paid out already: from here on only
+ * settleEndless() pays, and only for what is added. False if this run can't go on.
+ */
+export function keepGoing(world: World): boolean {
+  if (!canKeepGoing(world)) return false;
+  world.endless = { from: world.time, points: basePoints(world), bosses: 0, nextBoss: 0 };
+  awaitBoss(world);
+  world.nextElite = world.time + FIRST_ELITE_IN;
+  world.shots.clear();
+  world.player.invuln = SAFE_SECONDS;
+  world.status = "playing";
+  return true;
+}
+
+/** An endless boss fell: count it and carry on. */
+export function endlessBossDown(world: World): void {
+  world.endless!.bosses++;
+  awaitBoss(world);
+}
+
+/** The points made since the win, with the run's multiplier. */
+function endlessScore(world: World): number {
+  if (!world.endless) return 0;
+  const { points, bosses } = world.endless;
+  const added = basePoints(world) - points + bosses * BOSS_POINTS;
+  return Math.round(added * scoreMultiplier(world.modifiers, world.loadout.threat));
+}
+
+/**
+ * Pays for the endless part alone. The win was settled before it began, so runs, best score,
+ * unlocks and achievements stay as that left them.
+ */
+export function settleEndless(p: Profile, world: World): EndlessResult {
+  const score = endlessScore(world);
+  const seconds = world.endless ? world.time - world.endless.from : 0;
+  const result = { score, seconds, bosses: world.endless?.bosses ?? 0 };
+  if (world.cheated) return { ...result, profile: p, earned: 0, record: false };
+  const earned = Math.floor(score / ENDLESS_SCORE_PER_CHARGE);
+  const record = seconds > p.records.longestEndless;
+  const records = { ...p.records, longestEndless: Math.max(seconds, p.records.longestEndless) };
+  return { ...result, earned, record, profile: { ...p, charge: p.charge + earned, records } };
+}

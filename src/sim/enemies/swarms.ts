@@ -5,11 +5,14 @@ import type { Rng } from "../rng.ts";
 import { hpScale } from "../scaling.ts";
 import type { Enemy, EnemyKind, SwarmKind, SwarmState, World } from "../types.ts";
 import { addEnemy, setPhase } from "./enemy-core.ts";
+import { crowded } from "./spawner.ts";
 
 const SWARM_KINDS: readonly SwarmKind[] = ["ring", "wall", "rush"];
 /** Seconds into the run, before jitter. All of them end well ahead of the boss. */
 export const SWARM_TIMES: readonly number[] = [185, 275, 365, 455];
 const JITTER = 8;
+/** In endless one follows the other at this distance, in seconds. */
+const ENDLESS_EVERY = 60;
 const SWARM_WARNING = 2.5;
 
 const RING_RADIUS = 900;
@@ -36,6 +39,13 @@ function swarmTick(rng: Rng, index: number): number {
   return Math.round((SWARM_TIMES[index] + rng.range(-JITTER, JITTER)) / DT);
 }
 
+/** The tick of the event after the one that just came, or Infinity when that was the last. */
+function nextSwarm(world: World): number {
+  const { rng, swarm, tick, endless } = world;
+  if (endless) return tick + Math.round((ENDLESS_EVERY + rng.swarm.range(-JITTER, JITTER)) / DT);
+  return swarm.count < SWARM_TIMES.length ? swarmTick(rng.swarm, swarm.count) : swarm.next;
+}
+
 export function updateSwarms(world: World): void {
   const s = world.swarm;
   if (world.bossSpawned) {
@@ -46,11 +56,11 @@ export function updateSwarms(world: World): void {
     if (world.tick < s.strikeAt) return;
     s.strikeAt = 0;
     strike(world);
-  } else if (s.count < SWARM_TIMES.length && world.tick >= s.next) {
+  } else if ((world.endless || s.count < SWARM_TIMES.length) && world.tick >= s.next) {
     // A run saved before swarms existed can be far past a time: that one is skipped.
     if (world.tick - s.next < 1 / DT) announce(world);
     s.count++;
-    if (s.count < SWARM_TIMES.length) s.next = swarmTick(world.rng.swarm, s.count);
+    s.next = nextSwarm(world);
   }
 }
 
@@ -140,6 +150,7 @@ function march(
 ): void {
   // Points outside the arena are dropped, not squeezed along the edge.
   if (Math.abs(x) > ARENA_HALF || Math.abs(y) > ARENA_HALF) return;
+  if (world.endless && crowded(world)) return;
   const e: Enemy | null = addEnemy(world, kind, x, y, hpScale(world.time));
   if (!e) return;
   setPhase(e, "march", seconds);

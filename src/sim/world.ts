@@ -117,6 +117,7 @@ export function createWorld(
     tick: 0,
     time: 0,
     status: "playing",
+    endless: null,
     player: {
       x: 0,
       y: 0,

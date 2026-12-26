@@ -8,7 +8,7 @@ import type { World } from "../types.ts";
 import { createWorld } from "../world.ts";
 
 /** Bump whenever World changes shape: older saves are then dropped. */
-const VERSION = 6;
+const VERSION = 7;
 
 const POOLS = [
   "pickups",

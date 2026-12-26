@@ -371,6 +371,18 @@ export interface BossGuard {
   broke: boolean;
 }
 
+/** The part of a run after its win, once the player chose to keep going; see endless.ts. */
+export interface EndlessState {
+  /** When it began, in seconds into the run. */
+  from: number;
+  /** The run's points at that moment, all of them paid already. */
+  points: number;
+  /** Bosses destroyed since. */
+  bosses: number;
+  /** When the next boss arrives, or the current one did, in seconds into the run. */
+  nextBoss: number;
+}
+
 export interface World {
   seed: string;
   /** The UTC day of a daily run, else null. */
@@ -414,6 +426,8 @@ export interface World {
   /** Seconds survived. */
   time: number;
   status: Status;
+  /** Null until a won run goes on. */
+  endless: EndlessState | null;
   player: Player;
   dash: DashState;
   stats: Stats;

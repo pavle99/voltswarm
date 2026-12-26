@@ -1,4 +1,5 @@
 import { ARENA_HALF, DT } from "../constants.ts";
+import { crowdTime, mixRoll, swarmShare } from "../endless.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { createRng } from "../rng.ts";
 import { hpScale, lateShare } from "../scaling.ts";
@@ -13,7 +14,7 @@ const SPAWN_MAX = 1200;
 const OPENING_SECONDS = 12;
 const OPENING_SCALE = 0.55;
 /** Spawning pauses above this so a weak build is not buried forever. */
-export const MAX_ALIVE = 1100;
+const MAX_ALIVE = 1100;
 /** From this time on, a ring closes in every SURGE_EVERY seconds: drifters at first, with darts and bulwarks late. */
 export const FIRST_SURGE = 120;
 export const SURGE_EVERY = 45;
@@ -60,8 +61,7 @@ export function pickKind(time: number, roll: number, stage: StageId = "grid"): E
 }
 
 export function updateSpawner(world: World): void {
-  // The boss fight gets a thinner swarm.
-  world.spawnBudget += spawnRate(world.time) * (world.bossSpawned ? 0.3 : 1) * ruleNow(world, "spawnRate") * DT;
+  world.spawnBudget += spawnRate(crowdTime(world)) * swarmShare(world) * ruleNow(world, "spawnRate") * DT;
   while (world.spawnBudget >= 1) {
     world.spawnBudget -= 1;
     spawnOne(world);
@@ -84,26 +84,30 @@ function surgeKind(late: number, i: number): EnemyKind {
 /** Encircles the player, so kiting in one direction is not enough. */
 function surge(world: World): void {
   const late = lateShare(world.time);
-  const count = Math.round((40 + world.time / 6) * (1 + SURGE_LATE * late) * ruleNow(world, "spawnRate"));
+  const count = Math.round((40 + crowdTime(world) / 6) * (1 + SURGE_LATE * late) * ruleNow(world, "spawnRate"));
   const offset = world.rng.spawn.range(0, Math.PI * 2);
   const { x, y } = world.player;
   for (let i = 0; i < count; i++) {
     const a = offset + (i / count) * Math.PI * 2;
     const ex = x + Math.cos(a) * SURGE_RADIUS;
     const ey = y + Math.sin(a) * SURGE_RADIUS;
+    if (world.endless && crowded(world)) return;
     // Points outside the arena are skipped, which leaves the wall side open.
     if (Math.abs(ex) > ARENA_HALF || Math.abs(ey) > ARENA_HALF) continue;
     addEnemy(world, surgeKind(late, i), ex, ey, hpScale(world.time));
   }
 }
 
+/** As many alive as there may be. */
+export const crowded = (world: World): boolean => world.enemies.count >= MAX_ALIVE * world.rules.spawnRate;
+
 function spawnOne(world: World): void {
   // Always draw all three numbers so the sequence does not depend on pool state.
   const rng = world.rng.spawn;
   const angle = rng.range(0, Math.PI * 2);
   const dist = rng.range(SPAWN_MIN, SPAWN_MAX) * (world.time < OPENING_SECONDS ? OPENING_SCALE : 1);
-  let kind = pickKind(world.time, rng.next(), world.loadout.stage);
-  if (world.enemies.count >= MAX_ALIVE * world.rules.spawnRate) return;
+  let kind = pickKind(world.time, rng.next() * mixRoll(world), world.loadout.stage);
+  if (crowded(world)) return;
   if (atCap(world, kind)) kind = "drifter";
   const { x, y } = world.player;
   // Outside the arena: mirror to the other side of the player.

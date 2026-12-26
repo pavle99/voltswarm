@@ -1,5 +1,8 @@
-import { BOSS_SECONDS, DT, RUN_SECONDS } from "../constants.ts";
+import { DT, RUN_SECONDS } from "../constants.ts";
+import { bossDue, endlessGrowth } from "../endless.ts";
 import { addEnemy, moveAlong, setPhase } from "../enemies/enemy-core.ts";
+import { dropChest } from "../loot/chests.ts";
+import { endlessBossDown } from "../meta/endless.ts";
 import { hpScale } from "../scaling.ts";
 import type { Enemy, World } from "../types.ts";
 import { aim, stalk } from "./boss-chase.ts";
@@ -37,7 +40,7 @@ export function spawnBoss(world: World): void {
     boss.hp = boss.maxHp = boss.maxHp * 0.75;
     boss.speed = 50;
   }
-  boss.hp = boss.maxHp = boss.maxHp * world.rules.bossHp;
+  boss.hp = boss.maxHp = boss.maxHp * world.rules.bossHp * endlessGrowth(world, "enemyHp");
   setPhase(boss, "chase", 3);
   world.boss = boss;
   armGuard(world, boss);
@@ -126,7 +129,7 @@ function updateCore(world: World, boss: Enemy): void {
 }
 
 export function updateBoss(world: World): void {
-  if (!world.bossSpawned && world.time >= BOSS_SECONDS) spawnBoss(world);
+  if (!world.bossSpawned && world.time >= bossDue(world)) spawnBoss(world);
   const boss = world.boss;
   if (!boss || boss.dead) return;
   tickGuard(world, boss);
@@ -136,10 +139,14 @@ export function updateBoss(world: World): void {
   updateCore(world, boss);
 }
 
-/** Killing the boss wins. Still standing when the clock runs out loses. */
+/** Killing the boss wins. Still standing when the clock runs out loses. In endless neither ends the run. */
 export function checkRunEnd(world: World): void {
   if (world.status !== "playing") return;
-  if (world.boss?.dead) {
+  if (world.endless) {
+    if (!world.boss?.dead) return;
+    dropChest(world, world.boss.x, world.boss.y, true);
+    endlessBossDown(world);
+  } else if (world.boss?.dead) {
     world.status = "won";
     world.events.push("win", world.player.x, world.player.y);
   } else if (world.time >= RUN_SECONDS && !world.godMode) {
