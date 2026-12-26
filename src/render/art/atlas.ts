@@ -10,6 +10,7 @@ import { bakeEnemies, bakeSunderer } from "./enemy-textures.ts";
 import { bakeHarpoons } from "./harpoon-textures.ts";
 import { bakeChests, bakeItems } from "./item-textures.ts";
 import { bakeMines } from "./mine-textures.ts";
+import { bakeMythics } from "./mythic-textures.ts";
 import { bakeShips } from "./ship-textures.ts";
 
 export interface Atlas {
@@ -54,6 +55,7 @@ export interface Atlas {
   mines: ReturnType<typeof bakeMines>;
   drones: ReturnType<typeof bakeDrones>;
   harpoons: ReturnType<typeof bakeHarpoons>;
+  mythics: ReturnType<typeof bakeMythics>;
   spark: Texture;
   line: Texture;
   solid: Texture;
@@ -88,6 +90,8 @@ export function createAtlas(): Atlas {
   const chests = bakeChests(bake);
   const weapons = { mines: bakeMines(bake), drones: bakeDrones(bake), harpoons: bakeHarpoons(bake) };
 
+  const mythics = bakeMythics(bake);
+
   source.update();
   return {
     base: new Texture({ source }),
@@ -99,5 +103,6 @@ export function createAtlas(): Atlas {
     ...effects,
     chests,
     ...weapons,
+    mythics,
   };
 }

@@ -46,14 +46,15 @@ const FIRE: ByKind = {
   railgun: SFX.cleave,
   wake: SFX.sizzle,
   afterburner: SFX.scorch,
+  slipstream: SFX.scorch,
   mines: SFX.mineDrop,
   mineblast: SFX.mineBlast,
   drones: SFX.droneLaunch,
   dronebite: SFX.droneBite,
   harpoon: SFX.harpoonThrow,
   harpoonbite: SFX.harpoonBite,
-  volley: SFX.fireLance,
-  siege: SFX.land,
+  volley: SFX.volley,
+  siege: SFX.siegeFull,
 };
 
 const DASH: ByKind = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap };
@@ -66,6 +67,12 @@ const COLLECT: ByKind = {
   stasis: SFX.collectStasis,
 };
 
+/** Chain Reaction and Phoenix Core stay silent: the kills they cause are heard. */
+const BLAST: ByKind = { halo: SFX.shardBreak };
+
+/** The rest are segments of a chain, whose 'fire' event already made the sound. */
+const ARC: ByKind = { entangle: SFX.thread };
+
 /** -1 is silent. */
 const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   fire: FIRE,
@@ -74,8 +81,8 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   siteGone: -1,
   muster: -1,
   beam: -1,
-  blast: -1, // the kills it causes are heard
-  arc: -1, // one segment of a chain; the 'fire' event already made the sound
+  blast: BLAST,
+  arc: ARC,
   hit: SFX.hit,
   block: SFX.hit,
   kill: SFX.kill,
@@ -85,8 +92,8 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   eliteDown: SFX.drop,
   chest: SFX.levelup,
   evolve: SFX.levelup,
-  mythicOffer: SFX.levelup,
-  mythic: SFX.collectBomb,
+  mythicOffer: SFX.mythicOffer,
+  mythic: SFX.mythic,
   crit: SFX.crit,
   hurt: SFX.hurt,
   pickup: SFX.pickup,

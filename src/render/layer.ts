@@ -90,11 +90,27 @@ export class Layer {
 
   /** A polygonal ring built from line segments, so its width does not grow with its radius. */
   circle(line: Texture, x: number, y: number, radius: number, width: number, color: number, alpha: number): void {
-    const n = Math.min(MAX_CIRCLE_SEGMENTS, Math.max(20, (radius / 6) | 0));
-    let px = x + radius;
-    let py = y;
+    this.arc(line, x, y, radius, 0, Math.PI * 2, width, color, alpha);
+  }
+
+  /** Part of a ring, `turn` radians on from the angle `from`. */
+  arc(
+    line: Texture,
+    x: number,
+    y: number,
+    radius: number,
+    from: number,
+    turn: number,
+    width: number,
+    color: number,
+    alpha: number,
+  ): void {
+    const whole = Math.min(MAX_CIRCLE_SEGMENTS, Math.max(20, (radius / 6) | 0));
+    const n = Math.ceil((whole * Math.min(turn, Math.PI * 2)) / (Math.PI * 2));
+    let px = x + Math.cos(from) * radius;
+    let py = y + Math.sin(from) * radius;
     for (let i = 1; i <= n; i++) {
-      const a = (i / n) * Math.PI * 2;
+      const a = from + (i / n) * turn;
       const nx = x + Math.cos(a) * radius;
       const ny = y + Math.sin(a) * radius;
       this.segment(line, px, py, nx, ny, width, color, alpha);

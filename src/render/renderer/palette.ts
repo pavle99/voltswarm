@@ -28,6 +28,7 @@ export const ELITE_COLOR = bgr(0xffd86b);
 export const PLAYER_COLOR = bgr(0x6af0ff);
 export const WARN_COLOR = bgr(0xff3355);
 export const WARN_HOT = bgr(0xffb13d);
+export const MYTHIC_COLOR = bgr(0xff4d5e);
 export const SHIELD_COLOR = bgr(0x9fdcff);
 export const SLAM_COLOR = bgr(0xffb13d);
 export const UNDERTOW_BACK = bgr(0xffd35c);

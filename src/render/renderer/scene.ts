@@ -7,6 +7,7 @@ import type { BossArmour } from "../art/bossParts.ts";
 import type { Debris, Piece } from "../effects/debris.ts";
 import type { Effects } from "../effects/effects.ts";
 import type { DamageNumbers } from "../effects/numbers.ts";
+import type { Strands } from "../effects/strands.ts";
 import type { Layer } from "../layer.ts";
 import type { KillKind } from "./palette.ts";
 import type { Aftershocks, Wake } from "./state.ts";
@@ -22,6 +23,7 @@ export interface Scene {
   readonly wake: Wake;
   readonly aftershocks: Aftershocks;
   readonly effects: Effects;
+  readonly strands: Strands;
   readonly armour: BossArmour;
   readonly debris: Debris;
   readonly damage: DamageNumbers;
