@@ -1,3 +1,4 @@
+import { fireRate } from "../sim/mythics/bonus.ts";
 import { BASE_STATS } from "../sim/stats.ts";
 import type { World } from "../sim/types.ts";
 /** The player's current numbers, for the Tab card and the pause screen. */
@@ -17,7 +18,7 @@ export function statRows(world: World): [string, string][] {
     ["Damage", change(s.damageMul * surge)],
     ["Crit chance", percent(s.critChance)],
     ["Crit damage", formatMultiplier(s.critMul)],
-    ["Fire rate", change(1 / s.cooldownMul)],
+    ["Fire rate", change(fireRate(world) / s.cooldownMul)],
     ["Move speed", change(s.moveSpeed / BASE_STATS.moveSpeed)],
     ["Pickup radius", change(s.pickupRadius / BASE_STATS.pickupRadius)],
     ["Extra projectiles", `+${s.extraProjectiles}`],

@@ -8,6 +8,8 @@ import { DT } from "./constants.ts";
 import { MAX_ENEMY_RADIUS } from "./enemies/enemy-core.ts";
 import type { ShipId } from "./meta/meta.ts";
 import { ruleNow } from "./meta/threat.ts";
+import { tearRift } from "./mythics/slipstream.ts";
+import { RIFT } from "./mythics/tuning.ts";
 import { hpScale } from "./scaling.ts";
 import type { Enemy, World } from "./types.ts";
 
@@ -39,7 +41,8 @@ const SLAM_KNOCKBACK = 70;
 
 export function dashCooldown(world: World): number {
   // Runs saved before the upgrade existed have no rank for it.
-  return DASHES[world.loadout.ship].cooldown * (1 - REFLEX_CUT * (world.loadout.ranks.reflex ?? 0));
+  const full = DASHES[world.loadout.ship].cooldown * (1 - REFLEX_CUT * (world.loadout.ranks.reflex ?? 0));
+  return world.mythics.includes("slipstream") ? full * RIFT.cooldown : full;
 }
 
 /** In the air over the swarm: shots pass underneath. */
@@ -60,6 +63,7 @@ export function dashMove(world: World, pressed: boolean): boolean {
     const tx = clampToArena(p.x + p.faceX * info.distance, p.radius);
     const ty = clampToArena(p.y + p.faceY * info.distance, p.radius);
     world.events.push("dash", p.x, p.y, 0, ship, tx, ty);
+    tearRift(world, p.x, p.y, tx, ty);
     if (info.ticks === 0) {
       // Teleport: nothing to interpolate.
       p.x = p.px = tx;

@@ -219,6 +219,10 @@
   grid-template-columns: repeat(5, calc(37.6 * var(--vs-u)));
 }
 
+.vs-hud-mythics {
+  grid-template-columns: repeat(3, calc(37.6 * var(--vs-u)));
+}
+
 .vs-hud-weapon,
 .vs-hud-item {
   display: flex;

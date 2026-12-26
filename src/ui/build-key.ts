@@ -1,4 +1,5 @@
 /** A fingerprint of the build. No DOM, so it can be tested in Node. */
+import { MYTHIC_SLOTS } from "../sim/constants.ts";
 import type { WeaponId, World } from "../sim/types.ts";
 import { MYTHIC_IDS } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_IDS, WEAPON_IDS } from "./ids.ts";
@@ -6,6 +7,8 @@ import { PASSIVE_IDS, WEAPON_IDS } from "./ids.ts";
 /** No level goes above 5, and an evolved weapon counts as one more. */
 const PASSIVE_BASE = 6;
 const WEAPON_BASE = 7;
+/** One of the Mythics, or none. */
+const MYTHIC_BASE = MYTHIC_IDS.length + 1;
 /** More banishes than a run can hold. */
 const BANISH_BASE = 16;
 /** Whole percents of weapon bonus, wrapping round: one card adds far less than this. */
@@ -31,9 +34,8 @@ export function weaponsKey(world: World): number {
 export function passivesKey(world: World): number {
   let key = 0;
   for (const id of PASSIVE_IDS) key = key * PASSIVE_BASE + (world.passives[id] ?? 0);
-  let owned = 0;
-  MYTHIC_IDS.forEach((id, i) => (owned |= world.mythics.includes(id) ? 1 << i : 0));
-  key = key * 2 ** MYTHIC_IDS.length + owned;
+  // One digit a slot, since they are shown in the order they were taken.
+  for (let i = 0; i < MYTHIC_SLOTS; i++) key = key * MYTHIC_BASE + MYTHIC_IDS.indexOf(world.mythics[i]) + 1;
   // A banished passive can close off an evolution.
   return key * BANISH_BASE + (world.banished.size % BANISH_BASE);
 }

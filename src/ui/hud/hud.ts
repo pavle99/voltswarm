@@ -6,6 +6,7 @@ import { passivesKey, weaponsKey } from "../build-key.ts";
 import { modifierList } from "../build.ts";
 import { button, el, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
+import { refreshMythics } from "../item-cards.ts";
 import { lettering, setLettering } from "../lettering.ts";
 import { threatList } from "../meta.ts";
 import { runLabel } from "../threat.ts";
@@ -124,6 +125,9 @@ function bossName({ loadout }: World): string {
   return (loadout.stage === "grid" ? BOSSES[loadout.boss].name : "The Sunderer").toUpperCase();
 }
 
+/** How often a second the Mythics' numbers are refreshed on an open hover card. */
+const LIVE_RATE = 4;
+
 const bossFillOf = ({ boss }: World): number => (boss && !boss.dead ? permille(boss.hp, boss.maxHp) : -1);
 
 export function createHud(onCycleSpeed: () => void) {
@@ -176,9 +180,9 @@ export function createHud(onCycleSpeed: () => void) {
   const shieldChanged = latch(false);
   const weaponsChanged = latch(-1);
   const passivesChanged = latch(-1);
+  const liveChanged = latch(-1);
 
   function updateRun(world: World): void {
-    if (!worldChanged(world)) return;
     mods.replaceChildren(runChips(world));
     boss.label.textContent = bossName(world);
   }
@@ -202,8 +206,22 @@ export function createHud(onCycleSpeed: () => void) {
     if (shieldChanged(shielded)) boss.root.classList.toggle("vs-shielded", shielded);
   }
 
+  function buildChanged(world: World): boolean {
+    // Both every time: each remembers what it saw last.
+    const weapons = weaponsChanged(weaponsKey(world));
+    return passivesChanged(passivesKey(world)) || weapons;
+  }
+
+  function updateLive(world: World): void {
+    if (liveChanged(Math.floor(world.time * LIVE_RATE)) && build.matches(":hover")) refreshMythics(build, world);
+  }
+
   function update(world: World): void {
-    updateRun(world);
+    const fresh = worldChanged(world);
+    if (fresh) updateRun(world);
+    // Two runs can hold the same build and still differ on the cards.
+    if (buildChanged(world) || fresh) build.replaceChildren(...hudBuild(world));
+    updateLive(world);
     updateXp(world.player);
     updateCounters(world);
     updateBoss(world);
@@ -212,10 +230,6 @@ export function createHud(onCycleSpeed: () => void) {
     stasis.update(world.buffs.stasis);
     swarm.update(world.swarm);
     onslaught.update(world.sites);
-
-    // Both every time: each remembers what it saw last.
-    const weapons = weaponsChanged(weaponsKey(world));
-    if (passivesChanged(passivesKey(world)) || weapons) build.replaceChildren(...hudBuild(world));
   }
 
   return { root, update, setSpeed };

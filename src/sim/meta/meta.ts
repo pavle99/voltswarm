@@ -84,7 +84,12 @@ export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
   drive: { name: "Drive", description: "+2% move speed", max: 5, cost: 15 },
   collector: { name: "Collector", description: "+10% pickup radius", max: 3, cost: 10 },
   optics: { name: "Optics", description: "+2% critical hit chance", max: 5, cost: 20 },
-  luck: { name: "Luck", description: "+15% odds of better rarities and Mythics", max: 5, cost: 25 },
+  luck: {
+    name: "Luck",
+    description: "+15% odds of better rarities, +20% chance of a fourth Mythic to choose from",
+    max: 5,
+    cost: 25,
+  },
   reflex: { name: "Reflex", description: "-7% dash, blink and leap cooldown", max: 3, cost: 25 },
   reroll: { name: "Reroll", description: "+1 reroll of level-up cards per run", max: 3, cost: 40 },
   banish: { name: "Banish", description: "+1 upgrade removed from the run", max: 3, cost: 40 },

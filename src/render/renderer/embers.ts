@@ -46,7 +46,7 @@ function lookOf(world: World): Look {
 }
 
 /** A sideways offset that stays put for a moment, then jumps. Neighbouring stretches share their ends. */
-function kink(x: number, y: number, beat: number): number {
+export function kink(x: number, y: number, beat: number): number {
   const n = Math.sin(x * 12.9898 + y * 78.233 + beat * 37.719) * 43758.5453;
   return (n - Math.floor(n)) * 2 - 1;
 }

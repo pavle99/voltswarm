@@ -1,9 +1,11 @@
 import { guardHit } from "./bosses/guard.ts";
-import { CHAIN_RADIUS, CHAIN_SHARE, DT, SPARK_SHARE } from "./constants.ts";
+import { DT } from "./constants.ts";
 import { splitCluster } from "./enemies/foes.ts";
 import { dropChest } from "./loot/chests.ts";
 import { maybeDrop } from "./loot/drops.ts";
 import { dropGem } from "./loot/gems.ts";
+import { damageAgainst, fireRate } from "./mythics/bonus.ts";
+import { mythicHit, mythicKill } from "./mythics/triggers.ts";
 import type { DamageSource, Enemy, World } from "./types.ts";
 
 const HIT_FLASH = 0.09;
@@ -22,13 +24,11 @@ function knockBack(e: Enemy, knockX: number, knockY: number): void {
   e.y += knockY * share;
 }
 
-/** Death: the chain blast, the event and the drops. */
+/** Death: what Mythics add, the event and the drops. */
 function kill(world: World, e: Enemy): void {
   e.dead = true;
   world.kills++;
-  if (e.kind !== "boss" && world.mythics.includes("chain")) {
-    world.blasts.push({ x: e.x, y: e.y, radius: CHAIN_RADIUS, damage: e.maxHp * CHAIN_SHARE, source: "chain" });
-  }
+  mythicKill(world, e);
   world.events.push("kill", e.x, e.y, 0, e.kind);
   if (e.xp > 0) dropGem(world, e.x, e.y, e.xp);
   maybeDrop(world, e);
@@ -37,6 +37,10 @@ function kill(world: World, e: Enemy): void {
     dropChest(world, e.x, e.y);
   }
 }
+
+/** Everything that multiplies the player's damage to this enemy, apart from critical hits. */
+const bonusAgainst = (world: World, e: Enemy): number =>
+  world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * damageAgainst(world, e);
 
 /** All player damage goes through here: flash, events, death and drops. */
 export function damageEnemy(
@@ -52,7 +56,7 @@ export function damageEnemy(
   // Its own stream, one roll per hit, so crits never shift spawns or offers.
   const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
   // Chain blasts are a share of the dead enemy's health. Boosted, one death would clear everything like it nearby.
-  const bonus = source === "chain" ? 1 : world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1);
+  const bonus = source === "chain" ? 1 : bonusAgainst(world, e);
   let amount = baseDamage * bonus * (crit ? world.stats.critMul : 1);
   if (e.kind === "boss") {
     amount = guardHit(world, e, amount, source);
@@ -61,8 +65,7 @@ export function damageEnemy(
   // Overkill doesn't count.
   world.damageBy[source] = (world.damageBy[source] ?? 0) + Math.min(amount, Math.max(e.hp, 0));
   e.hp -= amount;
-  if (crit && world.mythics.includes("conductor"))
-    world.sparks.push({ x: e.x, y: e.y, damage: baseDamage * SPARK_SHARE, from: e.id });
+  mythicHit(world, e, baseDamage, source, crit);
   e.flash = HIT_FLASH;
   world.events.push(crit ? "crit" : "hit", e.x, e.y, amount, e.kind);
   knockBack(e, knockX, knockY);
@@ -83,5 +86,5 @@ export function removeDeadEnemies(world: World): void {
 }
 
 export function cooldown(world: World, seconds: number): number {
-  return Math.max(DT, seconds * world.stats.cooldownMul);
+  return Math.max(DT, (seconds * world.stats.cooldownMul) / fireRate(world));
 }

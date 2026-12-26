@@ -10,6 +10,10 @@ const PICKUP_SEMITONES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 const HEAL_NOTES = [392, 493.88, 587.33, 783.99];
 const SURGE_NOTES = [220, 329.63, 440, 659.25, 880];
 const STASIS_NOTES = [4186, 3135.96, 2637.02, 2093];
+// Climbs through a diminished chord and stops short of home, which the payoff's major chord then reaches.
+const OFFER_NOTES = [146.83, 174.61, 207.65, 246.94];
+const MYTHIC_CHORD = [146.83, 220, 293.66, 369.99];
+const MYTHIC_BELLS = [587.33, 739.99, 880, 1174.66, 1479.98];
 
 // A big enemy's death is lower and longer.
 const HEAVY_KILL = { pitch: 160, thump: 0.18, cutoff: 1600, crunch: 0.18 };
@@ -181,6 +185,57 @@ const SOUNDS: Record<SfxId, (voice: Voice) => void> = {
     tone(ctx, out, "triangle", 740 * jitter, 690, t, 0.22, 0.06, 0.002);
     tone(ctx, out, "sine", 120 * jitter, 50, t, 0.18, 0.13, 0.002);
     noise(ctx, out, buf, "bandpass", 2600, 900, t, 0.08, 0.08, 1.5);
+  },
+  // a tiny glass tick
+  [SFX.volley]: ({ ctx, out, t, jitter }) => {
+    tone(ctx, out, "triangle", 2300 * jitter, 1500, t, 0.05, 0.022, 0.002);
+  },
+  // a deep hum that locks into place
+  [SFX.siegeFull]: ({ ctx, out, buf, t }) => {
+    tone(ctx, out, "sine", 110, 36, t, 0.7, 0.36, 0.003);
+    tone(ctx, out, "sawtooth", 73.42, 73.42, t, 1.05, 0.1, 0.03, 600);
+    tone(ctx, out, "triangle", 220, 220, t + 0.06, 0.9, 0.08, 0.01);
+    tone(ctx, out, "triangle", 329.63, 329.63, t + 0.06, 0.9, 0.05, 0.01);
+    noise(ctx, out, buf, "lowpass", 1800, 120, t, 0.3, 0.12);
+  },
+  // a small pane breaking
+  [SFX.shardBreak]: ({ ctx, out, buf, t, jitter }) => {
+    noise(ctx, out, buf, "highpass", 6500 * jitter, 3800, t, 0.09, 0.07);
+    tone(ctx, out, "sine", 3100 * jitter, 2900, t, 0.22, 0.03, 0.002);
+    tone(ctx, out, "sine", 4350 * jitter, 4200, t + 0.025, 0.18, 0.02, 0.002);
+  },
+  // a faint pluck
+  [SFX.thread]: ({ ctx, out, t, jitter }) => {
+    tone(ctx, out, "triangle", 980 * jitter, 1240, t, 0.13, 0.014, 0.003, 2600);
+  },
+  // slow steps up over a low drone and two heartbeats, left hanging
+  [SFX.mythicOffer]: ({ ctx, out, buf, t }) => {
+    tone(ctx, out, "sawtooth", 73.42, 73.42, t, 1.85, 0.12, 0.5, 420);
+    tone(ctx, out, "sawtooth", 73.9, 74.6, t, 1.85, 0.09, 0.5, 420);
+    tone(ctx, out, "sine", 72, 40, t, 0.35, 0.3, 0.004);
+    tone(ctx, out, "sine", 72, 40, t + 0.7, 0.35, 0.3, 0.004);
+    for (let i = 0; i < OFFER_NOTES.length; i++) {
+      const f = OFFER_NOTES[i];
+      const at = i * 0.3;
+      tone(ctx, out, "triangle", f * 2, f * 2, t + at, 1.85 - at, 0.05 + 0.015 * i, 0.12);
+      tone(ctx, out, "sawtooth", f, f, t + at, 1.85 - at, 0.04, 0.12, 1100);
+    }
+    noise(ctx, out, buf, "bandpass", 300, 2600, t, 1.7, 0.05, 3);
+  },
+  // a crack and a sub drop under a wide major chord, with bells running up over it
+  [SFX.mythic]: ({ ctx, out, buf, t }) => {
+    noise(ctx, out, buf, "highpass", 3200, 900, t, 0.14, 0.26, 0.8);
+    noise(ctx, out, buf, "lowpass", 5200, 90, t, 1.3, 0.3);
+    tone(ctx, out, "sine", 147, 36.71, t, 1.2, 0.5, 0.002);
+    for (const f of MYTHIC_CHORD) {
+      tone(ctx, out, "sawtooth", f, f, t + 0.05, 2, 0.07, 0.03, 1800);
+      tone(ctx, out, "sawtooth", f * 1.006, f * 1.006, t + 0.05, 2, 0.045, 0.03, 1800);
+    }
+    for (let i = 0; i < MYTHIC_BELLS.length; i++) {
+      const f = MYTHIC_BELLS[i];
+      tone(ctx, out, "sine", f, f, t + 0.12 + i * 0.09, 1.4, 0.08, 0.004);
+      tone(ctx, out, "triangle", f * 2, f * 2, t + 0.12 + i * 0.09, 0.7, 0.02, 0.004);
+    }
   },
   [SFX.hit]: ({ ctx, out, buf, t, jitter }) => {
     noise(ctx, out, buf, "bandpass", 2200 * jitter, 900, t, 0.045, 0.09, 1.5);

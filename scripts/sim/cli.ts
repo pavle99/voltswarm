@@ -8,6 +8,7 @@ import { MODIFIER_IDS } from "../../src/sim/meta/modifiers.ts";
 import { MAX_THREAT } from "../../src/sim/meta/threat.ts";
 import type { EvolutionId } from "../../src/sim/types.ts";
 import { EVOLUTIONS } from "../../src/sim/upgrades/evolutions.ts";
+import { MYTHIC_IDS } from "../../src/sim/upgrades/mythics.ts";
 import { summarize } from "./report.ts";
 import { playRun, type RunReport, type RunSpec } from "./run.ts";
 
@@ -20,6 +21,7 @@ const HELP = `Plays whole runs without graphics and summarises them.
   --ship NAME       ${Object.keys(SHIPS).join(", ")}
   --weapon NAME     starting weapon: arc, orbit, pulse
   --evolve A,B      forms to aim for: ${Object.keys(EVOLUTIONS).join(", ")}
+  --mythics A,B     Mythics to take whenever they come up: ${MYTHIC_IDS.join(", ")}
   --stage NAME      ${STAGE_IDS.join(", ")}
   --boss NAME       core, matriarch (Grid only)
   --threat N        0 to ${MAX_THREAT}
@@ -52,6 +54,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
       ship: { type: "string", default: "spark" },
       weapon: { type: "string", default: "arc" },
       evolve: { type: "string", default: "" },
+      mythics: { type: "string", default: "" },
       stage: { type: "string", default: "grid" },
       boss: { type: "string", default: "core" },
       threat: { type: "string", default: "0" },
@@ -64,6 +67,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
   if (values.help) return null;
   const list = (value: string) => value.split(",").filter(Boolean);
   const evolve = list(values.evolve).map((v) => oneOf("evolve", v, Object.keys(EVOLUTIONS) as EvolutionId[]));
+  const mythics = list(values.mythics).map((v) => oneOf("mythics", v, MYTHIC_IDS));
   const loadout: Loadout = {
     ...defaultLoadout(),
     ship: oneOf("ship", values.ship, ["spark", "wisp", "bastion"]),
@@ -80,6 +84,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
     loadout,
     modifiers,
     evolve,
+    mythics,
     events: values.events,
   }));
   return { specs, jobs: Math.min(whole("jobs", values.jobs, 1, 256), specs.length) };

@@ -1,4 +1,5 @@
 /** The ship's weapons, drawn from their state. */
+import { cooldown } from "../../sim/combat.ts";
 import type { Ring, WeaponState, World } from "../../sim/types.ts";
 import { DAYBREAK, DAYBREAK_FADE, DAYBREAK_TURN, LENGTH as BEAM_LENGTH, RAILGUN } from "../../sim/weapons/lance.ts";
 import { GRINDER, MAELSTROM } from "../../sim/weapons/orbit.ts";
@@ -121,7 +122,7 @@ function drawCharge(scene: Scene, world: World, w: WeaponState, x: number, y: nu
 
 function drawNovaCharge(scene: Scene, world: World, w: WeaponState, x: number, y: number): void {
   const { line, glow } = scene.atlas;
-  const full = NOVA.cooldown * world.stats.cooldownMul;
+  const full = cooldown(world, NOVA.cooldown);
   const t = Math.min(1, Math.max(0, 1 - w.timer / full));
   const size = (20 + 50 * t * t) / BASE.glow;
   scene.fx.push(glow, x, y, size, size, 0, NOVA_COLOR, 0.15 + 0.5 * t * t);

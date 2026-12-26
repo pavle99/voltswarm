@@ -24,6 +24,7 @@ import {
 } from "../sim/meta/meta.ts";
 import { MAX_THREAT, THREAT_BONUS, THREATS } from "../sim/meta/threat.ts";
 import type { StageId } from "../sim/types.ts";
+import { LUCK_FOURTH } from "../sim/upgrades/mythic-offer.ts";
 import { aboveCommon } from "../sim/upgrades/rarity.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { pips } from "./build.ts";
@@ -204,7 +205,12 @@ function upgradeRow(profile: Profile, id: UpgradeId, callbacks: WorkshopCallback
   const sell = sellButton(profile, id, () => callbacks.onSell(id));
   const text = el("span", "", info.description);
   // Luck changes odds nobody can see, so say where they stand.
-  if (id === "luck") text.append(el("small", "", `Above Common now: ${Math.round(100 * aboveCommon(rank))}%`));
+  if (id === "luck") {
+    text.append(
+      el("small", "", `Above Common now: ${Math.round(100 * aboveCommon(rank))}%`),
+      el("small", "", `Fourth Mythic now: ${Math.round(100 * LUCK_FOURTH * rank)}%`),
+    );
+  }
   return el("div", "vs-upgrade", el("b", "", info.name), text, pips(rank, info.max), el("div", "vs-trade", buy, sell));
 }
 

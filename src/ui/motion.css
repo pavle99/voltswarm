@@ -13,6 +13,14 @@
   }
 }
 
+/* vs-rise from further away, for the grander cards. */
+@keyframes vs-loom {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.94);
+  }
+}
+
 @keyframes vs-draw {
   from {
     stroke-dashoffset: 1;

@@ -20,6 +20,7 @@ import { PART_LIMIT } from "../art/parts.ts";
 import { cutPieces, Debris, MAX_DEBRIS, type Piece } from "../effects/debris.ts";
 import { EFFECT_PARTICLES, Effects } from "../effects/effects.ts";
 import { DamageNumbers, NUMBER_PARTICLES } from "../effects/numbers.ts";
+import { STRAND_PARTICLES, Strands } from "../effects/strands.ts";
 import { Layer, MAX_CIRCLE_SEGMENTS, WHITE } from "../layer.ts";
 import { SiteView } from "../sites.ts";
 import { updateAftershocks } from "./deaths.ts";
@@ -30,6 +31,8 @@ import { readEvents } from "./events.ts";
 import { drawHarpoons, HARPOON_PARTICLES } from "./harpoon.ts";
 import { createMotes, drawChests, drawGems, drawMotes, drawPickups, drawShots, drawSites, MOTES } from "./items.ts";
 import { drawMines, MINE_PARTICLES } from "./mines.ts";
+import { drawMythicGround, MYTHIC_GROUND_PARTICLES } from "./mythic-ground.ts";
+import { drawMythics, MYTHIC_PARTICLES } from "./mythics.ts";
 import { KILL_COLORS, RIFT_COLOR, WARN_COLOR, type KillKind } from "./palette.ts";
 import type { Scene } from "./scene.ts";
 import { Screen } from "./screen.ts";
@@ -81,7 +84,10 @@ const FX_EXTRA =
   MAX_EMBERS * EMBER_PARTICLES +
   MINE_PARTICLES.fx +
   DRONE_PARTICLES.fx +
-  HARPOON_PARTICLES.fx;
+  HARPOON_PARTICLES.fx +
+  MYTHIC_GROUND_PARTICLES.fx +
+  MYTHIC_PARTICLES.fx +
+  STRAND_PARTICLES;
 
 type Layers = Pick<
   Scene,
@@ -93,8 +99,8 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView } {
   return {
     motes: new Layer(MOTES, base, "add"),
     sites: new SiteView(atlas),
-    // Mines lie on the ground among the gems.
-    gems: new Layer(MAX_GEMS + MINE_PARTICLES.ground, base),
+    // Mines and what the Mythics leave lie on the ground among the gems.
+    gems: new Layer(MAX_GEMS + MINE_PARTICLES.ground + MYTHIC_GROUND_PARTICLES.ground, base),
     // Extra room for moving parts, which stop above PART_LIMIT, and the elites' auras.
     enemies: new Layer(MAX_ENEMIES + PART_LIMIT + 64, base),
     // One aim line per winding-up dart, plus the boss telegraph.
@@ -103,7 +109,13 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView } {
     fx: new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, "add"),
     pickups: new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base),
     top: new Layer(
-      MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + DRONE_PARTICLES.top + HARPOON_PARTICLES.top + 32,
+      MAX_BLADES +
+        MAX_SHOTS * 2 +
+        MAX_CIRCLE_SEGMENTS +
+        DRONE_PARTICLES.top +
+        HARPOON_PARTICLES.top +
+        MYTHIC_PARTICLES.top +
+        32,
       base,
     ),
     arrows: new Layer(MAX_PICKUPS * 2 + MAX_CHESTS * 2 + 32, base),
@@ -134,6 +146,7 @@ class PixiRenderer implements Renderer {
   private readonly view = new View();
   private readonly screen: Screen;
   private readonly effects = new Effects();
+  private readonly strands = new Strands();
   private readonly armour = new BossArmour();
   private readonly debris = new Debris();
   private readonly damage = new DamageNumbers();
@@ -160,6 +173,7 @@ class PixiRenderer implements Renderer {
       wake: new Wake(),
       aftershocks: { left: 0, timer: 0, x: 0, y: 0 },
       effects: this.effects,
+      strands: this.strands,
       armour: this.armour,
       debris: this.debris,
       damage: this.damage,
@@ -232,6 +246,7 @@ class PixiRenderer implements Renderer {
 
   reset(): void {
     this.effects.clear();
+    this.strands.clear();
     this.armour.clear();
     this.debris.clear();
     this.damage.clear();
@@ -284,6 +299,7 @@ class PixiRenderer implements Renderer {
   private drawWorld(world: World, alpha: number, dt: number): void {
     const scene = this.scene;
     drawMotes(scene, world, this.moteData);
+    drawMythicGround(scene, world, alpha);
     drawGems(scene, world, alpha);
     drawMines(scene, world, alpha);
     drawEnemies(scene, world, alpha);
@@ -296,6 +312,7 @@ class PixiRenderer implements Renderer {
     drawGhosts(scene, world, alpha, dt);
     drawAura(scene, world, alpha, dt);
     this.effects.draw(dt, scene.fx, scene.atlas);
+    this.strands.draw(dt, scene.fx, scene.atlas.line);
     this.debris.draw(dt, scene.fx);
     this.dimEffects(world, dt);
     drawChests(scene, world);
@@ -304,6 +321,7 @@ class PixiRenderer implements Renderer {
     drawBlades(scene, world, alpha);
     drawHarpoons(scene, world, alpha);
     drawDrones(scene, world, alpha);
+    drawMythics(scene, world, alpha);
     drawPlayer(scene, world, alpha);
     // Last, so nothing of the player's covers an enemy shot.
     drawShots(scene, world, alpha);

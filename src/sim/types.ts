@@ -1,6 +1,7 @@
 import type { EventQueue } from "./events.ts";
 import type { SpatialGrid } from "./grid.ts";
 import type { Loadout } from "./meta/meta.ts";
+import type { MythicState } from "./mythics/state.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
 import type { Drone } from "./weapons/drone-state.ts";
@@ -17,7 +18,19 @@ export type PassiveId =
   | "splitter"
   | "targeting"
   | "breaker";
-export type MythicId = "chain" | "conductor" | "phoenix" | "twin" | "reactor";
+export type MythicId =
+  | "chain"
+  | "conductor"
+  | "phoenix"
+  | "twin"
+  | "reactor"
+  | "volley"
+  | "redline"
+  | "slipstream"
+  | "horizon"
+  | "siege"
+  | "halo"
+  | "entangle";
 /** The evolved form of a weapon; see evolutions.ts. */
 export type EvolutionId =
   | "stormweb"
@@ -148,8 +161,9 @@ export interface Site {
   timer: number;
   /** Fraction of the next pressure spawn. */
   budget: number;
-  /** What a shrine offers. */
+  /** What a shrine offers, and the owned one it takes for it once the slots are full. */
   mythic: MythicId | null;
+  swap: MythicId | null;
   dead: boolean;
 }
 
@@ -405,6 +419,7 @@ export interface World {
   banished: Set<WeaponId | PassiveId | MythicId>;
   mythics: MythicId[];
   phoenixSpent: boolean;
+  mythicState: MythicState;
   /** Explosions and arcs waiting for the end of the tick. */
   blasts: { x: number; y: number; radius: number; damage: number; source: DamageSource }[];
   sparks: { x: number; y: number; damage: number; from: number }[];
@@ -440,6 +455,8 @@ export interface World {
   grid: SpatialGrid;
   events: EventQueue;
   offers: Offer[];
+  /** Locked cards put aside while a Mythic choice is open. */
+  held: Offer[];
   pendingLevels: number;
   chests: Pool<Chest>;
   /** Chests touched but not yet collected from. */

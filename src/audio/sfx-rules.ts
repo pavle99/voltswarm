@@ -50,6 +50,12 @@ export const SFX = {
   droneBite: 45,
   harpoonThrow: 46,
   harpoonBite: 47,
+  volley: 48,
+  siegeFull: 49,
+  shardBreak: 50,
+  thread: 51,
+  mythicOffer: 52,
+  mythic: 53,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -106,6 +112,13 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.14, duration: 0.12, priority: 0 }, // droneBite
   { interval: 0.2, duration: 0.2, priority: 0 }, // harpoonThrow
   { interval: 0.15, duration: 0.24, priority: 0 }, // harpoonBite
+  // A stream of gems fires bolts every tick, so only some are heard.
+  { interval: 0.09, duration: 0.06, priority: 0 }, // volley
+  { interval: 0.5, duration: 1.1, priority: 1 }, // siegeFull
+  { interval: 0.1, duration: 0.25, priority: 0 }, // shardBreak
+  { interval: 0.3, duration: 0.14, priority: 0 }, // thread
+  { interval: 0.5, duration: 1.9, priority: 2 }, // mythicOffer
+  { interval: 0.5, duration: 2.2, priority: 2 }, // mythic
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

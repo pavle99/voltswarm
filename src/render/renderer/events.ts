@@ -8,11 +8,13 @@ import { bossDown, enemyKilled, shipDown } from "./deaths.ts";
 import { DRONE_EVENTS } from "./drones.ts";
 import { HARPOON_EVENTS } from "./harpoon.ts";
 import { MINE_EVENTS } from "./mines.ts";
+import { MYTHIC_EVENTS, mythicBlast, mythicTaken } from "./mythics.ts";
 import {
   BURNER_COLOR,
   ELITE_COLOR,
   HURT_COLOR,
   KILL_COLORS,
+  MYTHIC_COLOR,
   NOVA_COLOR,
   PICKUP_BGR,
   PLAYER_COLOR,
@@ -30,7 +32,6 @@ import type { Handler, Scene } from "./scene.ts";
 import { GHOST_LIFE } from "./state.ts";
 
 const THUNDER_COLOR = bgr(0xffd84a);
-const MYTHIC_COLOR = bgr(0xff4d5e);
 const CRIT_COLOR = bgr(0xff5ce1);
 const HIT_COLOR = bgr(0xfff1d0);
 const PICKUP_COLOR = bgr(0x9dff5c);
@@ -44,13 +45,24 @@ const FIRED: Partial<Record<string, Handler>> = {
   ...MINE_EVENTS,
   ...DRONE_EVENTS,
   ...HARPOON_EVENTS,
+  ...MYTHIC_EVENTS,
+};
+
+const lightning: Handler = ({ effects }, e) => {
+  effects.arc(e.x, e.y, e.x2, e.y2);
+};
+
+/** "arc" events that are not plain lightning, by the event's `kind`. */
+const ARCS: Partial<Record<string, Handler>> = {
+  thunderhead: (scene, e) => thunder(scene, e.x2, e.y2, e.value),
+  wake: (scene, e) => wakeSpark(scene, e.x, e.y, e.x2, e.y2),
+  stormweb: ({ effects }, e) => effects.arc(e.x, e.y, e.x2, e.y2, "web"),
+  entangle: thread,
 };
 
 const HANDLERS: Partial<Record<EventType, Handler>> = {
-  arc: (scene, e) => {
-    if (e.kind === "thunderhead") thunder(scene, e.x2, e.y2, e.value);
-    else if (e.kind === "wake") wakeSpark(scene, e.x, e.y, e.x2, e.y2);
-    else scene.effects.arc(e.x, e.y, e.x2, e.y2, e.kind === "stormweb" ? "web" : "arc");
+  arc: (scene, e, world) => {
+    (ARCS[e.kind] ?? lightning)(scene, e, world);
   },
   block: ({ effects: fx }, e) => {
     fx.burst(e.x, e.y, 6, 200, 0.2, 2.5, WHITE, true);
@@ -63,9 +75,8 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
     fx.wave(e.x, e.y, 10, 320, 0.7, 10, UNDERTOW_BACK);
     fx.wave(e.x, e.y, 10, 220, 0.5, 5, WHITE);
   },
-  blast: ({ effects: fx }, e) => {
-    fx.wave(e.x, e.y, 8, e.value, 0.28, 3, MYTHIC_COLOR);
-  },
+  blast: mythicBlast,
+  mythic: mythicTaken,
   revive: ({ effects: fx }, e) => {
     fx.burst(e.x, e.y, 120, 620, 1, 6, MYTHIC_COLOR, true);
     fx.wave(e.x, e.y, 20, 420, 0.6, 8, MYTHIC_COLOR);
@@ -287,6 +298,11 @@ function novaBlast(scene: Scene, x: number, y: number, radius: number): void {
   fx.wave(x, y, 10, radius * 0.7, 0.5, 7, WHITE);
   fx.burst(x, y, 60, 700, 0.45, 5, NOVA_COLOR, true);
   scene.view.jolt(0.4);
+}
+
+/** A hit passed on by Entangle. */
+function thread(scene: Scene, e: GameEvent): void {
+  if (scene.view.visible(e.x2, e.y2, 100)) scene.strands.thread(e.x, e.y, e.x2, e.y2);
 }
 
 /** A spark from the Wake's trail, with a small glow where it lands. Thinner with flashing off. */

@@ -2,7 +2,7 @@ import { computeStats, hpMultiplier } from "../stats.ts";
 import type { EvolutionId, MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
 import { amplifiable, amplifyBonus, amplifyOffer } from "./amplify.ts";
 import { evolutionOffers, evolve } from "./evolutions.ts";
-import { MYTHIC_CHANCE, MYTHIC_IDS, MYTHIC_INFO, MYTHIC_MIN_LEVEL } from "./mythics.ts";
+import { choosingMythic, drawMythics, mythicMoment, mythicOffers } from "./mythic-offer.ts";
 import { RARITIES, rarityFor } from "./rarity.ts";
 import { fits, type SlotKind, unlocked } from "./slots.ts";
 import { type Info, WEAPON_INFO } from "./weapon-info.ts";
@@ -82,16 +82,6 @@ function draw(world: World, candidates: Candidate[]): Offer {
   return offerFor(world, kind, id);
 }
 
-/** Now and then a card comes up mythic instead; never two at once. */
-function drawMythic(world: World, shown: Offer[]): Offer | null {
-  if (world.player.level < MYTHIC_MIN_LEVEL || shown.some((o) => o.kind === "mythic")) return null;
-  if (world.rng.mythic.next() >= MYTHIC_CHANCE * (1 + 0.15 * world.loadout.ranks.luck)) return null;
-  const left = MYTHIC_IDS.filter((id) => !world.mythics.includes(id) && !world.banished.has(id));
-  if (left.length === 0) return null;
-  const id = left[world.rng.mythic.int(left.length)];
-  return { kind: "mythic", id, rarity: "mythic", ...MYTHIC_INFO[id], level: 1, maxLevel: 1, isNew: true };
-}
-
 /**
  * One more card to go with `shown`: an upgrade from `candidates` (which loses it), or an Amplify card
  * once they are used up. Null when there is neither.
@@ -99,8 +89,6 @@ function drawMythic(world: World, shown: Offer[]): Offer | null {
 function deal(world: World, shown: Offer[], candidates: Candidate[]): Offer | null {
   const weapons = candidates.length > 0 ? [] : amplifiable(world, shown);
   if (candidates.length === 0 && weapons.length === 0) return null;
-  const mythic = drawMythic(world, shown);
-  if (mythic) return mythic;
   if (candidates.length > 0) return draw(world, candidates);
   return amplifyOffer(weapons[world.rng.offer.int(weapons.length)], rollRarity(world));
 }
@@ -151,15 +139,16 @@ function makeOffers(world: World): Offer[] {
 export const canBanish = (offer: Offer): boolean =>
   offer.kind === "weapon" || offer.kind === "passive" || offer.kind === "mythic";
 
-/** A lock would be wasted on an evolution. A rare Amplify card can be worth one. */
-export const canLock = (offer: Offer): boolean => offer.kind !== "evolution" && offer.kind !== "heal";
+/** A lock would be wasted on an evolution or a Mythic. A rare Amplify card can be worth one. */
+export const canLock = (offer: Offer): boolean =>
+  offer.kind !== "evolution" && offer.kind !== "heal" && offer.kind !== "mythic";
 
 /** Throws the unlocked cards away for new ones. Amplify cards come back with a new rarity. */
 export function rerollOffers(world: World): void {
   if (world.status !== "levelup" || world.rerolls <= 0 || world.offers[0]?.kind === "heal") return;
   if (world.offers.every((o) => o.locked || o.kind === "evolution")) return;
   world.rerolls--;
-  world.offers = makeOffers(world);
+  world.offers = choosingMythic(world) ? drawMythics(world, world.offers.length, world.offers) : makeOffers(world);
 }
 
 /** Keeps a card through rerolls and later level-ups until it is taken or unlocked. */
@@ -181,23 +170,56 @@ export function banishOffer(world: World, index: number): void {
   if (world.status !== "levelup" || world.banishes <= 0 || !offer || !canBanish(offer)) return;
   world.banishes--;
   world.banished.add(offer.id as WeaponId | PassiveId | MythicId);
-  const shown = new Set(world.offers.map((o) => o.id));
-  const spare = candidatesFor(world).filter((c) => !shown.has(c.id));
-  const offers = [...world.offers];
   const others = world.offers.filter((_, i) => i !== index);
-  const card = deal(world, others, spare);
-  if (card) offers[index] = card;
-  else offers.splice(index, 1);
-  world.offers = offers.length > 0 ? offers : makeOffers(world);
+  const card = choosingMythic(world) ? spareMythic(world, others) : spareCard(world, others);
+  if (card) world.offers[index] = card;
+  else world.offers = others;
+  if (world.offers.length === 0) openCards(world);
+}
+
+/** Another card for one that was banished from among `others`. */
+function spareCard(world: World, others: Offer[]): Offer | null {
+  const shown = new Set(others.map((o) => o.id));
+  const spare = candidatesFor(world).filter((c) => !shown.has(c.id));
+  return deal(world, others, spare);
+}
+
+function spareMythic(world: World, others: Offer[]): Offer | null {
+  const [card] = drawMythics(world, 1, others);
+  return card && others.every((o) => o.id !== card.id) ? card : null;
+}
+
+/** Brings back the locked cards a choice of Mythics put aside. */
+function returnHeld(world: World): void {
+  world.offers.push(...world.held);
+  world.held = [];
+}
+
+/** Deals the usual cards. */
+function openCards(world: World): void {
+  returnHeld(world);
+  world.offers = makeOffers(world);
 }
 
 export function openLevelUp(world: World): void {
-  world.offers = makeOffers(world);
   world.status = "levelup";
+  if (!mythicMoment(world)) {
+    openCards(world);
+    return;
+  }
+  world.held = world.offers;
+  world.offers = mythicOffers(world);
+  world.events.push("mythicOffer", world.player.x, world.player.y);
 }
 
-export function grantMythic(world: World, id: MythicId): void {
-  world.mythics.push(id);
+/** Adds a Mythic, in the place of `swap` if one has to go. */
+export function grantMythic(world: World, id: MythicId, swap: MythicId | null = null): void {
+  const at = swap ? world.mythics.indexOf(swap) : -1;
+  if (at >= 0) world.mythics[at] = id;
+  else world.mythics.push(id);
+  const { x, y } = world.player;
+  if (id === "siege") world.mythicState.siege = { x, y, charge: 0 };
+  world.events.push("mythic", x, y, 0, id);
   recomputeStats(world);
   world.player.hp = Math.min(world.player.hp, world.player.maxHp);
 }
@@ -269,6 +291,7 @@ export function chooseUpgrade(world: World, index: number): void {
   world.pendingLevels--;
   // Locked cards wait for the next level-up.
   world.offers = world.offers.flatMap((o, slot) => (o !== offer && o.locked ? [{ ...o, locked: "held", slot }] : []));
+  returnHeld(world);
   refreshLocked(world);
   world.status = "playing";
   openPending(world);
