@@ -128,10 +128,10 @@ Each boss wears two layers, and each shield breaks one off: first the outer plat
 
 ## Endless
 
-Destroying the boss wins the run, and it is paid at once: Charge, unlocks, achievements, records and the next threat level. The end screen then offers **Keep going**: the same build in the same place, with two seconds of safety. Nothing after that can take the win away. The daily run has no endless part.
+Destroying the boss wins the run, and it is paid at once: Charge, unlocks, achievements, records and the next threat level. The end screen then offers **Keep going**: the same build in the same place, with full health and two seconds of safety. Nothing after that can take the win away. The daily run has no endless part.
 
-- Enemies gain 30% health and 17% damage every minute, without a limit, and Drifters slowly make room for tougher kinds. Their speed and numbers stay as they were at the win, and there is no overload.
-- A boss returns 2:40 after the last one fell, tougher each time and with a rich cache. On The Grid the bosses take turns. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long.
+- For the first minute and a half enemies are a little weaker than at the win. They gain 22% health and 13% damage every minute, without a limit, and Drifters slowly make room for tougher kinds. Their speed and numbers stay as they were at the win, and there is no overload.
+- A boss returns 1:45 after the last one fell, tougher each time. Destroying it restores your health and leaves a rich cache. On The Grid the bosses take turns. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long.
 - A level takes three times the usual XP, so the choices don't keep stopping the game.
 - The end pays 1 Charge per 3,000 of the score made since the win, with 5,000 points for each extra boss before the multiplier. The longest time is a record of its own; best score only counts the run up to the win.
 

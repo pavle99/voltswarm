@@ -5,12 +5,14 @@
 import { BOSS_SECONDS } from "./constants.ts";
 import type { World } from "./types.ts";
 
-/** Seconds from the start of endless, or a boss's end, to the next boss. With the fight itself that is about 3 minutes. */
-export const BOSS_GAP = 160;
+/** Seconds from the start of endless, or a boss's end, to the next boss. With the fight itself that is a little over 2 minutes. */
+export const BOSS_GAP = 105;
 
 /** What each minute multiplies enemy health and damage by. Speed and numbers stay as they were at the win. */
-const HP_PER_MINUTE = 1.3;
-const DAMAGE_PER_MINUTE = 1.17;
+const HP_PER_MINUTE = 1.22;
+const DAMAGE_PER_MINUTE = 1.13;
+/** Minutes until enemies are back to what they were at the win. Before that they are weaker, so nobody falls right after it. */
+const BREATHER_MINUTES = 1.5;
 
 /** How far the mix moves from Drifters to the tougher kinds, and the minutes it takes. */
 const MIX_SHIFT = 0.25;
@@ -24,7 +26,7 @@ const LEVEL_COST = 3;
 
 /** The share of the normal swarm during a boss fight, and the seconds it takes to come back in full after one. */
 const FIGHT_SHARE = 0.2;
-const RETURN_SECONDS = 30;
+const RETURN_SECONDS = 45;
 /** A boss left alive this long loses the thinner swarm over the same time again, so dodging it forever is no way out. */
 const FIGHT_PATIENCE = 60;
 
@@ -35,8 +37,9 @@ function endlessMinutes(world: World): number {
 
 export function endlessGrowth(world: World, rule: "enemyHp" | "enemySpeed" | "enemyDamage" | "spawnRate"): number {
   if (!world.endless) return 1;
-  if (rule === "enemyHp") return HP_PER_MINUTE ** endlessMinutes(world);
-  return rule === "enemyDamage" ? DAMAGE_PER_MINUTE ** endlessMinutes(world) : 1;
+  const minutes = endlessMinutes(world) - BREATHER_MINUTES;
+  if (rule === "enemyHp") return HP_PER_MINUTE ** minutes;
+  return rule === "enemyDamage" ? DAMAGE_PER_MINUTE ** minutes : 1;
 }
 
 /** Seconds into the run at which the next boss arrives. */

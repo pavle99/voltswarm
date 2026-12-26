@@ -89,7 +89,7 @@ test("only a won run goes on, once, and never a daily", () => {
   expect(keepGoing(on)).toBe(false);
 });
 
-test("going on keeps the build, the place and the swarm, and starts with a safe moment", () => {
+test("going on keeps the build, the place and the swarm, restores health and starts with a safe moment", () => {
   const w = won();
   w.weapons.push({ id: "orbit", level: 4, boost: 2, timer: 0 });
   w.passives = { overcharge: 3 };
@@ -100,12 +100,13 @@ test("going on keeps the build, the place and the swarm, and starts with a safe 
   w.shots.acquire()!.dead = false;
   const kept = () => {
     const { weapons, passives, mythics, kills, time, modifiers } = w;
-    const { x, y, hp, level } = w.player;
-    return structuredClone([weapons, passives, mythics, kills, time, modifiers, x, y, hp, level, w.enemies.count]);
+    const { x, y, level } = w.player;
+    return structuredClone([weapons, passives, mythics, kills, time, modifiers, x, y, level, w.enemies.count]);
   };
   const before = kept();
   keepGoing(w);
   expect(kept()).toStrictEqual(before);
+  expect(w.player.hp).toBe(w.player.maxHp);
   expect(w.status).toBe("playing");
   expect(w.shots.count).toBe(0);
   expect(w.boss).toBe(null);
@@ -335,8 +336,9 @@ test("bosses keep returning, tougher each time, and take turns on the Grid", () 
   const health = new Map<string, number>();
   for (let i = 1; i <= 4; i++) {
     const due = bossDue(w);
-    expect(due).toBeGreaterThan(w.time + 60);
+    expect(due).toBeGreaterThan(w.time + 45);
     nextBoss(w);
+    w.player.hp = 1;
     const { boss } = w.loadout;
     expect(boss).not.toBe(seen.at(-1));
     seen.push(boss);
@@ -348,6 +350,7 @@ test("bosses keep returning, tougher each time, and take turns on the Grid", () 
     expect(w.endless!.bosses).toBe(i);
     expect(w.bossSpawned).toBe(false);
     expect(w.boss).toBe(null);
+    expect(w.player.hp).toBe(w.player.maxHp);
     // The full swarm is back well before the next one.
     jump(w, (w.time + bossDue(w)) / 2);
     expect(swarmShare(w)).toBe(1);

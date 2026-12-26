@@ -36,8 +36,10 @@ function rotated(loadout: Loadout): Loadout {
   return { ...loadout, boss: ids[(ids.indexOf(loadout.boss) + 1) % ids.length] };
 }
 
-/** Clears the stage of the boss that just fell and sets when the next one comes. */
+/** Clears the stage of the boss that just fell, restores the player and sets when the next one comes. */
 function awaitBoss(world: World): void {
+  // Healing is scarce this late. Without this a win on the last of its health would end moments later.
+  world.player.hp = world.player.maxHp;
   world.boss = null;
   world.bossSpawned = false;
   world.guard.shield = 0;
