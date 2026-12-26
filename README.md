@@ -124,7 +124,7 @@ A shrine or zone fades after 45 seconds away from it, the beacons after 22.
 
 A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun, Afterburner, Limpet, Wolfpack, Impaler) push through that limit far better than the rest.
 
-Each boss wears two layers, and each shield breaks one off: first the outer plates, then the casing over the core, which leaves it bare and burning. The hull underneath never shrinks. Their parts also show what's coming: the Core pushes out prongs before a dash, the Matriarch's spiral shots leave from nozzles, and the Sunderer points a blade down every cleave line.
+Each boss wears two layers, and each shield breaks one off: first the outer plates, then the casing over the core, which leaves it bare and burning. The hull underneath never shrinks. Their parts also show what's coming: the Core pushes out prongs before a dash, the Matriarch's spiral shots leave from nozzles, the Sunderer points a blade down every cleave line, and the Turbine's arms slide out before they go live.
 
 ## Evolutions
 
@@ -227,7 +227,7 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements
 
 ## Stages and threat levels
 
-Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a run. It brings its own boss, so the boss picker is only there for The Grid.
+Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a run. **The Foundry**, the third, opens once you win a run on The Rift. Both bring their own boss, so the boss picker is only there for The Grid.
 
 Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one, separately for each stage. Each level adds +0.25 to the score multiplier, and so to Charge. The daily run is always The Grid at Threat 0.
 
@@ -279,6 +279,17 @@ The second stage, opened by winning a run. It has a teal floor of hexagons and c
 - **Blinkers** (from 1:30) mark a spot ahead of you, then teleport to it. Change course when the ring appears.
 - **Siphons** (from 3:30) drag you towards them while their rings close in. Walk out, dash out, or destroy them.
 - **The Sunderer** replaces whichever boss you picked. It cleaves the arena along spokes through itself, and collapses circles under you one after another. Below half health each cleave is followed by a second one between the first spokes, and there are more circles, faster, each throwing shots.
+
+## The Foundry
+
+The third stage, opened by winning a run on The Rift. Its floor is live. The rusty plates are wired to four circuits, numbered with dots, and every 4 seconds the next circuit charges for almost 2 seconds and then discharges: 1, 2, 3, 4, and round again. A discharge hurts you and takes nearly a third of the health of any ordinary enemy on the plate, so step off late and leave the swarm standing on it. Plates of one circuit never touch, so there is always a way off. Whatever is violet is live or about to be.
+
+Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over. From 4:00 its own enemies, Darts and Bulwarks steadily replace Drifters.
+
+- **Dynamos** (from 0:45) drink a discharge instead of being hurt. They stop, show six lines for a second, then fire a shot down each. Stand between the lines, or don't lead them onto a charging plate. In a clump only one fires.
+- **Pylons** (from 1:45) string a live wire across the way ahead of you. Turn away while it is still dashed, dash through it, or destroy the Pylon to cut it.
+- **Stokers** (from 3:20) keep their distance and light the plate you are standing on. Step off and leave it to the swarm, or destroy them while they aim.
+- **The Turbine** is the boss. It plays the whole floor as a checkerboard, first the half you stand on, then the other, so cross over in between. Then it turns three live arms around itself: walk round with them. Below half health the board goes on for four halves, faster, and there are four arms, which slow down and swing back.
 
 ## Layout
 
