@@ -16,6 +16,7 @@ import { el } from "./dom.ts";
 import { createHud } from "./hud/hud.ts";
 import { createScreen, type Mode } from "./screen.ts";
 import { createChoices } from "./screens/choice.ts";
+import { endlessPanel } from "./screens/endless.ts";
 import { createMenu } from "./screens/menu.ts";
 import { pausePanel } from "./screens/pause.ts";
 import { createStatCard } from "./screens/statcard.ts";
@@ -131,6 +132,11 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       const opened = before ? openedThreat(before.threats, result.profile.threats, world.loadout.stage) : 0;
       menu.state.profile = result.profile;
       screen.open("summary", summaryPanel(world, result, opened, callbacks));
+    },
+
+    showEndless(world, result) {
+      menu.state.profile = result.profile;
+      screen.open("summary", endlessPanel(world, result, callbacks));
     },
 
     hide: () => screen.close(),

@@ -45,7 +45,8 @@ function awaitSummary(game: Game, frameDt: number): void {
   game.overFor += frameDt;
   if (game.overFor < SUMMARY_DELAY) return;
   game.summaryShown = true;
-  game.ui.showSummary(game.world, game.result!);
+  if (game.endlessResult) game.ui.showEndless(game.world, game.endlessResult);
+  else game.ui.showSummary(game.world, game.result!);
 }
 
 function advance(game: Game, frameDt: number): void {

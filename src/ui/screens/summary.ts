@@ -1,4 +1,5 @@
 /** The end of run screen. */
+import { canKeepGoing } from "../../sim/meta/endless.ts";
 import type { RunResult } from "../../sim/meta/meta.ts";
 import { runScore, scoreMultiplier } from "../../sim/meta/modifiers.ts";
 import type { World } from "../../sim/types.ts";
@@ -52,6 +53,7 @@ function actions(world: World, callbacks: UiCallbacks): HTMLElement {
   return el(
     "div",
     "vs-row",
+    ...(canKeepGoing(world) ? [button("vs-button", () => callbacks.onKeepGoing(), "Keep going")] : []),
     button("vs-button vs-primary", () => callbacks.onRestart(""), daily ? "Retry daily" : "Play again"),
     ...(daily ? [] : [button("vs-button", () => callbacks.onRestart(world.seed), "Retry same seed")]),
     button("vs-button", () => callbacks.onMenu(), "Main menu"),

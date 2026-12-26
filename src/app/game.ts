@@ -4,10 +4,11 @@ import { clearRun, loadProfile, loadRun, saveProfile, saveRun, saveSettings } fr
 import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
 import { createDailyWorld, dailyKey } from "../sim/meta/daily.ts";
+import { type EndlessResult, keepGoing, settleEndless } from "../sim/meta/endless.ts";
 import { loadoutFor, settleRun, type Profile, type RunResult } from "../sim/meta/meta.ts";
 import type { ModifierId, Offer, World } from "../sim/types.ts";
 import { createWorld } from "../sim/world.ts";
-import { createAnnouncer } from "../ui/hud/announce.ts";
+import { createAnnouncer, ENDLESS_CARD } from "../ui/hud/announce.ts";
 import type { Ui, UiCallbacks } from "../ui/types.ts";
 import { createUi } from "../ui/ui.ts";
 import { Beats } from "./beats.ts";
@@ -27,6 +28,8 @@ export class Game {
   readonly beats: Beats;
   profile: Profile;
   result: RunResult | null = null;
+  /** The payout of the endless part, once that has ended. */
+  endlessResult: EndlessResult | null = null;
   world: World;
   screen: "start" | "run" | "paused" | "over" = "start";
   shownOffers: Offer[] | null = null;
@@ -84,17 +87,31 @@ export class Game {
   /** Puts `next` on screen as the run being played. */
   private enterRun(next: World): void {
     this.world = next;
+    this.renderer.reset();
+    this.beats.reset();
+    this.play();
+  }
+
+  /** From whatever screen was up to the arena. */
+  private play(): void {
     this.result = null;
+    this.endlessResult = null;
     this.screen = "run";
     this.shownOffers = null;
     this.overFor = 0;
     this.summaryShown = false;
-    this.renderer.reset();
-    this.beats.reset();
     this.ui.hide();
     this.audio.unlock();
     this.audio.setPaused(false);
     this.audio.startMusic();
+  }
+
+  /** On from a won run, which has been paid out: only what comes after is paid at the end. */
+  keepGoing(): void {
+    if (this.screen !== "over" || !keepGoing(this.world)) return;
+    this.play();
+    this.beats.announcer.arrive(ENDLESS_CARD);
+    this.persist();
   }
 
   startRun(seed: string): void {
@@ -130,6 +147,7 @@ export class Game {
         daily: run.daily !== null,
         stage: run.loadout.stage,
         threat: run.loadout.threat,
+        endless: run.endless !== null,
       },
     );
     this.ui.showStart(this.settings, this.profile);
@@ -194,8 +212,9 @@ export class Game {
     clearRun();
     this.audio.stopMusic();
     // Paid and saved at once, so closing the tab on the summary loses nothing.
-    this.result = settleRun(this.profile, this.world);
-    this.profile = this.result.profile;
+    if (this.world.endless) this.endlessResult = settleEndless(this.profile, this.world);
+    else this.result = settleRun(this.profile, this.world);
+    this.profile = (this.endlessResult ?? this.result!).profile;
     saveProfile(this.profile);
   }
 

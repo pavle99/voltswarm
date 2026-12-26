@@ -1,5 +1,3 @@
-import { RUN_SECONDS } from "../sim/constants.ts";
-
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   className = "",
@@ -31,7 +29,7 @@ const ARROW_STEPS = new Map([
 export const arrowStep = (name: string): number => ARROW_STEPS.get(name) ?? 0;
 
 export function formatTime(seconds: number): string {
-  const s = Math.floor(Math.min(Math.max(seconds, 0), RUN_SECONDS));
+  const s = Math.floor(Math.max(seconds, 0));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
