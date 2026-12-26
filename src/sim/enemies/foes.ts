@@ -1,28 +1,45 @@
 /** Behaviour of the late-run enemies: the spitter, the herald and the cluster. */
-import { DT } from "../constants.ts";
+import { DT, VIEW_HEIGHT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale, hpScale } from "../scaling.ts";
 import type { Enemy, World } from "../types.ts";
 import { addEnemy, moveAlong, setPhase } from "./enemy-core.ts";
 
 /** A spitter backs off inside the first distance, closes in beyond the second, and circles between. */
-const KEEP_NEAR = 270;
-const KEEP_FAR = 380;
-/** Close enough to open fire, which also means it is on screen. */
-const FIRE_RANGE = 430;
-const AIM_SECONDS = 0.8;
-const AIM_PAUSE = 3.4;
-const SPIT_SPEED = 220;
+const KEEP_NEAR = 380;
+const KEEP_FAR = 500;
+/** Close enough to open fire. Wider than the view is tall, so it also has to be in sight. */
+export const FIRE_RANGE = 540;
+/** How far above or below the player a spitter is still in plain sight, clear of the XP bar along the top. */
+export const SIGHT_Y = VIEW_HEIGHT / 2 - 60;
+const AIM_SECONDS = 0.6;
+/** Long, so a weak build that leaves spitters alive isn't buried in shots. A strong one mostly meets first shots. */
+const AIM_PAUSE = 5;
+const SPIT_SPEED = 260;
 const SPIT_DAMAGE = 7;
 
-/** It aims where the player was when the windup began, so stepping aside dodges it. */
+function keepDistance(e: Enemy, nx: number, ny: number, dist: number, speed: number): void {
+  if (dist > KEEP_FAR) moveAlong(e, nx, ny, speed);
+  else if (dist < KEEP_NEAR) moveAlong(e, -nx, -ny, speed);
+  else {
+    const turn = e.id % 2 === 0 ? 1 : -1;
+    moveAlong(e, -ny * turn, nx * turn, speed * 0.5);
+  }
+}
+
+/**
+ * It aims where the player was when the windup began, so stepping aside dodges it. It never fires
+ * from off screen: out of sight it closes in, and a player who flees that far spoils the shot.
+ */
 export function updateSpitter(world: World, e: Enemy, dx: number, dy: number, dist: number, speed: number): void {
   e.phaseT -= DT;
   const nx = dx / dist;
   const ny = dy / dist;
+  const inSight = Math.abs(dy) < SIGHT_Y;
   switch (e.phase) {
     case "aim":
       if (e.phaseT <= 0) {
+        if (!inSight) return setPhase(e, "chase", 0);
         spit(world, e);
         setPhase(e, "recover", 0.4);
       }
@@ -31,13 +48,8 @@ export function updateSpitter(world: World, e: Enemy, dx: number, dy: number, di
       if (e.phaseT <= 0) setPhase(e, "chase", AIM_PAUSE);
       break;
     default:
-      if (dist > KEEP_FAR) moveAlong(e, nx, ny, speed);
-      else if (dist < KEEP_NEAR) moveAlong(e, -nx, -ny, speed);
-      else {
-        const turn = e.id % 2 === 0 ? 1 : -1;
-        moveAlong(e, -ny * turn, nx * turn, speed * 0.5);
-      }
-      if (e.phaseT <= 0 && dist < FIRE_RANGE) {
+      keepDistance(e, nx, ny, inSight ? dist : Infinity, speed);
+      if (e.phaseT <= 0 && dist < FIRE_RANGE && inSight) {
         e.dirX = nx;
         e.dirY = ny;
         setPhase(e, "aim", AIM_SECONDS);
