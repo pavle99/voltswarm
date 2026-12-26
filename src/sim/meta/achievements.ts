@@ -1,4 +1,5 @@
 /** One-time goals. Each is checked when a run is settled and pays its Charge once. */
+import { MYTHIC_SLOTS } from "../constants.ts";
 import type { World } from "../types.ts";
 
 export type AchievementId =
@@ -44,9 +45,9 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
   hunter: { name: "Big Game", description: "Destroy 6 elites in one run.", reward: 40, done: (w) => w.eliteKills >= 6 },
   mythmaker: {
     name: "Mythmaker",
-    description: "Take a mythic upgrade.",
+    description: "Fill all three Mythic slots in one run.",
     reward: 25,
-    done: (w) => w.mythics.length > 0,
+    done: (w) => w.mythics.length >= MYTHIC_SLOTS,
   },
   arsenal: {
     name: "Full Rack",

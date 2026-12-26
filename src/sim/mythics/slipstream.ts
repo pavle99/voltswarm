@@ -12,6 +12,7 @@ export function tearRift(world: World, x: number, y: number, x2: number, y2: num
   if (!world.mythics.includes("slipstream")) return;
   const { rifts } = world.mythicState;
   if (rifts.length >= RIFT.most) rifts.shift();
+  world.events.push("fire", x, y, 0, "slipstream", x2, y2);
   rifts.push({ x, y, x2, y2, life: RIFT.life, beat: 0, force: world.stats.moveSpeed / BASE_STATS.moveSpeed });
 }
 

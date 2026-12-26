@@ -1,7 +1,7 @@
 /** What sets the Mythics off. It only takes notes here: `updateMythics` acts on them at the end of the tick. */
 import { CHAIN_RADIUS, CHAIN_SHARE, SPARK_SHARE } from "../constants.ts";
 import type { DamageSource, Enemy, World } from "../types.ts";
-import { ENTANGLE, HALO, VOLLEY } from "./tuning.ts";
+import { ENTANGLE, VOLLEY } from "./tuning.ts";
 
 /** Gem Volley: one bolt per gem, and another for each doubling of its value. */
 export function mythicGem(world: World, value: number): void {
@@ -15,7 +15,7 @@ export function mythicKill(world: World, e: Enemy): void {
     world.blasts.push({ x: e.x, y: e.y, radius: CHAIN_RADIUS, damage: e.maxHp * CHAIN_SHARE, source: "chain" });
   }
   const state = world.mythicState;
-  if (world.mythics.includes("halo") && state.shardKills < HALO.kills) state.shardKills++;
+  if (world.mythics.includes("halo")) state.shardKills++;
 }
 
 const hooked = ({ hooks }: World, e: Enemy): boolean => {

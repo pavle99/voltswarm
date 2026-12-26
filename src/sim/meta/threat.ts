@@ -18,45 +18,44 @@ interface ThreatInfo {
 export const THREATS: readonly ThreatInfo[] = [
   {
     name: "Armored",
-    description: "Enemies have 10% more health. From 4:00 it keeps growing, to about double at 9:00.",
+    description: "Enemies have 10% more health. From 4:00 it keeps growing, to about 50% at 9:00.",
     apply: (r) => void (r.enemyHp *= 1.1),
-    late: { enemyHp: 1.8 },
+    late: { enemyHp: 1.35 },
   },
   {
     name: "Crowded",
     description:
-      "10% more enemies, and they are 5% faster. From 4:00 both keep growing, to 60% more and 15% faster at 9:00.",
+      "10% more enemies, and they are 5% faster. From 4:00 both keep growing, to a third more and 10% faster at 9:00.",
     apply: (r) => {
       r.spawnRate *= 1.1;
       r.enemySpeed *= 1.05;
     },
-    late: { spawnRate: 1.45, enemySpeed: 1.1 },
+    late: { spawnRate: 1.2, enemySpeed: 1.05 },
   },
   {
     name: "Apex",
-    description:
-      "The boss has 60% more health. Enemies hit 15% harder, growing from 4:00 to about twice as hard at 9:00.",
+    description: "The boss has 60% more health. Enemies hit 15% harder, growing from 4:00 to about 55% harder at 9:00.",
     apply: (r) => {
       r.bossHp *= 1.6;
       r.enemyDamage *= 1.15;
     },
-    late: { enemyDamage: 1.8 },
+    late: { enemyDamage: 1.35 },
   },
   {
     name: "Hunted",
     description:
-      "Elites arrive much more often. From 4:00 enemies keep growing, to 40% more health and damage and 5% more speed at 9:00.",
+      "Elites arrive much more often. From 4:00 enemies keep growing, to 20% more health and damage and 3% more speed at 9:00.",
     apply: (r) => void (r.eliteGap *= 0.7),
-    late: { enemyHp: 1.4, enemyDamage: 1.4, enemySpeed: 1.05 },
+    late: { enemyHp: 1.2, enemyDamage: 1.2, enemySpeed: 1.03 },
   },
   {
     name: "Overrun",
     description:
-      "Enemies have 10% more health. From 4:00 the swarm swells, to 50% more enemies with 30% more health and damage at 9:00.",
+      "Enemies have 10% more health. From 4:00 the swarm swells, to 25% more enemies with 20% more health and 15% more damage at 9:00.",
     apply: (r) => void (r.enemyHp *= 1.1),
     // Little late health: with much more than level 4 has, only builds with Chain Reaction keep up.
     // With more damage, a late Dart would destroy even a Spark with a maxed Workshop in one hit.
-    late: { enemyHp: 1.2, spawnRate: 1.5, enemyDamage: 1.3 },
+    late: { enemyHp: 1.1, spawnRate: 1.25, enemyDamage: 1.15 },
   },
 ];
 

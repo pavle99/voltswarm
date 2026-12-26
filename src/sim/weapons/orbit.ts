@@ -96,6 +96,8 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
 
   // A new blade has no previous position, so it must not interpolate from one.
   const before = blades.count;
+  // Twin Core can be swapped away, and its blades with it.
+  blades.count = Math.min(before, count);
   while (blades.count < count) blades.acquire();
 
   for (let i = 0; i < blades.count; i++) {

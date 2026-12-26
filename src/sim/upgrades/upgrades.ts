@@ -217,7 +217,9 @@ export function grantMythic(world: World, id: MythicId, swap: MythicId | null = 
   const at = swap ? world.mythics.indexOf(swap) : -1;
   if (at >= 0) world.mythics[at] = id;
   else world.mythics.push(id);
-  world.events.push("mythic", world.player.x, world.player.y, 0, id);
+  const { x, y } = world.player;
+  if (id === "siege") world.mythicState.siege = { x, y, charge: 0 };
+  world.events.push("mythic", x, y, 0, id);
   recomputeStats(world);
   world.player.hp = Math.min(world.player.hp, world.player.maxHp);
 }

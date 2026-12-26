@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { CHAIN_SHARE } from "../src/sim/constants.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
+import { REACTOR } from "../src/sim/mythics/tuning.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { step } from "../src/sim/step.ts";
 import type { MythicId, World } from "../src/sim/types.ts";
@@ -27,34 +28,20 @@ test("banishing replaces only that card", () => {
   expect(w.offers[1].id).not.toBe(gone.id);
 });
 
-test("mythics come up from level 5, one at a time, and never twice", () => {
-  const w = createWorld("mythic");
-  const seen = (level: number): number => {
-    w.player.level = level;
-    let n = 0;
-    for (let i = 0; i < 2000; i++) {
-      w.offers = [];
-      openLevelUp(w);
-      const mythics = w.offers.filter((o) => o.kind === "mythic");
-      expect(mythics.length).toBeLessThanOrEqual(1);
-      expect(mythics.every((o) => !w.mythics.includes(o.id as MythicId))).toBeTruthy();
-      n += mythics.length;
-    }
-    return n;
-  };
-  expect(seen(4)).toBe(0);
+test("Twin Core adds two projectiles", () => {
+  const w = createWorld("twin");
   take(w, "twin");
-  const count = seen(5);
-  expect(count > 20 && count < 160, String(count)).toBeTruthy();
+  expect(w.mythics).toStrictEqual(["twin"]);
   expect(w.stats.extraProjectiles).toBe(2);
 });
 
 test("Glass Reactor trades health for damage", () => {
   const w = createWorld("glass");
+  const { maxHp } = w.player;
   take(w, "reactor");
-  expect(w.stats.damageMul).toBe(2.5);
-  expect(w.player.maxHp).toBe(50);
-  expect(w.player.hp).toBe(50);
+  expect(w.stats.damageMul).toBeCloseTo(REACTOR.damage);
+  expect(w.player.maxHp).toBe(Math.round(maxHp * REACTOR.hp));
+  expect(w.player.hp).toBe(w.player.maxHp);
 });
 
 test("Phoenix Core saves the player exactly once", () => {

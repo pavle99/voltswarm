@@ -217,11 +217,11 @@ function siegePull(world: World, move: (typeof MOVES)[number]): number {
   const { siege } = mythicState;
   const ahead = stats.moveSpeed * 0.35;
   const gap = Math.hypot(p.x + move.x * ahead - siege.x, p.y + move.y * ahead - siege.y);
-  return gap < SIEGE.radius ? 2 + 6 * siege.charge : 0;
+  return gap < SIEGE.radius ? 1 + 2 * siege.charge : 0;
 }
 
 /** How much danger is worth an escape. Slipstream makes the ability a weapon, so it goes out more freely. */
-const dashAt = (world: World): number => (world.mythics.includes("slipstream") ? 8 : 30);
+const dashAt = (world: World): number => (world.mythics.includes("slipstream") ? 18 : 30);
 
 export function steer(world: World, options: BotOptions): Input {
   const { player: p } = world;

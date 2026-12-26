@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { damageEnemy } from "../src/sim/combat.ts";
-import { PASSIVE_SLOTS, WEAPON_SLOTS } from "../src/sim/constants.ts";
+import { MYTHIC_SLOTS, PASSIVE_SLOTS, WEAPON_SLOTS } from "../src/sim/constants.ts";
 import { gainXp } from "../src/sim/loot/gems.ts";
 import { computeStats, MAX_CRIT_CHANCE } from "../src/sim/stats.ts";
 import { step } from "../src/sim/step.ts";
@@ -43,6 +43,8 @@ test("the same seed and picks give the same offers", () => {
 
 test("everything that fits can be maxed, after which only Amplify cards are offered", () => {
   const w = createWorld("max");
+  // The levels on the way bring Mythics too. This one would change the max HP checked below.
+  w.banished.add("reactor");
   gainXp(w, 1e6);
   step(w, still);
   let picks = 0;
@@ -52,6 +54,7 @@ test("everything that fits can be maxed, after which only Amplify cards are offe
   const passives = Object.entries(w.passives) as [PassiveId, number][];
   expect(passives).toHaveLength(PASSIVE_SLOTS);
   expect(passives.every(([id, level]) => level === PASSIVE_INFO[id].maxLevel)).toBe(true);
+  expect(w.mythics).toHaveLength(MYTHIC_SLOTS);
   expect(w.offers).toHaveLength(WEAPON_SLOTS);
   expect(w.player.maxHp).toBe(100 + 20 * (w.power.plating ?? 0));
 });

@@ -87,7 +87,7 @@ A card for a new weapon or passive says which slot it would take. On level-up, â
 ## The game
 
 - **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. Wake, Mines, Drones and Harpoon are in the card pool from the first run, but you can't start with them.
-- **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions and Mythics take no slot. Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
+- **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions take no slot. Mythics have three slots of their own (see [Mythic upgrades](#mythic-upgrades)). Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
 - **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)).
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
 - **Late-run enemies.** From 3:00, Spitters hang back and fire a shot after showing its path, so step aside. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
@@ -114,7 +114,7 @@ A few times a run something appears on the map. None of them is required: walk p
 | 2:30, 6:40   | Hold zone    |
 | 3:50         | A split path |
 
-- **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. It won't take your last hit point: with that much or less, nothing happens.
+- **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. It takes one of your three Mythic slots early; once they are full, the label also names the Mythic you give up for it (a Phoenix Core that is used up goes first). It won't take your last hit point: with that much or less, nothing happens.
 - **Hold zone.** Stay inside for 12 seconds. Extra enemies, tougher and quicker than usual, pour in, more of them the longer you hold, and the progress drains while you are outside. It pays out a cache.
 - **Split path.** Two beacons appear; stand in one for a second and the other vanishes. **Onslaught** throws 14 seconds of those enemies and Bulwarks at you, then leaves a rich cache: at least two upgrades. **Calm** repairs 20% of your max HP (with Famine it pulls in every gem instead).
 
@@ -185,15 +185,24 @@ There are 13 achievements, listed under **Achievements** on the start screen. Ea
 
 ## Mythic upgrades
 
-From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run. Chain Reaction's explosions deal 40% of the destroyed enemy's max health, whatever your damage bonuses.
+Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of three different Mythics instead of the usual cards, and a run has room for three. You are only shown ones you don't own, haven't banished and can still use. Reroll shows others and Banish swaps one card for another, but Mythics can't be locked; cards you had locked wait for the next normal level-up. Each rank of Luck adds a 20% chance of a fourth card. If a shrine already filled your last slot, that level-up is a normal one.
 
-| Mythic         | What it does                                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------------- |
-| Chain Reaction | destroyed enemies explode, and those kills explode too                                         |
-| Conductor      | critical hits arc lightning to two more enemies                                                |
-| Phoenix Core   | once, come back at full HP and blast the swarm                                                 |
-| Twin Core      | two more jumps, blades, rings, beams, sparks, mines, drones and harpoons, and a 20% wider Wake |
-| Glass Reactor  | 2.5Ã— damage, half max HP                                                                       |
+| Mythic         | What it does                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chain Reaction | destroyed enemies explode for 25% of their max health, whatever your damage bonuses, and those kills explode too                            |
+| Conductor      | critical hits arc lightning to two more enemies                                                                                             |
+| Phoenix Core   | once, come back at full HP and blast the swarm                                                                                              |
+| Twin Core      | two more jumps, blades, rings, beams, sparks, mines, drones and harpoons, a 20% wider Wake and 20% more damage                              |
+| Glass Reactor  | double damage, half max HP                                                                                                                  |
+| Gem Volley     | every gem you collect fires a bolt at the nearest enemy, bigger gems more. Goes well with Magnet                                            |
+| Redline        | weapons fire 20% faster, and up to 80% more the lower your HP is                                                                            |
+| Slipstream     | the ship ability recharges twice as fast and leaves a rift that burns and slows for 3 seconds. Goes well with Thrusters                     |
+| Event Horizon  | 60% more damage to enemies inside a ring around the ship, but you move 8% slower                                                            |
+| Siege Core     | damage climbs to double over 4 seconds while you stay inside a circle; leaving it starts a new one around you                               |
+| Shard Halo     | every 10 kills add a shard that circles you, up to 8 (more with Splitter and Twin Core), and explodes on the first enemy or shot it touches |
+| Entangle       | critical hits slow enemies, and slowed or hooked enemies pass 25% of every hit to another one nearby                                        |
+
+The bonuses of Event Horizon and Siege Core don't apply to Chain Reaction either.
 
 ## Critical hits
 
@@ -215,7 +224,7 @@ Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, a
 
 Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements add to it. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
 
-**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Everything can be refunded at full price.
+**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds, and a chance of a fourth Mythic to choose from), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Everything can be refunded at full price.
 
 | Unlock                                   | How                              |
 | ---------------------------------------- | -------------------------------- |
@@ -235,11 +244,11 @@ Most of the difficulty comes in the second half: what a level adds is small at f
 
 | Level | Name    | Adds                                                                                      |
 | ----- | ------- | ----------------------------------------------------------------------------------------- |
-| 1     | Armored | enemies have 10% more health, growing to about double at 9:00                             |
-| 2     | Crowded | 10% more enemies, 5% faster, growing to 60% more and 15% faster                           |
-| 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about twice as hard      |
-| 4     | Hunted  | elites arrive much more often; late enemies grow to 40% more health and damage, 5% faster |
-| 5     | Overrun | 10% more health; late, 50% more enemies with 30% more health and damage                   |
+| 1     | Armored | enemies have 10% more health, growing to about 50% at 9:00                                |
+| 2     | Crowded | 10% more enemies, 5% faster, growing to a third more and 10% faster                       |
+| 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about 55% harder         |
+| 4     | Hunted  | elites arrive much more often; late enemies grow to 20% more health and damage, 3% faster |
+| 5     | Overrun | 10% more health; late, 25% more enemies with 20% more health and 15% more damage          |
 
 ## Modifiers
 

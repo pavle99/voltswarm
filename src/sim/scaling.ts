@@ -5,9 +5,9 @@ import { BOSS_SECONDS } from "./constants.ts";
 /** From here to the boss the swarm steps up beyond its steady growth. */
 export const LATE_FROM = 240;
 /** What that adds by the time the boss arrives, on top of the steady growth. */
-const LATE_HP = 0.8;
-const LATE_SPEED = 0.45;
-const LATE_DAMAGE = 0.2;
+const LATE_HP = 3;
+const LATE_SPEED = 0.57;
+const LATE_DAMAGE = 0.6;
 
 /** How far into the late run it is: 0 until LATE_FROM, then rising evenly to 1 when the boss arrives. */
 export function lateShare(time: number): number {

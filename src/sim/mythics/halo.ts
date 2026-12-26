@@ -12,15 +12,20 @@ export const haloPlaces = (world: World): number => HALO.places + world.stats.ex
 export const shardAngle = (world: World, place: number, time: number): number =>
   time * HALO.spin + (place / haloPlaces(world)) * Math.PI * 2;
 
-/** Puts a new shard in the first free place once enough enemies fell. */
+/** Puts a new shard in the first free place once enough enemies fell. With no place free, one waits. */
 function grow(world: World): void {
   const state = world.mythicState;
-  if (state.shardKills < HALO.kills) return;
-  for (let i = 0; i < haloPlaces(world); i++) {
-    if (state.shards[i]) continue;
-    state.shards[i] = true;
-    state.shardKills = 0;
-    return;
+  // Twin Core can be swapped away, and its places with it.
+  const places = haloPlaces(world);
+  if (state.shards.length > places) state.shards.length = places;
+  while (state.shardKills >= HALO.kills) {
+    const free = Array.from({ length: places }, (_, i) => i).find((i) => !state.shards[i]);
+    if (free === undefined) {
+      state.shardKills = HALO.kills;
+      return;
+    }
+    state.shards[free] = true;
+    state.shardKills -= HALO.kills;
   }
 }
 

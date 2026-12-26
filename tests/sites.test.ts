@@ -14,12 +14,15 @@ import {
   SITE_INFO,
   SITE_SCHEDULE,
   shrineCost,
+  siteLabel,
   updateSites,
 } from "../src/sim/sites.ts";
 import { step } from "../src/sim/step.ts";
-import type { Site, StageId, World } from "../src/sim/types.ts";
-import { chestReward, claimChest } from "../src/sim/upgrades/upgrades.ts";
+import type { MythicId, Site, StageId, World } from "../src/sim/types.ts";
+import { MYTHIC_IDS, MYTHIC_INFO } from "../src/sim/upgrades/mythics.ts";
+import { chestReward, claimChest, grantMythic } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
+import { seen } from "./mythic-world.ts";
 
 const still = { x: 0, y: 0 };
 
@@ -52,7 +55,7 @@ function hold(w: World, seconds: number): void {
 /** Runs the whole schedule without moving and reports what appeared. */
 function schedule(seed: string): { tick: number; kind: string; x: number; y: number }[] {
   const w = quiet(seed);
-  const seen: { tick: number; kind: string; x: number; y: number }[] = [];
+  const opened: { tick: number; kind: string; x: number; y: number }[] = [];
   let late = 0;
   while (w.time < BOSS_SECONDS + 5) {
     w.tick++;
@@ -60,13 +63,13 @@ function schedule(seed: string): { tick: number; kind: string; x: number; y: num
     updateSites(w);
     for (let i = 0; i < w.events.count; i++) {
       const e = w.events.items[i];
-      if (e.type === "site") seen.push({ tick: w.tick, kind: e.kind, x: e.x, y: e.y });
+      if (e.type === "site") opened.push({ tick: w.tick, kind: e.kind, x: e.x, y: e.y });
     }
     w.events.clear();
     if (w.time >= SITE_CUTOFF) late += w.sites.count;
   }
   expect(late).toBe(0);
-  return seen;
+  return opened;
 }
 
 test("events follow the seed and are over before the boss", () => {
@@ -115,6 +118,71 @@ test("a shrine refuses a player it would destroy", () => {
   hold(w, 5);
   expect(w.mythics.length).toBe(0);
   expect(w.player.hp).toBe(shrineCost(w));
+});
+
+/** A shrine for a run that owns these Mythics. */
+function shrineWith(seed: string, mythics: MythicId[], phoenixSpent = false): { w: World; s: Site } {
+  const w = quiet(seed);
+  for (const id of mythics) grantMythic(w, id);
+  w.phoenixSpent = phoenixSpent;
+  openShrine(w);
+  return { w, s: live(w)[0] };
+}
+
+test("a shrine fills a free slot without taking anything else", () => {
+  const { w, s } = shrineWith("free-slot", ["siege", "halo"]);
+  expect(s.swap).toBe(null);
+  expect(siteLabel(w, s)).toStrictEqual({
+    title: `Shrine: ${MYTHIC_INFO[s.mythic!].name}`,
+    detail: `Costs ${shrineCost(w)} HP`,
+  });
+  const { mythic } = s;
+  standOn(w, s);
+  hold(w, SITE_INFO.shrine.need + DT);
+  expect(w.mythics).toStrictEqual(["siege", "halo", mythic]);
+});
+
+test("with full slots a shrine swaps exactly the mythic it names", () => {
+  const { w, s } = shrineWith("swap", ["siege", "reactor", "halo"]);
+  expect(w.mythics).toContain(s.swap);
+  expect(siteLabel(w, s).detail).toBe(`Costs ${shrineCost(w)} HP and ${MYTHIC_INFO[s.swap!].name}`);
+  s.mythic = "volley";
+  s.swap = "reactor";
+  const glass = w.player.maxHp;
+  const cost = shrineCost(w);
+  expect(cost).toBe(Math.round(glass * 0.4));
+  standOn(w, s);
+  w.events.clear();
+  for (let i = 0; i < SITE_INFO.shrine.need / DT; i++) updateSites(w);
+  expect(w.mythics).toStrictEqual(["siege", "volley", "halo"]);
+  expect(seen(w, "mythic", "volley")).toBe(1);
+  expect(w.player.hp).toBe(glass - cost);
+  expect(w.player.maxHp).toBe(quiet("whole").player.maxHp);
+  expect(w.stats.damageMul).toBe(1);
+  expect(w.sites.count).toBe(0);
+});
+
+test("a shrine takes a spent Phoenix first", () => {
+  for (let i = 0; i < 10; i++) {
+    expect(shrineWith(`spent-${i}`, ["siege", "halo", "phoenix"], true).s.swap).toBe("phoenix");
+  }
+});
+
+test("a shrine keeps to the mythic it named unless that one is gone", () => {
+  const { w, s } = shrineWith("named", ["siege", "halo", "chain"]);
+  const named = s.swap!;
+  for (let i = 0; i < 600; i++) {
+    hold(w, DT);
+    expect(s.swap).toBe(named);
+  }
+  grantMythic(
+    w,
+    MYTHIC_IDS.find((id) => id !== s.mythic && !w.mythics.includes(id))!,
+    named,
+  );
+  hold(w, DT);
+  expect(s.swap).not.toBe(named);
+  expect(w.mythics).toContain(s.swap);
 });
 
 test("a zone calls in more enemies and pays a cache once held", () => {
