@@ -86,9 +86,9 @@ A card for a new weapon or passive says which slot it would take. On level-up, �
 
 ## The game
 
-- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Wake is in the card pool from the first run, but you can't start with it.
+- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. Wake, Mines, Drones and Harpoon are in the card pool from the first run, but you can't start with them.
 - **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions and Mythics take no slot. Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
-- **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring, beam and spark, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)).
+- **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)).
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
 - **Late-run enemies.** From 3:00, Spitters hang back and fire a shot after showing its path, so step aside. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
 - **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
@@ -121,7 +121,7 @@ A shrine or zone fades after 45 seconds away from it, the beacons after 22.
 
 ## Bosses
 
-A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun, Afterburner) push through that limit far better than the rest.
+A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun, Afterburner, Limpet, Wolfpack, Impaler) push through that limit far better than the rest.
 
 Each boss wears two layers, and each shield breaks one off: first the outer plates, then the casing over the core, which leaves it bare and burning. The hull underneath never shrinks. Their parts also show what's coming: the Core pushes out prongs before a dash, the Matriarch's spiral shots leave from nozzles, and the Sunderer points a blade down every cleave line.
 
@@ -129,18 +129,24 @@ Each boss wears two layers, and each shield breaks one off: first the outer plat
 
 Take a weapon to level 5 while owning its matching passive and your next level-up offers its two evolutions. It's guaranteed, not a lucky draw.
 
-| Weapon | Passive   | Evolution                                                                                                           |
-| ------ | --------- | ------------------------------------------------------------------------------------------------------------------- |
-| Arc    | Capacitor | **Stormweb**: lightning webs across dozens of enemies and slows them; light hits                                    |
-| Arc    | Capacitor | **Thunderhead**: hammers the toughest enemy, harder each strike, with sparks around it                              |
-| Orbit  | Magnet    | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe                                        |
-| Orbit  | Magnet    | **Grinder**: tight, fast blades shred what's close and block shots; very short reach                                |
-| Pulse  | Plating   | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits                                         |
-| Pulse  | Plating   | **Nova** (focus): a slow, huge blast for the toughest foe. Lighter on the rest                                      |
-| Lance  | Targeting | **Daybreak** (crowd): the beam sweeps all around you, fading with distance                                          |
-| Lance  | Targeting | **Railgun** (focus): charges, then one massive shot through everything in line                                      |
-| Wake   | Thrusters | **Livewire** (crowd): a long, wide trail that stays and throws sparks all along it. Lighter hits                    |
-| Wake   | Thrusters | **Afterburner** (focus): jets leap from a short, white-hot trail to the toughest enemy near it. Lighter on the rest |
+| Weapon  | Passive    | Evolution                                                                                                           |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| Arc     | Capacitor  | **Stormweb**: lightning webs across dozens of enemies and slows them; light hits                                    |
+| Arc     | Capacitor  | **Thunderhead**: hammers the toughest enemy, harder each strike, with sparks around it                              |
+| Orbit   | Magnet     | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe                                        |
+| Orbit   | Magnet     | **Grinder**: tight, fast blades shred what's close and block shots; very short reach                                |
+| Pulse   | Plating    | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits                                         |
+| Pulse   | Plating    | **Nova** (focus): a slow, huge blast for the toughest foe. Lighter on the rest                                      |
+| Lance   | Targeting  | **Daybreak** (crowd): the beam sweeps all around you, fading with distance                                          |
+| Lance   | Targeting  | **Railgun** (focus): charges, then one massive shot through everything in line                                      |
+| Wake    | Thrusters  | **Livewire** (crowd): a long, wide trail that stays and throws sparks all along it. Lighter hits                    |
+| Wake    | Thrusters  | **Afterburner** (focus): jets leap from a short, white-hot trail to the toughest enemy near it. Lighter on the rest |
+| Mines   | Overcharge | **Minefield** (crowd): mines cover the ground all around you and set each other off. Lighter blasts                 |
+| Mines   | Overcharge | **Limpet** (focus): charges leap onto the toughest enemy, stick and blow up together. Lighter on the rest           |
+| Drones  | Splitter   | **Hive** (crowd): a cloud of small drones tears through the whole swarm. Light hits                                 |
+| Drones  | Splitter   | **Wolfpack** (focus): heavy drones hunt the toughest enemy, harder the longer they stay on it. Lighter on the rest  |
+| Harpoon | Breaker    | **Dragnet** (crowd): several hooks at once swing their catch all around you. Lighter hits                           |
+| Harpoon | Breaker    | **Impaler** (focus): pins the toughest enemy and drives charge after charge into it. Lighter on the rest            |
 
 Each weapon has two paths and you pick one. A plain Pulse ring hits hardest up close and weakens as it spreads.
 
@@ -180,13 +186,13 @@ There are 13 achievements, listed under **Achievements** on the start screen. Ea
 
 From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run.
 
-| Mythic         | What it does                                                          |
-| -------------- | --------------------------------------------------------------------- |
-| Chain Reaction | destroyed enemies explode, and those kills explode too                |
-| Conductor      | critical hits arc lightning to two more enemies                       |
-| Phoenix Core   | once, come back at full HP and blast the swarm                        |
-| Twin Core      | two more jumps, blades, rings, beams and sparks, and a 20% wider Wake |
-| Glass Reactor  | 2.5× damage, half max HP                                              |
+| Mythic         | What it does                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| Chain Reaction | destroyed enemies explode, and those kills explode too                                         |
+| Conductor      | critical hits arc lightning to two more enemies                                                |
+| Phoenix Core   | once, come back at full HP and blast the swarm                                                 |
+| Twin Core      | two more jumps, blades, rings, beams, sparks, mines, drones and harpoons, and a 20% wider Wake |
+| Glass Reactor  | 2.5× damage, half max HP                                                                       |
 
 ## Critical hits
 
@@ -210,13 +216,13 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements
 
 **Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Everything can be refunded at full price.
 
-| Unlock                                  | How                              |
-| --------------------------------------- | -------------------------------- |
-| Start with Orbit / Pulse                | take that weapon to level 5      |
-| Wisp (faster, less HP)                  | survive 5 minutes                |
-| Bastion (more HP, slower)               | destroy 3,000 enemies in one run |
-| Lance (a fifth weapon, a piercing beam) | win with a modifier on           |
-| Matriarch (second boss)                 | win with two modifiers on        |
+| Unlock                                   | How                              |
+| ---------------------------------------- | -------------------------------- |
+| Start with Orbit / Pulse                 | take that weapon to level 5      |
+| Wisp (faster, less HP)                   | survive 5 minutes                |
+| Bastion (more HP, slower)                | destroy 3,000 enemies in one run |
+| Lance (one more weapon, a piercing beam) | win with a modifier on           |
+| Matriarch (second boss)                  | win with two modifiers on        |
 
 ## Stages and threat levels
 

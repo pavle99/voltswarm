@@ -7,7 +7,10 @@ import { RARITIES } from "../sim/upgrades/rarity.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { arcStats } from "../sim/weapons/arc.ts";
+import { droneStats } from "../sim/weapons/drones.ts";
+import { harpoonStats } from "../sim/weapons/harpoon.ts";
 import { lanceStats } from "../sim/weapons/lance.ts";
+import { mineStats } from "../sim/weapons/mines.ts";
 import { orbitStats } from "../sim/weapons/orbit.ts";
 import { pulseStats } from "../sim/weapons/pulse.ts";
 import { wakeStats } from "../sim/weapons/wake.ts";
@@ -24,7 +27,12 @@ const WEAPON_NUMBERS: Record<WeaponId, (level: number) => Numbers> = {
   lance: lanceStats,
   pulse: pulseStats,
   wake: wakeStats,
+  mines: mineStats,
+  drones: droneStats,
+  harpoon: harpoonStats,
 };
+
+const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 /** How each weapon number reads, as a gain over the level before. */
 const GAIN: Record<string, (n: number) => string> = {
@@ -32,10 +40,16 @@ const GAIN: Record<string, (n: number) => string> = {
   targets: (n) => `+${n} targets`,
   blades: (n) => `+${n} blade`,
   sparks: (n) => `+${n} spark`,
+  mines: (n) => `+${count(n, "mine")}`,
+  drones: (n) => `+${count(n, "drone")}`,
+  blast: (n) => `+${n} blast`,
+  flight: (n) => `+${n.toFixed(1)}s flight`,
+  hold: (n) => `+${n.toFixed(1)}s hold`,
   radius: (n) => `+${n} reach`,
   width: (n) => `+${n} width`,
   life: (n) => `+${n.toFixed(2)}s burn`,
   cooldown: () => "faster",
+  recharge: () => "faster",
 };
 
 /** How the numbers read in a weapon's total, after the damage. */
@@ -43,7 +57,12 @@ const TOTAL: Record<string, (n: number) => string> = {
   targets: (n) => `${n} targets`,
   blades: (n) => `${n} blades`,
   sparks: (n) => `${n} sparks`,
+  mines: (n) => count(n, "mine"),
+  drones: (n) => count(n, "drone"),
+  flight: (n) => `flies ${n.toFixed(1)}s`,
+  hold: (n) => `holds ${n.toFixed(1)}s`,
   cooldown: (n) => `every ${n.toFixed(2)}s`,
+  recharge: (n) => `recharges ${n.toFixed(1)}s`,
   life: (n) => `burns ${n.toFixed(1)}s`,
 };
 

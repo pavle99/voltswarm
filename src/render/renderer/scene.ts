@@ -1,5 +1,7 @@
 import type { Budget } from "../../feel.ts";
+import type { GameEvent } from "../../sim/events.ts";
 import type { ShipId } from "../../sim/meta/meta.ts";
+import type { World } from "../../sim/types.ts";
 import type { Atlas } from "../art/atlas.ts";
 import type { BossArmour } from "../art/bossParts.ts";
 import type { Debris, Piece } from "../effects/debris.ts";
@@ -9,6 +11,9 @@ import type { Layer } from "../layer.ts";
 import type { KillKind } from "./palette.ts";
 import type { Aftershocks, Wake } from "./state.ts";
 import type { View } from "./view.ts";
+
+/** Draws one of the simulation's events. */
+export type Handler = (scene: Scene, e: GameEvent, world: World) => void;
 
 /** Everything the drawing modules share. */
 export interface Scene {

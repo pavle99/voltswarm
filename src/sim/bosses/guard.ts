@@ -13,7 +13,16 @@ const BANK_SECONDS = 1.5;
 /** Share of the damage above the rate that still gets through. */
 export const EXCESS_SHARE = 0.04;
 const FOCUS_EXCESS_SHARE = 0.3;
-const FOCUS_FORMS: ReadonlySet<EvolutionId> = new Set(["thunderhead", "grinder", "nova", "railgun", "afterburner"]);
+const FOCUS_FORMS: ReadonlySet<EvolutionId> = new Set([
+  "thunderhead",
+  "grinder",
+  "nova",
+  "railgun",
+  "afterburner",
+  "limpet",
+  "wolfpack",
+  "impaler",
+]);
 /** Health fractions where the shield goes up, in order. */
 export const GATES: readonly number[] = [2 / 3, 1 / 3];
 export const SHIELD_SECONDS = 3;

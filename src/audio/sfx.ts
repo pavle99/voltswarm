@@ -151,6 +151,37 @@ const SOUNDS: Record<SfxId, (voice: Voice) => void> = {
     noise(ctx, out, buf, "bandpass", 1800 * jitter, 500, t, 0.22, 0.1, 1.5);
     tone(ctx, out, "sine", 150 * jitter, 60, t, 0.18, 0.08, 0.004);
   },
+  // a small latch clicking shut
+  [SFX.mineDrop]: ({ ctx, out, buf, t, jitter }) => {
+    tone(ctx, out, "square", 880 * jitter, 520, t, 0.05, 0.025, 0.002, 3000);
+    noise(ctx, out, buf, "highpass", 4200, 2600, t, 0.04, 0.03);
+  },
+  // a dull, muffled pop
+  [SFX.mineBlast]: ({ ctx, out, buf, t, jitter }) => {
+    tone(ctx, out, "sine", 170 * jitter, 48, t, 0.22, 0.16, 0.002);
+    noise(ctx, out, buf, "lowpass", 2000 * jitter, 180, t, 0.18, 0.1);
+  },
+  // a tiny motor spinning up
+  [SFX.droneLaunch]: ({ ctx, out, t, jitter }) => {
+    tone(ctx, out, "triangle", 420 * jitter, 1150, t, 0.15, 0.04, 0.01);
+    tone(ctx, out, "sawtooth", 210 * jitter, 580, t, 0.13, 0.014, 0.01, 2200);
+  },
+  // a quick, dry snap
+  [SFX.droneBite]: ({ ctx, out, buf, t, jitter }) => {
+    noise(ctx, out, buf, "bandpass", 3000 * jitter, 1300, t, 0.07, 0.08, 2.5);
+    tone(ctx, out, "square", 620 * jitter, 260, t, 0.08, 0.03, 0.002, 2600);
+  },
+  // a cable running out
+  [SFX.harpoonThrow]: ({ ctx, out, buf, t, jitter }) => {
+    noise(ctx, out, buf, "bandpass", 1500 * jitter, 3600, t, 0.18, 0.09, 3);
+    tone(ctx, out, "triangle", 300 * jitter, 140, t, 0.1, 0.07, 0.002);
+  },
+  // metal striking metal
+  [SFX.harpoonBite]: ({ ctx, out, buf, t, jitter }) => {
+    tone(ctx, out, "triangle", 740 * jitter, 690, t, 0.22, 0.06, 0.002);
+    tone(ctx, out, "sine", 120 * jitter, 50, t, 0.18, 0.13, 0.002);
+    noise(ctx, out, buf, "bandpass", 2600, 900, t, 0.08, 0.08, 1.5);
+  },
   [SFX.hit]: ({ ctx, out, buf, t, jitter }) => {
     noise(ctx, out, buf, "bandpass", 2200 * jitter, 900, t, 0.045, 0.09, 1.5);
   },

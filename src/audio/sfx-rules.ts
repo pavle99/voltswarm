@@ -44,6 +44,12 @@ export const SFX = {
   siteDone: 39,
   sizzle: 40,
   scorch: 41,
+  mineDrop: 42,
+  mineBlast: 43,
+  droneLaunch: 44,
+  droneBite: 45,
+  harpoonThrow: 46,
+  harpoonBite: 47,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -94,6 +100,12 @@ export const SFX_RULES: readonly SoundRule[] = [
   // The trail burns all the time, so it is only heard now and then.
   { interval: 0.35, duration: 0.22, priority: 0 }, // sizzle
   { interval: 0.25, duration: 0.25, priority: 0 }, // scorch
+  { interval: 0.2, duration: 0.1, priority: 0 }, // mineDrop
+  { interval: 0.12, duration: 0.24, priority: 0 }, // mineBlast
+  { interval: 0.25, duration: 0.16, priority: 0 }, // droneLaunch
+  { interval: 0.14, duration: 0.12, priority: 0 }, // droneBite
+  { interval: 0.2, duration: 0.2, priority: 0 }, // harpoonThrow
+  { interval: 0.15, duration: 0.24, priority: 0 }, // harpoonBite
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

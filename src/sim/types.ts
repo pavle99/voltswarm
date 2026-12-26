@@ -3,8 +3,11 @@ import type { SpatialGrid } from "./grid.ts";
 import type { Loadout } from "./meta/meta.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
+import type { Drone } from "./weapons/drone-state.ts";
+import type { Hook } from "./weapons/hook-state.ts";
+import type { Mine } from "./weapons/mine-state.ts";
 
-export type WeaponId = "arc" | "orbit" | "pulse" | "lance" | "wake";
+export type WeaponId = "arc" | "orbit" | "pulse" | "lance" | "wake" | "mines" | "drones" | "harpoon";
 export type PassiveId =
   | "thrusters"
   | "plating"
@@ -26,7 +29,13 @@ export type EvolutionId =
   | "daybreak"
   | "railgun"
   | "livewire"
-  | "afterburner";
+  | "afterburner"
+  | "minefield"
+  | "limpet"
+  | "hive"
+  | "wolfpack"
+  | "dragnet"
+  | "impaler";
 /** What dealt a hit, for the damage breakdown on the summary. */
 export type DamageSource = WeaponId | MythicId | "bomb" | "dash";
 export type EnemyKind =
@@ -422,6 +431,10 @@ export interface World {
   blades: Pool<Blade>;
   /** The Wake weapon's trail. */
   embers: Pool<Ember>;
+  mines: Pool<Mine>;
+  drones: Pool<Drone>;
+  /** Harpoons in flight or holding an enemy. */
+  hooks: Pool<Hook>;
   grid: SpatialGrid;
   events: EventQueue;
   offers: Offer[];

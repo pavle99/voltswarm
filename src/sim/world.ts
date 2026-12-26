@@ -24,6 +24,9 @@ import { createRng } from "./rng.ts";
 import { createSchedule } from "./sites.ts";
 import { computeStats } from "./stats.ts";
 import type { Enemy, ModifierId, World } from "./types.ts";
+import { createDrone, MAX_DRONES } from "./weapons/drone-state.ts";
+import { createHook, MAX_HOOKS } from "./weapons/hook-state.ts";
+import { createMine, MAX_MINES } from "./weapons/mine-state.ts";
 
 function createEnemy(): Enemy {
   return {
@@ -165,6 +168,9 @@ export function createWorld(
     })),
     blades: new Pool(MAX_BLADES, () => ({ x: 0, y: 0, px: 0, py: 0, angle: 0 })),
     embers: new Pool(MAX_EMBERS, () => ({ x: 0, y: 0, fromX: 0, fromY: 0, width: 0, life: 0, full: 0 })),
+    mines: new Pool(MAX_MINES, createMine),
+    drones: new Pool(MAX_DRONES, createDrone),
+    hooks: new Pool(MAX_HOOKS, createHook),
     grid: new SpatialGrid(ARENA_HALF, 40, MAX_ENEMIES),
     events: new EventQueue(),
     offers: [],
