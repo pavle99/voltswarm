@@ -35,10 +35,10 @@ function present(game: Game, alpha: number, frameDt: number): void {
   if (game.screen !== "start") ui.updateHud(world);
 }
 
-function duringRun(game: Game): void {
+function duringRun(game: Game, frameDt: number): void {
   const { world } = game;
   game.audio.setIntensity(world.bossSpawned ? 1 : world.time / BOSS_SECONDS);
-  game.openScreens();
+  game.openScreens(frameDt);
 }
 
 function awaitSummary(game: Game, frameDt: number): void {
@@ -50,7 +50,7 @@ function awaitSummary(game: Game, frameDt: number): void {
 }
 
 function advance(game: Game, frameDt: number): void {
-  if (game.screen === "run") duringRun(game);
+  if (game.screen === "run") duringRun(game, frameDt);
   else if (game.screen === "over" && !game.summaryShown) awaitSummary(game, frameDt);
 }
 

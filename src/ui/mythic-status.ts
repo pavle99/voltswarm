@@ -16,7 +16,7 @@ const damage = (world: World, base: number): string => `${Math.round(base * stre
 const STATUS: Record<MythicId, (world: World) => string> = {
   chain: () => `Explosions deal ${percent(CHAIN_SHARE)} of the enemy's max HP`,
   conductor: () => `Arcs carry ${percent(SPARK_SHARE)} of the hit`,
-  phoenix: (world) => (world.phoenixSpent ? "Already used" : "Ready"),
+  phoenix: () => "Ready",
   twin: (world) => `+${world.stats.extraProjectiles} extra projectiles in all`,
   reactor: (world) => `${Math.round(world.player.maxHp)} max HP now`,
   volley: (world) => `${damage(world, VOLLEY.damage)} a bolt`,

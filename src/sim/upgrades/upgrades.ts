@@ -273,9 +273,10 @@ function applyOffer(world: World, offer: Offer): void {
   APPLY[offer.kind](world, offer);
 }
 
-/** Opens the next waiting chest or level-up, chests first. Does nothing when there is none. */
+/** Opens what is waiting: a risen Phoenix's successor, then chests, then level-ups. Does nothing when there is none. */
 export function openPending(world: World): void {
-  if (world.pendingChests > 0) {
+  if (world.rebirth) openLevelUp(world);
+  else if (world.pendingChests > 0) {
     world.reward = chestReward(world);
     world.status = "chest";
   } else if (world.pendingLevels > 0) openLevelUp(world);
@@ -288,7 +289,9 @@ export function chooseUpgrade(world: World, index: number): void {
   if (!offer) return;
   applyOffer(world, offer);
   world.events.push("choose", world.player.x, world.player.y);
-  world.pendingLevels--;
+  // The Phoenix's successor is no level-up.
+  if (world.rebirth) world.rebirth = false;
+  else world.pendingLevels--;
   // Locked cards wait for the next level-up.
   world.offers = world.offers.flatMap((o, slot) => (o !== offer && o.locked ? [{ ...o, locked: "held", slot }] : []));
   returnHeld(world);

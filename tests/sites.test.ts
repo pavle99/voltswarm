@@ -121,10 +121,9 @@ test("a shrine refuses a player it would destroy", () => {
 });
 
 /** A shrine for a run that owns these Mythics. */
-function shrineWith(seed: string, mythics: MythicId[], phoenixSpent = false): { w: World; s: Site } {
+function shrineWith(seed: string, mythics: MythicId[]): { w: World; s: Site } {
   const w = quiet(seed);
   for (const id of mythics) grantMythic(w, id);
-  w.phoenixSpent = phoenixSpent;
   openShrine(w);
   return { w, s: live(w)[0] };
 }
@@ -160,12 +159,6 @@ test("with full slots a shrine swaps exactly the mythic it names", () => {
   expect(w.player.maxHp).toBe(quiet("whole").player.maxHp);
   expect(w.stats.damageMul).toBe(1);
   expect(w.sites.count).toBe(0);
-});
-
-test("a shrine takes a spent Phoenix first", () => {
-  for (let i = 0; i < 10; i++) {
-    expect(shrineWith(`spent-${i}`, ["siege", "halo", "phoenix"], true).s.swap).toBe("phoenix");
-  }
 });
 
 test("a shrine keeps to the mythic it named unless that one is gone", () => {

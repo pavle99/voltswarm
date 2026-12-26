@@ -31,6 +31,8 @@ export class View {
   spin = 0;
   drift = 0;
   lastTime = 0;
+  /** Real seconds the world has stood still behind a choice or a finished run. */
+  still = 0;
 
   /** The first value with flashing enabled, the second with it disabled. */
   flashed(full: number, reduced: number): number {

@@ -82,6 +82,7 @@ export function createWorld(
     banished: new Set(),
     mythics: [],
     phoenixSpent: false,
+    rebirth: false,
     mythicState: createMythicState(),
     blasts: [],
     sparks: [],

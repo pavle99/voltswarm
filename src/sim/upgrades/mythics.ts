@@ -17,7 +17,11 @@ export const MYTHIC_INFO: Record<MythicId, { name: string; description: string }
     description: `Destroyed enemies explode for ${percent(CHAIN_SHARE)} of their max HP, and those kills explode too.`,
   },
   conductor: { name: "Conductor", description: "Critical hits arc lightning to two more enemies." },
-  phoenix: { name: "Phoenix Core", description: "Once, rise from destruction at full HP and blast the swarm." },
+  phoenix: {
+    name: "Phoenix Core",
+    description:
+      "Rise from destruction at full HP and blast the swarm. That burns it out, and you choose another Mythic in its place.",
+  },
   twin: {
     name: "Twin Core",
     description: `${TWIN.projectiles} more Arc jumps, Orbit blades, Pulse rings, Lance beams, Wake sparks, mines, drones and harpoons, and +${percent(TWIN.damage)} damage.`,
@@ -61,11 +65,13 @@ const SPARK_TARGETS = 2;
 const PHOENIX_RADIUS = 420;
 const PHOENIX_DAMAGE = 400;
 
-/** Saves the player from a killing blow, once. The blast follows at the end of the tick. */
+/** Saves the player from a killing blow, once. The blast and the choice of its successor follow at the end of the tick. */
 export function tryRevive(world: World): boolean {
   if (world.phoenixSpent || !world.mythics.includes("phoenix")) return false;
   const p = world.player;
   world.phoenixSpent = true;
+  world.mythics = world.mythics.filter((id) => id !== "phoenix");
+  world.rebirth = true;
   p.hp = p.maxHp;
   p.invuln = 2.5;
   world.blasts.push({ x: p.x, y: p.y, radius: PHOENIX_RADIUS, damage: PHOENIX_DAMAGE, source: "phoenix" });

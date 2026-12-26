@@ -283,7 +283,8 @@ function isJointed(world: World, e: Enemy): boolean {
 }
 
 function textureState(scene: Scene, world: World, e: Enemy, x: number, y: number): keyof EnemyTextures {
-  if (e.flash > 0) return brightFlash(scene, world, x, y) ? "flash" : "soft";
+  // Hits just before a choice opens still fade, though the world stands still.
+  if (e.flash > scene.view.still) return brightFlash(scene, world, x, y) ? "flash" : "soft";
   return world.buffs.stasis > 0 ? "ice" : "normal";
 }
 

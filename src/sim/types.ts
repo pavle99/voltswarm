@@ -455,7 +455,10 @@ export interface World {
   locks: number;
   banished: Set<WeaponId | PassiveId | MythicId>;
   mythics: MythicId[];
+  /** The Phoenix Core went off. It is gone from `mythics` and can't come up again. */
   phoenixSpent: boolean;
+  /** The Phoenix Core just went off, and the Mythic that takes its place isn't chosen yet. */
+  rebirth: boolean;
   mythicState: MythicState;
   /** Explosions and arcs waiting for the end of the tick. */
   blasts: { x: number; y: number; radius: number; damage: number; source: DamageSource }[];

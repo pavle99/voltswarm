@@ -7,7 +7,15 @@ import { REACTOR } from "../src/sim/mythics/tuning.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { step } from "../src/sim/step.ts";
 import type { MythicId, World } from "../src/sim/types.ts";
-import { banishOffer, chooseUpgrade, openLevelUp } from "../src/sim/upgrades/upgrades.ts";
+import { MYTHIC_IDS } from "../src/sim/upgrades/mythics.ts";
+import {
+  banishOffer,
+  chooseUpgrade,
+  claimChest,
+  openLevelUp,
+  openPending,
+  toggleLock,
+} from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 function take(w: World, id: MythicId): void {
@@ -52,9 +60,73 @@ test("Phoenix Core saves the player exactly once", () => {
   expect(w.player.hp).toBe(w.player.maxHp);
   step(w, { x: 0, y: 0 });
   expect(w.blasts.length).toBe(0);
+  chooseUpgrade(w, 0);
   w.player.invuln = 0;
   hurtPlayer(w, 9999);
   expect(w.status).toBe("lost");
+});
+
+test("a risen Phoenix leaves its slot to a Mythic chosen on the spot", () => {
+  const w = createWorld("successor");
+  for (const id of ["twin", "phoenix", "halo"] as const) take(w, id);
+  w.player.level = 40;
+  hurtPlayer(w, 9999);
+  expect(w.mythics).toStrictEqual(["twin", "halo"]);
+  step(w, { x: 0, y: 0 });
+  expect(w.status).toBe("levelup");
+  expect(w.offers.map((o) => o.kind)).toStrictEqual(["mythic", "mythic", "mythic"]);
+  for (const o of w.offers) expect(["twin", "halo", "phoenix"]).not.toContain(o.id);
+  const { id } = w.offers[1];
+  chooseUpgrade(w, 1);
+  expect(w.mythics).toStrictEqual(["twin", "halo", id]);
+  expect(w.status).toBe("playing");
+  expect(w.pendingLevels).toBe(0);
+  // The moment of safety is still to come, not used up by choosing.
+  expect(w.player.invuln).toBeGreaterThan(2);
+  for (let i = 0; i < 60; i++) step(w, { x: 0, y: 0 });
+  expect(w.status).toBe("playing");
+});
+
+test("level-ups and locked cards wait behind the Phoenix's successor, and none is used up", () => {
+  const w = createWorld("queue");
+  take(w, "phoenix");
+  w.player.level = 7;
+  w.pendingLevels = 1;
+  openPending(w);
+  toggleLock(w, 2);
+  const locked = w.offers[2].id;
+  chooseUpgrade(w, 0);
+  hurtPlayer(w, 9999);
+  w.player.level = 9;
+  w.pendingLevels = 2;
+  w.pendingChests = 1;
+  step(w, { x: 0, y: 0 });
+  const shown: string[] = [];
+  const last: (string | undefined)[] = [];
+  while (w.status !== "playing") {
+    shown.push(w.status === "chest" ? "chest" : w.offers[0].kind === "mythic" ? "mythic" : "cards");
+    last.push(w.offers.at(-1)?.id);
+    if (w.status === "chest") claimChest(w, 0);
+    else chooseUpgrade(w, 0);
+  }
+  expect(shown).toStrictEqual(["mythic", "chest", "cards", "cards"]);
+  expect(last[0]).not.toBe(locked);
+  expect(last[2]).toBe(locked);
+  expect(w.mythics).toHaveLength(1);
+});
+
+test("with no Mythic left to choose, a risen Phoenix brings an ordinary card", () => {
+  const w = createWorld("none-left");
+  take(w, "phoenix");
+  for (const id of MYTHIC_IDS) w.banished.add(id);
+  hurtPlayer(w, 9999);
+  step(w, { x: 0, y: 0 });
+  expect(w.offers).toHaveLength(3);
+  expect(w.offers.some((o) => o.kind === "mythic")).toBe(false);
+  chooseUpgrade(w, 0);
+  expect(w.status).toBe("playing");
+  expect(w.pendingLevels).toBe(0);
+  expect(w.mythics).toStrictEqual([]);
 });
 
 test("Chain Reaction spreads from kill to kill", () => {

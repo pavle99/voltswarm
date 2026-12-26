@@ -28,10 +28,13 @@ function mythicHint(world: World | null): string {
 }
 
 /** What stands above the cards. */
-const levelUpHead = (offers: readonly Offer[], world: World | null): HTMLElement[] =>
-  mythics(offers)
-    ? [heading("h2", "Choose a Mythic"), el("p", "vs-mythic-slot", mythicHint(world))]
-    : [heading("h2", "Level up")];
+function levelUpHead(offers: readonly Offer[], world: World | null): HTMLElement[] {
+  if (!mythics(offers)) return [heading("h2", "Level up")];
+  const [title, hint] = world?.rebirth
+    ? ["Phoenix Core saved you", "It burned out. Choose a Mythic in its place"]
+    : ["Choose a Mythic", mythicHint(world)];
+  return [heading("h2", title), el("p", "vs-mythic-slot", hint)];
+}
 
 type Tool = "banish" | "lock";
 

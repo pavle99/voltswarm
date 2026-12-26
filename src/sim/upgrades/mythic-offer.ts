@@ -18,11 +18,12 @@ export const usefulMythics = (world: World): MythicId[] =>
 
 export const mythicSlotsFull = (world: World): boolean => slotsUsed(world, "mythic") >= MYTHIC_SLOTS;
 
-/** Whether the level-up about to open is one of the set moments, with a slot left to fill. */
-export function mythicMoment(world: World): boolean {
-  const level = world.player.level - world.pendingLevels + 1;
-  return MYTHIC_LEVELS.includes(level) && !mythicSlotsFull(world) && usefulMythics(world).length > 0;
-}
+/** Whether the level-up about to open is one of the set moments. */
+const atMythicLevel = (world: World): boolean => MYTHIC_LEVELS.includes(world.player.level - world.pendingLevels + 1);
+
+/** Whether the cards about to open are a choice of Mythics, with a slot left to fill. */
+export const mythicMoment = (world: World): boolean =>
+  (world.rebirth || atMythicLevel(world)) && !mythicSlotsFull(world) && usefulMythics(world).length > 0;
 
 /** Whether the open cards are a choice of Mythics. They never mix with others. */
 export const choosingMythic = (world: World): boolean => world.offers[0]?.kind === "mythic";
@@ -57,8 +58,5 @@ export function mythicOffers(world: World): Offer[] {
   return drawMythics(world, CHOICES + extra);
 }
 
-/** The Mythic a shrine takes in exchange once the slots are full: a spent Phoenix if there is one. */
-export function mythicToSwap(world: World): MythicId {
-  if (world.phoenixSpent && world.mythics.includes("phoenix")) return "phoenix";
-  return world.mythics[world.rng.site.int(world.mythics.length)];
-}
+/** The Mythic a shrine takes in exchange once the slots are full. */
+export const mythicToSwap = (world: World): MythicId => world.mythics[world.rng.site.int(world.mythics.length)];

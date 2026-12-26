@@ -5,6 +5,7 @@ import { spawnStress } from "../src/sim/enemies/spawner.ts";
 import { defaultLoadout, emptyProfile, START_WEAPONS } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { tearRift } from "../src/sim/mythics/slipstream.ts";
+import { hurtPlayer } from "../src/sim/player.ts";
 import { step } from "../src/sim/step.ts";
 import type { MythicId, World } from "../src/sim/types.ts";
 import { chooseUpgrade, claimChest, grantMythic, openPending, toggleLock } from "../src/sim/upgrades/upgrades.ts";
@@ -99,7 +100,26 @@ test("a run saved at a choice of Mythics carries on exactly like the original", 
   }
 });
 
-test("a run from before the Mythic choices is refused, and the profile stays as it was", () => {
+test("a run saved at the choice of a Phoenix's successor carries on exactly like the original", () => {
+  const original = createWorld("risen");
+  for (const id of ["twin", "phoenix"] as const) grantMythic(original, id);
+  play(original, 300);
+  hurtPlayer(original, 9999);
+  play(original, 1);
+  expect(original.rebirth).toBe(true);
+  expect(original.status).toBe("levelup");
+  const copy = restoreRun(serializeRun(original))!;
+  expect(serializeRun(copy)).toBe(serializeRun(original));
+  for (const w of [original, copy]) {
+    chooseUpgrade(w, 0);
+    expect(w.rebirth).toBe(false);
+    play(w, 600);
+  }
+  expect(original.mythics).toHaveLength(2);
+  expect(serializeRun(copy)).toBe(serializeRun(original));
+});
+
+test("a run from an older version is refused, and the profile stays as it was", () => {
   const stored = new Map<string, string>();
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => stored.get(key) ?? null,
@@ -112,7 +132,7 @@ test("a run from before the Mythic choices is refused, and the profile stays as 
   saveRun(createWorld("old"));
   expect(loadRun()).not.toBe(null);
   const key = [...stored.keys()].find((k) => !before.has(k))!;
-  const old = JSON.stringify({ ...(JSON.parse(stored.get(key)!) as object), version: 6 });
+  const old = JSON.stringify({ ...(JSON.parse(stored.get(key)!) as object), version: 7 });
   stored.set(key, old);
   expect(restoreRun(old)).toBe(null);
   expect(loadRun()).toBe(null);

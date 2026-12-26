@@ -309,6 +309,7 @@ class PixiRenderer implements Renderer {
       view.spin += Math.max(0, time - view.lastTime);
       view.drift += dt;
     }
+    view.still = time === view.lastTime ? view.still + dt : 0;
     view.lastTime = time;
   }
 

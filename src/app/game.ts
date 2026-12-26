@@ -15,6 +15,8 @@ import { Beats } from "./beats.ts";
 
 /** Seconds between autosaves, for crashes; leaving the page saves too. */
 const AUTOSAVE_SECONDS = 5;
+/** Real seconds a Phoenix's blast has the screen to itself before the cards cover it. */
+const RISE_DELAY = 0.8;
 
 /** Only picks the seed: everything after that comes from the seeded streams. */
 const randomSeed = (): string => Math.random().toString(36).slice(2, 8);
@@ -37,6 +39,7 @@ export class Game {
   summaryShown = false;
   modifiers: readonly ModifierId[] = [];
   private unsaved = 0;
+  private risenFor = 0;
   /** Player-chosen fast-forward; kept across runs. */
   speed: number;
   readonly renderer: Renderer;
@@ -186,11 +189,22 @@ export class Game {
   }
 
   /** Puts up the level-up or chest that is waiting, or pays out a finished run. */
-  openScreens(): void {
+  openScreens(frameDt: number): void {
     const { status } = this.world;
-    if (status === "levelup") this.showLevelUp();
-    else if (status === "chest") this.showChest();
+    if (status === "levelup") {
+      if (!this.rising(frameDt)) this.showLevelUp();
+    } else if (status === "chest") this.showChest();
     else if (isOver(this.world)) this.payOut();
+  }
+
+  /** Whether the Phoenix's blast is still playing. */
+  private rising(frameDt: number): boolean {
+    if (!this.world.rebirth || this.shownOffers) {
+      this.risenFor = 0;
+      return false;
+    }
+    this.risenFor += frameDt;
+    return this.risenFor < RISE_DELAY;
   }
 
   private showLevelUp(): void {

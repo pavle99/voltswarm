@@ -114,7 +114,7 @@ A few times a run something appears on the map. None of them is required: walk p
 | 2:30, 6:40   | Hold zone    |
 | 3:50         | A split path |
 
-- **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. It takes one of your three Mythic slots early; once they are full, the label also names the Mythic you give up for it (a Phoenix Core that is used up goes first). It won't take your last hit point: with that much or less, nothing happens.
+- **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. It takes one of your three Mythic slots early; once they are full, the label also names the Mythic you give up for it. It won't take your last hit point: with that much or less, nothing happens.
 - **Hold zone.** Stay inside for 12 seconds. Extra enemies, tougher and quicker than usual, pour in, more of them the longer you hold, and the progress drains while you are outside. It pays out a cache.
 - **Split path.** Two beacons appear; stand in one for a second and the other vanishes. **Onslaught** throws 14 seconds of those enemies and Bulwarks at you, then leaves a rich cache: at least two upgrades. **Calm** repairs 20% of your max HP (with Famine it pulls in every gem instead).
 
@@ -196,13 +196,13 @@ There are 13 achievements, listed under **Achievements** on the start screen. Ea
 
 ## Mythic upgrades
 
-Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of three different Mythics instead of the usual cards, and a run has room for three. You are only shown ones you don't own, haven't banished and can still use. Reroll shows others and Banish swaps one card for another, but Mythics can't be locked; cards you had locked wait for the next normal level-up. Each rank of Luck adds a 20% chance of a fourth card. If a shrine already filled your last slot, that level-up is a normal one.
+Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of three different Mythics instead of the usual cards, and a run has room for three. You are only shown ones you don't own, haven't banished and can still use. Reroll shows others and Banish swaps one card for another, but Mythics can't be locked; cards you had locked wait for the next normal level-up. Each rank of Luck adds a 20% chance of a fourth card. If a shrine already filled your last slot, that level-up is a normal one. When a Phoenix Core saves you, it burns out and you choose its replacement right away, whatever your level.
 
 | Mythic         | What it does                                                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Chain Reaction | destroyed enemies explode for 18% of their max health, whatever your damage bonuses, and those kills explode too                            |
 | Conductor      | critical hits arc lightning to two more enemies                                                                                             |
-| Phoenix Core   | once, come back at full HP and blast the swarm                                                                                              |
+| Phoenix Core   | once, come back at full HP, blast the swarm and choose another Mythic for its slot                                                          |
 | Twin Core      | two more jumps, blades, rings, beams, sparks, mines, drones and harpoons, a 20% wider Wake and 20% more damage                              |
 | Glass Reactor  | 2.25× damage, half max HP                                                                                                                   |
 | Gem Volley     | every gem you collect fires a bolt at the nearest enemy, bigger gems more. Goes well with Magnet                                            |
