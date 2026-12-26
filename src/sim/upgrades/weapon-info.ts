@@ -46,7 +46,7 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
     describe: (l) =>
       l === 1
         ? "Drops mines behind you. Once armed, they crawl towards enemies and blow up."
-        : "Bigger, stronger blasts, dropped more often.",
+        : "Bigger, stronger blasts, dropped more often; extra mine at even levels.",
   },
   drones: {
     name: "Drones",
@@ -61,7 +61,7 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
     maxLevel: 5,
     describe: (l) =>
       l === 1
-        ? "Hooks the toughest enemy in reach and swings it through the others."
+        ? "Hooks the toughest enemy in reach and swings it through the others. Big ones hit harder."
         : "Hits harder, holds longer and fires more often.",
   },
 };

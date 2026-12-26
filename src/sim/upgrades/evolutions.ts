@@ -97,7 +97,7 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     "drones",
     "wolfpack",
     "Wolfpack",
-    "Heavy drones hunt the toughest enemy together, and hit harder the longer they stay on it.",
+    "Heavy drones hunt the toughest enemy together, and hit harder the longer they stay on it. Lighter on the rest.",
   ),
   dragnet: path(
     "harpoon",
@@ -109,7 +109,7 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     "harpoon",
     "impaler",
     "Impaler",
-    "One great harpoon pins the toughest enemy and drives charge after charge into it.",
+    "One great harpoon pins the toughest enemy and drives charge after charge into it, then takes the next. Lighter on the rest.",
   ),
 };
 
