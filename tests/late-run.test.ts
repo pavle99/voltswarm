@@ -49,8 +49,11 @@ test("drifters give way to tougher kinds in the late run", () => {
   const late = mix(BOSS_SECONDS);
   expect(early.get("drifter")).toBeGreaterThan(0.5);
   expect(late.get("drifter")).toBeLessThan(0.35);
+  // What their steady growth stops at.
+  const before = { dart: 0.301, bulwark: 0.121, spitter: 0.019, cluster: 0.031 };
   for (const kind of ["dart", "bulwark", "spitter", "cluster"] as const)
-    expect(late.get(kind), kind).toBeGreaterThan(early.get(kind)!);
+    expect(late.get(kind), kind).toBeGreaterThan(before[kind]);
+  expect(early.get("dart")).toBeLessThan(late.get("dart")!);
 });
 
 test("more spitters may be alive at once late in the run", () => {
@@ -82,7 +85,8 @@ test("the closing ring is all drifters at first, then denser and mixed", () => {
   const first = ring(0);
   expect(new Set(first)).toStrictEqual(new Set(["drifter"]));
   const last = ring(9);
-  expect(last.length).toBeGreaterThan(first.length * 2);
+  // Steady growth alone would bring 128.
+  expect(last.length).toBeGreaterThan(170);
   expect(new Set(last)).toStrictEqual(new Set(["drifter", "dart", "bulwark"]));
   expect(last.filter((k) => k === "drifter").length).toBeGreaterThan(last.length / 2);
 });

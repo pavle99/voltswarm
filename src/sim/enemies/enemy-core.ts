@@ -55,7 +55,7 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.radius = info.radius;
   const boss = kind === "boss";
   const { rules } = world;
-  // The boss fight has a time limit, so it gets only half the extra health.
+  // The boss fight has a time limit, so it gets only half the flat extra health and none of a threat level's late part.
   e.hp = e.maxHp = info.hp * hpScale * (boss ? 1 + (rules.enemyHp - 1) / 2 : ruleNow(world, "enemyHp"));
   e.speed = info.speed * (boss ? 1 : speedScale(world.time) * ruleNow(world, "enemySpeed"));
   e.damage = info.damage * (boss ? 1 : damageScale(world.time)) * ruleNow(world, "enemyDamage");

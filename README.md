@@ -225,7 +225,7 @@ Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a
 
 Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one, separately for each stage. Each level adds +0.25 to the score multiplier, and so to Charge. The daily run is always The Grid at Threat 0.
 
-Most of the difficulty comes in the second half: what a level adds is small at first and grows from 4:00 until the boss arrives at 9:00.
+Most of the difficulty comes in the second half: what a level adds is small at first and grows from 4:00 until the boss arrives at 9:00. Levels multiply with each other. The boss hits as hard as the level says, but takes only half of the starting health bonus and none of the growth; Apex is what makes it tougher.
 
 | Level | Name    | Adds                                                                                      |
 | ----- | ------- | ----------------------------------------------------------------------------------------- |
@@ -267,7 +267,7 @@ Type a seed in **Run setup**, or retry one from the run summary. A seed fixes th
 
 ## The Rift
 
-The second stage, opened by winning a run. It has a teal floor of hexagons and cracks, its own enemies and its own boss. Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over. From 4:00 Bursters, Siphons, Darts and Bulwarks steadily replace Drifters.
+The second stage, opened by winning a run. It has a teal floor of hexagons and cracks, its own enemies and its own boss. Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over. From 4:00 Bursters, Siphons, Darts and Bulwarks steadily replace Drifters, while Blinkers stay rare.
 
 - **Bursters** (from 0:45) root themselves near you and explode after a fuse. The circle shows the reach: step out, or destroy them first. One that explodes leaves no gem.
 - **Blinkers** (from 1:30) mark a spot ahead of you, then teleport to it. Change course when the ring appears.
