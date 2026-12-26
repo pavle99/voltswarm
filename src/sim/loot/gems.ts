@@ -1,4 +1,5 @@
 import { DT } from "../constants.ts";
+import { levelCost } from "../endless.ts";
 import { mythicGem } from "../mythics/triggers.ts";
 import type { Gem, World } from "../types.ts";
 
@@ -55,7 +56,7 @@ export function gainXp(world: World, amount: number): void {
   while (p.xp >= p.xpToNext) {
     p.xp -= p.xpToNext;
     p.level++;
-    p.xpToNext = xpForLevel(p.level);
+    p.xpToNext = xpForLevel(p.level) * levelCost(world);
     world.pendingLevels++;
     world.events.push("levelup", p.x, p.y);
   }

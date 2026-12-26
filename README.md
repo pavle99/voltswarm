@@ -126,6 +126,17 @@ A boss can't be melted: damage above roughly a twenty-fourth of its health per s
 
 Each boss wears two layers, and each shield breaks one off: first the outer plates, then the casing over the core, which leaves it bare and burning. The hull underneath never shrinks. Their parts also show what's coming: the Core pushes out prongs before a dash, the Matriarch's spiral shots leave from nozzles, and the Sunderer points a blade down every cleave line.
 
+## Endless
+
+Destroying the boss wins the run, and it is paid at once: Charge, unlocks, achievements, records and the next threat level. The end screen then offers **Keep going**: the same build in the same place, with two seconds of safety. Nothing after that can take the win away. The daily run has no endless part.
+
+- Enemies gain 30% health and 17% damage every minute, without a limit, and Drifters slowly make room for tougher kinds. Their speed and numbers stay as they were at the win, and there is no overload.
+- A boss returns 2:40 after the last one fell, tougher each time and with a rich cache. On The Grid the bosses take turns. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long.
+- A level takes three times the usual XP, so the choices don't keep stopping the game.
+- The end pays 1 Charge per 3,000 of the score made since the win, with 5,000 points for each extra boss before the multiplier. The longest time is a record of its own; best score only counts the run up to the win.
+
+An endless run can be saved and continued like any other. Restarting it gives up what the endless part has earned, not the win.
+
 ## Evolutions
 
 Take a weapon to level 5 while owning its matching passive and your next level-up offers its two evolutions. It's guaranteed, not a lucky draw.

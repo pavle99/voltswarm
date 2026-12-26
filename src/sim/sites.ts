@@ -5,8 +5,9 @@
 import { clampToArena } from "./arena.ts";
 import { ARENA_HALF, BOSS_SECONDS, DT } from "./constants.ts";
 import { airborne } from "./dash.ts";
+import { bossDue, crowdTime } from "./endless.ts";
 import { addEnemy, mirrorInside } from "./enemies/enemy-core.ts";
-import { atCap, MAX_ALIVE, pickKind, spawnRate } from "./enemies/spawner.ts";
+import { atCap, crowded, pickKind, spawnRate } from "./enemies/spawner.ts";
 import { dropChest } from "./loot/chests.ts";
 import { applyPickup } from "./loot/pickups.ts";
 import { ruleNow } from "./meta/threat.ts";
@@ -27,7 +28,10 @@ export const SITE_SCHEDULE: readonly { kind: "shrine" | "zone" | "split"; at: nu
 ];
 const JITTER = 6;
 /** Anything still standing is withdrawn this long before the boss. */
-export const SITE_CUTOFF = BOSS_SECONDS - 20;
+const CUTOFF_LEAD = 20;
+export const SITE_CUTOFF = BOSS_SECONDS - CUTOFF_LEAD;
+/** In endless the schedule starts over, one event following the other at this distance in seconds. */
+const ENDLESS_EVERY = 65;
 
 /** radius; seconds inside to take it; seconds it stays while the player is elsewhere. */
 export const SITE_INFO: Record<SiteKind, { radius: number; need: number; life: number }> = {
@@ -169,7 +173,7 @@ export function openSplit(world: World): void {
 /** Extra enemies closing on (cx, cy). Always draws three numbers per spawn, whatever the pool holds. */
 function pressure(world: World, s: Site, cx: number, cy: number, times: number): void {
   const rng = world.rng.site;
-  s.budget += spawnRate(world.time) * times * ruleNow(world, "spawnRate") * DT;
+  s.budget += spawnRate(crowdTime(world)) * times * ruleNow(world, "spawnRate") * DT;
   while (s.budget >= 1) {
     s.budget -= 1;
     const angle = rng.range(0, Math.PI * 2);
@@ -178,7 +182,7 @@ function pressure(world: World, s: Site, cx: number, cy: number, times: number):
     const x = cx + Math.cos(angle) * dist;
     const y = cy + Math.sin(angle) * dist;
     if (Math.abs(x) > ARENA_HALF || Math.abs(y) > ARENA_HALF) continue;
-    if (world.enemies.count >= MAX_ALIVE * world.rules.spawnRate) continue;
+    if (crowded(world)) continue;
     if (atCap(world, kind)) kind = "drifter";
     const e = addEnemy(world, kind, x, y, hpScale(world.time) * PRESSURE_HP);
     if (!e) continue;
@@ -308,19 +312,26 @@ function updateSite(world: World, s: Site): void {
 
 const OPENERS = { shrine: openShrine, zone: openZone, split: openSplit };
 
+/** The tick of the event after the one that just came. */
+function nextSite(world: World): number {
+  const { rng, siteSchedule, tick, endless } = world;
+  if (endless) return tick + Math.round((ENDLESS_EVERY + rng.site.range(-JITTER, JITTER)) / DT);
+  return siteSchedule.count < SITE_SCHEDULE.length ? siteTick(rng.site, siteSchedule.count) : siteSchedule.next;
+}
+
 /** Opens the next scheduled site once its time comes. */
 function openScheduled(world: World): void {
   const schedule = world.siteSchedule;
-  if (schedule.count >= SITE_SCHEDULE.length || world.tick < schedule.next) return;
+  if ((!world.endless && schedule.count >= SITE_SCHEDULE.length) || world.tick < schedule.next) return;
   // Far past its time (a jump ahead): skip it.
-  if (world.tick - schedule.next < 1 / DT) OPENERS[SITE_SCHEDULE[schedule.count].kind](world);
+  if (world.tick - schedule.next < 1 / DT) OPENERS[SITE_SCHEDULE[schedule.count % SITE_SCHEDULE.length].kind](world);
   schedule.count++;
-  if (schedule.count < SITE_SCHEDULE.length) schedule.next = siteTick(world.rng.site, schedule.count);
+  schedule.next = nextSite(world);
 }
 
 export function updateSites(world: World): void {
   const { sites } = world;
-  if (world.bossSpawned || world.time >= SITE_CUTOFF) {
+  if (world.bossSpawned || world.time >= bossDue(world) - CUTOFF_LEAD) {
     sites.clear();
     return;
   }

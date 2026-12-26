@@ -1,5 +1,6 @@
 /** What the UI asks of the game, and what the game hands to the UI. */
 import type { Settings, VolumeKind } from "../settings.ts";
+import type { EndlessResult } from "../sim/meta/endless.ts";
 import type { Profile, RunResult, UpgradeId } from "../sim/meta/meta.ts";
 import type { ModifierId, Offer, StageId, World } from "../sim/types.ts";
 import type { Equip } from "./meta.ts";
@@ -10,6 +11,8 @@ export interface UiCallbacks {
   onResume(): void;
   /** '' = new random seed. Keeps the current modifiers. */
   onRestart(seed: string): void;
+  /** On from a won run, into endless. */
+  onKeepGoing(): void;
   /** Start today's daily run. */
   onDaily(): void;
   /** Resume the run saved from an earlier visit or from Save & quit. */
@@ -49,6 +52,8 @@ export interface SavedRun {
   daily: boolean;
   stage: StageId;
   threat: number;
+  /** Won already, and being played on. */
+  endless: boolean;
 }
 
 export interface Ui {
@@ -65,6 +70,8 @@ export interface Ui {
   showChest(reward: Offer[]): void;
   /** world.status is 'won' or 'lost'. */
   showSummary(world: World, result: RunResult): void;
+  /** The end of the endless part of a won run. */
+  showEndless(world: World, result: EndlessResult): void;
   /** Hides overlays, keeps the HUD. */
   hide(): void;
   /** Called every frame: only touches the DOM when values change. */

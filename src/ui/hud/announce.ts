@@ -12,6 +12,9 @@ export interface BossCard {
   title: string;
 }
 
+/** Shown when a won run goes on. */
+export const ENDLESS_CARD: BossCard = { name: "Endless", title: "Hold on as long as you can" };
+
 const TITLES: Record<BossId, string> = { core: "Heart of the Grid", matriarch: "Mother of the swarm" };
 
 export function bossCard(world: World): BossCard {

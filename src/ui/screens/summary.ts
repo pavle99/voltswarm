@@ -1,27 +1,23 @@
 /** The end of run screen. */
+import { canKeepGoing } from "../../sim/meta/endless.ts";
 import type { RunResult } from "../../sim/meta/meta.ts";
 import { runScore, scoreMultiplier } from "../../sim/meta/modifiers.ts";
 import type { World } from "../../sim/types.ts";
 import { buildList, damageList, modifierList } from "../build.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
-import { lettering } from "../lettering.ts";
 import { payout } from "../meta.ts";
-import { heading, section } from "../pieces.ts";
+import { heading, headline, section, statGrid } from "../pieces.ts";
 import { runLabel } from "../threat.ts";
 import type { UiCallbacks } from "../types.ts";
 
 function runStats(world: World): HTMLElement {
-  const stats = el("dl", "vs-stats");
-  for (const [name, value] of [
+  return statGrid([
     ["Time", formatTime(world.time)],
     ["Kills", world.kills.toLocaleString("en-US")],
     ["Level", String(world.player.level)],
     ["Multiplier", formatMultiplier(scoreMultiplier(world.modifiers, world.loadout.threat))],
-  ] as const) {
-    stats.append(el("div", "", el("dt", "", name), el("dd", "", value)));
-  }
-  return stats;
+  ]);
 }
 
 /** The run's seed with a button that copies it. */
@@ -58,9 +54,30 @@ function actions(world: World, callbacks: UiCallbacks): HTMLElement {
   );
 }
 
+/** The way on from a win, apart from the buttons that leave the run. */
+function keepGoing(callbacks: UiCallbacks): HTMLElement {
+  return el(
+    "div",
+    "vs-keep-going",
+    button("vs-button", () => callbacks.onKeepGoing(), "Keep going"),
+    el("p", "vs-muted vs-hint", "Same build, until the swarm wins. This result stays as it is."),
+  );
+}
+
 // A daily's seed alone would not reproduce it: it also fixes the loadout.
 function origin(world: World): HTMLElement {
   return world.daily === null ? seedLine(world.seed) : el("div", "vs-seed-line", `Daily run · ${world.daily} (UTC)`);
+}
+
+/** The build, where its damage came from, the seed, and the buttons that leave the run. */
+export function runDetails(world: World, callbacks: UiCallbacks): HTMLElement[] {
+  return [
+    section("Build", buildList(world)),
+    section("Damage dealt", damageList(world)),
+    ...(world.modifiers.length ? [section("Modifiers", modifierList(world.modifiers))] : []),
+    origin(world),
+    actions(world, callbacks),
+  ];
 }
 
 const OUTCOMES = {
@@ -72,24 +89,15 @@ const OUTCOMES = {
 export function summaryPanel(world: World, result: RunResult, opened: number, callbacks: UiCallbacks): HTMLElement {
   const { stage, threat } = world.loadout;
   const outcome = OUTCOMES[world.status === "won" ? "won" : "lost"];
-  const stats = runStats(world);
-  const seed = origin(world);
-
-  const score = el("div", "vs-score", el("span", "", "Score"));
-  score.append(lettering(runScore(world).toLocaleString("en-US")));
-
   return el(
     "div",
     outcome.className,
     heading("h2", outcome.title),
     el("p", "vs-muted", `${outcome.verdict} the run · ${runLabel(stage, threat)}`),
-    score,
+    headline("Score", runScore(world).toLocaleString("en-US")),
     payout(result, world.cheated, opened),
-    stats,
-    section("Build", buildList(world)),
-    section("Damage dealt", damageList(world)),
-    ...(world.modifiers.length ? [section("Modifiers", modifierList(world.modifiers))] : []),
-    seed,
-    actions(world, callbacks),
+    runStats(world),
+    ...(canKeepGoing(world) ? [keepGoing(callbacks)] : []),
+    ...runDetails(world, callbacks),
   );
 }

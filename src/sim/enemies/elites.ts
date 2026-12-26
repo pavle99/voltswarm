@@ -1,5 +1,6 @@
 /** Elites arrive on a timer; each leaves a chest (chests.ts). */
-import { ARENA_HALF, BOSS_SECONDS, ELITE_GAP_MAX, ELITE_GAP_MIN } from "../constants.ts";
+import { ARENA_HALF, ELITE_GAP_MAX, ELITE_GAP_MIN } from "../constants.ts";
+import { bossDue } from "../endless.ts";
 import { hpScale } from "../scaling.ts";
 import type { World } from "../types.ts";
 import { addEnemy, makeElite } from "./enemy-core.ts";
@@ -13,7 +14,7 @@ const KIND_LEAD = 120;
 const LAST_CALL = 30;
 
 export function updateElites(world: World): void {
-  if (world.bossSpawned || world.time < world.nextElite || world.time > BOSS_SECONDS - LAST_CALL) return;
+  if (world.bossSpawned || world.time < world.nextElite || world.time > bossDue(world) - LAST_CALL) return;
   const rng = world.rng.elite;
   const angle = rng.range(0, Math.PI * 2);
   const kind = pickKind(world.time + KIND_LEAD, rng.next(), world.loadout.stage);

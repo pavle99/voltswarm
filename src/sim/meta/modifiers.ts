@@ -77,9 +77,12 @@ export function scoreMultiplier(modifiers: readonly ModifierId[], threat = 0): n
   return modifiers.reduce((sum, id) => sum + MODIFIERS[id].bonus, 1) + threat * THREAT_BONUS;
 }
 
+/** Points for what was done so far, before the win and the multiplier. */
+export const basePoints = (world: World): number =>
+  world.kills * 10 + world.player.level * 100 + Math.floor(world.time) * 5;
+
 /** For the run summary. Nothing is saved between runs. */
 export function runScore(world: World): number {
-  const base =
-    world.kills * 10 + world.player.level * 100 + Math.floor(world.time) * 5 + (world.status === "won" ? 20000 : 0);
+  const base = basePoints(world) + (world.status === "won" ? 20000 : 0);
   return Math.round(base * scoreMultiplier(world.modifiers, world.loadout.threat));
 }

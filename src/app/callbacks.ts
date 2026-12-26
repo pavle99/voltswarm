@@ -6,7 +6,10 @@ import { nextSpeed } from "../speed.ts";
 import type { UiCallbacks } from "../ui/types.ts";
 import type { Game } from "./game.ts";
 
-type RunCallbacks = Pick<UiCallbacks, "onStart" | "onDaily" | "onContinue" | "onMenu" | "onRestart" | "onResume">;
+type RunCallbacks = Pick<
+  UiCallbacks,
+  "onStart" | "onDaily" | "onContinue" | "onMenu" | "onRestart" | "onResume" | "onKeepGoing"
+>;
 type ChoiceCallbacks = Pick<UiCallbacks, "onChoose" | "onClaim" | "onReroll" | "onBanish" | "onLock">;
 type ProfileCallbacks = Pick<UiCallbacks, "onBuy" | "onSell" | "onRefund" | "onEquip">;
 type SettingCallbacks = Omit<UiCallbacks, keyof (RunCallbacks & ChoiceCallbacks & ProfileCallbacks)>;
@@ -22,6 +25,7 @@ const runCallbacks = (game: Game): RunCallbacks => ({
   // A daily is replayed as that day's daily, whatever seed is asked for.
   onRestart: (seed) => (game.world.daily === null ? game.startRun(seed) : game.startDaily(game.world.daily)),
   onResume: () => game.setPaused(false),
+  onKeepGoing: () => game.keepGoing(),
 });
 
 const choiceCallbacks = (game: Game): ChoiceCallbacks => ({

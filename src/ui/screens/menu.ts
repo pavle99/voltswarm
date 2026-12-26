@@ -21,6 +21,11 @@ interface MenuState {
   lastSettings: Settings;
 }
 
+function runKind({ daily, endless }: SavedRun): string {
+  if (daily) return " daily";
+  return endless ? " endless" : "";
+}
+
 export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallbacks) {
   const state: MenuState = { profile: null, saved: null, lastSettings: DEFAULT_SETTINGS };
   // Start screen choices, remembered while the page is open.
@@ -28,13 +33,13 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
   let seedText = "";
 
   function continueButton(): HTMLButtonElement {
-    const { daily, time, level, stage, threat } = state.saved!;
+    const { time, level, stage, threat } = state.saved!;
     // Only worth the room when it isn't the plain first stage.
     const where = stage === "grid" && !threat ? "" : ` · ${runLabel(stage, threat)}`;
     const b = button(
       "vs-button vs-primary",
       () => callbacks.onContinue(),
-      `Continue${daily ? " daily" : ""} · ${formatTime(time)} · Lv ${level}${where}`,
+      `Continue${runKind(state.saved!)} · ${formatTime(time)} · Lv ${level}${where}`,
     );
     b.dataset.choice = "continue";
     return b;

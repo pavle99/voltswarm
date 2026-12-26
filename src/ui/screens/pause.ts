@@ -11,6 +11,9 @@ import { runLabel } from "../threat.ts";
 import type { UiCallbacks } from "../types.ts";
 import { tabbed } from "./tabs.ts";
 
+const ENDLESS_HINT =
+  "Your win is already counted. Save & quit lets you carry on later. Restart gives up what endless has earned.";
+
 /** The numbers, and what this run was started with. */
 function statsPage(world: World): HTMLElement {
   const { threat } = world.loadout;
@@ -37,7 +40,7 @@ export function pausePanel(
       "div",
       "vs-panel vs-pause",
       heading("h2", "Paused"),
-      el("p", "vs-muted", runLabel(stage, threat)),
+      el("p", "vs-muted", `${runLabel(stage, threat)}${world.endless ? " · Endless" : ""}`),
       el(
         "div",
         "vs-row",
@@ -45,6 +48,7 @@ export function pausePanel(
         button("vs-button", () => callbacks.onRestart(""), "Restart"),
         button("vs-button", () => callbacks.onMenu(), "Save & quit"),
       ),
+      ...(world.endless ? [el("p", "vs-muted vs-hint", ENDLESS_HINT)] : []),
     ),
     [
       ["Weapons", weaponDetails(world)],
