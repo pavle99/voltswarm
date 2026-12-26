@@ -4,7 +4,7 @@ import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
 import { catchOf, claim, daze, findCatches, nextTarget, plough, splash, type Search } from "./harpoon-hits.ts";
-import { swingOn } from "./harpoon-swing.ts";
+import { keepOff, swingOn } from "./harpoon-swing.ts";
 import { MAX_HOOKS, type Hook } from "./hook-state.ts";
 
 /** Units a second. */
@@ -50,10 +50,11 @@ export const DRAGNET = { damage: 24, hold: 3, cooldown: 3.1, hooks: 4, reach: 40
 
 /**
  * Impaler, the focus path: stays stuck and drives a charge down the cable every `pace`. `splash` of it reaches
- * the others within `around`. Extra harpoons are smaller ones for the next toughest, worth `side` of the damage.
+ * the others within `around`. Extra harpoons are smaller ones for the next toughest, worth `side` of the damage,
+ * or `sideOnBoss` where they would only add to the great one.
  */
 export const IMPALER = {
-  damage: 270,
+  damage: 250,
   hold: 3.2,
   cooldown: 3.4,
   hooks: 1,
@@ -64,6 +65,7 @@ export const IMPALER = {
   splash: 0.3,
   around: 105,
   side: 0.25,
+  sideOnBoss: 0.1,
 };
 
 type HookStats = ReturnType<typeof harpoonStats>;
@@ -131,11 +133,16 @@ function moveOn(world: World, h: Hook, shot: Shot): void {
   enter(h, "fly", FLY_SECONDS);
 }
 
+/** Moves the hook to an enemy, which a knock can have thrown over the arena's edge. */
+function takeAt(h: Hook, e: Enemy): void {
+  h.size = e.radius;
+  h.x = clampToArena(e.x, e.radius);
+  h.y = clampToArena(e.y, e.radius);
+}
+
 /** It reached its enemy. The boss can't be swung, and the Impaler doesn't want to. */
 function hookUp(world: World, h: Hook, e: Enemy, shot: Shot): void {
-  h.x = e.x;
-  h.y = e.y;
-  h.size = e.radius;
+  takeAt(h, e);
   daze(e);
   h.pace = cooldown(world, shot.stats.pace);
   h.beat = h.pace;
@@ -207,9 +214,7 @@ function endSwing(world: World, h: Hook, e: Enemy | null): void {
 function recatch(world: World, h: Hook, e: Enemy): void {
   claim(h, e);
   daze(e);
-  h.size = e.radius;
-  h.x = e.x;
-  h.y = e.y;
+  takeAt(h, e);
   bite(world, h, e.radius);
 }
 
@@ -245,6 +250,7 @@ function fling(world: World, h: Hook, shot: Shot): void {
   }
   h.x = clampToArena(h.x + h.vx * DT, h.size);
   h.y = clampToArena(h.y + h.vy * DT, h.size);
+  keepOff(world, h);
   carry(h, e);
   plough(world, h, shot.damage * FLING_PLOUGH);
   if (h.clock > 0) return;
@@ -255,7 +261,8 @@ function fling(world: World, h: Hook, shot: Shot): void {
 
 /** One charge arriving in the enemy it is stuck in. Side harpoons stay quiet: there can be many. */
 function charge(world: World, h: Hook, e: Enemy, shot: Shot): void {
-  const amount = shot.damage * h.share * (shot.impaler ? 1 : BOSS_CHARGE);
+  const share = shot.impaler && h.share < 1 && e.kind === "boss" ? IMPALER.sideOnBoss : h.share;
+  const amount = shot.damage * share * (shot.impaler ? 1 : BOSS_CHARGE);
   if (h.share === 1) bite(world, h, e.radius + (shot.impaler ? HEAVY : 0));
   if (shot.impaler) splash(world, e, IMPALER.around, amount * IMPALER.splash);
   damageEnemy(world, e, amount, "harpoon");

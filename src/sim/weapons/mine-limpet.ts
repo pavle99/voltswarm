@@ -10,6 +10,7 @@ export interface LimpetStats {
   hop: number;
   splash: number;
   stack: number;
+  most: number;
 }
 
 const LEAP_SECONDS = 0.28;
@@ -89,7 +90,7 @@ export function setOffCharges(world: World, stats: LimpetStats, first: Mine): vo
     m.phase = "gone";
     m.host = -1;
   }
-  damage *= 1 + stats.stack * (charges - 1);
+  damage *= 1 + stats.stack * Math.min(charges - 1, stats.most);
   let radius = first.blast;
   let spare = -1;
   if (host && !host.dead && first.phase === "stuck") {

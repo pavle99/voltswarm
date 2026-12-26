@@ -48,7 +48,7 @@ function bounce(world: World, h: Hook): void {
 }
 
 /** Moves a catch that is too close to the ship to the nearest free spot at a safe distance. */
-function keepOff(world: World, h: Hook): void {
+export function keepOff(world: World, h: Hook): void {
   const { x, y } = world.player;
   if (Math.hypot(h.x - x, h.y - y) >= floorOf(h)) return;
   const angle = Math.atan2(h.y - y, h.x - x);

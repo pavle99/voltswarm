@@ -18,6 +18,9 @@ const FAN = 1.9;
 const NEAR = 70;
 const FAR = 135;
 
+/** Share of the damage in each mine that Splitter adds to a plain drop. The Minefield's are full ones. */
+const EXTRA = 0.5;
+
 /** `blast` is the radius of an explosion. Splitter adds a mine to each drop, in every form. */
 export function mineStats(level: number) {
   return {
@@ -33,7 +36,8 @@ export const MINEFIELD = { damage: 54, mines: 12, blast: 80, cooldown: 1.2, near
 
 /**
  * Limpet, the focus path: charges leap onto the toughest enemies within `reach` and go off together after `fuse`.
- * Each further charge in one explosion adds `stack` to all of it. Enemies around the host take `splash` of it.
+ * Each further charge in one explosion adds `stack` to all of it, up to `most` of them. The ones Splitter adds
+ * are smaller, worth `extra` of the damage. Enemies around the host take `splash` of it.
  * If the host dies first, a charge leaps once more, up to `hop`.
  */
 export const LIMPET = {
@@ -46,6 +50,8 @@ export const LIMPET = {
   hop: 240,
   splash: 0.3,
   stack: 0.08,
+  most: 4,
+  extra: 0.4,
 };
 
 /** Different irrational steps for angle and distance, so scattered mines never line up. */
@@ -98,14 +104,15 @@ function toss(m: Mine, angle: number, distance: number): void {
 }
 
 /** A fan behind a moving ship, a turning circle around one that stands still. */
-function dropBehind(world: World, weapon: WeaponState, count: number): void {
+function dropBehind(world: World, weapon: WeaponState, extra: number): void {
   const stats = mineStats(weapon.level);
+  const count = stats.mines + extra;
   const { x, y, px, py } = world.player;
   const moving = x !== px || y !== py;
   const back = Math.atan2(py - y, px - x);
   const turned = (weapon.turn ?? 0) * GOLDEN_ANGLE;
   for (let i = 0; i < count; i++) {
-    const m = nextMine(world, weapon, stats.damage, stats.blast);
+    const m = nextMine(world, weapon, stats.damage * (i < stats.mines ? 1 : EXTRA), stats.blast);
     const angle = moving ? back + ((i + 0.5) / count - 0.5) * FAN : turned + (i / count) * Math.PI * 2;
     toss(m, angle, i % 2 === 0 ? FAR : NEAR);
   }
@@ -128,7 +135,7 @@ function throwCharges(world: World, weapon: WeaponState, count: number): boolean
   for (let i = 0; i < count; i++) {
     const host = pickHost(world, x, y, LIMPET.reach) ?? toughest(world, LIMPET.reach);
     if (!host) return i > 0;
-    const m = nextMine(world, weapon, LIMPET.damage, LIMPET.blast);
+    const m = nextMine(world, weapon, LIMPET.damage * (i < LIMPET.mines ? 1 : LIMPET.extra), LIMPET.blast);
     leapTo(world, m, host, weapon.turn ?? 0);
   }
   return true;
@@ -150,7 +157,7 @@ function drop(world: World, weapon: WeaponState): void {
     recharge = MINEFIELD.cooldown;
   } else {
     const stats = mineStats(weapon.level);
-    dropBehind(world, weapon, stats.mines + extra);
+    dropBehind(world, weapon, extra);
     recharge = stats.cooldown;
   }
   weapon.timer = cooldown(world, recharge);

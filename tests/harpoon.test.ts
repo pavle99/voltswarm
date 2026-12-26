@@ -318,3 +318,39 @@ test("a run resumes exactly with harpoons out, in every form", () => {
     expect(serializeRun(copy)).toBe(serializeRun(w));
   }
 });
+
+test("the Impaler's side harpoons add little on the boss", () => {
+  const dealt = (extra: number) => {
+    const w = armed(5, "impaler");
+    const boss = addBoss(w, 250, 0);
+    boss.speed = 0;
+    w.guard.room = 1e9;
+    w.stats.extraProjectiles = extra;
+    run(w, 180, () => {
+      w.guard.room = 1e9;
+    });
+    return lost(boss);
+  };
+  const ratio = dealt(5) / dealt(0);
+  expect(ratio).toBeGreaterThan(1.2);
+  expect(ratio).toBeLessThan(1.9);
+});
+
+test("a catch flung at a wall stays off the ship", () => {
+  const w = armed(5);
+  w.player.x = w.player.px = ARENA_HALF - 60;
+  w.player.y = w.player.py = 0;
+  // Knocked over the edge, at the very end of the hold.
+  const e = dummy(w, ARENA_HALF + 80, 0, "bulwark");
+  let flung = 0;
+  run(w, 120, () => {
+    for (const h of hooks(w)) {
+      if (h.phase === "swing" && h.size > 0) h.life = Math.min(h.life, 0.3);
+      if (h.phase !== "fling") continue;
+      flung++;
+      expect(away(w, e)).toBeGreaterThan(120);
+      expect(Math.max(Math.abs(e.x), Math.abs(e.y))).toBeLessThanOrEqual(ARENA_HALF);
+    }
+  });
+  expect(flung).toBeGreaterThan(0);
+});

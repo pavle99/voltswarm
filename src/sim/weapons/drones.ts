@@ -63,7 +63,7 @@ export const HIVE: Form = {
  * all others within `wide` of a drone take `graze` of the damage.
  */
 export const WOLFPACK: Form & { step: number; most: number; wide: number; graze: number } = {
-  damage: 80,
+  damage: 74,
   drones: 4,
   flight: 5,
   recharge: 0.9,

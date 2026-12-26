@@ -309,3 +309,35 @@ test("a run resumes exactly with mines out, in every form", () => {
     expect(serializeRun(copy)).toBe(serializeRun(w));
   }
 });
+
+test("the mines Splitter adds are weaker, but not the Minefield's", () => {
+  const damages = (path?: EvolutionId) => {
+    const w = armed(5, path);
+    dummy(w, 150, 0);
+    w.stats.extraProjectiles = 2;
+    dropOnce(w);
+    return mines(w).map((m) => m.damage);
+  };
+  const plain = damages();
+  expect(plain.filter((d) => d === mineStats(5).damage)).toHaveLength(mineStats(5).mines);
+  expect(Math.max(...plain.slice(-2))).toBeLessThan(mineStats(5).damage);
+  expect(new Set(damages("minefield")).size).toBe(1);
+  expect(damages("limpet").filter((d) => d < LIMPET.damage)).toHaveLength(2);
+});
+
+test("only so many Limpet charges add to one explosion", () => {
+  const hit = (charges: number) => {
+    const w = armed(5, "limpet");
+    const e = dummy(w, 150, 0);
+    dropOnce(w);
+    run(w, 30);
+    // More of the same charge, all stuck to the one enemy.
+    const [first] = inPhase(w, "stuck");
+    w.mines.count = 0;
+    for (let i = 0; i < charges; i++) Object.assign(w.mines.acquire()!, { ...first, damage: LIMPET.damage });
+    run(w, 60);
+    return lost(e) / (charges * LIMPET.damage);
+  };
+  expect(hit(3)).toBeCloseTo(1 + LIMPET.stack * 2);
+  expect(hit(12)).toBeCloseTo(1 + LIMPET.stack * LIMPET.most);
+});
