@@ -1,8 +1,7 @@
 /** Siege Core: stay inside the circle and your damage climbs. Leave it and it starts over around you. */
 import { DT } from "../constants.ts";
 import type { World } from "../types.ts";
-
-export const SIEGE = { radius: 130, seconds: 5, damage: 0.9 };
+import { SIEGE } from "./tuning.ts";
 
 export const siegeBonus = (world: World): number => 1 + SIEGE.damage * world.mythicState.siege.charge;
 

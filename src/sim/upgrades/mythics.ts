@@ -4,8 +4,11 @@ import { updateEntangle } from "../mythics/entangle.ts";
 import { updateHalo } from "../mythics/halo.ts";
 import { updateSiege } from "../mythics/siege.ts";
 import { updateRifts } from "../mythics/slipstream.ts";
+import { ENTANGLE, HALO, HORIZON, REACTOR, REDLINE, SIEGE } from "../mythics/tuning.ts";
 import { updateVolley } from "../mythics/volley.ts";
 import type { MythicId, World } from "../types.ts";
+
+const percent = (share: number): string => `${Math.round(100 * share)}%`;
 
 export const MYTHIC_INFO: Record<MythicId, { name: string; description: string }> = {
   chain: { name: "Chain Reaction", description: "Destroyed enemies explode, and those kills explode too." },
@@ -15,32 +18,35 @@ export const MYTHIC_INFO: Record<MythicId, { name: string; description: string }
     name: "Twin Core",
     description: "Two more Arc jumps, Orbit blades, Pulse rings, Lance beams, Wake sparks, mines, drones and harpoons.",
   },
-  reactor: { name: "Glass Reactor", description: "Double damage, but half your max HP." },
+  reactor: { name: "Glass Reactor", description: `${REACTOR.damage}× damage, but half your max HP.` },
   volley: {
     name: "Gem Volley",
     description: "Every gem you collect fires a bolt at the nearest enemy. Bigger gems fire more.",
   },
   redline: {
     name: "Redline",
-    description: "Weapons fire 15% faster, and up to 100% faster still the lower your HP is.",
+    description: `Weapons fire ${percent(REDLINE.base)} faster, and up to ${percent(REDLINE.missing)} more the lower your HP is.`,
   },
   slipstream: {
     name: "Slipstream",
     description:
       "Your ship ability recharges twice as fast and leaves a rift that burns and slows. Move speed makes it stronger.",
   },
-  horizon: { name: "Event Horizon", description: "+60% damage to enemies close to you, but you move 15% slower." },
+  horizon: {
+    name: "Event Horizon",
+    description: `+${percent(HORIZON.damage)} damage to enemies close to you, but you move ${percent(1 - HORIZON.speed)} slower.`,
+  },
   siege: {
     name: "Siege Core",
-    description: "Stay inside the circle and your damage climbs to +90% over 5 seconds. Leaving starts a new circle.",
+    description: `Stay inside the circle and your damage climbs to +${percent(SIEGE.damage)} over ${SIEGE.seconds} seconds. Leaving starts a new circle.`,
   },
   halo: {
     name: "Shard Halo",
-    description: "Every 6 kills add a shard that circles you. It explodes on the first enemy or shot it touches.",
+    description: `Every ${HALO.kills} kills add a shard that circles you. It explodes on the first enemy or shot it touches.`,
   },
   entangle: {
     name: "Entangle",
-    description: "Critical hits slow enemies. Slowed or hooked enemies pass 40% of every hit to another one nearby.",
+    description: `Critical hits slow enemies. Slowed or hooked enemies pass ${percent(ENTANGLE.share)} of every hit to another one nearby.`,
   },
 };
 

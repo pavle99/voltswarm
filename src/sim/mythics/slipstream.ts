@@ -6,10 +6,7 @@ import { BASE_STATS } from "../stats.ts";
 import type { Enemy, World } from "../types.ts";
 import type { Rift } from "./state.ts";
 import { strength } from "./strength.ts";
-
-export const RIFT = { damage: 14, width: 62, life: 3, every: 0.4, slow: 0.6, most: 6 };
-/** Share of the ability's cooldown that is left. */
-export const SLIPSTREAM_COOLDOWN = 0.5;
+import { RIFT } from "./tuning.ts";
 
 export function tearRift(world: World, x: number, y: number, x2: number, y2: number): void {
   if (!world.mythics.includes("slipstream")) return;

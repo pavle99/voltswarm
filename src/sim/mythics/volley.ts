@@ -3,16 +3,7 @@ import { damageEnemy } from "../combat.ts";
 import { MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
 import type { Enemy, World } from "../types.ts";
 import { strength } from "./strength.ts";
-
-/** At most `perTick` leave at once, and no more than `most` wait for a target. */
-export const VOLLEY = { damage: 13, reach: 420, perTick: 2, most: 90 };
-
-/** A bigger gem is worth more bolts: one, and another for each doubling of its value. */
-export function loadBolts(world: World, value: number): void {
-  if (!world.mythics.includes("volley")) return;
-  const state = world.mythicState;
-  state.bolts = Math.min(VOLLEY.most, state.bolts + 1 + Math.floor(Math.log2(Math.max(1, value))));
-}
+import { VOLLEY } from "./tuning.ts";
 
 function closest(world: World): Enemy | null {
   const { grid, enemies, boss, player } = world;

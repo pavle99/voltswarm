@@ -3,8 +3,7 @@ import { DT } from "../constants.ts";
 import { MAX_ENEMY_RADIUS, touches } from "../enemies/enemy-core.ts";
 import type { Enemy, World } from "../types.ts";
 import { strength } from "./strength.ts";
-
-export const HALO = { damage: 26, blast: 62, kills: 6, places: 8, radius: 105, spin: 2.6, size: 10 };
+import { HALO } from "./tuning.ts";
 
 /** Splitter and Twin Core add places. */
 export const haloPlaces = (world: World): number => HALO.places + world.stats.extraProjectiles;
@@ -12,11 +11,6 @@ export const haloPlaces = (world: World): number => HALO.places + world.stats.ex
 /** Angle of a place in the circle at a given time. */
 export const shardAngle = (world: World, place: number, time: number): number =>
   time * HALO.spin + (place / haloPlaces(world)) * Math.PI * 2;
-
-export function countShardKill(world: World): void {
-  const state = world.mythicState;
-  if (state.shardKills < HALO.kills) state.shardKills++;
-}
 
 /** Puts a new shard in the first free place once enough enemies fell. */
 function grow(world: World): void {

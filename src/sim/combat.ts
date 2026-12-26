@@ -1,12 +1,11 @@
 import { guardHit } from "./bosses/guard.ts";
-import { CHAIN_RADIUS, CHAIN_SHARE, DT, SPARK_SHARE } from "./constants.ts";
+import { DT } from "./constants.ts";
 import { splitCluster } from "./enemies/foes.ts";
 import { dropChest } from "./loot/chests.ts";
 import { maybeDrop } from "./loot/drops.ts";
 import { dropGem } from "./loot/gems.ts";
 import { damageAgainst, fireRate } from "./mythics/bonus.ts";
-import { entangle } from "./mythics/entangle.ts";
-import { countShardKill } from "./mythics/halo.ts";
+import { mythicHit, mythicKill } from "./mythics/triggers.ts";
 import type { DamageSource, Enemy, World } from "./types.ts";
 
 const HIT_FLASH = 0.09;
@@ -23,21 +22,6 @@ function knockBack(e: Enemy, knockX: number, knockY: number): void {
   const share = give(e);
   e.x += knockX * share;
   e.y += knockY * share;
-}
-
-/** What Mythics make of a death. */
-function mythicKill(world: World, e: Enemy): void {
-  if (e.kind !== "boss" && world.mythics.includes("chain")) {
-    world.blasts.push({ x: e.x, y: e.y, radius: CHAIN_RADIUS, damage: e.maxHp * CHAIN_SHARE, source: "chain" });
-  }
-  if (world.mythics.includes("halo")) countShardKill(world);
-}
-
-/** What Mythics make of a hit. `damage` is without any bonus: those are added when it lands again elsewhere. */
-function mythicHit(world: World, e: Enemy, damage: number, source: DamageSource, crit: boolean): void {
-  if (crit && world.mythics.includes("conductor"))
-    world.sparks.push({ x: e.x, y: e.y, damage: damage * SPARK_SHARE, from: e.id });
-  if (world.mythics.includes("entangle")) entangle(world, e, damage, source, crit);
 }
 
 /** Death: what Mythics add, the event and the drops. */

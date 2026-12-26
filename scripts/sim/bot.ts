@@ -7,7 +7,7 @@ import { CLEAVE_HALF_WIDTH, cleaveSpokes, COLLAPSE_RADIUS } from "../../src/sim/
 import { ARENA_HALF, DT, WEAPON_SLOTS } from "../../src/sim/constants.ts";
 import { dashCooldown } from "../../src/sim/dash.ts";
 import { burstRadius, FUSE_SECONDS } from "../../src/sim/enemies/rift.ts";
-import { SIEGE } from "../../src/sim/mythics/siege.ts";
+import { SIEGE } from "../../src/sim/mythics/tuning.ts";
 import { canPay } from "../../src/sim/sites.ts";
 import type {
   Enemy,

@@ -1,12 +1,7 @@
 /** Mythics that change how hard and how fast everything hits. */
 import type { Enemy, World } from "../types.ts";
 import { siegeBonus } from "./siege.ts";
-
-/** Event Horizon: extra damage to enemies this close, for a slower ship. */
-export const HORIZON = { radius: 190, damage: 0.6, speed: 0.85 };
-/** Redline: fire rate added at full health, and as much more as health is missing. */
-export const REDLINE = { base: 0.15, missing: 1 };
-export const REACTOR_DAMAGE = 2;
+import { HORIZON, REDLINE } from "./tuning.ts";
 
 function horizonBonus({ player }: World, e: Enemy): number {
   const reach = HORIZON.radius + e.radius;
