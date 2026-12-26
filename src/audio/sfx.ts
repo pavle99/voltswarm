@@ -26,6 +26,13 @@ interface Voice {
   heavy: boolean;
 }
 
+/** The Foundry's struck metal: partials out of tune with each other, the higher ones dying first. */
+function clang({ ctx, out }: Voice, f: number, t: number, duration: number, peak: number): void {
+  tone(ctx, out, "triangle", f, f, t, duration, peak, 0.002);
+  tone(ctx, out, "sine", f * 2.76, f * 2.76, t, duration * 0.7, peak * 0.6, 0.002);
+  tone(ctx, out, "sine", f * 5.4, f * 5.4, t, duration * 0.4, peak * 0.3, 0.002);
+}
+
 const SOUNDS: Record<SfxId, (voice: Voice) => void> = {
   [SFX.fireArc]: ({ ctx, out, buf, t, jitter }) => {
     noise(ctx, out, buf, "bandpass", 5200 * jitter, 1400, t, 0.12, 0.13, 4);
@@ -181,6 +188,50 @@ const SOUNDS: Record<SfxId, (voice: Voice) => void> = {
     tone(ctx, out, "triangle", 740 * jitter, 690, t, 0.22, 0.06, 0.002);
     tone(ctx, out, "sine", 120 * jitter, 50, t, 0.18, 0.13, 0.002);
     noise(ctx, out, buf, "bandpass", 2600, 900, t, 0.08, 0.08, 1.5);
+  },
+  // a low mains hum that swells as the plates charge
+  [SFX.charge]: ({ ctx, out, t }) => {
+    tone(ctx, out, "sawtooth", 82, 164, t, 1.9, 0.04, 1.5, 700);
+    tone(ctx, out, "sawtooth", 83.5, 167, t, 1.9, 0.03, 1.5, 700);
+    tone(ctx, out, "sine", 328, 656, t, 1.9, 0.012, 1.6);
+  },
+  // a dry crack and a thud on metal
+  [SFX.discharge]: (voice) => {
+    const { ctx, out, buf, t, jitter } = voice;
+    noise(ctx, out, buf, "highpass", 4500 * jitter, 1800, t, 0.07, 0.14, 0.8);
+    tone(ctx, out, "sine", 130 * jitter, 48, t, 0.2, 0.16, 0.002);
+    clang(voice, 290 * jitter, t, 0.26, 0.06);
+  },
+  // steam let off, then spat
+  [SFX.vent]: (voice) => {
+    const { ctx, out, buf, t, jitter } = voice;
+    noise(ctx, out, buf, "highpass", 6500 * jitter, 2600, t, 0.22, 0.08);
+    tone(ctx, out, "square", 520 * jitter, 170, t + 0.08, 0.12, 0.045, 0.002, 2000);
+    clang(voice, 620 * jitter, t + 0.08, 0.1, 0.025);
+  },
+  // a taut, buzzing twang
+  [SFX.wire]: ({ ctx, out, buf, t, jitter }) => {
+    const f = 392 * jitter;
+    tone(ctx, out, "triangle", f * 1.5, f, t, 0.45, 0.11, 0.002);
+    tone(ctx, out, "sawtooth", f * 1.53, f * 1.02, t, 0.4, 0.06, 0.002, 2800);
+    noise(ctx, out, buf, "bandpass", 5000, 3000, t, 0.09, 0.09, 5);
+  },
+  // a furnace catching under two warning strikes
+  [SFX.stoke]: (voice) => {
+    const { ctx, out, buf, t, jitter } = voice;
+    tone(ctx, out, "sine", 62 * jitter, 135, t, 0.5, 0.3, 0.08);
+    noise(ctx, out, buf, "lowpass", 250, 2400, t, 0.45, 0.19);
+    clang(voice, 880, t, 0.16, 0.11);
+    clang(voice, 880, t + 0.17, 0.3, 0.11);
+  },
+  // a generator spinning up to speed
+  [SFX.arms]: (voice) => {
+    const { ctx, out, buf, t } = voice;
+    tone(ctx, out, "sawtooth", 40, 230, t, 1.3, 0.14, 0.7, 1300);
+    tone(ctx, out, "sawtooth", 42, 238, t, 1.3, 0.11, 0.7, 1300);
+    tone(ctx, out, "square", 160, 920, t, 1.3, 0.03, 0.9, 2400);
+    noise(ctx, out, buf, "bandpass", 200, 2200, t, 1.2, 0.11, 3);
+    clang(voice, 230, t, 0.5, 0.09);
   },
   [SFX.hit]: ({ ctx, out, buf, t, jitter }) => {
     noise(ctx, out, buf, "bandpass", 2200 * jitter, 900, t, 0.045, 0.09, 1.5);

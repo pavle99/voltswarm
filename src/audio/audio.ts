@@ -1,6 +1,7 @@
 /** All game audio, synthesized with the Web Audio API. */
 import type { Settings, VolumeKind } from "../settings.ts";
 import type { EventQueue, EventType, GameEvent } from "../sim/events.ts";
+import type { StageId } from "../sim/types.ts";
 import { Combo, VoiceLimiter } from "./limiter.ts";
 import { Music } from "./music.ts";
 import { SFX, SFX_RULES, type SfxId } from "./sfx-rules.ts";
@@ -13,8 +14,8 @@ export interface GameAudio {
   handle(events: EventQueue): void;
   /** Plays a sound that no sim event stands for. */
   play(id: SfxId): void;
-  /** Restarts the loop from the top. */
-  startMusic(): void;
+  /** Restarts the loop from the top, in the stage's variation. */
+  startMusic(stage: StageId): void;
   stopMusic(): void;
   /** 0..1, how intense the run is: the music adds layers as it rises. */
   setIntensity(value: number): void;
@@ -102,12 +103,12 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   pull: SFX.pull,
   cleave: SFX.cleave,
   collapse: SFX.collapse,
-  charge: -1,
-  discharge: -1,
-  vent: SFX.spit,
-  wire: SFX.warp,
-  stoke: SFX.fuse,
-  arms: SFX.cleave,
+  charge: SFX.charge,
+  discharge: SFX.discharge,
+  vent: SFX.vent,
+  wire: SFX.wire,
+  stoke: SFX.stoke,
+  arms: SFX.arms,
   site: SFX.site,
   siteStart: SFX.siteStart,
   siteDone: SFX.siteDone,
@@ -173,12 +174,13 @@ export function createAudio(initial: Pick<Settings, "muted" | VolumeKind>): Game
   const volume: Record<VolumeKind, number> = { music: initial.music, sfx: initial.sfx };
   let paused = false;
   let musicWanted = false;
+  let stage: StageId = "grid";
   let intensity = 0;
 
   function create(): Graph {
     const built = buildGraph(muted, volume);
     built.music.intensity = intensity;
-    if (musicWanted) built.music.start();
+    if (musicWanted) built.music.start(stage);
     if (paused) void built.ctx.suspend();
     return built;
   }
@@ -217,9 +219,10 @@ export function createAudio(initial: Pick<Settings, "muted" | VolumeKind>): Game
       if (g && limiter.tryPlay(id, g.ctx.currentTime)) playSfx(g.ctx, g.sfxBus, g.noiseBuffer, id, 0, false);
     },
 
-    startMusic() {
+    startMusic(next) {
       musicWanted = true;
-      graph?.music.start();
+      stage = next;
+      graph?.music.start(stage);
     },
 
     stopMusic() {

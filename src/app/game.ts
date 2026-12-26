@@ -94,7 +94,7 @@ export class Game {
     this.ui.hide();
     this.audio.unlock();
     this.audio.setPaused(false);
-    this.audio.startMusic();
+    this.audio.startMusic(next.loadout.stage);
   }
 
   startRun(seed: string): void {
