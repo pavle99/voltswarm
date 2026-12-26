@@ -122,7 +122,7 @@ A shrine or zone fades after 45 seconds away from it, the beacons after 22.
 
 ## Bosses
 
-A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun, Afterburner, Limpet, Wolfpack, Impaler) push through that limit far better than the rest.
+A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off, so even the strongest crowd build needs about 30 seconds. Weaker builds deal their full damage. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun, Afterburner, Limpet, Wolfpack, Impaler) push through that limit far better than the rest, and can win in about 20.
 
 Each boss wears two layers, and each shield breaks one off: first the outer plates, then the casing over the core, which leaves it bare and burning. The hull underneath never shrinks. Their parts also show what's coming: the Core pushes out prongs before a dash, the Matriarch's spiral shots leave from nozzles, and the Sunderer points a blade down every cleave line.
 
@@ -239,7 +239,7 @@ Most of the difficulty comes in the second half: what a level adds is small at f
 | 2     | Crowded | 10% more enemies, 5% faster, growing to 60% more and 15% faster                           |
 | 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about twice as hard      |
 | 4     | Hunted  | elites arrive much more often; late enemies grow to 40% more health and damage, 5% faster |
-| 5     | Overrun | 10% more health; late, 50% more enemies with 30% more health and damage                   |
+| 5     | Overrun | 10% more health; late, 50% more enemies with 30% more health and 20% more damage          |
 
 ## Modifiers
 

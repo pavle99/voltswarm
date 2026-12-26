@@ -1,9 +1,10 @@
 /**
  * What keeps a boss from being melted in a second. Damage above a rate mostly glances off, and
  * at two thirds and one third health a shield goes up. Builds below the rate only meet the shields.
- * The single-target weapon forms push far more of their excess through.
+ * The little that leaks through can't bring the fight ahead of a set pace, however strong the build.
+ * The single-target weapon forms push far more of their excess through, and have a faster pace.
  */
-import { DT } from "../constants.ts";
+import { BOSS_SECONDS, DT } from "../constants.ts";
 import type { BossGuard, DamageSource, Enemy, EvolutionId, World } from "../types.ts";
 
 /** A boss takes full damage for at most this share of its health per second. */
@@ -13,6 +14,12 @@ const BANK_SECONDS = 1.5;
 /** Share of the damage above the rate that still gets through. */
 export const EXCESS_SHARE = 0.04;
 const FOCUS_EXCESS_SHARE = 0.3;
+/**
+ * Excess only counts while the boss has lost less than this pace would have taken by now, in seconds
+ * from full health to none, shields aside. So it helps a build catch up, but not melt the boss.
+ */
+const PACE_SECONDS = SECONDS_TO_KILL;
+const FOCUS_PACE_SECONDS = 13;
 const FOCUS_FORMS: ReadonlySet<EvolutionId> = new Set([
   "thunderhead",
   "grinder",
@@ -37,8 +44,18 @@ export function armGuard(world: World, boss: Enemy): void {
 
 export function tickGuard(world: World, boss: Enemy): void {
   const { guard } = world;
-  guard.shield = Math.max(0, guard.shield - DT);
+  // Nothing is saved up behind a shield, or strong builds would open every third with a burst.
+  if (guard.shield > 0) {
+    guard.shield = Math.max(0, guard.shield - DT);
+    return;
+  }
   guard.room = Math.min(rate(boss) * BANK_SECONDS, guard.room + rate(boss) * DT);
+}
+
+/** Health the boss must still have for excess damage to count: what is left at that pace. */
+function paceHp(world: World, boss: Enemy, seconds: number): number {
+  const fought = world.time - BOSS_SECONDS - world.guard.gates * SHIELD_SECONDS;
+  return boss.maxHp * (1 - fought / seconds);
 }
 
 /** What a hit of `amount` really takes off the boss. Raises the shield when it reaches a gate. */
@@ -48,8 +65,10 @@ export function guardHit(world: World, boss: Enemy, amount: number, source: Dama
   const full = Math.min(amount, guard.room);
   guard.room -= full;
   const form = world.weapons.find((w) => w.id === source)?.evolved;
-  const share = form && FOCUS_FORMS.has(form) ? FOCUS_EXCESS_SHARE : EXCESS_SHARE;
-  const through = full + (amount - full) * share;
+  const focus = form ? FOCUS_FORMS.has(form) : false;
+  const behind = boss.hp - full - paceHp(world, boss, focus ? FOCUS_PACE_SECONDS : PACE_SECONDS);
+  const leak = (amount - full) * (focus ? FOCUS_EXCESS_SHARE : EXCESS_SHARE);
+  const through = full + Math.min(leak, Math.max(0, behind));
   const gate = GATES[guard.gates];
   if (gate === undefined || boss.hp - through > boss.maxHp * gate) return through;
   guard.gates++;
