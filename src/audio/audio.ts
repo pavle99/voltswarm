@@ -1,6 +1,6 @@
 /** All game audio, synthesized with the Web Audio API. */
 import type { Settings, VolumeKind } from "../settings.ts";
-import type { EventQueue, GameEvent } from "../sim/events.ts";
+import type { EventQueue, EventType, GameEvent } from "../sim/events.ts";
 import { Combo, VoiceLimiter } from "./limiter.ts";
 import { Music } from "./music.ts";
 import { playSfx, SFX, SFX_RULES, type SfxId } from "./sfx.ts";
@@ -32,9 +32,22 @@ const SFX_GAIN = 0.8;
 const gainFor = (volume: number): number => volume * volume;
 const MAX_VOICES = 24;
 
-const DASH: Readonly<Record<string, SfxId>> = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap };
+/** Sounds picked by the event's `kind`; a kind that is not listed is silent. */
+type ByKind = Readonly<Record<string, SfxId>>;
 
-const COLLECT: Readonly<Record<string, SfxId>> = {
+const FIRE: ByKind = {
+  arc: SFX.fireArc,
+  orbit: SFX.fireOrbit,
+  pulse: SFX.firePulse,
+  lance: SFX.fireLance,
+  nova: SFX.land,
+  railcharge: SFX.fuse,
+  railgun: SFX.cleave,
+};
+
+const DASH: ByKind = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap };
+
+const COLLECT: ByKind = {
   heal: SFX.collectHeal,
   magnet: SFX.collectMagnet,
   surge: SFX.collectSurge,
@@ -42,92 +55,129 @@ const COLLECT: Readonly<Record<string, SfxId>> = {
   stasis: SFX.collectStasis,
 };
 
+/** -1 is silent. */
+const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
+  fire: FIRE,
+  dash: DASH,
+  collect: COLLECT,
+  siteGone: -1,
+  muster: -1,
+  beam: -1,
+  blast: -1, // the kills it causes are heard
+  arc: -1, // one segment of a chain; the 'fire' event already made the sound
+  hit: SFX.hit,
+  block: SFX.hit,
+  kill: SFX.kill,
+  bossShield: SFX.bossPhase,
+  revive: SFX.collectBomb,
+  elite: SFX.bossWindup,
+  eliteDown: SFX.drop,
+  chest: SFX.levelup,
+  evolve: SFX.levelup,
+  crit: SFX.crit,
+  hurt: SFX.hurt,
+  pickup: SFX.pickup,
+  levelup: SFX.levelup,
+  choose: SFX.choose,
+  bossSpawn: SFX.bossSpawn,
+  bossWindup: SFX.bossWindup,
+  bossAttack: SFX.bossAttack,
+  death: SFX.death,
+  drop: SFX.drop,
+  land: SFX.land,
+  spit: SFX.spit,
+  swarm: SFX.swarm,
+  warp: SFX.warp,
+  fuse: SFX.fuse,
+  burst: SFX.burst,
+  pull: SFX.pull,
+  cleave: SFX.cleave,
+  collapse: SFX.collapse,
+  site: SFX.site,
+  siteStart: SFX.siteStart,
+  siteDone: SFX.siteDone,
+  win: SFX.win,
+};
+
 function soundFor(e: GameEvent): SfxId | -1 {
-  switch (e.type) {
-    case "fire":
-      if (e.kind === "arc") return SFX.fireArc;
-      if (e.kind === "orbit") return SFX.fireOrbit;
-      if (e.kind === "pulse") return SFX.firePulse;
-      if (e.kind === "lance") return SFX.fireLance;
-      if (e.kind === "nova") return SFX.land;
-      if (e.kind === "railcharge") return SFX.fuse;
-      if (e.kind === "railgun") return SFX.cleave;
-      return -1;
-    case "siteGone":
-    case "muster":
-    case "beam":
-    case "blast": // the kills it causes are heard
-    case "arc": // one segment of a chain; the 'fire' event already made the sound
-      return -1;
-    case "hit":
-    case "block":
-      return SFX.hit;
-    case "kill":
-      return SFX.kill;
-    case "bossShield":
-      return SFX.bossPhase;
-    case "revive":
-      return SFX.collectBomb;
-    case "dash":
-      return DASH[e.kind] ?? -1;
-    case "elite":
-      return SFX.bossWindup;
-    case "eliteDown":
-      return SFX.drop;
-    case "chest":
-    case "evolve":
-      return SFX.levelup;
-    case "collect":
-      return COLLECT[e.kind] ?? -1;
-    default:
-      return SFX[e.type];
-  }
+  const sound = EVENT_SOUNDS[e.type];
+  return typeof sound === "object" ? (sound[e.kind] ?? -1) : sound;
+}
+
+/** A big enemy, whose death sounds heavier. */
+const isHeavy = (kind: string): boolean => kind === "bulwark" || kind === "boss";
+
+/** The Web Audio nodes, which all come into being together. */
+interface Graph {
+  ctx: AudioContext;
+  output: GainNode;
+  sfxBus: GainNode;
+  musicBus: GainNode;
+  noiseBuffer: AudioBuffer;
+  music: Music;
+}
+
+/** One second of white noise, shared by every noise burst. */
+function whiteNoise(ctx: AudioContext): AudioBuffer {
+  const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
+/** Buses -> compressor -> output (volume and mute) -> speakers. */
+function buildGraph(muted: boolean, volume: Readonly<Record<VolumeKind, number>>): Graph {
+  const ctx = new AudioContext();
+  const compressor = ctx.createDynamicsCompressor();
+  compressor.threshold.value = -14;
+  compressor.knee.value = 6;
+  compressor.ratio.value = 12;
+  compressor.attack.value = 0.002;
+  compressor.release.value = 0.2;
+  const output = ctx.createGain();
+  output.gain.value = muted ? 0 : VOLUME;
+  compressor.connect(output);
+  output.connect(ctx.destination);
+  const sfxBus = ctx.createGain();
+  sfxBus.gain.value = SFX_GAIN * gainFor(volume.sfx);
+  sfxBus.connect(compressor);
+  const musicBus = ctx.createGain();
+  musicBus.gain.value = gainFor(volume.music);
+  musicBus.connect(compressor);
+
+  const noiseBuffer = whiteNoise(ctx);
+  const music = new Music(ctx, musicBus, noiseBuffer);
+  return { ctx, output, sfxBus, musicBus, noiseBuffer, music };
 }
 
 export function createAudio(initial: Pick<Settings, "muted" | VolumeKind>): GameAudio {
   const limiter = new VoiceLimiter(SFX_RULES, MAX_VOICES, 8, 3);
   const combo = new Combo(0.35, Infinity);
-  let ctx: AudioContext | null = null;
-  let output: GainNode | null = null;
-  let sfxBus: GainNode | null = null;
-  let musicBus: GainNode | null = null;
-  let noiseBuffer: AudioBuffer | null = null;
-  let music: Music | null = null;
+  let graph: Graph | null = null;
   let muted = initial.muted;
   const volume: Record<VolumeKind, number> = { music: initial.music, sfx: initial.sfx };
   let paused = false;
   let musicWanted = false;
   let intensity = 0;
 
-  function create(): void {
-    ctx = new AudioContext();
+  function create(): Graph {
+    const built = buildGraph(muted, volume);
+    built.music.intensity = intensity;
+    if (musicWanted) built.music.start();
+    if (paused) void built.ctx.suspend();
+    return built;
+  }
 
-    // buses -> compressor -> output (volume and mute) -> speakers
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -14;
-    compressor.knee.value = 6;
-    compressor.ratio.value = 12;
-    compressor.attack.value = 0.002;
-    compressor.release.value = 0.2;
-    output = ctx.createGain();
-    output.gain.value = muted ? 0 : VOLUME;
-    compressor.connect(output);
-    output.connect(ctx.destination);
-    sfxBus = ctx.createGain();
-    sfxBus.gain.value = SFX_GAIN * gainFor(volume.sfx);
-    sfxBus.connect(compressor);
-    musicBus = ctx.createGain();
-    musicBus.gain.value = gainFor(volume.music);
-    musicBus.connect(compressor);
+  /** The nodes to play into, or null when nothing would be heard. */
+  const audible = (): Graph | null => (paused || muted ? null : graph);
 
-    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-
-    music = new Music(ctx, musicBus, noiseBuffer);
-    music.intensity = intensity;
-    if (musicWanted) music.start();
-    if (paused) void ctx.suspend();
+  function playEvent({ ctx, sfxBus, noiseBuffer }: Graph, e: GameEvent, now: number): void {
+    const id = soundFor(e);
+    if (id === -1) return;
+    // The streak counts every gem, including ones too close together to sound.
+    const step = id === SFX.pickup ? combo.next(now) : 0;
+    if (!limiter.tryPlay(id, now)) return;
+    playSfx(ctx, sfxBus, noiseBuffer, id, step, isHeavy(e.kind));
   }
 
   return {
@@ -136,61 +186,53 @@ export function createAudio(initial: Pick<Settings, "muted" | VolumeKind>): Game
     },
 
     unlock() {
-      if (!ctx) create();
-      if (!paused && ctx!.state === "suspended") void ctx!.resume();
+      if (!graph) graph = create();
+      if (!paused && graph.ctx.state === "suspended") void graph.ctx.resume();
     },
 
     handle(events) {
-      if (!ctx || !sfxBus || !noiseBuffer || paused || muted) return;
-      const now = ctx.currentTime;
-      for (let i = 0; i < events.count; i++) {
-        const e = events.items[i];
-        const id = soundFor(e);
-        if (id === -1) continue;
-        // The streak counts every gem, including ones too close together to sound.
-        const step = id === SFX.pickup ? combo.next(now) : 0;
-        if (!limiter.tryPlay(id, now)) continue;
-        const heavy = e.kind === "bulwark" || e.kind === "boss";
-        playSfx(ctx, sfxBus, noiseBuffer, id, step, heavy);
-      }
+      const g = audible();
+      if (!g) return;
+      const now = g.ctx.currentTime;
+      for (let i = 0; i < events.count; i++) playEvent(g, events.items[i], now);
     },
 
     play(id) {
-      if (!ctx || !sfxBus || !noiseBuffer || paused || muted) return;
-      if (limiter.tryPlay(id, ctx.currentTime)) playSfx(ctx, sfxBus, noiseBuffer, id, 0, false);
+      const g = audible();
+      if (g && limiter.tryPlay(id, g.ctx.currentTime)) playSfx(g.ctx, g.sfxBus, g.noiseBuffer, id, 0, false);
     },
 
     startMusic() {
       musicWanted = true;
-      music?.start();
+      graph?.music.start();
     },
 
     stopMusic() {
       musicWanted = false;
-      music?.stop();
+      graph?.music.stop();
     },
 
     setIntensity(value) {
       intensity = Math.min(1, Math.max(0, value || 0));
-      if (music) music.intensity = intensity;
+      if (graph) graph.music.intensity = intensity;
     },
 
     setPaused(value) {
       paused = value;
-      if (!ctx) return;
-      void (value ? ctx.suspend() : ctx.resume());
+      if (!graph) return;
+      void (value ? graph.ctx.suspend() : graph.ctx.resume());
     },
 
     setVolume(kind, value) {
       volume[kind] = value;
-      const bus = kind === "music" ? musicBus : sfxBus;
-      const gain = gainFor(value) * (kind === "sfx" ? SFX_GAIN : 1);
-      if (ctx && bus) bus.gain.setTargetAtTime(gain, ctx.currentTime, 0.02);
+      if (!graph) return;
+      const [bus, scale] = kind === "music" ? [graph.musicBus, 1] : [graph.sfxBus, SFX_GAIN];
+      bus.gain.setTargetAtTime(gainFor(value) * scale, graph.ctx.currentTime, 0.02);
     },
 
     toggleMute() {
       muted = !muted;
-      if (ctx && output) output.gain.setTargetAtTime(muted ? 0 : VOLUME, ctx.currentTime, 0.02);
+      graph?.output.gain.setTargetAtTime(muted ? 0 : VOLUME, graph.ctx.currentTime, 0.02);
       return muted;
     },
   };

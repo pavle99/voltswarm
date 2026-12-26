@@ -49,7 +49,7 @@ export class HitStop {
 }
 
 /** Simulated seconds of warning before the boss arrives. */
-export const WARNING_LEAD = 5;
+const WARNING_LEAD = 5;
 
 export function warningDue(world: World): boolean {
   return world.status !== "lost" && !world.bossSpawned && world.time >= BOSS_SECONDS - WARNING_LEAD;

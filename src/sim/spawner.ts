@@ -1,5 +1,5 @@
 import { ARENA_HALF, DT } from "./constants.ts";
-import { addEnemy } from "./enemies.ts";
+import { addEnemy, mirrorInside } from "./enemy-core.ts";
 import { pickRiftKind } from "./rift.ts";
 import { createRng } from "./rng.ts";
 import { hpScale } from "./scaling.ts";
@@ -25,7 +25,7 @@ export function spawnRate(time: number): number {
 }
 
 /** At most this many of these alive at once; a spawn past the cap is a drifter. */
-export const KIND_CAPS: Partial<Record<EnemyKind, number>> = {
+const KIND_CAPS: Partial<Record<EnemyKind, number>> = {
   spitter: 6,
   herald: 3,
   blinker: 12,
@@ -60,7 +60,7 @@ export function updateSpawner(world: World): void {
   if (isSurgeTick(world.tick) && !world.bossSpawned) surge(world);
 }
 
-export function isSurgeTick(tick: number): boolean {
+function isSurgeTick(tick: number): boolean {
   const since = tick - FIRST_SURGE / DT;
   return since >= 0 && since % (SURGE_EVERY / DT) === 0;
 }
@@ -89,11 +89,9 @@ function spawnOne(world: World): void {
   if (world.enemies.count >= MAX_ALIVE * world.rules.spawnRate) return;
   if (atCap(world, kind)) kind = "drifter";
   const { x, y } = world.player;
-  let dx = Math.cos(angle) * dist;
-  let dy = Math.sin(angle) * dist;
   // Outside the arena: mirror to the other side of the player.
-  if (Math.abs(x + dx) > ARENA_HALF) dx = -dx;
-  if (Math.abs(y + dy) > ARENA_HALF) dy = -dy;
+  const dx = mirrorInside(x, Math.cos(angle) * dist, ARENA_HALF);
+  const dy = mirrorInside(y, Math.sin(angle) * dist, ARENA_HALF);
   addEnemy(world, kind, x + dx, y + dy, hpScale(world.time));
 }
 
@@ -105,6 +103,20 @@ export function atCap(world: World, kind: EnemyKind): boolean {
   return alive >= cap;
 }
 
+/** Upper bounds on the roll for the debug swarm's tough mix; anything above is a drifter. */
+const STRESS_MIX: readonly (readonly [number, EnemyKind])[] = [
+  [0.05, "bulwark"],
+  [0.3, "dart"],
+  [0.33, "cluster"],
+  [0.34, "spitter"],
+  [0.343, "herald"],
+];
+
+function stressKind(world: World, roll: number): EnemyKind {
+  if (world.loadout.stage === "rift") return pickRiftKind(world.time + 300, roll);
+  return STRESS_MIX.find(([below]) => roll < below)?.[1] ?? "drifter";
+}
+
 /**
  * Debug: fills the view with tough enemies for performance checks, and makes the
  * player invulnerable. Uses its own RNG so the run's spawn stream is untouched.
@@ -114,21 +126,7 @@ export function spawnStress(world: World, count: number): void {
   world.godMode = true;
   world.cheated = true;
   for (let i = 0; i < count; i++) {
-    const roll = rng.next();
-    const rift = world.loadout.stage === "rift";
-    const kind: EnemyKind = rift
-      ? pickRiftKind(world.time + 300, roll)
-      : roll < 0.05
-        ? "bulwark"
-        : roll < 0.3
-          ? "dart"
-          : roll < 0.33
-            ? "cluster"
-            : roll < 0.34
-              ? "spitter"
-              : roll < 0.343
-                ? "herald"
-                : "drifter";
+    const kind = stressKind(world, rng.next());
     addEnemy(world, kind, world.player.x + rng.range(-750, 750), world.player.y + rng.range(-420, 420), 1000);
   }
 }

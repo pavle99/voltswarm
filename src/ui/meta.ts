@@ -24,7 +24,7 @@ import {
 import { aboveCommon } from "../sim/rarity.ts";
 import { MAX_THREAT, THREAT_BONUS, THREATS } from "../sim/threat.ts";
 import type { StageId } from "../sim/types.ts";
-import { WEAPON_INFO } from "../sim/upgrades.ts";
+import { WEAPON_INFO } from "../sim/weapon-info.ts";
 import { pips } from "./build.ts";
 import { button, el, formatMultiplier, formatTime } from "./dom.ts";
 import { icon } from "./icons.ts";
@@ -74,18 +74,18 @@ export function threatList(level: number): HTMLElement {
   return list;
 }
 
-function threatPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
-  const open = profile.threats[profile.stage];
-  const level = pickedThreat(profile);
-  const levels = el("div", "vs-levels");
-  for (let n = 0; n <= MAX_THREAT; n++) {
-    const b = button("vs-choice", () => onEquip({ threat: n }), el("b", "", String(n)));
-    b.disabled = n > open;
-    b.dataset.choice = `Threat-${n}`;
-    b.setAttribute("aria-label", n > open ? `Threat ${n}, locked` : `Threat ${n}`);
-    b.setAttribute("aria-pressed", String(n === level));
-    levels.append(b);
-  }
+function levelButton(n: number, open: number, level: number, onEquip: (equip: Equip) => void): HTMLButtonElement {
+  const locked = n > open;
+  const b = button("vs-choice", () => onEquip({ threat: n }), el("b", "", String(n)));
+  b.disabled = locked;
+  b.dataset.choice = `Threat-${n}`;
+  b.setAttribute("aria-label", locked ? `Threat ${n}, locked` : `Threat ${n}`);
+  b.setAttribute("aria-pressed", String(n === level));
+  return b;
+}
+
+/** What the picked level does, and how to open the next. */
+function threatDetail(stage: StageId, open: number, level: number): HTMLElement {
   const detail = el("div", "vs-threat-detail");
   if (level) {
     detail.append(
@@ -95,8 +95,17 @@ function threatPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLEl
   } else detail.append(el("p", "", "The unchanged game."));
   if (open < MAX_THREAT) {
     const goal = open ? `Win at Threat ${open}` : "Win a run";
-    detail.append(el("p", "vs-muted", `${goal} on ${STAGES[profile.stage].name} to open Threat ${open + 1}.`));
+    detail.append(el("p", "vs-muted", `${goal} on ${STAGES[stage].name} to open Threat ${open + 1}.`));
   }
+  return detail;
+}
+
+function threatPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
+  const open = profile.threats[profile.stage];
+  const level = pickedThreat(profile);
+  const levels = el("div", "vs-levels");
+  for (let n = 0; n <= MAX_THREAT; n++) levels.append(levelButton(n, open, level, onEquip));
+  const detail = threatDetail(profile.stage, open, level);
   return el("div", "vs-choices", el("span", "vs-choices-title", "Threat"), levels, detail);
 }
 
@@ -153,45 +162,66 @@ export function chargeLabel(amount: number): HTMLElement {
   return el("span", "vs-charge", icon("overcharge"), `${number(amount)} Charge`);
 }
 
-export function workshopPanel(
-  profile: Profile,
-  callbacks: { onBuy(id: UpgradeId): void; onSell(id: UpgradeId): void; onRefund(): void; onBack(): void },
-): HTMLElement {
-  const grid = el("div", "vs-upgrades");
-  for (const id of UPGRADE_IDS) {
-    const info = UPGRADES[id];
-    const rank = profile.ranks[id];
-    const maxed = rank >= info.max;
-    const cost = upgradeCost(id, rank);
-    const buy = button("vs-button vs-buy", () => callbacks.onBuy(id), maxed ? "Maxed" : `Buy · ${cost}`);
-    buy.disabled = maxed || profile.charge < cost;
-    buy.dataset.choice = `buy-${id}`;
-    buy.setAttribute("aria-label", maxed ? `${info.name} maxed` : `Buy ${info.name} for ${cost} Charge`);
-    const back = rank ? upgradeCost(id, rank - 1) : 0;
-    const sell = button("vs-button vs-sell", () => callbacks.onSell(id), "↺");
-    sell.disabled = !rank;
-    sell.dataset.choice = `sell-${id}`;
-    sell.title = rank ? `Refund one rank: +${back} Charge` : "Nothing to refund";
-    sell.setAttribute("aria-label", `${info.name}. ${sell.title}`);
-    const text = el("span", "", info.description);
-    // Luck changes odds nobody can see, so say where they stand.
-    if (id === "luck") text.append(el("small", "", `Above Common now: ${Math.round(100 * aboveCommon(rank))}%`));
-    grid.append(
-      el("div", "vs-upgrade", el("b", "", info.name), text, pips(rank, info.max), el("div", "vs-trade", buy, sell)),
-    );
-  }
+interface WorkshopCallbacks {
+  onBuy(id: UpgradeId): void;
+  onSell(id: UpgradeId): void;
+  onRefund(): void;
+  onBack(): void;
+}
 
-  const { records } = profile;
+function buyButton(profile: Profile, id: UpgradeId, onBuy: () => void): HTMLButtonElement {
+  const info = UPGRADES[id];
+  const rank = profile.ranks[id];
+  const maxed = rank >= info.max;
+  const cost = upgradeCost(id, rank);
+  const buy = button("vs-button vs-buy", onBuy, maxed ? "Maxed" : `Buy · ${cost}`);
+  buy.disabled = maxed || profile.charge < cost;
+  buy.dataset.choice = `buy-${id}`;
+  buy.setAttribute("aria-label", maxed ? `${info.name} maxed` : `Buy ${info.name} for ${cost} Charge`);
+  return buy;
+}
+
+const refundTitle = (id: UpgradeId, rank: number): string =>
+  rank ? `Refund one rank: +${upgradeCost(id, rank - 1)} Charge` : "Nothing to refund";
+
+function sellButton(profile: Profile, id: UpgradeId, onSell: () => void): HTMLButtonElement {
+  const rank = profile.ranks[id];
+  const sell = button("vs-button vs-sell", onSell, "↺");
+  sell.disabled = !rank;
+  sell.dataset.choice = `sell-${id}`;
+  sell.title = refundTitle(id, rank);
+  sell.setAttribute("aria-label", `${UPGRADES[id].name}. ${sell.title}`);
+  return sell;
+}
+
+function upgradeRow(profile: Profile, id: UpgradeId, callbacks: WorkshopCallbacks): HTMLElement {
+  const info = UPGRADES[id];
+  const rank = profile.ranks[id];
+  const buy = buyButton(profile, id, () => callbacks.onBuy(id));
+  const sell = sellButton(profile, id, () => callbacks.onSell(id));
+  const text = el("span", "", info.description);
+  // Luck changes odds nobody can see, so say where they stand.
+  if (id === "luck") text.append(el("small", "", `Above Common now: ${Math.round(100 * aboveCommon(rank))}%`));
+  return el("div", "vs-upgrade", el("b", "", info.name), text, pips(rank, info.max), el("div", "vs-trade", buy, sell));
+}
+
+const orDash = (value: number | null | undefined, format: (n: number) => string): string =>
+  value ? format(value) : "-";
+
+function recordList({ records }: Profile): HTMLElement {
   const stats = el("dl", "vs-stats");
   for (const [name, value] of [
     ["Runs / wins", `${number(records.runs)} / ${number(records.wins)}`],
-    ["Best score", records.bestScore ? number(records.bestScore) : "-"],
-    ["Fastest boss", records.fastestBoss ? formatTime(records.fastestBoss) : "-"],
-    ["Top multiplier", records.topMultiplier ? formatMultiplier(records.topMultiplier) : "-"],
+    ["Best score", orDash(records.bestScore, number)],
+    ["Fastest boss", orDash(records.fastestBoss, formatTime)],
+    ["Top multiplier", orDash(records.topMultiplier, formatMultiplier)],
   ] as const) {
     stats.append(el("div", "", el("dt", "", name), el("dd", "", value)));
   }
+  return stats;
+}
 
+function unlockList(profile: Profile): HTMLElement {
   const unlocks = el("ul", "vs-unlocks");
   for (const id of UNLOCK_IDS) {
     const done = profile.unlocked.includes(id);
@@ -199,6 +229,13 @@ export function workshopPanel(
       el("li", done ? "vs-done" : "", el("b", "", `${done ? "✓" : "○"} ${UNLOCKS[id].name}`), ` ${UNLOCKS[id].how}`),
     );
   }
+  return unlocks;
+}
+
+export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): HTMLElement {
+  const grid = el("div", "vs-upgrades", ...UPGRADE_IDS.map((id) => upgradeRow(profile, id, callbacks)));
+  const stats = recordList(profile);
+  const unlocks = unlockList(profile);
 
   const title = el("h2", "");
   title.append(lettering("Workshop"));

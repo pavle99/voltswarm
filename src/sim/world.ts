@@ -11,6 +11,7 @@ import {
   MAX_SITES,
 } from "./constants.ts";
 import { EventQueue } from "./events.ts";
+import { xpForLevel } from "./gems.ts";
 import { SpatialGrid } from "./grid.ts";
 import { createGuard } from "./guard.ts";
 import { defaultLoadout, type Loadout } from "./meta.ts";
@@ -22,10 +23,6 @@ import { computeStats } from "./stats.ts";
 import { createSwarm } from "./swarms.ts";
 import { applyThreat } from "./threat.ts";
 import type { Enemy, ModifierId, World } from "./types.ts";
-
-export function xpForLevel(level: number): number {
-  return Math.floor(5 + (level - 1) * 5 + (level - 1) ** 2 * 0.5);
-}
 
 function createEnemy(): Enemy {
   return {

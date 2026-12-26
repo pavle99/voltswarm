@@ -2,7 +2,7 @@ import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
 import { falloff } from "./falloff.ts";
-import { toughest } from "./focus.ts";
+import { distanceInReach, toughest } from "./focus.ts";
 
 export const LENGTH = 620;
 /** Angle between the extra beams Splitter adds. */
@@ -76,11 +76,10 @@ function sweep(world: World, weapon: WeaponState): void {
   const damage = (DAYBREAK.damage * weapon.boost) / Math.sqrt(beams);
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
-    if (e.dead) continue;
+    const d = distanceInReach(e, x, y, LENGTH);
+    if (d < 0) continue;
     const dx = e.x - x;
     const dy = e.y - y;
-    const d = Math.hypot(dx, dy);
-    if (d > LENGTH + e.radius) continue;
     // How far past the last beam behind it this enemy is.
     const past = (((Math.atan2(dy, dx) - from) % spacing) + spacing) % spacing;
     if (past >= DAYBREAK_TURN) continue;

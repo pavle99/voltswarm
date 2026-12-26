@@ -5,7 +5,7 @@ import type { EnemyKind, EnemyPhase } from "../sim/types.ts";
 export const PART_LIMIT = 900;
 
 /** Radians each spitter mandible swings open before its shot. */
-export const JAW_OPEN = 0.55;
+const JAW_OPEN = 0.55;
 
 export interface Pose {
   /** Multipliers on the body's scale, along and across its heading. */

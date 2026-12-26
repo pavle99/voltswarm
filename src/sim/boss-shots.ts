@@ -1,0 +1,28 @@
+import type { World } from "./types.ts";
+
+/**
+ * Sends one boss shot out at `angle`, starting `rim` away from (x, y).
+ * False when the pool is full.
+ */
+export function radialShot(
+  world: World,
+  x: number,
+  y: number,
+  rim: number,
+  angle: number,
+  speed: number,
+  damage: number,
+  life: number,
+): boolean {
+  const s = world.shots.acquire();
+  if (!s) return false;
+  s.vx = Math.cos(angle) * speed;
+  s.vy = Math.sin(angle) * speed;
+  s.x = s.px = x + Math.cos(angle) * rim;
+  s.y = s.py = y + Math.sin(angle) * rim;
+  s.radius = 8;
+  s.damage = damage * world.rules.enemyDamage;
+  s.life = life;
+  s.dead = false;
+  return true;
+}

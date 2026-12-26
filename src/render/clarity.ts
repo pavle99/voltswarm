@@ -1,7 +1,7 @@
 /** How much gives way around the player's ship, so it is never lost in its own fight. Pure. */
 
 /** World units from the ship: fully quietened within INNER, untouched beyond OUTER. */
-export const QUIET_INNER = 50;
+const QUIET_INNER = 50;
 export const QUIET_OUTER = 170;
 /** Enemies hit this close to the ship flash softly instead of white. */
 export const SOFT_FLASH_RADIUS = 120;

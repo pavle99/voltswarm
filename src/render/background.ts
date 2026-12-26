@@ -13,68 +13,81 @@ const OUTSIDE = 4000;
 const HEX = 90;
 const FISSURES = 26;
 
+const inArena = (x: number, y: number): boolean => Math.abs(x) <= ARENA_HALF && Math.abs(y) <= ARENA_HALF;
+
+/** Three edges of the cell at (cx, cy): the neighbours supply the rest. */
+function hexEdges(g: Graphics, corners: readonly (readonly [number, number])[], cx: number, cy: number): void {
+  for (let i = 0; i < 3; i++) {
+    const [ax, ay] = corners[i];
+    const [bx, by] = corners[i + 1];
+    if (inArena(cx + ax, cy + ay) && inArena(cx + bx, cy + by)) g.moveTo(cx + ax, cy + ay).lineTo(cx + bx, cy + by);
+  }
+}
+
 /** A lattice of hexagons, each shared edge drawn once. */
 function lattice(g: Graphics): void {
   const w = Math.sqrt(3) * HEX;
   const half = ARENA_HALF;
-  const inside = (x: number, y: number) => Math.abs(x) <= half && Math.abs(y) <= half;
-  // Three edges of each cell: the neighbours supply the rest.
   const corners = [0, 1, 2, 3].map((i) => {
     const a = -Math.PI / 6 + (i * Math.PI) / 3;
     return [Math.cos(a) * HEX, Math.sin(a) * HEX] as const;
   });
   for (let row = 0, cy = -half; cy < half + HEX; row++, cy += HEX * 1.5) {
-    for (let cx = -half + (row % 2) * (w / 2); cx < half + w; cx += w) {
-      for (let i = 0; i < 3; i++) {
-        const [ax, ay] = corners[i];
-        const [bx, by] = corners[i + 1];
-        if (inside(cx + ax, cy + ay) && inside(cx + bx, cy + by)) g.moveTo(cx + ax, cy + ay).lineTo(cx + bx, cy + by);
-      }
-    }
+    for (let cx = -half + (row % 2) * (w / 2); cx < half + w; cx += w) hexEdges(g, corners, cx, cy);
   }
   g.stroke({ width: 2, color: 0x12433f, alpha: 0.6 });
+}
+
+/** One wandering crack, as x, y pairs. */
+function crack(rng: ReturnType<typeof createRng>): number[] {
+  let x = rng.range(-ARENA_HALF, ARENA_HALF);
+  let y = rng.range(-ARENA_HALF, ARENA_HALF);
+  let angle = rng.range(0, Math.PI * 2);
+  const points = [x, y];
+  for (let k = 0; k < 7; k++) {
+    angle += rng.range(-0.8, 0.8);
+    const step = rng.range(30, 90);
+    x = Math.min(ARENA_HALF, Math.max(-ARENA_HALF, x + Math.cos(angle) * step));
+    y = Math.min(ARENA_HALF, Math.max(-ARENA_HALF, y + Math.sin(angle) * step));
+    points.push(x, y);
+  }
+  return points;
+}
+
+function trace(g: Graphics, points: readonly number[]): void {
+  g.moveTo(points[0], points[1]);
+  for (let k = 2; k < points.length; k += 2) g.lineTo(points[k], points[k + 1]);
 }
 
 /** Jagged cracks across the floor, the same every time. */
 function fissures(g: Graphics): void {
   const rng = createRng("rift", "arena");
-  const cracks: number[][] = [];
-  for (let i = 0; i < FISSURES; i++) {
-    let x = rng.range(-ARENA_HALF, ARENA_HALF);
-    let y = rng.range(-ARENA_HALF, ARENA_HALF);
-    let angle = rng.range(0, Math.PI * 2);
-    const points = [x, y];
-    for (let k = 0; k < 7; k++) {
-      angle += rng.range(-0.8, 0.8);
-      const step = rng.range(30, 90);
-      x = Math.min(ARENA_HALF, Math.max(-ARENA_HALF, x + Math.cos(angle) * step));
-      y = Math.min(ARENA_HALF, Math.max(-ARENA_HALF, y + Math.sin(angle) * step));
-      points.push(x, y);
-    }
-    cracks.push(points);
-  }
+  const cracks = Array.from({ length: FISSURES }, () => crack(rng));
   for (const [width, alpha] of [
     [14, 0.07],
     [3, 0.45],
   ] as const) {
-    for (const points of cracks) {
-      g.moveTo(points[0], points[1]);
-      for (let k = 2; k < points.length; k += 2) g.lineTo(points[k], points[k + 1]);
-    }
+    for (const points of cracks) trace(g, points);
     g.stroke({ width, color: 0x2affc8, alpha });
   }
 }
 
-function squares(g: Graphics): void {
-  for (const major of [false, true]) {
-    for (let v = -ARENA_HALF + GRID; v < ARENA_HALF; v += GRID) {
-      if (((v + ARENA_HALF) % MAJOR === 0) !== major) continue;
-      g.moveTo(v, -ARENA_HALF).lineTo(v, ARENA_HALF);
-      g.moveTo(-ARENA_HALF, v).lineTo(ARENA_HALF, v);
-    }
-    g.stroke({ width: 2, color: major ? 0x2c3a72 : 0x1c2750, alpha: major ? 0.75 : 0.5 });
-  }
+/** The grid's thin lines, then its major ones over them. */
+const GRID_STROKES = [
+  { major: false, color: 0x1c2750, alpha: 0.5 },
+  { major: true, color: 0x2c3a72, alpha: 0.75 },
+] as const;
 
+function gridLines(g: Graphics, major: boolean): void {
+  for (let v = -ARENA_HALF + GRID; v < ARENA_HALF; v += GRID) {
+    if (((v + ARENA_HALF) % MAJOR === 0) !== major) continue;
+    g.moveTo(v, -ARENA_HALF).lineTo(v, ARENA_HALF);
+    g.moveTo(-ARENA_HALF, v).lineTo(ARENA_HALF, v);
+  }
+}
+
+/** A cross where major lines meet. */
+function crosses(g: Graphics): void {
   for (let x = -ARENA_HALF + MAJOR; x < ARENA_HALF; x += MAJOR) {
     for (let y = -ARENA_HALF + MAJOR; y < ARENA_HALF; y += MAJOR) {
       g.moveTo(x - 9, y).lineTo(x + 9, y);
@@ -82,6 +95,14 @@ function squares(g: Graphics): void {
     }
   }
   g.stroke({ width: 3, color: 0x5668b8, alpha: 0.7 });
+}
+
+function squares(g: Graphics): void {
+  for (const { major, color, alpha } of GRID_STROKES) {
+    gridLines(g, major);
+    g.stroke({ width: 2, color, alpha });
+  }
+  crosses(g);
 }
 
 /** What differs between the stages' backdrops. */

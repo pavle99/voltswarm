@@ -1,6 +1,6 @@
 /** Weapon evolutions: a maxed weapon plus its matching passive turns into one of two new forms. */
 import type { EvolutionId, Offer, PassiveId, WeaponId, WeaponState, World } from "./types.ts";
-import { WEAPON_INFO } from "./upgrades.ts";
+import { WEAPON_INFO } from "./weapon-info.ts";
 
 export interface Evolution {
   id: EvolutionId;

@@ -1,6 +1,6 @@
 /** Behaviour of the late-run enemies: the spitter, the herald and the cluster. */
 import { DT } from "./constants.ts";
-import { addEnemy, moveAlong, setPhase } from "./enemies.ts";
+import { addEnemy, moveAlong, setPhase } from "./enemy-core.ts";
 import { damageScale, hpScale } from "./scaling.ts";
 import type { Enemy, World } from "./types.ts";
 
@@ -9,7 +9,7 @@ const KEEP_NEAR = 270;
 const KEEP_FAR = 380;
 /** Close enough to open fire, which also means it is on screen. */
 const FIRE_RANGE = 430;
-export const AIM_SECONDS = 0.8;
+const AIM_SECONDS = 0.8;
 const AIM_PAUSE = 3.4;
 const SPIT_SPEED = 220;
 const SPIT_DAMAGE = 7;

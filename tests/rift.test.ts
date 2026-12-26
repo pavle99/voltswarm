@@ -2,7 +2,8 @@ import { expect, test, vi } from "vitest";
 
 import { damageEnemy, removeDeadEnemies } from "../src/sim/combat.ts";
 import { BOSS_SECONDS, DT } from "../src/sim/constants.ts";
-import { addEnemy, makeElite, updateEnemies } from "../src/sim/enemies.ts";
+import { updateEnemies } from "../src/sim/enemies.ts";
+import { addEnemy, makeElite } from "../src/sim/enemy-core.ts";
 import { defaultLoadout } from "../src/sim/meta.ts";
 import { BLINK_SECONDS, BURST_RADIUS, FUSE_SECONDS, pickRiftKind } from "../src/sim/rift.ts";
 import { restoreRun, serializeRun } from "../src/sim/save.ts";

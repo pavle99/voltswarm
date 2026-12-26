@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { addEnemy } from "../src/sim/enemies.ts";
+import { addEnemy } from "../src/sim/enemy-core.ts";
 import { step } from "../src/sim/step.ts";
 import { createWorld } from "../src/sim/world.ts";
 

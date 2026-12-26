@@ -3,40 +3,7 @@ import { MYTHIC_CHANCE, MYTHIC_IDS, MYTHIC_INFO, MYTHIC_MIN_LEVEL } from "./myth
 import { RARITIES, rarityFor } from "./rarity.ts";
 import { computeStats, hpMultiplier } from "./stats.ts";
 import type { EvolutionId, MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "./types.ts";
-
-interface Info {
-  name: string;
-  maxLevel: number;
-  /** Text for reaching `level`; `mult` is the rarity's passive multiplier. */
-  describe(level: number, mult: number): string;
-}
-
-export const WEAPON_INFO: Record<WeaponId, Info> = {
-  arc: {
-    name: "Arc",
-    maxLevel: 5,
-    describe: (l) =>
-      l === 1 ? "Lightning that jumps between nearby enemies." : "One more jump, more damage, fires faster.",
-  },
-  orbit: {
-    name: "Orbit",
-    maxLevel: 5,
-    describe: (l) =>
-      l === 1
-        ? "Blades circle you and cut what they touch."
-        : "Wider, harder-hitting blades; extra blade at even levels.",
-  },
-  lance: {
-    name: "Lance",
-    maxLevel: 5,
-    describe: (l) => (l === 1 ? "A beam that pierces everything in a line." : "Wider, stronger, fires more often."),
-  },
-  pulse: {
-    name: "Pulse",
-    maxLevel: 5,
-    describe: (l) => (l === 1 ? "A shockwave ring around you, strongest up close." : "Bigger, stronger rings."),
-  },
-};
+import { type Info, WEAPON_INFO } from "./weapon-info.ts";
 
 export const PASSIVE_INFO: Record<PassiveId, Info> = {
   thrusters: { name: "Thrusters", maxLevel: 5, describe: (_, m) => `+${Math.round(8 * m)}% move speed.` },
@@ -141,7 +108,7 @@ function repairOffer(): Offer {
  * A ready evolution always takes two free cards, one per path, without luck being involved.
  * With too few free cards there is an extra one.
  */
-export function makeOffers(world: World): Offer[] {
+function makeOffers(world: World): Offer[] {
   const held = world.offers.flatMap((offer, i) => (offer.locked ? [{ offer, slot: offer.slot ?? i }] : []));
   const locked = held.map((h) => h.offer);
   const kept = new Set(locked.map((o) => o.id));
@@ -225,32 +192,43 @@ export function grantMythic(world: World, id: MythicId): void {
   world.player.hp = Math.min(world.player.hp, world.player.maxHp);
 }
 
+/** A new weapon, or a level and a damage boost for an owned one. */
+function applyWeapon(world: World, offer: Offer): void {
+  const { weapon } = RARITIES[offer.rarity];
+  const id = offer.id as WeaponId;
+  const owned = world.weapons.find((w) => w.id === id);
+  if (owned) {
+    owned.level = offer.level;
+    owned.boost += weapon;
+  } else world.weapons.push({ id, level: 1, boost: 1 + weapon, timer: 0 });
+}
+
+function applyPassive(world: World, offer: Offer): void {
+  const p = world.player;
+  const { passive } = RARITIES[offer.rarity];
+  const id = offer.id as PassiveId;
+  world.passives[id] = offer.level;
+  world.power[id] = (world.power[id] ?? 0) + passive;
+  recomputeStats(world);
+  if (id === "plating")
+    p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * passive * hpMultiplier(world.loadout, world.rules)));
+}
+
 /** Gives the player what one card says. */
 function applyOffer(world: World, offer: Offer): void {
-  const p = world.player;
-  const { passive, weapon } = RARITIES[offer.rarity];
   if (offer.kind === "weapon" || offer.kind === "passive") {
     (world.history[offer.id as WeaponId | PassiveId] ??= [])[offer.level - 1] = offer.rarity;
   }
   if (offer.kind === "weapon") {
-    const id = offer.id as WeaponId;
-    const owned = world.weapons.find((w) => w.id === id);
-    if (owned) {
-      owned.level = offer.level;
-      owned.boost += weapon;
-    } else world.weapons.push({ id, level: 1, boost: 1 + weapon, timer: 0 });
+    applyWeapon(world, offer);
   } else if (offer.kind === "evolution") {
     evolve(world, offer.id as EvolutionId);
   } else if (offer.kind === "mythic") {
     grantMythic(world, offer.id as MythicId);
   } else if (offer.kind === "passive") {
-    const id = offer.id as PassiveId;
-    world.passives[id] = offer.level;
-    world.power[id] = (world.power[id] ?? 0) + passive;
-    recomputeStats(world);
-    if (id === "plating")
-      p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * passive * hpMultiplier(world.loadout, world.rules)));
+    applyPassive(world, offer);
   } else {
+    const p = world.player;
     p.hp = Math.min(p.maxHp, p.hp + HEAL);
   }
 }

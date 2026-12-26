@@ -1,6 +1,8 @@
 /** The second boss: slow, but fills the arena with her brood and spirals of shots. */
+import { stalk } from "./boss-chase.ts";
+import { radialShot } from "./boss-shots.ts";
 import { DT } from "./constants.ts";
-import { addEnemy, moveAlong, setPhase } from "./enemies.ts";
+import { addEnemy, setPhase } from "./enemy-core.ts";
 import { hpScale } from "./scaling.ts";
 import type { Enemy, World } from "./types.ts";
 
@@ -34,18 +36,18 @@ function volley(world: World, boss: Enemy): void {
   const arms = boss.hp < boss.maxHp / 2 ? ARMS + 2 : ARMS;
   const turn = Math.round((boss.phaseDur - boss.phaseT) / DT / VOLLEY_TICKS) * TURN;
   for (let i = 0; i < arms; i++) {
-    const s = world.shots.acquire();
-    if (!s) return;
     const a = turn + (i / arms) * Math.PI * 2;
-    s.vx = Math.cos(a) * SHOT_SPEED;
-    s.vy = Math.sin(a) * SHOT_SPEED;
-    s.x = s.px = boss.x + Math.cos(a) * boss.radius;
-    s.y = s.py = boss.y + Math.sin(a) * boss.radius;
-    s.radius = 8;
-    s.damage = SHOT_DAMAGE * world.rules.enemyDamage;
-    s.life = 4.5;
-    s.dead = false;
+    if (!radialShot(world, boss.x, boss.y, boss.radius, a, SHOT_SPEED, SHOT_DAMAGE, 4.5)) return;
   }
+}
+
+function chase(world: World, boss: Enemy): void {
+  if (!stalk(world, boss)) return;
+  // bossNova doubles as "the spiral is next".
+  if (world.bossNova) setPhase(boss, "spiralWindup", SPIRAL_WINDUP);
+  else setPhase(boss, "broodWindup", BROOD_WINDUP);
+  world.bossNova = !world.bossNova;
+  world.events.push("bossWindup", boss.x, boss.y);
 }
 
 /** Cycle: chase, then alternately a brood or a spiral, each announced first. */
@@ -53,19 +55,9 @@ export function updateMatriarch(world: World, boss: Enemy): void {
   boss.phaseT -= DT;
   const done = boss.phaseT <= 0;
   switch (boss.phase) {
-    case "chase": {
-      const dx = world.player.x - boss.x;
-      const dy = world.player.y - boss.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      if (dist > 2) moveAlong(boss, dx / dist, dy / dist, boss.speed);
-      if (!done) break;
-      // bossNova doubles as "the spiral is next".
-      if (world.bossNova) setPhase(boss, "spiralWindup", SPIRAL_WINDUP);
-      else setPhase(boss, "broodWindup", BROOD_WINDUP);
-      world.bossNova = !world.bossNova;
-      world.events.push("bossWindup", boss.x, boss.y);
+    case "chase":
+      chase(world, boss);
       break;
-    }
     case "broodWindup":
       if (done) {
         brood(world, boss);

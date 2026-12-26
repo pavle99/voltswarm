@@ -46,8 +46,117 @@ const ARP_B = [4, -1, 2, 3, -1, 1, 2, -1, 3, -1, 0, 2, -1, 4, 3, -1];
 const BASS_A = [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0];
 const BASS_B = [1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0];
 
+const PART_A = { chords: SECTION_A, arp: ARP_A, bass: BASS_A };
+const PART_B = { chords: SECTION_B, arp: ARP_B, bass: BASS_B };
+
 // Sparse high line for the most intense moments: chord-tone index per half beat.
 const LEAD = [3, -1, -1, 2, -1, 4, -1, -1, 1, -1, 2, -1, -1, -1, 0, -1];
+
+/** Where one sixteenth falls in the track, and what it plays into. */
+interface Beat {
+  ctx: AudioContext;
+  bus: AudioNode;
+  buffer: AudioBuffer;
+  t: number;
+  level: number;
+  /** Sixteenth within the bar. */
+  s: number;
+  barInSection: number;
+  /** Second pass of A+B. */
+  alt: boolean;
+  isB: boolean;
+  part: typeof PART_A;
+  harmony: Chord;
+  /** The last beat of a section. */
+  fill: boolean;
+}
+
+function beatAt(ctx: AudioContext, bus: AudioNode, buffer: AudioBuffer, step: number, t: number, level: number): Beat {
+  const s = step % BAR_STEPS;
+  const bar = Math.floor(step / BAR_STEPS);
+  const section = Math.floor(bar / SECTION_BARS);
+  const isB = section % 2 === 1;
+  const alt = Math.floor(section / 2) % 2 === 1;
+  const barInSection = bar % SECTION_BARS;
+  const part = isB ? PART_B : PART_A;
+  const harmony = part.chords[barInSection >> 1];
+  const fill = barInSection === SECTION_BARS - 1 && s >= 12;
+  return { ctx, bus, buffer, t, level, s, barInSection, alt, isB, part, harmony, fill };
+}
+
+function pad({ ctx, bus, t, level, s, barInSection, harmony }: Beat): void {
+  if (s === 0 && barInSection % 2 === 0) {
+    for (let i = 0; i < harmony.pad.length; i++) {
+      const f = harmony.pad[i];
+      const length = STEP * BAR_STEPS * 2;
+      tone(ctx, bus, "sawtooth", f, f, t, length, 0.022, 0.4, 600 + 1400 * level);
+    }
+  }
+}
+
+function bass({ ctx, bus, t, level, s, part, harmony }: Beat): void {
+  if (part.bass[s]) {
+    tone(ctx, bus, "sawtooth", harmony.bass, harmony.bass, t, STEP * 1.8, 0.14, 0.005, 320 + 500 * level);
+  } else if (level > 0.6 && s % 4 === 2) {
+    tone(ctx, bus, "square", harmony.bass * 2, harmony.bass * 2, t, STEP * 0.9, 0.045, 0.005, 900);
+  }
+}
+
+function arpNote({ ctx, bus, t, level, alt, isB }: Beat, f: number): void {
+  const wave = isB === alt ? "square" : "triangle";
+  const peak = (wave === "square" ? 0.022 : 0.05) * (0.7 + 0.5 * level);
+  tone(ctx, bus, wave, f, f, t, STEP * 1.5, peak, 0.004, 1800 + 3000 * level);
+}
+
+/** Eighths when calm, sixteenths once things heat up. */
+const onArp = ({ level, s }: Beat): boolean => level >= 0.35 || s % 2 === 0;
+
+function arp(beat: Beat): void {
+  const { s, alt, part, harmony } = beat;
+  if (onArp(beat)) {
+    const index = part.arp[alt ? (s + 6) % BAR_STEPS : s];
+    if (index >= 0) arpNote(beat, harmony.arp[index]);
+  }
+}
+
+/** Half time when calm, four on the floor later. */
+function kick({ ctx, bus, t, level, s }: Beat): void {
+  if (s % 8 === 0 || (level >= 0.25 && s % 4 === 0)) {
+    tone(ctx, bus, "sine", 140, 45, t, 0.16, 0.3, 0.002);
+  }
+}
+
+const onSnare = ({ level, s, fill }: Beat): boolean => s % 8 === 4 || (fill && level >= 0.4);
+
+function snare(beat: Beat): void {
+  const { ctx, bus, buffer, t, level } = beat;
+  if (level >= 0.2 && onSnare(beat)) {
+    noise(ctx, bus, buffer, "bandpass", 1900, 1200, t, 0.12, 0.12, 0.8);
+  }
+}
+
+const onHat = ({ level, s }: Beat): boolean => level >= 0.4 && (s % 2 === 0 || level >= 0.65);
+
+function hat(beat: Beat): void {
+  if (!onHat(beat)) return;
+  const { ctx, bus, buffer, t, s } = beat;
+  const [duration, peak] = s % 4 === 2 ? [0.09, 0.06] : [0.03, 0.035];
+  noise(ctx, bus, buffer, "highpass", 7500, 7500, t, duration, peak, 0.7);
+}
+
+const leadIndex = ({ s, barInSection, alt }: Beat): number =>
+  LEAD[((barInSection % 2) * 8 + s / 2 + (alt ? 5 : 0)) % LEAD.length];
+
+function lead(beat: Beat): void {
+  const { ctx, bus, t, level, s, harmony } = beat;
+  if (level >= 0.75 && s % 2 === 0) {
+    const index = leadIndex(beat);
+    if (index >= 0) {
+      const f = harmony.arp[index];
+      tone(ctx, bus, "sawtooth", f, f, t, STEP * 3.5, 0.028, 0.02, 2600);
+    }
+  }
+}
 
 export class Music {
   private readonly ctx: AudioContext;
@@ -98,64 +207,14 @@ export class Music {
   };
 
   private scheduleStep(step: number, t: number): void {
-    const bus = this.bus;
-    if (!bus) return;
-    const ctx = this.ctx;
-    const level = this.intensity;
-    const s = step % BAR_STEPS;
-    const bar = Math.floor(step / BAR_STEPS);
-    const section = Math.floor(bar / SECTION_BARS);
-    const isB = section % 2 === 1;
-    const alt = Math.floor(section / 2) % 2 === 1; // second pass of A+B
-    const barInSection = bar % SECTION_BARS;
-    const c = (isB ? SECTION_B : SECTION_A)[barInSection >> 1];
-    const fill = barInSection === SECTION_BARS - 1 && s >= 12;
-
-    if (s === 0 && barInSection % 2 === 0) {
-      for (let i = 0; i < c.pad.length; i++) {
-        const f = c.pad[i];
-        const length = STEP * BAR_STEPS * 2;
-        tone(ctx, bus, "sawtooth", f, f, t, length, 0.022, 0.4, 600 + 1400 * level);
-      }
-    }
-
-    const bassPattern = isB ? BASS_B : BASS_A;
-    if (bassPattern[s]) {
-      tone(ctx, bus, "sawtooth", c.bass, c.bass, t, STEP * 1.8, 0.14, 0.005, 320 + 500 * level);
-    } else if (level > 0.6 && s % 4 === 2) {
-      tone(ctx, bus, "square", c.bass * 2, c.bass * 2, t, STEP * 0.9, 0.045, 0.005, 900);
-    }
-
-    // Arpeggio: eighths when calm, sixteenths once things heat up.
-    if (level >= 0.35 || s % 2 === 0) {
-      const pattern = isB ? ARP_B : ARP_A;
-      const index = pattern[alt ? (s + 6) % BAR_STEPS : s];
-      if (index >= 0) {
-        const f = c.arp[index];
-        const wave = isB === alt ? "square" : "triangle";
-        const peak = (wave === "square" ? 0.022 : 0.05) * (0.7 + 0.5 * level);
-        tone(ctx, bus, wave, f, f, t, STEP * 1.5, peak, 0.004, 1800 + 3000 * level);
-      }
-    }
-
-    // Kick: half time when calm, four on the floor later.
-    if (s === 0 || s === 8 || (level >= 0.25 && s % 4 === 0)) {
-      tone(ctx, bus, "sine", 140, 45, t, 0.16, 0.3, 0.002);
-    }
-    if (level >= 0.2 && (s === 4 || s === 12 || (fill && level >= 0.4))) {
-      noise(ctx, bus, this.buffer, "bandpass", 1900, 1200, t, 0.12, 0.12, 0.8);
-    }
-    if (level >= 0.4 && (s % 2 === 0 || level >= 0.65)) {
-      const open = s % 4 === 2;
-      noise(ctx, bus, this.buffer, "highpass", 7500, 7500, t, open ? 0.09 : 0.03, open ? 0.06 : 0.035, 0.7);
-    }
-
-    if (level >= 0.75 && s % 2 === 0) {
-      const index = LEAD[((barInSection % 2) * 8 + s / 2 + (alt ? 5 : 0)) % LEAD.length];
-      if (index >= 0) {
-        const f = c.arp[index];
-        tone(ctx, bus, "sawtooth", f, f, t, STEP * 3.5, 0.028, 0.02, 2600);
-      }
-    }
+    if (!this.bus) return;
+    const beat = beatAt(this.ctx, this.bus, this.buffer, step, t, this.intensity);
+    pad(beat);
+    bass(beat);
+    arp(beat);
+    kick(beat);
+    snare(beat);
+    hat(beat);
+    lead(beat);
   }
 }

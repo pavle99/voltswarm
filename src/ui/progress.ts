@@ -1,7 +1,8 @@
 /** How far a weapon is from evolving, as the HUD words it. No DOM, so it can be tested in Node. */
 import { canEvolve, EVOLUTION_PASSIVE, EVOLUTIONS } from "../sim/evolutions.ts";
 import type { WeaponState, World } from "../sim/types.ts";
-import { PASSIVE_INFO, WEAPON_INFO } from "../sim/upgrades.ts";
+import { PASSIVE_INFO } from "../sim/upgrades.ts";
+import { WEAPON_INFO } from "../sim/weapon-info.ts";
 
 /**
  * `locked`: neither half yet. `passive`: the passive is owned, levels are missing.

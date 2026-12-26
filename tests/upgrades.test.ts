@@ -5,7 +5,8 @@ import { gainXp } from "../src/sim/gems.ts";
 import { RARITIES, rarityFor } from "../src/sim/rarity.ts";
 import { computeStats, MAX_CRIT_CHANCE } from "../src/sim/stats.ts";
 import { step } from "../src/sim/step.ts";
-import { chooseUpgrade, PASSIVE_INFO, WEAPON_INFO } from "../src/sim/upgrades.ts";
+import { chooseUpgrade, PASSIVE_INFO } from "../src/sim/upgrades.ts";
+import { WEAPON_INFO } from "../src/sim/weapon-info.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };

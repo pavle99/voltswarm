@@ -2,10 +2,11 @@
  * The Rift's own enemies and spawn mix. The blinker teleports to a marked spot ahead of the
  * player, the burster roots itself and explodes, and the siphon drags the player towards it.
  */
+import { clampToArena } from "./arena.ts";
 import { DT } from "./constants.ts";
 import { airborne } from "./dash.ts";
-import { moveAlong, setPhase } from "./enemies.ts";
-import { clampToArena, hurtPlayer } from "./player.ts";
+import { moveAlong, setPhase } from "./enemy-core.ts";
+import { hurtPlayer } from "./player.ts";
 import type { Enemy, EnemyKind, World } from "./types.ts";
 
 /** Bursters join after 45 seconds, then blinkers (1:30), darts (2:00), bulwarks (3:00) and siphons (3:30). */
@@ -77,25 +78,26 @@ export function burstRadius(e: Enemy): number {
   return e.elite ? ELITE_BURST_RADIUS : BURST_RADIUS;
 }
 
-/**
- * Destroying it before the fuse ends stops the blast. One that goes off is gone, with no gem.
- * An elite survives its own blast and lights up again, so its cache can still be won.
- */
+/** An elite survives its own blast and lights up again, so its cache can still be won. */
+function detonate(world: World, e: Enemy): void {
+  const p = world.player;
+  const radius = burstRadius(e);
+  world.events.push("burst", e.x, e.y, radius, e.kind);
+  const reach = radius + p.radius;
+  if (!airborne(world) && (p.x - e.x) ** 2 + (p.y - e.y) ** 2 < reach * reach)
+    hurtPlayer(world, e.damage * BURST_DAMAGE);
+  if (e.elite) setPhase(e, "recover", 1.5);
+  else e.dead = true;
+}
+
+/** Destroying it before the fuse ends stops the blast. One that goes off is gone, with no gem. */
 export function updateBurster(world: World, e: Enemy, dx: number, dy: number, dist: number, speed: number): void {
   e.phaseT -= DT;
   const p = world.player;
   switch (e.phase) {
-    case "fuse": {
-      if (e.phaseT > 0) return;
-      const radius = burstRadius(e);
-      world.events.push("burst", e.x, e.y, radius, e.kind);
-      const reach = radius + p.radius;
-      if (!airborne(world) && (p.x - e.x) ** 2 + (p.y - e.y) ** 2 < reach * reach)
-        hurtPlayer(world, e.damage * BURST_DAMAGE);
-      if (e.elite) setPhase(e, "recover", 1.5);
-      else e.dead = true;
+    case "fuse":
+      if (e.phaseT <= 0) detonate(world, e);
       break;
-    }
     case "recover":
       if (e.phaseT <= 0) setPhase(e, "chase", 0.5);
       break;
@@ -109,7 +111,7 @@ export function updateBurster(world: World, e: Enemy, dx: number, dy: number, di
 }
 
 export const PULL_RADIUS = 330;
-export const PULL_WINDUP = 0.8;
+const PULL_WINDUP = 0.8;
 const PULL_SECONDS = 2.2;
 const PULL_SPEED = 65;
 const PULL_PAUSE = 3.6;

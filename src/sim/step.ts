@@ -1,8 +1,9 @@
 import { checkRunEnd, updateBoss } from "./boss.ts";
+import { updateChests } from "./chests.ts";
 import { removeDeadEnemies } from "./combat.ts";
 import { DT } from "./constants.ts";
 import { updateDash } from "./dash.ts";
-import { updateChests, updateElites } from "./elites.ts";
+import { updateElites } from "./elites.ts";
 import { damagePlayerOnContact, updateEnemies } from "./enemies.ts";
 import { updateGems } from "./gems.ts";
 import { updateMythics } from "./mythics.ts";

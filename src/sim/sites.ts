@@ -2,13 +2,13 @@
  * Optional risk and reward on the map: shrines, hold zones and a two-way split. Walking
  * past costs nothing. Everything random here comes from the 'site' stream.
  */
+import { clampToArena } from "./arena.ts";
+import { dropChest } from "./chests.ts";
 import { ARENA_HALF, BOSS_SECONDS, DT } from "./constants.ts";
 import { airborne } from "./dash.ts";
-import { dropChest } from "./elites.ts";
-import { addEnemy } from "./enemies.ts";
+import { addEnemy, mirrorInside } from "./enemy-core.ts";
 import { MYTHIC_IDS, MYTHIC_INFO } from "./mythics.ts";
 import { applyPickup } from "./pickups.ts";
-import { clampToArena } from "./player.ts";
 import type { Rng } from "./rng.ts";
 import { hpScale } from "./scaling.ts";
 import { atCap, MAX_ALIVE, pickKind, spawnRate } from "./spawner.ts";
@@ -36,7 +36,7 @@ export const SITE_INFO: Record<SiteKind, { radius: number; need: number; life: n
 };
 
 /** Share of max HP a shrine takes. */
-export const SHRINE_COST = 0.4;
+const SHRINE_COST = 0.4;
 export const CALM_HEAL = 0.2;
 export const ONSLAUGHT_SECONDS = 14;
 /** Extra enemies, as multiples of the normal spawn rate. A zone ramps from the first to the second. */
@@ -119,10 +119,8 @@ function nearby(world: World, radius: number): { x: number; y: number } {
   const angle = rng.range(0, Math.PI * 2);
   const dist = rng.range(450, 600);
   const { x, y } = world.player;
-  let dx = Math.cos(angle) * dist;
-  let dy = Math.sin(angle) * dist;
-  if (Math.abs(x + dx) > ARENA_HALF - radius) dx = -dx;
-  if (Math.abs(y + dy) > ARENA_HALF - radius) dy = -dy;
+  const dx = mirrorInside(x, Math.cos(angle) * dist, ARENA_HALF - radius);
+  const dy = mirrorInside(y, Math.sin(angle) * dist, ARENA_HALF - radius);
   return { x: x + dx, y: y + dy };
 }
 
@@ -190,79 +188,97 @@ function startOnslaught(world: World, s: Site): void {
   }
 }
 
-function complete(world: World, s: Site): void {
+function grantShrine(world: World, s: Site): void {
   const p = world.player;
+  const cost = shrineCost(world);
+  p.hp -= cost;
+  world.events.push("hurt", p.x, p.y, cost);
+  grantMythic(world, s.mythic!);
+  // A card still locked on the same mythic would hand it out twice: give the lock back.
+  world.offers = world.offers.filter((o) => {
+    if (o.id !== s.mythic) return true;
+    world.locks++;
+    return false;
+  });
+  s.dead = true;
+}
+
+/** The calm beacon's reward: a repair, or every gem when healing is off. */
+function calm(world: World): void {
+  const p = world.player;
+  if (!world.rules.healDrops) applyPickup(world, "magnet");
+  else {
+    p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * CALM_HEAL));
+    world.events.push("collect", p.x, p.y, 0, "heal");
+  }
+}
+
+/** Choosing one beacon puts the other out. */
+function chooseBeacon(world: World, s: Site): void {
+  for (let i = 0; i < world.sites.count; i++) {
+    const other = world.sites.items[i];
+    if (other !== s && (other.kind === "calm" || other.kind === "onslaught")) other.dead = true;
+  }
+  if (s.kind === "onslaught") startOnslaught(world, s);
+  else {
+    s.dead = true;
+    calm(world);
+  }
+}
+
+function complete(world: World, s: Site): void {
   world.events.push("siteDone", s.x, s.y, 0, s.kind);
   switch (s.kind) {
-    case "shrine": {
-      const cost = shrineCost(world);
-      p.hp -= cost;
-      world.events.push("hurt", p.x, p.y, cost);
-      grantMythic(world, s.mythic!);
-      // A card still locked on the same mythic would hand it out twice: give the lock back.
-      world.offers = world.offers.filter((o) => {
-        if (o.id !== s.mythic) return true;
-        world.locks++;
-        return false;
-      });
-      s.dead = true;
+    case "shrine":
+      grantShrine(world, s);
       break;
-    }
     case "zone":
       dropChest(world, s.x, s.y);
       s.dead = true;
       break;
     case "calm":
     case "onslaught":
-      // Choosing one puts the other out.
-      for (let i = 0; i < world.sites.count; i++) {
-        const other = world.sites.items[i];
-        if (other !== s && (other.kind === "calm" || other.kind === "onslaught")) other.dead = true;
-      }
-      if (s.kind === "onslaught") startOnslaught(world, s);
-      else {
-        s.dead = true;
-        if (!world.rules.healDrops) applyPickup(world, "magnet");
-        else {
-          p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * CALM_HEAL));
-          world.events.push("collect", p.x, p.y, 0, "heal");
-        }
-      }
+      chooseBeacon(world, s);
   }
 }
 
-function updateSite(world: World, s: Site): void {
+/** A chosen onslaught: it follows the player until it is over. */
+function runOnslaught(world: World, s: Site): void {
   const p = world.player;
-  // A chosen onslaught: it follows the player until it is over.
-  if (s.timer > 0) {
-    s.timer -= DT;
-    pressure(world, s, p.x, p.y, ONSLAUGHT_PRESSURE);
-    if (s.timer > 0) return;
-    s.dead = true;
-    world.events.push("siteDone", p.x, p.y, 0, "cache");
-    dropChest(world, p.x, p.y, true);
-    return;
+  s.timer -= DT;
+  pressure(world, s, p.x, p.y, ONSLAUGHT_PRESSURE);
+  if (s.timer > 0) return;
+  s.dead = true;
+  world.events.push("siteDone", p.x, p.y, 0, "cache");
+  dropChest(world, p.x, p.y, true);
+}
+
+/**
+ * A level-up can hand out the mythic a shrine was holding. It then offers another, or goes
+ * out when none is left. False if it went out.
+ */
+function restock(world: World, s: Site): boolean {
+  if (s.kind !== "shrine") return true;
+  if (!world.mythics.includes(s.mythic!) && !world.banished.has(s.mythic!)) return true;
+  s.mythic = freeMythic(world);
+  if (!s.mythic) s.dead = true;
+  return !s.dead;
+}
+
+/** A tick spent inside, counting towards taking the site. */
+function advance(world: World, s: Site): void {
+  if (s.progress === 0) world.events.push("siteStart", s.x, s.y, 0, s.kind);
+  s.progress += DT;
+  if (s.kind === "zone") {
+    const ramp = s.progress / s.need;
+    pressure(world, s, s.x, s.y, ZONE_PRESSURE_START + (ZONE_PRESSURE_END - ZONE_PRESSURE_START) * ramp);
   }
-  // A level-up can hand out the mythic a shrine was holding.
-  if (s.kind === "shrine" && (world.mythics.includes(s.mythic!) || world.banished.has(s.mythic!))) {
-    s.mythic = freeMythic(world);
-    if (!s.mythic) {
-      s.dead = true;
-      return;
-    }
-  }
-  const inside = !airborne(world) && (p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.radius ** 2;
-  if (inside && (s.kind !== "shrine" || canPay(world))) {
-    if (s.progress === 0) world.events.push("siteStart", s.x, s.y, 0, s.kind);
-    s.progress += DT;
-    if (s.kind === "zone") {
-      const ramp = s.progress / s.need;
-      pressure(world, s, s.x, s.y, ZONE_PRESSURE_START + (ZONE_PRESSURE_END - ZONE_PRESSURE_START) * ramp);
-    }
-    // Rounding must not cost an extra tick.
-    if (s.progress >= s.need - DT / 2) complete(world, s);
-    return;
-  }
+  // Rounding must not cost an extra tick.
+  if (s.progress >= s.need - DT / 2) complete(world, s);
+}
+
+/** A tick without progress. A site only ages while the player is elsewhere. */
+function lapse(world: World, s: Site, inside: boolean): void {
   s.progress = s.kind === "zone" ? Math.max(0, s.progress - DT * ZONE_DRAIN) : 0;
   if (inside) return;
   s.life -= DT;
@@ -272,23 +288,37 @@ function updateSite(world: World, s: Site): void {
   }
 }
 
+function updateSite(world: World, s: Site): void {
+  if (s.timer > 0) {
+    runOnslaught(world, s);
+    return;
+  }
+  if (!restock(world, s)) return;
+  const p = world.player;
+  const inside = !airborne(world) && (p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.radius ** 2;
+  if (inside && (s.kind !== "shrine" || canPay(world))) advance(world, s);
+  else lapse(world, s, inside);
+}
+
+const OPENERS = { shrine: openShrine, zone: openZone, split: openSplit };
+
+/** Opens the next scheduled site once its time comes. */
+function openScheduled(world: World): void {
+  const schedule = world.siteSchedule;
+  if (schedule.count >= SITE_SCHEDULE.length || world.tick < schedule.next) return;
+  // Far past its time (a jump ahead): skip it.
+  if (world.tick - schedule.next < 1 / DT) OPENERS[SITE_SCHEDULE[schedule.count].kind](world);
+  schedule.count++;
+  if (schedule.count < SITE_SCHEDULE.length) schedule.next = siteTick(world.rng.site, schedule.count);
+}
+
 export function updateSites(world: World): void {
-  const { sites, siteSchedule: schedule } = world;
+  const { sites } = world;
   if (world.bossSpawned || world.time >= SITE_CUTOFF) {
     sites.clear();
     return;
   }
-  if (schedule.count < SITE_SCHEDULE.length && world.tick >= schedule.next) {
-    // Far past its time (a jump ahead): skip it.
-    if (world.tick - schedule.next < 1 / DT) {
-      const { kind } = SITE_SCHEDULE[schedule.count];
-      if (kind === "shrine") openShrine(world);
-      else if (kind === "zone") openZone(world);
-      else openSplit(world);
-    }
-    schedule.count++;
-    if (schedule.count < SITE_SCHEDULE.length) schedule.next = siteTick(world.rng.site, schedule.count);
-  }
+  openScheduled(world);
   for (let i = 0; i < sites.count; i++) {
     if (!sites.items[i].dead) updateSite(world, sites.items[i]);
   }

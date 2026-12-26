@@ -23,28 +23,37 @@ function permille(value: number, max: number): number {
   return max > 0 ? Math.round(Math.min(Math.max(value / max, 0), 1) * 1000) : 0;
 }
 
+/** Fills a bar, or hides it when negative. */
+function showFill(root: HTMLElement, fill: HTMLElement, thousandths: number): void {
+  root.hidden = thousandths < 0;
+  if (thousandths >= 0) scale(fill, thousandths);
+}
+
+/** Tells whether a value differs from the last one, so the DOM is only written on change. */
+function latch<T>(initial: T): (next: T) => boolean {
+  let shown = initial;
+  return (next) => {
+    if (next === shown) return false;
+    shown = next;
+    return true;
+  };
+}
+
 /** Countdown bar for a timed pickup effect. */
 function buff(kind: "surge" | "stasis", max: number) {
   const { root, fill, label } = bar(`vs-buff vs-pickup-${kind}`);
   const time = el("span", "vs-buff-time");
   label.append(icon(kind), PICKUP_INFO[kind].name, time);
   root.hidden = true;
-  let shownFill = -1;
-  let shownSeconds = -1;
+  const fillChanged = latch(-1);
+  const secondsChanged = latch(-1);
   return {
     root,
     update(left: number): void {
       const nextFill = left > 0 ? permille(left, max) : -1;
-      if (nextFill !== shownFill) {
-        shownFill = nextFill;
-        root.hidden = nextFill < 0;
-        if (nextFill >= 0) scale(fill, nextFill);
-      }
+      if (fillChanged(nextFill)) showFill(root, fill, nextFill);
       const nextSeconds = Math.ceil(left);
-      if (nextSeconds !== shownSeconds) {
-        shownSeconds = nextSeconds;
-        time.textContent = `${nextSeconds}s`;
-      }
+      if (secondsChanged(nextSeconds)) time.textContent = `${nextSeconds}s`;
     },
   };
 }
@@ -98,6 +107,23 @@ function onslaughtBanner() {
   };
 }
 
+/** Chips for what the run was started with. */
+function runChips({ modifiers, loadout: { stage, threat } }: World): HTMLElement {
+  const chips = modifierList(modifiers, "hover");
+  if (stage === "grid" && !threat) return chips;
+  const chip = el("li", "vs-chip vs-threat-chip", runLabel(stage, threat));
+  if (threat) chip.append(el("div", "vs-tip", threatList(threat)));
+  chips.append(chip);
+  return chips;
+}
+
+// Only the first stage lets the boss be picked.
+function bossName({ loadout }: World): string {
+  return (loadout.stage === "grid" ? BOSSES[loadout.boss].name : "The Sunderer").toUpperCase();
+}
+
+const bossFillOf = ({ boss }: World): number => (boss && !boss.dead ? permille(boss.hp, boss.maxHp) : -1);
+
 export function createHud(onCycleSpeed: () => void) {
   const xp = bar("vs-xp");
   const boss = bar("vs-boss");
@@ -139,71 +165,52 @@ export function createHud(onCycleSpeed: () => void) {
   root.hidden = true;
 
   // Last values written to the DOM.
-  let shownWorld: World | null = null;
-  let level = -1;
-  let xpFill = -1;
-  let seconds = -1;
-  let killCount = -1;
-  let bossFill = -1;
-  let bossShielded = false;
-  let weapons = -1;
+  const worldChanged = latch<World | null>(null);
+  const levelChanged = latch(-1);
+  const xpChanged = latch(-1);
+  const secondsChanged = latch(-1);
+  const killsChanged = latch(-1);
+  const bossChanged = latch(-1);
+  const shieldChanged = latch(false);
+  const buildChanged = latch(-1);
+
+  function updateRun(world: World): void {
+    if (!worldChanged(world)) return;
+    mods.replaceChildren(runChips(world));
+    boss.label.textContent = bossName(world);
+  }
+
+  function updateXp({ level, xp: gained, xpToNext }: World["player"]): void {
+    if (levelChanged(level)) xp.label.textContent = `LV ${level}`;
+    const nextXp = permille(gained, xpToNext);
+    if (xpChanged(nextXp)) scale(xp.fill, nextXp);
+  }
+
+  function updateCounters(world: World): void {
+    const seconds = Math.floor(world.time);
+    if (secondsChanged(seconds)) setLettering(clock, formatTime(seconds));
+    if (killsChanged(world.kills)) killValue.textContent = String(world.kills);
+  }
+
+  function updateBoss(world: World): void {
+    const nextBoss = bossFillOf(world);
+    if (bossChanged(nextBoss)) showFill(boss.root, boss.fill, nextBoss);
+    const shielded = world.guard.shield > 0;
+    if (shieldChanged(shielded)) boss.root.classList.toggle("vs-shielded", shielded);
+  }
 
   function update(world: World): void {
-    if (world !== shownWorld) {
-      shownWorld = world;
-      const chips = modifierList(world.modifiers, "hover");
-      const { stage, threat } = world.loadout;
-      if (stage !== "grid" || threat) {
-        const chip = el("li", "vs-chip vs-threat-chip", runLabel(stage, threat));
-        if (threat) chip.append(el("div", "vs-tip", threatList(threat)));
-        chips.append(chip);
-      }
-      mods.replaceChildren(chips);
-      // Only the first stage lets the boss be picked.
-      boss.label.textContent = (stage === "grid" ? BOSSES[world.loadout.boss].name : "The Sunderer").toUpperCase();
-    }
-
-    const p = world.player;
-    if (p.level !== level) {
-      level = p.level;
-      xp.label.textContent = `LV ${level}`;
-    }
-    const nextXp = permille(p.xp, p.xpToNext);
-    if (nextXp !== xpFill) scale(xp.fill, (xpFill = nextXp));
-
-    const nextSeconds = Math.floor(world.time);
-    if (nextSeconds !== seconds) {
-      seconds = nextSeconds;
-      setLettering(clock, formatTime(seconds));
-    }
-    if (world.kills !== killCount) {
-      killCount = world.kills;
-      killValue.textContent = String(killCount);
-    }
-
-    const b = world.boss;
-    const nextBoss = b && !b.dead ? permille(b.hp, b.maxHp) : -1;
-    if (nextBoss !== bossFill) {
-      bossFill = nextBoss;
-      boss.root.hidden = bossFill < 0;
-      if (bossFill >= 0) scale(boss.fill, bossFill);
-    }
-    const shielded = world.guard.shield > 0;
-    if (shielded !== bossShielded) {
-      bossShielded = shielded;
-      boss.root.classList.toggle("vs-shielded", shielded);
-    }
+    updateRun(world);
+    updateXp(world.player);
+    updateCounters(world);
+    updateBoss(world);
 
     surge.update(world.buffs.surge);
     stasis.update(world.buffs.stasis);
     swarm.update(world.swarm);
     onslaught.update(world.sites);
 
-    const nextBuild = buildKey(world);
-    if (nextBuild !== weapons) {
-      weapons = nextBuild;
-      build.replaceChildren(...hudBuild(world));
-    }
+    if (buildChanged(buildKey(world))) build.replaceChildren(...hudBuild(world));
   }
 
   return { root, update, setSpeed };

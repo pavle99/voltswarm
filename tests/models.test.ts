@@ -5,7 +5,7 @@ import { expect, test, vi } from "vitest";
 import { createAtlas } from "../src/render/atlas.ts";
 import { enemyPose, PIECES, type Pose } from "../src/render/parts.ts";
 import { HULLS, TRAILS } from "../src/render/ships.ts";
-import { ENEMY_KINDS } from "../src/sim/enemies.ts";
+import { ENEMY_KINDS } from "../src/sim/enemy-core.ts";
 import { SHIPS } from "../src/sim/meta.ts";
 import type { EnemyKind, EnemyPhase } from "../src/sim/types.ts";
 

@@ -50,24 +50,34 @@ export class DamageNumbers {
   draw(dt: number, layer: Layer, atlas: Atlas): void {
     for (const n of this.pool.items) {
       if (n.life <= 0) continue;
-      const k = n.life / NUMBER_LIFE;
-      let count = 0;
-      // Filled back to front, so the mark goes in first.
-      if (n.style === "crit") this.digits[count++] = MARK;
-      for (let v = Math.max(1, Math.round(n.value)); v > 0; v = (v / 10) | 0) this.digits[count++] = v % 10;
-      const { color, size } = STYLES[n.style];
-      // Pops in slightly larger, then settles.
-      const scale = ((HEIGHT * size) / atlas.digits[0].height) * (1 + 0.4 * Math.max(0, k - 0.75) * 4);
-      const advance = DIGIT_ADVANCE * scale;
-      const y = n.y - RISE * (1 - k * k);
-      const fade = shipFade(n.x - this.shipX, y - this.shipY, n.style === "crit" ? NEAR_CRIT_ALPHA : NEAR_ALPHA);
-      const alpha = Math.min(1, k * 2.5) * fade;
-      let x = n.x - (advance * (count - 1)) / 2;
-      for (let i = count - 1; i >= 0; i--) {
-        layer.push(atlas.digits[this.digits[i]], x, y, scale, scale, 0, color, alpha);
-        x += advance;
-      }
+      this.drawNumber(n, layer, atlas);
       n.life -= dt;
+    }
+  }
+
+  /** Writes the glyphs of a number into `digits`, back to front, and returns how many. */
+  private spell(value: number, style: NumberStyle): number {
+    let count = 0;
+    // Filled back to front, so the mark goes in first.
+    if (style === "crit") this.digits[count++] = MARK;
+    for (let v = Math.max(1, Math.round(value)); v > 0; v = (v / 10) | 0) this.digits[count++] = v % 10;
+    return count;
+  }
+
+  private drawNumber(n: DamageNumbers["pool"]["items"][number], layer: Layer, atlas: Atlas): void {
+    const k = n.life / NUMBER_LIFE;
+    const count = this.spell(n.value, n.style);
+    const { color, size } = STYLES[n.style];
+    // Pops in slightly larger, then settles.
+    const scale = ((HEIGHT * size) / atlas.digits[0].height) * (1 + 0.4 * Math.max(0, k - 0.75) * 4);
+    const advance = DIGIT_ADVANCE * scale;
+    const y = n.y - RISE * (1 - k * k);
+    const fade = shipFade(n.x - this.shipX, y - this.shipY, n.style === "crit" ? NEAR_CRIT_ALPHA : NEAR_ALPHA);
+    const alpha = Math.min(1, k * 2.5) * fade;
+    let x = n.x - (advance * (count - 1)) / 2;
+    for (let i = count - 1; i >= 0; i--) {
+      layer.push(atlas.digits[this.digits[i]], x, y, scale, scale, 0, color, alpha);
+      x += advance;
     }
   }
 }

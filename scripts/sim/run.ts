@@ -29,12 +29,18 @@ export interface RunReport {
 /** Longer than any run can last, so a stuck one is reported instead of hanging. */
 const TICK_LIMIT = 700 * 60;
 
-function outcomeOf(world: World): Outcome {
-  if (world.status === "won") return "won";
-  if (world.status !== "lost") return "crash";
+/** How a lost run was lost. */
+function lossOf(world: World): Outcome {
   if (world.player.hp > 0) return "timeout";
   return world.bossSpawned ? "boss" : "died";
 }
+
+function outcomeOf(world: World): Outcome {
+  if (world.status === "lost") return lossOf(world);
+  return world.status === "won" ? "won" : "crash";
+}
+
+const isOver = (world: World): boolean => world.status === "won" || world.status === "lost";
 
 /** Takes whatever screen is open. */
 function resolve(world: World, spec: RunSpec): void {
@@ -42,36 +48,57 @@ function resolve(world: World, spec: RunSpec): void {
   else claimChest(world, chooseCard(world, world.reward, spec));
 }
 
+/** Advances one tick, and returns the input held after it. */
+function tick(world: World, spec: RunSpec, held: Input): Input {
+  let input = held;
+  if (world.tick % THINK_EVERY === 0) input = steer(world, spec);
+  step(world, input);
+  // A press is delivered once.
+  input.dash = false;
+  world.events.clear();
+  if (!Number.isFinite(world.player.hp) || !Number.isFinite(world.player.x)) throw new Error("player state is NaN");
+  return input;
+}
+
+const unfinished = (world: World): string | undefined =>
+  isOver(world) ? undefined : `still ${world.status} at the tick limit`;
+
+/** Plays until the run is over, and says so if it never was. */
+function drive(world: World, spec: RunSpec): string | undefined {
+  let input: Input = { x: 0, y: 0 };
+  for (let i = 0; i < TICK_LIMIT; i++) {
+    if (isOver(world)) return undefined;
+    if (world.status !== "playing") resolve(world, spec);
+    else input = tick(world, spec, input);
+  }
+  return unfinished(world);
+}
+
+const describe = (e: unknown): string => (e instanceof Error ? (e.stack ?? e.message) : String(e));
+
+/** `world` is null when the run broke before there was one. */
+function reportOf(seed: string, world: World | null, error: string | undefined): RunReport {
+  if (!world) return { seed, outcome: "crash", time: 0, kills: 0, level: 0, forms: [], damage: {}, error };
+  return {
+    seed,
+    outcome: error ? "crash" : outcomeOf(world),
+    time: world.time,
+    kills: world.kills,
+    level: world.player.level,
+    forms: world.weapons.flatMap((w) => (w.evolved ? [w.evolved] : [])),
+    damage: world.damageBy,
+    error,
+  };
+}
+
 export function playRun(spec: RunSpec): RunReport {
   let world: World | null = null;
   let error: string | undefined;
   try {
     world = createWorld(spec.seed, spec.modifiers, spec.loadout);
-    let input: Input = { x: 0, y: 0 };
-    for (let i = 0; i < TICK_LIMIT && world.status !== "won" && world.status !== "lost"; i++) {
-      if (world.status !== "playing") {
-        resolve(world, spec);
-        continue;
-      }
-      if (world.tick % THINK_EVERY === 0) input = steer(world, spec);
-      step(world, input);
-      // A press is delivered once.
-      input.dash = false;
-      world.events.clear();
-      if (!Number.isFinite(world.player.hp) || !Number.isFinite(world.player.x)) throw new Error("player state is NaN");
-    }
-    if (world.status !== "won" && world.status !== "lost") error = `still ${world.status} at the tick limit`;
+    error = drive(world, spec);
   } catch (e) {
-    error = e instanceof Error ? (e.stack ?? e.message) : String(e);
+    error = describe(e);
   }
-  return {
-    seed: spec.seed,
-    outcome: error || !world ? "crash" : outcomeOf(world),
-    time: world?.time ?? 0,
-    kills: world?.kills ?? 0,
-    level: world?.player.level ?? 0,
-    forms: world?.weapons.flatMap((w) => (w.evolved ? [w.evolved] : [])) ?? [],
-    damage: world?.damageBy ?? {},
-    error,
-  };
+  return reportOf(spec.seed, world, error);
 }

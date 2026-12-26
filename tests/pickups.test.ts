@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
 
 import { DT, STASIS_SECONDS } from "../src/sim/constants.ts";
-import { addEnemy } from "../src/sim/enemies.ts";
+import { addPickup, pickPickupKind } from "../src/sim/drops.ts";
+import { addEnemy } from "../src/sim/enemy-core.ts";
 import { dropGem } from "../src/sim/gems.ts";
-import { addPickup, applyPickup, pickKind } from "../src/sim/pickups.ts";
+import { applyPickup } from "../src/sim/pickups.ts";
 import { step } from "../src/sim/step.ts";
 import type { PickupKind, World } from "../src/sim/types.ts";
 import { createWorld } from "../src/sim/world.ts";
@@ -83,5 +84,5 @@ test("a seed reproduces the timed drops, and famine drops no repairs", () => {
   expect(drops([])).toStrictEqual(drops([]));
   expect(drops([]).length).toBeGreaterThanOrEqual(4);
   expect(drops(["famine"]).length).toBeLessThan(drops([]).length);
-  for (let i = 0; i < 100; i++) expect(pickKind(i / 100, false)).not.toBe("heal" satisfies PickupKind);
+  for (let i = 0; i < 100; i++) expect(pickPickupKind(i / 100, false)).not.toBe("heal" satisfies PickupKind);
 });

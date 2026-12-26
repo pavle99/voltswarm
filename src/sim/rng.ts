@@ -10,7 +10,7 @@ export interface Rng {
 }
 
 /** FNV-1a, so any seed string maps to a 32-bit state. */
-export function hashSeed(text: string): number {
+function hashSeed(text: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);

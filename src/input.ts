@@ -11,6 +11,11 @@ const AXES: Record<string, readonly [number, number]> = {
   ArrowRight: [1, 0],
 };
 
+/** A focused volume slider keeps its arrow keys. */
+function isSliderArrow(e: KeyboardEvent): boolean {
+  return e.code.startsWith("Arrow") && e.target instanceof HTMLInputElement && e.target.type === "range";
+}
+
 /**
  * Tracks held movement keys by physical position, so it works on any layout, and latches
  * presses of Space until the next read, so a tap between two ticks isn't lost.
@@ -20,17 +25,19 @@ export function createInput(playing: () => boolean) {
   const held = new Set<string>();
   const vector: Input = { x: 0, y: 0, dash: false };
   let dash = false;
+  const isDash = (e: KeyboardEvent): boolean =>
+    e.code === "Space" && playing() && !(e.target instanceof HTMLButtonElement);
+  const pressDash = (e: KeyboardEvent): void => {
+    e.preventDefault();
+    // Holding the key is still one press.
+    if (!e.repeat) dash = true;
+  };
   window.addEventListener("keydown", (e) => {
-    // A focused volume slider keeps its arrow keys.
-    if (e.code.startsWith("Arrow") && e.target instanceof HTMLInputElement && e.target.type === "range") return;
+    if (isSliderArrow(e)) return;
     if (e.code in AXES) {
       e.preventDefault();
       held.add(e.code);
-    } else if (e.code === "Space" && playing() && !(e.target instanceof HTMLButtonElement)) {
-      e.preventDefault();
-      // Holding the key is still one press.
-      if (!e.repeat) dash = true;
-    }
+    } else if (isDash(e)) pressDash(e);
   });
   window.addEventListener("keyup", (e) => held.delete(e.code));
   window.addEventListener("blur", () => {

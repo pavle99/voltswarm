@@ -1,12 +1,8 @@
-import { ARENA_HALF, DT } from "./constants.ts";
+import { clampToArena } from "./arena.ts";
+import { DT } from "./constants.ts";
 import { dashMove } from "./dash.ts";
 import { tryRevive } from "./mythics.ts";
 import type { Input, World } from "./types.ts";
-
-export function clampToArena(v: number, radius: number): number {
-  const max = ARENA_HALF - radius;
-  return v < -max ? -max : v > max ? max : v;
-}
 
 export function movePlayer(world: World, input: Input): void {
   const p = world.player;

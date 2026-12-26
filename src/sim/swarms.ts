@@ -1,15 +1,15 @@
 /** Timed swarm events: each is announced, then strikes a moment later. */
 import { ARENA_HALF, DT } from "./constants.ts";
-import { addEnemy, setPhase } from "./enemies.ts";
+import { addEnemy, setPhase } from "./enemy-core.ts";
 import type { Rng } from "./rng.ts";
 import { hpScale } from "./scaling.ts";
 import type { Enemy, EnemyKind, SwarmKind, SwarmState, World } from "./types.ts";
 
-export const SWARM_KINDS: readonly SwarmKind[] = ["ring", "wall", "rush"];
+const SWARM_KINDS: readonly SwarmKind[] = ["ring", "wall", "rush"];
 /** Seconds into the run, before jitter. All of them end well ahead of the boss. */
 export const SWARM_TIMES: readonly number[] = [185, 275, 365, 455];
 const JITTER = 8;
-export const SWARM_WARNING = 2.5;
+const SWARM_WARNING = 2.5;
 
 const RING_RADIUS = 900;
 const RING_STOP = 110;

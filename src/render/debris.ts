@@ -26,6 +26,26 @@ export function cutPieces(whole: Texture): Piece[] {
   }));
 }
 
+interface Flying {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  spin: number;
+  life: number;
+}
+
+/** Moves a spinning piece on by dt; `drag` is the share of its speed it keeps. */
+export function drift(d: Flying, dt: number, drag: number): void {
+  d.x += d.vx * dt;
+  d.y += d.vy * dt;
+  d.vx *= drag;
+  d.vy *= drag;
+  d.angle += d.spin * dt;
+  d.life -= dt;
+}
+
 export class Debris {
   private readonly items = Array.from({ length: MAX_DEBRIS }, () => ({
     texture: null as Texture | null,
@@ -83,12 +103,7 @@ export class Debris {
       const k = d.life / d.dur;
       const scale = d.scale * (0.55 + 0.45 * k);
       layer.push(d.texture, d.x, d.y, scale, scale, d.angle, 0xffffff, Math.min(1, k * 1.6));
-      d.x += d.vx * dt;
-      d.y += d.vy * dt;
-      d.vx *= drag;
-      d.vy *= drag;
-      d.angle += d.spin * dt;
-      d.life -= dt;
+      drift(d, dt, drag);
     }
   }
 }

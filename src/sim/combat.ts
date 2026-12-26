@@ -1,13 +1,42 @@
-import { DT } from "./constants.ts";
-import { dropChest } from "./elites.ts";
+import { dropChest } from "./chests.ts";
+import { CHAIN_RADIUS, CHAIN_SHARE, DT, SPARK_SHARE } from "./constants.ts";
+import { maybeDrop } from "./drops.ts";
 import { splitCluster } from "./foes.ts";
 import { dropGem } from "./gems.ts";
 import { guardHit } from "./guard.ts";
-import { CHAIN_RADIUS, CHAIN_SHARE, SPARK_SHARE } from "./mythics.ts";
-import { maybeDrop } from "./pickups.ts";
 import type { DamageSource, Enemy, World } from "./types.ts";
 
 const HIT_FLASH = 0.09;
+
+/** The share of a knockback that moves this enemy: heavy ones barely budge. */
+function give(e: Enemy): number {
+  if (e.elite) return 0.15;
+  if (e.kind === "bulwark") return 0.25;
+  return e.kind === "cluster" || e.kind === "herald" || e.kind === "siphon" ? 0.5 : 1;
+}
+
+function knockBack(e: Enemy, knockX: number, knockY: number): void {
+  if (e.kind === "boss") return;
+  const share = give(e);
+  e.x += knockX * share;
+  e.y += knockY * share;
+}
+
+/** Death: the chain blast, the event and the drops. */
+function kill(world: World, e: Enemy): void {
+  e.dead = true;
+  world.kills++;
+  if (e.kind !== "boss" && world.mythics.includes("chain")) {
+    world.blasts.push({ x: e.x, y: e.y, radius: CHAIN_RADIUS, damage: e.maxHp * CHAIN_SHARE, source: "chain" });
+  }
+  world.events.push("kill", e.x, e.y, 0, e.kind);
+  if (e.xp > 0) dropGem(world, e.x, e.y, e.xp);
+  maybeDrop(world, e);
+  if (e.elite) {
+    world.eliteKills++;
+    dropChest(world, e.x, e.y);
+  }
+}
 
 /** All player damage goes through here: flash, events, death and drops. */
 export function damageEnemy(
@@ -34,31 +63,8 @@ export function damageEnemy(
     world.sparks.push({ x: e.x, y: e.y, damage: baseDamage * SPARK_SHARE, from: e.id });
   e.flash = HIT_FLASH;
   world.events.push(crit ? "crit" : "hit", e.x, e.y, amount, e.kind);
-  if (e.kind !== "boss") {
-    // Heavy enemies barely budge.
-    const give = e.elite
-      ? 0.15
-      : e.kind === "bulwark"
-        ? 0.25
-        : e.kind === "cluster" || e.kind === "herald" || e.kind === "siphon"
-          ? 0.5
-          : 1;
-    e.x += knockX * give;
-    e.y += knockY * give;
-  }
-  if (e.hp > 0) return;
-  e.dead = true;
-  world.kills++;
-  if (e.kind !== "boss" && world.mythics.includes("chain")) {
-    world.blasts.push({ x: e.x, y: e.y, radius: CHAIN_RADIUS, damage: e.maxHp * CHAIN_SHARE, source: "chain" });
-  }
-  world.events.push("kill", e.x, e.y, 0, e.kind);
-  if (e.xp > 0) dropGem(world, e.x, e.y, e.xp);
-  maybeDrop(world, e);
-  if (e.elite) {
-    world.eliteKills++;
-    dropChest(world, e.x, e.y);
-  }
+  knockBack(e, knockX, knockY);
+  if (e.hp <= 0) kill(world, e);
 }
 
 /** Run at the end of a tick: the grid stores indexes into the enemy pool. */

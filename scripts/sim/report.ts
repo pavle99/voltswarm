@@ -13,14 +13,9 @@ const median = (values: number[]): number => {
 
 const percent = (part: number, whole: number): string => `${Math.round((100 * part) / Math.max(whole, 1))}%`;
 
-export function summarize(runs: readonly RunReport[]): string {
-  const n = runs.length;
-  const count = (outcome: RunReport["outcome"]) => runs.filter((r) => r.outcome === outcome).length;
-  const lines = [
-    `Won ${percent(count("won"), n)} of ${n} runs`,
-    `Lost: ${count("died")} died before the boss, ${count("boss")} died to it, ${count("timeout")} ran out of time`,
-    `Median: ended ${clock(median(runs.map((r) => r.time)))}, level ${median(runs.map((r) => r.level))}, ${Math.round(median(runs.map((r) => r.kills)))} kills`,
-  ];
+/** When the early deaths came and how long the won boss fights took, where there were any. */
+function timingLines(runs: readonly RunReport[]): string[] {
+  const lines: string[] = [];
   const early = runs.filter((r) => r.outcome === "died").map((r) => r.time);
   if (early.length > 0)
     lines.push(`Deaths before the boss: median ${clock(median(early))}, earliest ${clock(Math.min(...early))}`);
@@ -28,18 +23,21 @@ export function summarize(runs: readonly RunReport[]): string {
   const fights = runs.filter((r) => r.outcome === "won").map((r) => r.time - BOSS_SECONDS);
   if (fights.length > 0)
     lines.push(`Boss fights won: median ${median(fights).toFixed(1)}s, fastest ${Math.min(...fights).toFixed(1)}s`);
+  return lines;
+}
 
+function damageLine(runs: readonly RunReport[]): string {
   const damage = new Map<string, number>();
   for (const r of runs)
     for (const [source, value] of Object.entries(r.damage)) damage.set(source, (damage.get(source) ?? 0) + value);
   const total = [...damage.values()].reduce((a, b) => a + b, 0);
-  lines.push(
-    `Damage: ${[...damage]
-      .toSorted((a, b) => b[1] - a[1])
-      .map(([source, value]) => `${source} ${percent(value, total)}`)
-      .join(", ")}`,
-  );
+  return `Damage: ${[...damage]
+    .toSorted((a, b) => b[1] - a[1])
+    .map(([source, value]) => `${source} ${percent(value, total)}`)
+    .join(", ")}`;
+}
 
+function formLines(runs: readonly RunReport[]): string[] {
   const forms = new Map<string, { taken: number; won: number }>();
   for (const r of runs)
     for (const form of r.forms) {
@@ -48,9 +46,24 @@ export function summarize(runs: readonly RunReport[]): string {
       if (r.outcome === "won") f.won++;
       forms.set(form, f);
     }
-  if (forms.size > 0) lines.push("Evolutions, among the runs that got that far:");
-  for (const [form, f] of [...forms].toSorted((a, b) => b[1].taken - a[1].taken))
-    lines.push(`  ${form.padEnd(12)} in ${f.taken} runs, ${percent(f.won, f.taken)} won`);
+  if (forms.size === 0) return [];
+  const rows = [...forms]
+    .toSorted((a, b) => b[1].taken - a[1].taken)
+    .map(([form, f]) => `  ${form.padEnd(12)} in ${f.taken} runs, ${percent(f.won, f.taken)} won`);
+  return ["Evolutions, among the runs that got that far:", ...rows];
+}
+
+export function summarize(runs: readonly RunReport[]): string {
+  const n = runs.length;
+  const count = (outcome: RunReport["outcome"]) => runs.filter((r) => r.outcome === outcome).length;
+  const lines = [
+    `Won ${percent(count("won"), n)} of ${n} runs`,
+    `Lost: ${count("died")} died before the boss, ${count("boss")} died to it, ${count("timeout")} ran out of time`,
+    `Median: ended ${clock(median(runs.map((r) => r.time)))}, level ${median(runs.map((r) => r.level))}, ${Math.round(median(runs.map((r) => r.kills)))} kills`,
+    ...timingLines(runs),
+    damageLine(runs),
+    ...formLines(runs),
+  ];
 
   for (const failed of runs.filter((r) => r.error).slice(0, 3))
     lines.push(`CRASH seed ${failed.seed}: ${failed.error}`);

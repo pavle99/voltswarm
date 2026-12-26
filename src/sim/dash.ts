@@ -2,11 +2,11 @@
  * The Space ability, one per ship. Spark dashes, Wisp blinks, Bastion leaps and lands in a
  * shockwave. All of it is plain state in world.dash, so a saved run resumes mid-move.
  */
+import { clampToArena } from "./arena.ts";
 import { damageEnemy } from "./combat.ts";
 import { DT } from "./constants.ts";
-import { MAX_ENEMY_RADIUS } from "./enemies.ts";
+import { MAX_ENEMY_RADIUS } from "./enemy-core.ts";
 import type { ShipId } from "./meta.ts";
-import { clampToArena } from "./player.ts";
 import { hpScale } from "./scaling.ts";
 import type { Enemy, World } from "./types.ts";
 
@@ -30,7 +30,7 @@ export const DASHES: Record<ShipId, DashInfo> = {
 };
 
 /** Cooldown taken off per Workshop rank. */
-export const REFLEX_CUT = 0.07;
+const REFLEX_CUT = 0.07;
 export const SLAM_RADIUS = 150;
 /** Before time and difficulty scaling: enough to clear drifters. */
 const SLAM_DAMAGE = 22;

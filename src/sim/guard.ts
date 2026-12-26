@@ -12,7 +12,7 @@ const SECONDS_TO_KILL = 24;
 const BANK_SECONDS = 1.5;
 /** Share of the damage above the rate that still gets through. */
 export const EXCESS_SHARE = 0.04;
-export const FOCUS_EXCESS_SHARE = 0.3;
+const FOCUS_EXCESS_SHARE = 0.3;
 const FOCUS_FORMS: ReadonlySet<EvolutionId> = new Set(["thunderhead", "grinder", "nova", "railgun"]);
 /** Health fractions where the shield goes up, in order. */
 export const GATES: readonly number[] = [2 / 3, 1 / 3];
@@ -49,3 +49,6 @@ export function guardHit(world: World, boss: Enemy, amount: number, source: Dama
   world.events.push("bossShield", boss.x, boss.y);
   return Math.max(0, boss.hp - boss.maxHp * gate);
 }
+
+/** The pause between attacks, shorter with every shield lost. */
+export const chaseSeconds = (world: World, base: number): number => base * (1 - 0.3 * world.guard.gates);

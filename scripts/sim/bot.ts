@@ -9,7 +9,7 @@ import { EVOLUTION_PASSIVE, EVOLUTIONS } from "../../src/sim/evolutions.ts";
 import { burstRadius, FUSE_SECONDS } from "../../src/sim/rift.ts";
 import { canPay } from "../../src/sim/sites.ts";
 import { CLEAVE_HALF_WIDTH, cleaveSpokes, COLLAPSE_RADIUS } from "../../src/sim/sunderer.ts";
-import type { Enemy, EvolutionId, Input, Offer, PassiveId, WeaponId, World } from "../../src/sim/types.ts";
+import type { Enemy, EvolutionId, Input, Offer, PassiveId, Site, WeaponId, World } from "../../src/sim/types.ts";
 
 export interface BotOptions {
   /** Forms to aim for, one per weapon at most. Others get one of the two at random per seed. */
@@ -38,57 +38,120 @@ function fromRay(px: number, py: number, x: number, y: number, dx: number, dy: n
   return Math.hypot(px - x - dx * along, py - y - dy * along);
 }
 
-/** How bad it is to be at (x, y) in `t` seconds. */
-function danger(world: World, x: number, y: number, t: number): number {
+/** What an enemy's telegraphed attack adds at (x, y), `d` away from it, for a player of radius `r`. */
+function attackDanger(e: Enemy, x: number, y: number, d: number, r: number): number {
+  if (e.phase === "windup" || e.phase === "lunge")
+    return fromRay(x, y, e.x, e.y, e.dirX, e.dirY, 320) < e.radius + r + 15 ? 25 : 0;
+  if (e.phase === "fuse" && d < burstRadius(e) + r + 10) return 40 * Math.max(0.2, 1 - e.phaseT / FUSE_SECONDS);
+  return 0;
+}
+
+// The helpers below add to the running total instead of returning their own share: another order
+// of additions would round differently, and the bot would make other decisions.
+function addEnemy(total: number, e: Enemy, x: number, y: number, t: number, r: number): number {
+  const d = Math.hypot(x - e.x, y - e.y) || 1;
+  // Enemies keep coming while we move.
+  const gap = d - e.radius - r - (e.phase === "chase" ? e.speed * t : 0);
+  const contact = total + (e.damage * 40) / (Math.max(gap, 2) + 12) ** 1.6;
+  return contact + attackDanger(e, x, y, d, r);
+}
+
+function addShots(total: number, world: World, x: number, y: number, t: number): number {
   const r = world.player.radius;
-  let total = 0;
-  for (const e of near) {
-    const dx = x - e.x;
-    const dy = y - e.y;
-    const d = Math.hypot(dx, dy) || 1;
-    // Enemies keep coming while we move.
-    const gap = d - e.radius - r - (e.phase === "chase" ? e.speed * t : 0);
-    total += (e.damage * 40) / (Math.max(gap, 2) + 12) ** 1.6;
-    if (e.phase === "windup" || e.phase === "lunge") {
-      if (fromRay(x, y, e.x, e.y, e.dirX, e.dirY, 320) < e.radius + r + 15) total += 25;
-    } else if (e.phase === "fuse") {
-      if (d < burstRadius(e) + r + 10) total += 40 * Math.max(0.2, 1 - e.phaseT / FUSE_SECONDS);
-    }
-  }
-  const { shots, boss } = world;
+  const { shots } = world;
   for (let i = 0; i < shots.count; i++) {
     const s = shots.items[i];
     const d = Math.hypot(x - s.x - s.vx * t, y - s.y - s.vy * t);
     if (d < s.radius + r + 30) total += (s.damage * (s.radius + r + 30 - d)) / 10;
   }
-  if (boss && !boss.dead) {
-    const d = Math.hypot(x - boss.x, y - boss.y);
-    if (d < boss.radius + r + 90) total += (boss.radius + r + 90 - d) / 2;
-    if (boss.phase === "chargeWindup" || boss.phase === "charge") {
-      if (fromRay(x, y, boss.x, boss.y, boss.dirX, boss.dirY, 900) < boss.radius + r + 30) total += 60;
-    } else if (boss.phase === "cleaveWindup" || boss.phase === "cleaveEcho") {
-      const spokes = cleaveSpokes(boss);
-      const base = Math.atan2(boss.dirY, boss.dirX);
-      for (let i = 0; i < spokes; i++) {
-        const a = base + (i / spokes) * Math.PI * 2;
-        if (fromRay(x, y, boss.x, boss.y, Math.cos(a), Math.sin(a), 1400) < CLEAVE_HALF_WIDTH + r + 14) total += 50;
-      }
-    } else if (boss.phase === "collapse") {
-      // Here (dirX, dirY) is the circle's centre.
-      if (Math.hypot(x - boss.dirX, y - boss.dirY) < COLLAPSE_RADIUS + r + 12) total += 50;
-    }
+  return total;
+}
+
+function addCleave(total: number, boss: Enemy, x: number, y: number, r: number): number {
+  const spokes = cleaveSpokes(boss);
+  const base = Math.atan2(boss.dirY, boss.dirX);
+  for (let i = 0; i < spokes; i++) {
+    const a = base + (i / spokes) * Math.PI * 2;
+    if (fromRay(x, y, boss.x, boss.y, Math.cos(a), Math.sin(a), 1400) < CLEAVE_HALF_WIDTH + r + 14) total += 50;
   }
+  return total;
+}
+
+function addBossAttack(total: number, boss: Enemy, x: number, y: number, r: number): number {
+  if (boss.phase === "chargeWindup" || boss.phase === "charge")
+    return total + (fromRay(x, y, boss.x, boss.y, boss.dirX, boss.dirY, 900) < boss.radius + r + 30 ? 60 : 0);
+  if (boss.phase === "cleaveWindup" || boss.phase === "cleaveEcho") return addCleave(total, boss, x, y, r);
+  // Here (dirX, dirY) is the circle's centre.
+  if (boss.phase === "collapse" && Math.hypot(x - boss.dirX, y - boss.dirY) < COLLAPSE_RADIUS + r + 12)
+    return total + 50;
+  return total;
+}
+
+function addBoss(total: number, world: World, x: number, y: number): number {
+  const r = world.player.radius;
+  const { boss } = world;
+  if (!boss || boss.dead) return total;
+  const d = Math.hypot(x - boss.x, y - boss.y);
+  if (d < boss.radius + r + 90) total += (boss.radius + r + 90 - d) / 2;
+  return addBossAttack(total, boss, x, y, r);
+}
+
+/** How bad it is to be at (x, y) in `t` seconds. */
+function danger(world: World, x: number, y: number, t: number): number {
+  const r = world.player.radius;
+  let total = 0;
+  for (const e of near) total = addEnemy(total, e, x, y, t, r);
+  total = addShots(total, world, x, y, t);
+  total = addBoss(total, world, x, y);
   const wall = ARENA_HALF - 130 - Math.max(Math.abs(x), Math.abs(y));
   if (wall < 0) total += -wall / 6;
   return total;
 }
 
+interface Goal {
+  x: number;
+  y: number;
+  pull: number;
+}
+
+/** Puts a spot forward as the one to walk to. */
+type Offering = (x: number, y: number, pull: number) => void;
+
+function offerPickups(world: World, offer: Offering): void {
+  const { player: p, pickups } = world;
+  for (let i = 0; i < pickups.count; i++) {
+    const item = pickups.items[i];
+    if (item.kind !== "heal" || p.hp < p.maxHp * 0.75) offer(item.x, item.y, item.kind === "heal" ? 7 : 3);
+  }
+}
+
+function wantsSite(world: World, site: Site): boolean {
+  const p = world.player;
+  if (site.kind === "shrine") return canPay(world) && p.hp > p.maxHp * 0.6;
+  if (site.kind === "calm") return p.hp < p.maxHp * 0.5;
+  return p.hp > p.maxHp * 0.5;
+}
+
+function offerSites(world: World, offer: Offering): void {
+  const { sites } = world;
+  for (let i = 0; i < sites.count; i++) {
+    const s = sites.items[i];
+    if (wantsSite(world, s)) offer(s.x, s.y, 9);
+  }
+}
+
+/** Weapons only reach so far: keep the boss in range. */
+function offerBoss(world: World, offer: Offering): void {
+  const { player: p, boss } = world;
+  if (boss && !boss.dead && Math.hypot(boss.x - p.x, boss.y - p.y) > 260) offer(boss.x, boss.y, 20);
+}
+
 /** The one spot worth walking to right now, and how much it is worth. */
-function goal(world: World, options: BotOptions): { x: number; y: number; pull: number } | null {
-  const { player: p, chests, pickups, gems, sites, boss } = world;
-  let best: { x: number; y: number; pull: number } | null = null;
+function goal(world: World, options: BotOptions): Goal | null {
+  const { player: p, chests, gems } = world;
+  let best: Goal | null = null;
   let score = 0;
-  const offer = (x: number, y: number, pull: number) => {
+  const offer: Offering = (x, y, pull) => {
     const s = pull / (300 + Math.hypot(x - p.x, y - p.y));
     if (s > score) {
       score = s;
@@ -96,52 +159,54 @@ function goal(world: World, options: BotOptions): { x: number; y: number; pull: 
     }
   };
   for (let i = 0; i < chests.count; i++) offer(chests.items[i].x, chests.items[i].y, 6);
-  for (let i = 0; i < pickups.count; i++) {
-    const item = pickups.items[i];
-    if (item.kind !== "heal" || p.hp < p.maxHp * 0.75) offer(item.x, item.y, item.kind === "heal" ? 7 : 3);
-  }
+  offerPickups(world, offer);
   // A thinned sample is enough to find where the experience lies.
   for (let i = 0; i < gems.count; i += 1 + Math.floor(gems.count / 40)) offer(gems.items[i].x, gems.items[i].y, 2);
-  if (options.events) {
-    for (let i = 0; i < sites.count; i++) {
-      const s = sites.items[i];
-      const wanted =
-        s.kind === "shrine"
-          ? canPay(world) && p.hp > p.maxHp * 0.6
-          : s.kind === "calm"
-            ? p.hp < p.maxHp * 0.5
-            : p.hp > p.maxHp * 0.5;
-      if (wanted) offer(s.x, s.y, 9);
-    }
-  }
-  // Weapons only reach so far: keep the boss in range.
-  if (boss && !boss.dead && Math.hypot(boss.x - p.x, boss.y - p.y) > 260) offer(boss.x, boss.y, 20);
+  if (options.events) offerSites(world, offer);
+  offerBoss(world, offer);
   return best;
 }
 
-export function steer(world: World, options: BotOptions): Input {
-  const { player: p, enemies, stats } = world;
+/** Collects the enemies close enough to matter. */
+function lookAround(world: World): void {
+  const { player: p, enemies } = world;
   near.length = 0;
   for (let i = 0; i < enemies.count; i++) {
     const e = enemies.items[i];
     if (e.kind !== "boss" && !e.dead && Math.abs(e.x - p.x) < SIGHT && Math.abs(e.y - p.y) < SIGHT) near.push(e);
   }
+}
+
+/** Danger of holding a move, summed over the horizons. */
+function riskOf(world: World, move: { x: number; y: number }): number {
+  const { player: p, stats } = world;
+  let risk = 0;
+  for (const t of HORIZONS)
+    risk += danger(world, p.x + move.x * stats.moveSpeed * t, p.y + move.y * stats.moveSpeed * t, t);
+  return risk;
+}
+
+/** What a move is worth for getting to the goal. */
+function pullOf(target: Goal, move: (typeof MOVES)[number], p: World["player"]): number {
+  const dx = target.x - p.x;
+  const dy = target.y - p.y;
+  const d = Math.hypot(dx, dy) || 1;
+  // Standing on the goal is the point of a site; otherwise reward heading there.
+  if (d < 30) return move === MOVES[0] ? target.pull : 0;
+  return (target.pull * (move.x * dx + move.y * dy)) / d;
+}
+
+export function steer(world: World, options: BotOptions): Input {
+  const { player: p } = world;
+  lookAround(world);
   const target = goal(world, options);
   let best = MOVES[0];
   let bestScore = Infinity;
   let bestDanger = 0;
   for (const move of MOVES) {
-    let risk = 0;
-    for (const t of HORIZONS)
-      risk += danger(world, p.x + move.x * stats.moveSpeed * t, p.y + move.y * stats.moveSpeed * t, t);
+    const risk = riskOf(world, move);
     let score = risk;
-    if (target) {
-      const dx = target.x - p.x;
-      const dy = target.y - p.y;
-      const d = Math.hypot(dx, dy) || 1;
-      // Standing on the goal is the point of a site; otherwise reward heading there.
-      score -= d < 30 ? (move === MOVES[0] ? target.pull : 0) : (target.pull * (move.x * dx + move.y * dy)) / d;
-    }
+    if (target) score -= pullOf(target, move, p);
     // Keep going the same way when nothing else matters, so it does not jitter.
     score -= 0.2 * (move.x * p.faceX + move.y * p.faceY);
     if (score < bestScore) {
@@ -180,6 +245,20 @@ function formRank(world: World, id: EvolutionId, options: BotOptions): number {
   return crowd === even ? 1000 : 900;
 }
 
+function weaponRank(world: World, offer: Offer, main: WeaponId): number {
+  if (offer.id === main) return 200;
+  // A second weapon early, then finish what we have.
+  if (!offer.isNew) return 60;
+  return world.weapons.length < 3 ? 70 : 10;
+}
+
+function passiveRank(offer: Offer, main: WeaponId): number {
+  const id = offer.id as PassiveId;
+  // The first level of a main weapon's matching passive unlocks its evolution.
+  if (offer.isNew && id === EVOLUTION_PASSIVE[main]) return 180;
+  return PASSIVES[id];
+}
+
 function rank(world: World, offer: Offer, options: BotOptions): number {
   const main = mainWeapon(world, options);
   switch (offer.kind) {
@@ -187,17 +266,10 @@ function rank(world: World, offer: Offer, options: BotOptions): number {
       return formRank(world, offer.id as EvolutionId, options);
     case "mythic":
       return 500;
-    case "weapon": {
-      if (offer.id === main) return 200;
-      // A second weapon early, then finish what we have.
-      return offer.isNew ? (world.weapons.length < 3 ? 70 : 10) : 60;
-    }
-    case "passive": {
-      const id = offer.id as PassiveId;
-      // The first level of a main weapon's matching passive unlocks its evolution.
-      if (offer.isNew && id === EVOLUTION_PASSIVE[main]) return 180;
-      return PASSIVES[id];
-    }
+    case "weapon":
+      return weaponRank(world, offer, main);
+    case "passive":
+      return passiveRank(offer, main);
     default:
       return 0;
   }

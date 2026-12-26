@@ -3,10 +3,12 @@
  * circles under the player one after another. Below half health the cleave strikes twice and
  * the collapses come faster and throw shots.
  */
-import { chaseSeconds } from "./boss.ts";
+import { aim, stalk } from "./boss-chase.ts";
+import { radialShot } from "./boss-shots.ts";
 import { DT } from "./constants.ts";
 import { airborne } from "./dash.ts";
-import { moveAlong, setPhase } from "./enemies.ts";
+import { setPhase } from "./enemy-core.ts";
+import { chaseSeconds } from "./guard.ts";
 import { hurtPlayer } from "./player.ts";
 import type { Enemy, World } from "./types.ts";
 
@@ -93,77 +95,73 @@ function collapse(world: World, boss: Enemy): void {
   if (stepTicks(boss) !== STEP_TICKS_ENRAGED) return;
   const offset = world.rng.boss.range(0, Math.PI * 2);
   for (let i = 0; i < SHARDS; i++) {
-    const s = world.shots.acquire();
-    if (!s) return;
     const a = offset + (i / SHARDS) * Math.PI * 2;
-    s.vx = Math.cos(a) * SHOT_SPEED;
-    s.vy = Math.sin(a) * SHOT_SPEED;
     // From the rim, so the blast itself is never a second hit.
-    s.x = s.px = x + Math.cos(a) * COLLAPSE_RADIUS;
-    s.y = s.py = y + Math.sin(a) * COLLAPSE_RADIUS;
-    s.radius = 8;
-    s.damage = SHOT_DAMAGE * world.rules.enemyDamage;
-    s.life = 3;
-    s.dead = false;
+    if (!radialShot(world, x, y, COLLAPSE_RADIUS, a, SHOT_SPEED, SHOT_DAMAGE, 3)) return;
   }
+}
+
+function chase(world: World, boss: Enemy): void {
+  if (!stalk(world, boss)) return;
+  // bossNova doubles as "the collapse is next".
+  if (world.bossNova) {
+    setPhase(boss, "collapse", enraged(boss) ? ENRAGED_COLLAPSE : (COLLAPSES * STEP_TICKS) / 60);
+    mark(world, boss);
+  } else {
+    // One spoke points at the player, so standing still is never safe.
+    boss.dirX = aim.x;
+    boss.dirY = aim.y;
+    setPhase(boss, "cleaveWindup", enraged(boss) ? CLEAVE_WINDUP_ENRAGED : CLEAVE_WINDUP);
+  }
+  world.bossNova = !world.bossNova;
+  world.events.push("bossWindup", boss.x, boss.y);
+}
+
+function endCleaveWindup(world: World, boss: Enemy): void {
+  const again = cleaveSpokes(boss) === CLEAVE_SPOKES_ENRAGED;
+  cleave(world, boss);
+  if (!again) {
+    setPhase(boss, "recover", 0.8);
+    return;
+  }
+  // The echo falls halfway between the first spokes.
+  const turned = Math.atan2(boss.dirY, boss.dirX) + Math.PI / CLEAVE_SPOKES_ENRAGED;
+  boss.dirX = Math.cos(turned);
+  boss.dirY = Math.sin(turned);
+  setPhase(boss, "cleaveEcho", CLEAVE_ECHO);
+}
+
+function tickCollapse(world: World, boss: Enemy): void {
+  const elapsed = elapsedTicks(boss);
+  const step = stepTicks(boss);
+  const last = elapsed >= Math.round(boss.phaseDur / DT);
+  if (elapsed % step === 0) {
+    collapse(world, boss);
+    if (!last) mark(world, boss);
+  }
+  if (last) setPhase(boss, "recover", 0.8);
 }
 
 /** Cycle: chase, then alternately a cleave or a run of collapses, each shown first. */
 export function updateSunderer(world: World, boss: Enemy): void {
   boss.phaseT -= DT;
   const done = boss.phaseT <= 0;
-  const dx = world.player.x - boss.x;
-  const dy = world.player.y - boss.y;
-  const dist = Math.hypot(dx, dy) || 1;
   switch (boss.phase) {
     case "chase":
-      if (dist > 2) moveAlong(boss, dx / dist, dy / dist, boss.speed);
-      if (!done) break;
-      // bossNova doubles as "the collapse is next".
-      if (world.bossNova) {
-        setPhase(boss, "collapse", enraged(boss) ? ENRAGED_COLLAPSE : (COLLAPSES * STEP_TICKS) / 60);
-        mark(world, boss);
-      } else {
-        // One spoke points at the player, so standing still is never safe.
-        boss.dirX = dx / dist;
-        boss.dirY = dy / dist;
-        setPhase(boss, "cleaveWindup", enraged(boss) ? CLEAVE_WINDUP_ENRAGED : CLEAVE_WINDUP);
-      }
-      world.bossNova = !world.bossNova;
-      world.events.push("bossWindup", boss.x, boss.y);
+      chase(world, boss);
       break;
-    case "cleaveWindup": {
-      if (!done) break;
-      const again = cleaveSpokes(boss) === CLEAVE_SPOKES_ENRAGED;
-      cleave(world, boss);
-      if (!again) {
-        setPhase(boss, "recover", 0.8);
-        break;
-      }
-      // The echo falls halfway between the first spokes.
-      const turned = Math.atan2(boss.dirY, boss.dirX) + Math.PI / CLEAVE_SPOKES_ENRAGED;
-      boss.dirX = Math.cos(turned);
-      boss.dirY = Math.sin(turned);
-      setPhase(boss, "cleaveEcho", CLEAVE_ECHO);
+    case "cleaveWindup":
+      if (done) endCleaveWindup(world, boss);
       break;
-    }
     case "cleaveEcho":
       if (done) {
         cleave(world, boss);
         setPhase(boss, "recover", 0.8);
       }
       break;
-    case "collapse": {
-      const elapsed = elapsedTicks(boss);
-      const step = stepTicks(boss);
-      const last = elapsed >= Math.round(boss.phaseDur / DT);
-      if (elapsed % step === 0) {
-        collapse(world, boss);
-        if (!last) mark(world, boss);
-      }
-      if (last) setPhase(boss, "recover", 0.8);
+    case "collapse":
+      tickCollapse(world, boss);
       break;
-    }
     default:
       if (done) setPhase(boss, "chase", chaseSeconds(world, 2.2));
   }

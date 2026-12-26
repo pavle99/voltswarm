@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { addEnemy } from "../src/sim/enemies.ts";
+import { addEnemy } from "../src/sim/enemy-core.ts";
 import { EVOLUTION_PASSIVE, evolve } from "../src/sim/evolutions.ts";
 import { restoreRun, serializeRun } from "../src/sim/save.ts";
 import { step } from "../src/sim/step.ts";

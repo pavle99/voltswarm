@@ -1,0 +1,88 @@
+/** What each button and choice in the UI does. */
+import { saveSettings } from "../profile.ts";
+import { buy, refund, sell, type Profile } from "../sim/meta.ts";
+import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from "../sim/upgrades.ts";
+import { nextSpeed } from "../speed.ts";
+import type { UiCallbacks } from "../ui/ui.ts";
+import type { Game } from "./game.ts";
+
+type RunCallbacks = Pick<UiCallbacks, "onStart" | "onDaily" | "onContinue" | "onMenu" | "onRestart" | "onResume">;
+type ChoiceCallbacks = Pick<UiCallbacks, "onChoose" | "onClaim" | "onReroll" | "onBanish" | "onLock">;
+type ProfileCallbacks = Pick<UiCallbacks, "onBuy" | "onSell" | "onRefund" | "onEquip">;
+type SettingCallbacks = Omit<UiCallbacks, keyof (RunCallbacks & ChoiceCallbacks & ProfileCallbacks)>;
+
+const runCallbacks = (game: Game): RunCallbacks => ({
+  onStart: (seed, chosen) => {
+    game.modifiers = [...chosen];
+    game.startRun(seed);
+  },
+  onDaily: () => game.startDaily(),
+  onContinue: () => game.continueRun(),
+  onMenu: () => game.toMenu(),
+  // A daily is replayed as that day's daily, whatever seed is asked for.
+  onRestart: (seed) => (game.world.daily === null ? game.startRun(seed) : game.startDaily(game.world.daily)),
+  onResume: () => game.setPaused(false),
+});
+
+const choiceCallbacks = (game: Game): ChoiceCallbacks => ({
+  onChoose: (index) => {
+    chooseUpgrade(game.world, index);
+    game.persist();
+    game.closeChoice();
+  },
+  onClaim: (pick) => {
+    claimChest(game.world, pick);
+    game.persist();
+    game.closeChoice();
+  },
+  // Saved at once, so a refresh can't undo a choice.
+  onReroll: () => {
+    rerollOffers(game.world);
+    game.persist();
+  },
+  onBanish: (index) => {
+    banishOffer(game.world, index);
+    game.persist();
+  },
+  onLock: (index) => {
+    toggleLock(game.world, index);
+    game.persist();
+  },
+});
+
+/** A purchase or sale the rules turn down leaves the profile as it was. */
+const accept = (game: Game, next: Profile | null): void => {
+  if (next) game.updateProfile(next);
+};
+
+const profileCallbacks = (game: Game): ProfileCallbacks => ({
+  onBuy: (id) => accept(game, buy(game.profile, id)),
+  onSell: (id) => accept(game, sell(game.profile, id)),
+  onRefund: () => game.updateProfile(refund(game.profile)),
+  onEquip: (equip) => game.updateProfile({ ...game.profile, ...equip }),
+});
+
+const settingCallbacks = (game: Game): SettingCallbacks => ({
+  onCycleSpeed: () => game.setSpeed(nextSpeed(game.speed)),
+  onToggleShake: () => game.toggle("shake"),
+  onToggleFlash: () => game.toggle("flash"),
+  onToggleMute: () => game.toggleMute(),
+  onToggleNumbers: () => game.toggle("numbers"),
+  onToggleBars: () => game.toggle("bars"),
+  onVolume: (kind, value) => {
+    game.settings[kind] = value;
+    game.audio.setVolume(kind, value);
+    saveSettings(game.settings);
+  },
+  onToggleStats: (open) => {
+    game.settings.stats = open;
+    saveSettings(game.settings);
+  },
+});
+
+export const uiCallbacks = (game: Game): UiCallbacks => ({
+  ...runCallbacks(game),
+  ...choiceCallbacks(game),
+  ...profileCallbacks(game),
+  ...settingCallbacks(game),
+});

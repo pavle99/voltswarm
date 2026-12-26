@@ -7,20 +7,21 @@ import { CanvasSource, Rectangle, Texture } from "pixi.js";
 
 import { DT } from "../sim/constants.ts";
 import { cleaveSpokes, collapseProgress } from "../sim/sunderer.ts";
-import type { Enemy, World } from "../sim/types.ts";
+import type { Enemy, EnemyPhase, World } from "../sim/types.ts";
 import { BASE, type Atlas } from "./atlas.ts";
+import { drift } from "./debris.ts";
 import type { Effects } from "./effects.ts";
 import { bgr, Layer, WHITE } from "./layer.ts";
+import { createShelf } from "./shelf.ts";
 
 const TAU = Math.PI * 2;
 const SIZE = 1024;
-const PAD = 4;
 /** Room around a shape for its stroke and glow. */
 const MARGIN = 14;
 const MAX_DEBRIS = 32;
 const DEBRIS_LIFE = 1.1;
 
-export type BossId = "core" | "matriarch" | "sunderer";
+type BossId = "core" | "matriarch" | "sunderer";
 
 /**
  * A part facing +x, as pairs of (distance from the boss's centre in boss radii, degrees).
@@ -41,7 +42,7 @@ interface Design {
   weapon: Shape;
 }
 
-export const DESIGNS: Record<BossId, Design> = {
+const DESIGNS: Record<BossId, Design> = {
   core: {
     color: "#ff2d5e",
     dark: "#3d0a1c",
@@ -101,11 +102,11 @@ interface Debris {
   life: number;
 }
 
-export const bossId = (world: World): BossId =>
+const bossId = (world: World): BossId =>
   world.loadout.stage === "rift" ? "sunderer" : world.loadout.boss === "matriarch" ? "matriarch" : "core";
 
 /** A part's outline in boss radii, facing +x. */
-export function outline(shape: Shape): [number, number][] {
+function outline(shape: Shape): [number, number][] {
   const points: [number, number][] = [];
   for (let i = 0; i < shape.length; i += 2) {
     const a = (shape[i + 1] * Math.PI) / 180;
@@ -121,9 +122,7 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("2D canvas unavailable");
   const source = new CanvasSource({ resource: canvas, scaleMode: "linear" });
-  let shelfX = PAD;
-  let shelfY = PAD;
-  let shelfH = 0;
+  const shelf = createShelf(SIZE, SIZE, "boss atlas full");
 
   function bake(shape: Shape, color: string, dark: string): Part {
     const points = outline(shape).map(([x, y]) => [x * BASE.boss, y * BASE.boss]);
@@ -135,16 +134,7 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
     const h = Math.ceil(Math.max(...ys) - Math.min(...ys)) + MARGIN * 2;
 
     const make = (stroke: string, fill: string): Texture => {
-      if (shelfX + w + PAD > SIZE) {
-        shelfX = PAD;
-        shelfY += shelfH + PAD;
-        shelfH = 0;
-      }
-      if (shelfY + h + PAD > SIZE) throw new Error("boss atlas full");
-      const x = shelfX;
-      const y = shelfY;
-      shelfX += w + PAD;
-      shelfH = Math.max(shelfH, h);
+      const [x, y] = shelf(w, h);
       const c = ctx!;
       c.save();
       c.translate(x + w / 2 - cx, y + h / 2 - cy);
@@ -187,6 +177,32 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
   return { base: new Texture({ source }), parts };
 }
 
+/** Phases during which the plates open. */
+const OPENING: ReadonlySet<EnemyPhase> = new Set(["novaWindup", "broodWindup", "cleaveWindup"]);
+
+/** How far the plates stand out, in boss radii. */
+function spreadOf(e: Enemy, t: number): number {
+  if (OPENING.has(e.phase)) return 0.12 * t;
+  return e.phase === "collapse" ? 0.12 * collapseProgress(e) : 0;
+}
+
+type Weapon = "prongs" | "nozzles" | "blades";
+
+/** What each attack brings out, and whose attack it is if only one boss shows it. */
+const WEAPONS: Partial<Record<EnemyPhase, { show: Weapon; owner?: BossId }>> = {
+  chargeWindup: { show: "prongs", owner: "core" },
+  charge: { show: "prongs", owner: "core" },
+  spiralWindup: { show: "nozzles", owner: "matriarch" },
+  spiral: { show: "nozzles", owner: "matriarch" },
+  cleaveWindup: { show: "blades" },
+  cleaveEcho: { show: "blades" },
+};
+
+function weaponOut(id: BossId, phase: EnemyPhase): Weapon | null {
+  const weapon = WEAPONS[phase];
+  return weapon && (weapon.owner ?? id) === id ? weapon.show : null;
+}
+
 /** Where the hull and its armour point. */
 const hullAngle = (time: number): number => time * 0.5;
 const casingAngle = (time: number): number => -time * 0.3;
@@ -206,6 +222,8 @@ export class BossArmour {
     life: 0,
   }));
   private nextDebris = 0;
+  /** The boss being drawn, set by draw() for put(). */
+  private readonly pose = { x: 0, y: 0, scale: 0, hit: 0, flash: false };
 
   constructor() {
     const { base, parts } = createParts();
@@ -245,48 +263,58 @@ export class BossArmour {
   /** What is left of the armour, and whatever the attack in progress brings out. */
   draw(world: World, e: Enemy, x: number, y: number, scale: number, time: number, t: number, flash: boolean): void {
     const id = bossId(world);
-    const design = DESIGNS[id];
     const parts = this.parts[id];
-    const { gates } = world.guard;
-    // Plates open while the ring, brood or strike builds up.
-    let spread = 0;
-    if (e.phase === "novaWindup" || e.phase === "broodWindup" || e.phase === "cleaveWindup") spread = 0.12 * t;
-    else if (e.phase === "collapse") spread = 0.12 * collapseProgress(e);
+    const pose = this.pose;
+    pose.x = x;
+    pose.y = y;
+    pose.scale = scale;
+    pose.hit = e.flash > 0 ? (flash ? 0.45 : 0.25) : 0;
+    pose.flash = flash;
+    this.armour(parts, DESIGNS[id], world.guard.gates, time, spreadOf(e, t));
+    this.weapon(parts.weapon, weaponOut(id, e.phase), e, t);
+  }
 
-    const hit = e.flash > 0 ? (flash ? 0.45 : 0.25) : 0;
-    const put = (part: Part, angle: number, out: number): void => {
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      const reach = part.cx + out * BASE.boss;
-      const px = x + (cos * reach - sin * part.cy) * scale;
-      const py = y + (sin * reach + cos * part.cy) * scale;
-      this.layer.push(part.normal, px, py, scale, scale, angle, WHITE, 1);
-      if (hit > 0) this.layer.push(flash ? part.flash : part.soft, px, py, scale, scale, angle, WHITE, hit);
-    };
+  /** One part of the armour, turned to `angle` and `out` boss radii further from the centre. */
+  private put(part: Part, angle: number, out: number): void {
+    const { x, y, scale, hit, flash } = this.pose;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const reach = part.cx + out * BASE.boss;
+    const px = x + (cos * reach - sin * part.cy) * scale;
+    const py = y + (sin * reach + cos * part.cy) * scale;
+    this.layer.push(part.normal, px, py, scale, scale, angle, WHITE, 1);
+    if (hit > 0) this.layer.push(flash ? part.flash : part.soft, px, py, scale, scale, angle, WHITE, hit);
+  }
 
-    if (gates < 1)
-      for (let i = 0; i < design.plates; i++) put(parts.plate, hullAngle(time) + (i / design.plates) * TAU, spread);
-    if (gates < 2)
-      for (let i = 0; i < design.casings; i++)
-        put(parts.casing, casingAngle(time) + (i / design.casings) * TAU, spread * 0.5);
+  /** `count` of a part evenly round the boss, the first at `turn`. */
+  private ring(part: Part, count: number, turn: number, out: number): void {
+    for (let i = 0; i < count; i++) this.put(part, turn + (i / count) * TAU, out);
+  }
 
-    if (id === "core" && (e.phase === "chargeWindup" || e.phase === "charge")) {
-      // Prongs slide out ahead of the dash.
-      const heading = Math.atan2(e.dirY, e.dirX);
-      const out = e.phase === "charge" ? 0 : -0.4 * (1 - t);
-      for (let i = -1; i <= 1; i++) put(parts.weapon, heading + i * 0.45, out);
-    } else if (id === "matriarch" && (e.phase === "spiralWindup" || e.phase === "spiral")) {
-      // Turned like the volleys in matriarch.ts, so the shots leave from the nozzles.
-      const arms = e.hp < e.maxHp / 2 ? 6 : 4;
-      const turn = e.phase === "spiral" ? Math.round((e.phaseDur - e.phaseT) / DT / 8) * 0.23 : 0;
-      const out = e.phase === "spiral" ? 0 : -0.3 * (1 - t);
-      for (let i = 0; i < arms; i++) put(parts.weapon, turn + (i / arms) * TAU, out);
-    } else if (e.phase === "cleaveWindup" || e.phase === "cleaveEcho") {
-      const spokes = cleaveSpokes(e);
-      const base = Math.atan2(e.dirY, e.dirX);
-      const out = -0.3 * (1 - t);
-      for (let i = 0; i < spokes; i++) put(parts.weapon, base + (i / spokes) * TAU, out);
-    }
+  private armour(parts: Parts, design: Design, gates: number, time: number, spread: number): void {
+    if (gates < 1) this.ring(parts.plate, design.plates, hullAngle(time), spread);
+    if (gates < 2) this.ring(parts.casing, design.casings, casingAngle(time), spread * 0.5);
+  }
+
+  private weapon(part: Part, show: Weapon | null, e: Enemy, t: number): void {
+    if (show === "prongs") this.prongs(part, e, t);
+    else if (show === "nozzles") this.nozzles(part, e, t);
+    else if (show === "blades") this.ring(part, cleaveSpokes(e), Math.atan2(e.dirY, e.dirX), -0.3 * (1 - t));
+  }
+
+  /** Prongs slide out ahead of the dash. */
+  private prongs(part: Part, e: Enemy, t: number): void {
+    const heading = Math.atan2(e.dirY, e.dirX);
+    const out = e.phase === "charge" ? 0 : -0.4 * (1 - t);
+    for (let i = -1; i <= 1; i++) this.put(part, heading + i * 0.45, out);
+  }
+
+  /** Turned like the volleys in matriarch.ts, so the shots leave from the nozzles. */
+  private nozzles(part: Part, e: Enemy, t: number): void {
+    const arms = e.hp < e.maxHp / 2 ? 6 : 4;
+    const turn = e.phase === "spiral" ? Math.round((e.phaseDur - e.phaseT) / DT / 8) * 0.23 : 0;
+    const out = e.phase === "spiral" ? 0 : -0.3 * (1 - t);
+    this.ring(part, arms, turn, out);
   }
 
   /** A shield just went up: throws off the layer it cost. */
@@ -295,10 +323,14 @@ export class BossArmour {
     if (gates < 1) return;
     const id = bossId(world);
     const design = DESIGNS[id];
-    const first = gates === 1;
-    const part = first ? this.parts[id].plate : this.parts[id].casing;
-    const count = first ? design.plates : design.casings;
-    const facing = first ? hullAngle(time) : casingAngle(time);
+    if (gates === 1) this.throwOff(this.parts[id].plate, design.plates, hullAngle(time), e);
+    else this.throwOff(this.parts[id].casing, design.casings, casingAngle(time), e);
+    const color = bgr(Number(`0x${design.color.slice(1)}`));
+    effects.burst(e.x, e.y, 50, 620, 0.7, 5, color, true);
+    if (flash) effects.pop(e.x, e.y, e.radius * 1.8, 0.3, color, 0.7);
+  }
+
+  private throwOff(part: Part, count: number, facing: number, e: Enemy): void {
     const scale = e.radius / BASE.boss;
     for (let i = 0; i < count; i++) {
       const angle = facing + (i / count) * TAU;
@@ -317,9 +349,6 @@ export class BossArmour {
       d.scale = scale;
       d.life = DEBRIS_LIFE;
     }
-    const color = bgr(Number(`0x${design.color.slice(1)}`));
-    effects.burst(e.x, e.y, 50, 620, 0.7, 5, color, true);
-    if (flash) effects.pop(e.x, e.y, e.radius * 1.8, 0.3, color, 0.7);
   }
 
   drawDebris(dt: number): void {
@@ -327,12 +356,7 @@ export class BossArmour {
     for (const d of this.debris) {
       if (d.life <= 0 || !d.texture) continue;
       this.layer.push(d.texture, d.x, d.y, d.scale, d.scale, d.angle, WHITE, Math.min(1, d.life / 0.5));
-      d.x += d.vx * dt;
-      d.y += d.vy * dt;
-      d.vx *= drag;
-      d.vy *= drag;
-      d.angle += d.spin * dt;
-      d.life -= dt;
+      drift(d, dt, drag);
     }
   }
 }

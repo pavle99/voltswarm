@@ -1,0 +1,231 @@
+import type { GameAudio } from "../audio/audio.ts";
+import { createInput } from "../input.ts";
+import { clearRun, loadProfile, loadRun, saveProfile, saveRun, saveSettings } from "../profile.ts";
+import type { Renderer } from "../render/renderer.ts";
+import type { Settings } from "../settings.ts";
+import { createDailyWorld, dailyKey } from "../sim/daily.ts";
+import { loadoutFor, settleRun, type Profile, type RunResult } from "../sim/meta.ts";
+import type { ModifierId, Offer, World } from "../sim/types.ts";
+import { createWorld } from "../sim/world.ts";
+import { createAnnouncer } from "../ui/announce.ts";
+import { createUi, type Ui, type UiCallbacks } from "../ui/ui.ts";
+import { Beats } from "./beats.ts";
+
+/** Seconds between autosaves, for crashes; leaving the page saves too. */
+const AUTOSAVE_SECONDS = 5;
+
+/** Only picks the seed: everything after that comes from the seeded streams. */
+const randomSeed = (): string => Math.random().toString(36).slice(2, 8);
+
+const isOver = (world: World): boolean => world.status === "won" || world.status === "lost";
+
+/** The session: which screen is up, the run on it, and everything that moves between them. */
+export class Game {
+  readonly input: ReturnType<typeof createInput>;
+  readonly ui: Ui;
+  readonly beats: Beats;
+  profile: Profile;
+  result: RunResult | null = null;
+  world: World;
+  screen: "start" | "run" | "paused" | "over" = "start";
+  shownOffers: Offer[] | null = null;
+  overFor = 0;
+  summaryShown = false;
+  modifiers: readonly ModifierId[] = [];
+  private unsaved = 0;
+  /** Player-chosen fast-forward; kept across runs. */
+  speed: number;
+  readonly renderer: Renderer;
+  readonly audio: GameAudio;
+  readonly settings: Settings;
+
+  constructor(
+    renderer: Renderer,
+    audio: GameAudio,
+    settings: Settings,
+    uiEl: HTMLElement,
+    callbacks: (game: Game) => UiCallbacks,
+  ) {
+    this.renderer = renderer;
+    this.audio = audio;
+    this.settings = settings;
+    this.input = createInput(() => this.playing);
+    this.profile = loadProfile();
+    this.world = createWorld(randomSeed());
+    this.speed = settings.speed;
+    this.ui = createUi(uiEl, callbacks(this));
+    // After createUi, which replaces everything in uiEl.
+    this.beats = new Beats(renderer, audio, settings, createAnnouncer(uiEl));
+    renderer.setOptions(settings);
+    this.ui.setSpeed(this.speed);
+    this.showStart();
+  }
+
+  /** A run is on screen and its clock is going. */
+  get playing(): boolean {
+    return this.screen === "run" && this.world.status === "playing";
+  }
+
+  /** Stores the run in progress. A finished one is dealt with when it is paid out. */
+  persist(): void {
+    if (this.screen !== "run" && this.screen !== "paused") return;
+    if (isOver(this.world)) return;
+    this.unsaved = 0;
+    saveRun(this.world);
+  }
+
+  autosave(frameDt: number): void {
+    if (!this.playing) return;
+    this.unsaved += frameDt;
+    if (this.unsaved >= AUTOSAVE_SECONDS) this.persist();
+  }
+
+  /** Puts `next` on screen as the run being played. */
+  private enterRun(next: World): void {
+    this.world = next;
+    this.result = null;
+    this.screen = "run";
+    this.shownOffers = null;
+    this.overFor = 0;
+    this.summaryShown = false;
+    this.renderer.reset();
+    this.beats.reset();
+    this.ui.hide();
+    this.audio.unlock();
+    this.audio.setPaused(false);
+    this.audio.startMusic();
+  }
+
+  startRun(seed: string): void {
+    this.enterRun(createWorld(seed.trim() || randomSeed(), this.modifiers, loadoutFor(this.profile)));
+    this.persist();
+  }
+
+  startDaily(day = dailyKey(new Date())): void {
+    this.enterRun(createDailyWorld(day));
+    this.persist();
+  }
+
+  continueRun(): void {
+    const run = loadRun();
+    if (!run) {
+      this.ui.setSaved(null);
+      this.ui.setProfile(this.profile);
+      return;
+    }
+    this.modifiers = run.modifiers;
+    this.enterRun(run);
+    // Paused, so the swarm doesn't pounce before the player is ready. A level-up is already a pause.
+    if (run.status === "playing") this.setPaused(true);
+  }
+
+  /** The start screen, offering whatever run was left unfinished. */
+  private showStart(): void {
+    const run = loadRun();
+    this.ui.setSaved(
+      run && {
+        time: run.time,
+        level: run.player.level,
+        daily: run.daily !== null,
+        stage: run.loadout.stage,
+        threat: run.loadout.threat,
+      },
+    );
+    this.ui.showStart(this.settings, this.profile);
+  }
+
+  toMenu(): void {
+    this.persist();
+    this.screen = "start";
+    this.world = createWorld(randomSeed());
+    this.shownOffers = null;
+    this.renderer.reset();
+    this.beats.reset();
+    this.audio.setPaused(false);
+    this.audio.stopMusic();
+    this.showStart();
+  }
+
+  private canSetPaused(paused: boolean): boolean {
+    return this.screen === (paused ? "run" : "paused") && this.world.status === "playing";
+  }
+
+  setPaused(paused: boolean): void {
+    if (!this.canSetPaused(paused)) return;
+    this.screen = paused ? "paused" : "run";
+    this.audio.setPaused(paused);
+    if (paused) this.ui.showPause(this.settings, this.world);
+    else this.ui.hide();
+    this.persist();
+  }
+
+  /** Back to the run, if the choice just made left no other one open. */
+  closeChoice(): void {
+    if (this.world.status !== "playing") return;
+    this.shownOffers = null;
+    this.ui.hide();
+  }
+
+  /** Puts up the level-up or chest that is waiting, or pays out a finished run. */
+  openScreens(): void {
+    const { status } = this.world;
+    if (status === "levelup") this.showLevelUp();
+    else if (status === "chest") this.showChest();
+    else if (isOver(this.world)) this.payOut();
+  }
+
+  private showLevelUp(): void {
+    if (this.shownOffers === this.world.offers) return;
+    this.shownOffers = this.world.offers;
+    this.ui.showLevelUp(this.world.offers, this.world);
+    this.persist();
+  }
+
+  private showChest(): void {
+    if (this.shownOffers === this.world.reward) return;
+    this.shownOffers = this.world.reward;
+    this.ui.showChest(this.world.reward);
+    this.persist();
+  }
+
+  private payOut(): void {
+    this.screen = "over";
+    clearRun();
+    this.audio.stopMusic();
+    // Paid and saved at once, so closing the tab on the summary loses nothing.
+    this.result = settleRun(this.profile, this.world);
+    this.profile = this.result.profile;
+    saveProfile(this.profile);
+  }
+
+  updateProfile(next: Profile): void {
+    this.profile = next;
+    saveProfile(this.profile);
+    this.ui.setProfile(this.profile);
+  }
+
+  setSpeed(next: number): void {
+    this.speed = next;
+    this.settings.speed = next;
+    saveSettings(this.settings);
+    this.ui.setSpeed(this.speed);
+  }
+
+  private applySettings(): void {
+    saveSettings(this.settings);
+    this.renderer.setOptions(this.settings);
+    if (this.screen === "start") this.ui.showStart(this.settings, this.profile);
+    else if (this.screen === "paused") this.ui.showPause(this.settings, this.world);
+  }
+
+  toggle(key: "shake" | "flash" | "numbers" | "bars"): void {
+    this.settings[key] = !this.settings[key];
+    this.applySettings();
+  }
+
+  toggleMute(): void {
+    this.audio.unlock();
+    this.settings.muted = this.audio.toggleMute();
+    this.applySettings();
+  }
+}

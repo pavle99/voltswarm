@@ -1,6 +1,5 @@
 import { DT } from "./constants.ts";
 import type { Gem, World } from "./types.ts";
-import { xpForLevel } from "./world.ts";
 
 const PULL_START = 120;
 const PULL_ACCEL = 1400;
@@ -28,6 +27,10 @@ function mergeGems(world: World): void {
     into.value += g.value;
     gems.release(i);
   }
+}
+
+export function xpForLevel(level: number): number {
+  return Math.floor(5 + (level - 1) * 5 + (level - 1) ** 2 * 0.5);
 }
 
 export function dropGem(world: World, x: number, y: number, value: number): void {

@@ -1,8 +1,8 @@
 import { damageEnemy } from "./combat.ts";
-import { ARENA_HALF, BOMB_RADIUS, DT, PICKUP_LIFE, STASIS_SECONDS, SURGE_SECONDS } from "./constants.ts";
-import { clampToArena } from "./player.ts";
+import { ARENA_HALF, BOMB_RADIUS, DT, STASIS_SECONDS, SURGE_SECONDS } from "./constants.ts";
+import { addPickup, PICKUP_KINDS, pickPickupKind } from "./drops.ts";
 import { hpScale } from "./scaling.ts";
-import type { Enemy, PickupKind, World } from "./types.ts";
+import type { PickupKind, World } from "./types.ts";
 
 /** How close the player's centre must get. Generous, so grabbing one feels easy. */
 const GRAB_DISTANCE = 42;
@@ -11,46 +11,6 @@ const FIRST_SUPPLY = 20;
 const SUPPLY_EVERY = 45;
 const BOMB_DAMAGE = 70;
 const BOMB_BOSS_DAMAGE = 400;
-
-const WEIGHTS: Record<PickupKind, number> = { heal: 30, magnet: 20, surge: 22, bomb: 14, stasis: 14 };
-const KINDS = Object.keys(WEIGHTS) as PickupKind[];
-
-export function pickKind(roll: number, healAllowed: boolean): PickupKind {
-  const kinds = healAllowed ? KINDS : KINDS.filter((k) => k !== "heal");
-  let left = roll * kinds.reduce((sum, k) => sum + WEIGHTS[k], 0);
-  for (const kind of kinds) {
-    left -= WEIGHTS[kind];
-    if (left < 0) return kind;
-  }
-  return kinds[kinds.length - 1];
-}
-
-export function addPickup(world: World, kind: PickupKind, x: number, y: number): void {
-  // Full: the one closest to expiring makes room.
-  if (world.pickups.count >= world.pickups.items.length) {
-    let oldest = 0;
-    for (let i = 1; i < world.pickups.count; i++) {
-      if (world.pickups.items[i].life < world.pickups.items[oldest].life) oldest = i;
-    }
-    world.pickups.release(oldest);
-  }
-  const p = world.pickups.acquire()!;
-  p.kind = kind;
-  p.x = p.px = clampToArena(x, 20);
-  p.y = p.py = clampToArena(y, 20);
-  p.life = PICKUP_LIFE;
-  p.dead = false;
-  world.events.push("drop", p.x, p.y, 0, kind);
-}
-
-/** Chance drop from a kill. Always draws one number per kill. */
-export function maybeDrop(world: World, e: Enemy): void {
-  const rng = world.rng.drop;
-  const roll = rng.next();
-  const chance = (e.kind === "bulwark" ? 0.015 : 0.0006) * world.rules.pickupRate;
-  if (e.kind === "boss" || roll >= chance) return;
-  addPickup(world, pickKind(rng.next(), world.rules.healDrops), e.x, e.y);
-}
 
 /** A timed drop near the player, so pickups never depend on luck alone. */
 function supply(world: World): void {
@@ -61,7 +21,7 @@ function supply(world: World): void {
   const rng = world.rng.supply;
   const angle = rng.range(0, Math.PI * 2);
   const dist = rng.range(220, 380);
-  const kind = pickKind(rng.next(), world.rules.healDrops);
+  const kind = pickPickupKind(rng.next(), world.rules.healDrops);
   let dx = Math.cos(angle) * dist;
   let dy = Math.sin(angle) * dist;
   if (Math.abs(world.player.x + dx) > ARENA_HALF - 20) dx = -dx;
@@ -134,8 +94,8 @@ export function updatePickups(world: World): void {
 /** Debug: one of each around the player. */
 export function spawnTestPickups(world: World): void {
   world.cheated = true;
-  KINDS.forEach((kind, i) => {
-    const a = (i / KINDS.length) * Math.PI * 2;
+  PICKUP_KINDS.forEach((kind, i) => {
+    const a = (i / PICKUP_KINDS.length) * Math.PI * 2;
     addPickup(world, kind, world.player.x + Math.cos(a) * 170, world.player.y + Math.sin(a) * 170);
   });
 }

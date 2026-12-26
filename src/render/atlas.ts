@@ -2,6 +2,7 @@ import { CanvasSource, Rectangle, Texture } from "pixi.js";
 
 import type { ShipId } from "../sim/meta.ts";
 import type { PickupKind } from "../sim/types.ts";
+import { createShelf } from "./shelf.ts";
 import { HULLS, SHIP_SCALE } from "./ships.ts";
 
 /** Radius in atlas pixels of the shape inside each texture: particle scale = world radius / BASE. */
@@ -103,7 +104,6 @@ type Path = (ctx: Ctx, r: number) => void;
 
 const WIDTH = 2048;
 const HEIGHT = 3072;
-const PAD = 4;
 
 function polygon(ctx: Ctx, points: readonly number[], r: number): void {
   ctx.beginPath();
@@ -148,6 +148,17 @@ function dot(ctx: Ctx, r: number, color: string): void {
   ctx.fill();
 }
 
+/** `count` dots evenly round the centre, `r * spread` out from it. */
+function dotRing(ctx: Ctx, count: number, r: number, spread: number, size: number, color: string): void {
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2;
+    ctx.save();
+    ctx.translate(Math.cos(a) * r * spread, Math.sin(a) * r * spread);
+    dot(ctx, size, color);
+    ctx.restore();
+  }
+}
+
 export function createAtlas(): Atlas {
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
@@ -156,22 +167,11 @@ export function createAtlas(): Atlas {
   if (!ctx) throw new Error("2D canvas unavailable");
 
   const source = new CanvasSource({ resource: canvas, scaleMode: "linear" });
-  let shelfX = PAD;
-  let shelfY = PAD;
-  let shelfH = 0;
+  const shelf = createShelf(WIDTH, HEIGHT, "texture atlas full");
 
-  /** Shelf packer; draw() gets the origin at the centre of the cell. */
+  /** draw() gets the origin at the centre of the cell. */
   function bake(w: number, h: number, draw: (ctx: Ctx) => void): Texture {
-    if (shelfX + w + PAD > WIDTH) {
-      shelfX = PAD;
-      shelfY += shelfH + PAD;
-      shelfH = 0;
-    }
-    if (shelfY + h + PAD > HEIGHT) throw new Error("texture atlas full");
-    const x = shelfX;
-    const y = shelfY;
-    shelfX += w + PAD;
-    shelfH = Math.max(shelfH, h);
+    const [x, y] = shelf(w, h);
     ctx!.save();
     ctx!.beginPath();
     ctx!.rect(x, y, w, h);
@@ -250,13 +250,7 @@ export function createAtlas(): Atlas {
     "#2a0614",
     (c, color) => {
       strokePath(c, regular(24), BASE.boss * 0.6, color, 5);
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        c.save();
-        c.translate(Math.cos(a) * BASE.boss * 0.8, Math.sin(a) * BASE.boss * 0.8);
-        dot(c, 7, color);
-        c.restore();
-      }
+      dotRing(c, 6, BASE.boss, 0.8, 7, color);
     },
   );
   const bossCore = bake(160, 160, (c) => {
@@ -275,13 +269,7 @@ export function createAtlas(): Atlas {
     "#1c0630",
     (c, color) => {
       strokePath(c, regular(6), BASE.boss * 0.55, color, 6);
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * Math.PI * 2;
-        c.save();
-        c.translate(Math.cos(a) * BASE.boss * 0.68, Math.sin(a) * BASE.boss * 0.68);
-        dot(c, 11, color);
-        c.restore();
-      }
+      dotRing(c, 9, BASE.boss, 0.68, 11, color);
     },
   );
   const matriarchCore = bake(160, 160, (c) => {
@@ -362,15 +350,9 @@ export function createAtlas(): Atlas {
     }
     c.closePath();
   };
-  const cluster = enemy(96, BASE.enemy, lobes, "#35f0c8", "#052a24", (c, color) => {
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2;
-      c.save();
-      c.translate(Math.cos(a) * BASE.enemy * 0.52, Math.sin(a) * BASE.enemy * 0.52);
-      dot(c, BASE.enemy * 0.17, color);
-      c.restore();
-    }
-  });
+  const cluster = enemy(96, BASE.enemy, lobes, "#35f0c8", "#052a24", (c, color) =>
+    dotRing(c, 3, BASE.enemy, 0.52, BASE.enemy * 0.17, color),
+  );
   const shard = enemy(
     96,
     BASE.enemy,
@@ -420,13 +402,7 @@ export function createAtlas(): Atlas {
     "#08123a",
     (c, color) => strokePath(c, regular(24), BASE.enemy * 0.42, color, 4),
     (c, color) => {
-      for (let i = 0; i < 3; i++) {
-        const a = (i / 3) * Math.PI * 2;
-        c.save();
-        c.translate(Math.cos(a) * BASE.enemy * 0.21, Math.sin(a) * BASE.enemy * 0.21);
-        dot(c, BASE.enemy * 0.11, color);
-        c.restore();
-      }
+      dotRing(c, 3, BASE.enemy, 0.21, BASE.enemy * 0.11, color);
     },
   );
   // A broken crown of long shards.

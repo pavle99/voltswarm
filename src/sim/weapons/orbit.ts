@@ -1,6 +1,6 @@
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT, MAX_BLADES } from "../constants.ts";
-import { MAX_ENEMY_RADIUS, touches } from "../enemies.ts";
+import { MAX_ENEMY_RADIUS, touches } from "../enemy-core.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
 
 const BLADE_RADIUS = 14;
@@ -41,16 +41,54 @@ function blockShots(world: World): void {
   }
 }
 
+function formStats(form: WeaponState["evolved"], level: number) {
+  if (form === "maelstrom") return MAELSTROM;
+  return form === "grinder" ? GRINDER : orbitStats(level);
+}
+
+function bladeSize(form: WeaponState["evolved"]): number {
+  if (form === "maelstrom") return MAELSTROM.size;
+  return form === "grinder" ? GRINDER.size : BLADE_RADIUS;
+}
+
+/** How far Maelstrom's blade `i` is from `radius` right now. */
+function breathe(world: World, form: WeaponState["evolved"], i: number): number {
+  return form === "maelstrom" ? MAELSTROM.swing * Math.sin(world.time * MAELSTROM.breathe + (i % 2) * Math.PI) : 0;
+}
+
+/** Whether a blade at (x, y) touches this enemy and may hit it again. */
+function cuts(e: Enemy, x: number, y: number, size: number): boolean {
+  return !e.dead && e.bladeCd <= 0 && touches(e, x, y, size);
+}
+
+/** Hits every enemy the blade at (x, y) touches and may hit again. */
+function cut(
+  world: World,
+  x: number,
+  y: number,
+  size: number,
+  damage: number,
+  rehit: number,
+  form: WeaponState["evolved"],
+): void {
+  const { grid, enemies, boss } = world;
+  const n = grid.query(x, y, size + MAX_ENEMY_RADIUS);
+  for (let k = 0; k < n; k++) {
+    const e = enemies.items[grid.found[k]];
+    if (e.kind !== "boss" && cuts(e, x, y, size)) hit(world, e, damage, rehit, form);
+  }
+  if (boss && cuts(boss, x, y, size)) hit(world, boss, damage, rehit, form);
+}
+
 /** Blades circling the player, cutting whatever they touch. */
 export function updateOrbit(world: World, weapon: WeaponState): void {
   const form = weapon.evolved;
-  const maelstrom = form === "maelstrom";
   const grinder = form === "grinder";
-  const stats = maelstrom ? MAELSTROM : grinder ? GRINDER : orbitStats(weapon.level);
-  const size = maelstrom ? MAELSTROM.size : grinder ? GRINDER.size : BLADE_RADIUS;
+  const stats = formStats(form, weapon.level);
+  const size = bladeSize(form);
   const spin = grinder ? GRINDER.spin : SPIN;
   const count = Math.min(MAX_BLADES, stats.blades + world.stats.extraProjectiles);
-  const { blades, player, grid, enemies, boss } = world;
+  const { blades, player } = world;
   const base = world.time * spin;
   const damage = stats.damage * weapon.boost;
 
@@ -63,22 +101,14 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
     b.angle = base + (i / count) * Math.PI * 2;
     b.px = b.x;
     b.py = b.y;
-    const radius =
-      stats.radius + (maelstrom ? MAELSTROM.swing * Math.sin(world.time * MAELSTROM.breathe + (i % 2) * Math.PI) : 0);
+    const radius = stats.radius + breathe(world, form, i);
     b.x = player.x + Math.cos(b.angle) * radius;
     b.y = player.y + Math.sin(b.angle) * radius;
     if (i >= before) {
       b.px = b.x;
       b.py = b.y;
     }
-    const n = grid.query(b.x, b.y, size + MAX_ENEMY_RADIUS);
-    for (let k = 0; k < n; k++) {
-      const e = enemies.items[grid.found[k]];
-      if (!e.dead && e.bladeCd <= 0 && e.kind !== "boss" && touches(e, b.x, b.y, size))
-        hit(world, e, damage, stats.rehit, form);
-    }
-    if (boss && !boss.dead && boss.bladeCd <= 0 && touches(boss, b.x, b.y, size))
-      hit(world, boss, damage, stats.rehit, form);
+    cut(world, b.x, b.y, size, damage, stats.rehit, form);
   }
   if (grinder) blockShots(world);
   if (weapon.timer <= 0) {

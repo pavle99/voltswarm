@@ -1,0 +1,74 @@
+/** What the UI asks of the game, and what the game hands to the UI. */
+import type { Settings, VolumeKind } from "../settings.ts";
+import type { Profile, RunResult, UpgradeId } from "../sim/meta.ts";
+import type { ModifierId, Offer, StageId, World } from "../sim/types.ts";
+import type { Equip } from "./meta.ts";
+
+export interface UiCallbacks {
+  /** seed may be '' meaning random. */
+  onStart(seed: string, modifiers: ModifierId[]): void;
+  onResume(): void;
+  /** '' = new random seed. Keeps the current modifiers. */
+  onRestart(seed: string): void;
+  /** Start today's daily run. */
+  onDaily(): void;
+  /** Resume the run saved from an earlier visit or from Save & quit. */
+  onContinue(): void;
+  /** From pause or summary back to the start screen. */
+  onMenu(): void;
+  onChoose(index: number): void;
+  /** Takes what the open chest holds. */
+  onClaim(pick: number): void;
+  onReroll(): void;
+  onBanish(index: number): void;
+  onLock(index: number): void;
+  onBuy(id: UpgradeId): void;
+  onSell(id: UpgradeId): void;
+  onRefund(): void;
+  onEquip(equip: Equip): void;
+  onCycleSpeed(): void;
+  onToggleShake(): void;
+  onToggleFlash(): void;
+  onToggleMute(): void;
+  onToggleNumbers(): void;
+  onToggleBars(): void;
+  onVolume(kind: VolumeKind, value: number): void;
+  onToggleStats(open: boolean): void;
+}
+
+export interface Charges {
+  rerolls: number;
+  banishes: number;
+  locks: number;
+}
+
+/** What the start screen says about the unfinished run. */
+export interface SavedRun {
+  time: number;
+  level: number;
+  daily: boolean;
+  stage: StageId;
+  threat: number;
+}
+
+export interface Ui {
+  /** The unfinished run the start screen offers to continue. */
+  setSaved(run: SavedRun | null): void;
+  showStart(settings: Settings, profile: Profile): void;
+  /** Redraws the start screen or Workshop after the profile changed. */
+  setProfile(profile: Profile): void;
+  /** Calling again refreshes toggle labels. */
+  showPause(settings: Settings, world: World): void;
+  /** charges is read again after a lock, so pass the live object. */
+  showLevelUp(offers: Offer[], charges: Charges): void;
+  /** The upgrades a chest holds, all of them granted on collecting. */
+  showChest(reward: Offer[]): void;
+  /** world.status is 'won' or 'lost'. */
+  showSummary(world: World, result: RunResult): void;
+  /** Hides overlays, keeps the HUD. */
+  hide(): void;
+  /** Called every frame: only touches the DOM when values change. */
+  updateHud(world: World): void;
+  setSpeed(speed: number): void;
+  setDebug(text: string | null): void;
+}

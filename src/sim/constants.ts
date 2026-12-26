@@ -24,3 +24,8 @@ export const ELITE_GAP_MIN = 60;
 export const ELITE_GAP_MAX = 75;
 export const MAX_CHESTS = 16;
 export const MAX_SITES = 4;
+/** A chain explosion does this share of the dead enemy's max HP. */
+export const CHAIN_SHARE = 0.4;
+export const CHAIN_RADIUS = 75;
+/** A conducted arc does this share of the hit's base damage. */
+export const SPARK_SHARE = 0.6;

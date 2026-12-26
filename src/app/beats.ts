@@ -1,0 +1,69 @@
+import type { GameAudio } from "../audio/audio.ts";
+import { SFX } from "../audio/sfx-rules.ts";
+import { HIT_STOP, HitStop, PhaseWatch, warningDue } from "../feel.ts";
+import type { Renderer } from "../render/renderer.ts";
+import type { Settings } from "../settings.ts";
+import type { World } from "../sim/types.ts";
+import { bossCard, type createAnnouncer } from "../ui/announce.ts";
+
+type Announcer = ReturnType<typeof createAnnouncer>;
+
+/** Hit stop, the boss warning, its name card and its half-health beat. */
+export class Beats {
+  readonly hitStop = new HitStop();
+  private readonly phases = new PhaseWatch();
+  private warned = false;
+
+  private readonly renderer: Renderer;
+  private readonly audio: GameAudio;
+  private readonly settings: Settings;
+  readonly announcer: Announcer;
+
+  constructor(renderer: Renderer, audio: GameAudio, settings: Settings, announcer: Announcer) {
+    this.renderer = renderer;
+    this.audio = audio;
+    this.settings = settings;
+    this.announcer = announcer;
+  }
+
+  reset(): void {
+    this.hitStop.reset();
+    this.announcer.clear();
+    this.warned = false;
+  }
+
+  /** Read before events are cleared. `running` is whether a run is on screen, unpaused. */
+  play(world: World, running: boolean, frameDt: number): void {
+    // Impact effects like shake, so the same setting turns the freeze off.
+    this.hitStop.tick(frameDt);
+    if (!running) return;
+    if (this.settings.shake) this.hitStop.observe(world.events);
+    this.arrivals(world);
+    this.warning(world);
+    this.halfHealth(world);
+  }
+
+  private arrivals(world: World): void {
+    for (let i = 0; i < world.events.count; i++) {
+      if (world.events.items[i].type !== "bossSpawn") continue;
+      this.announcer.arrive(bossCard(world));
+      this.audio.play(SFX.bossEnter);
+    }
+  }
+
+  private warning(world: World): void {
+    const warning = warningDue(world);
+    if (warning === this.warned) return;
+    this.warned = warning;
+    this.announcer.warn(warning, this.settings.flash);
+    if (warning) this.audio.play(SFX.bossWarning);
+  }
+
+  private halfHealth(world: World): void {
+    if (this.phases.crossed(world) && world.status === "playing") {
+      this.renderer.enraged(world);
+      this.audio.play(SFX.bossPhase);
+      if (this.settings.shake) this.hitStop.request(HIT_STOP.enrage, true);
+    }
+  }
+}

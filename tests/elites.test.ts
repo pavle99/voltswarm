@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
 
+import { dropChest } from "../src/sim/chests.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { FIRST_ELITE } from "../src/sim/constants.ts";
-import { dropChest, updateElites } from "../src/sim/elites.ts";
-import { addEnemy, ENEMY_KINDS, makeElite, MAX_ENEMY_RADIUS } from "../src/sim/enemies.ts";
+import { updateElites } from "../src/sim/elites.ts";
+import { addEnemy, ENEMY_KINDS, makeElite, MAX_ENEMY_RADIUS } from "../src/sim/enemy-core.ts";
 import { gainXp } from "../src/sim/gems.ts";
 import { restoreRun, serializeRun } from "../src/sim/save.ts";
 import { step } from "../src/sim/step.ts";

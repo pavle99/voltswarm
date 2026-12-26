@@ -9,7 +9,7 @@ export const MERGE_WINDOW = 0.3;
 /** World units: hits in one square this size share a number. */
 export const MERGE_CELL = 40;
 /** The squares are bigger around the ship, so there are fewer numbers there. */
-export const MERGE_CELL_NEAR = 88;
+const MERGE_CELL_NEAR = 88;
 const MAX_VALUE = 99999;
 /** A power of two, several times MAX_NUMBERS, so squares rarely collide. */
 const SLOTS = 1024;

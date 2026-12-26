@@ -174,22 +174,30 @@ export function canUseBoss(p: Profile, boss: BossId): boolean {
   return boss === "core" || p.unlocked.includes(boss);
 }
 
-/** Accepts whatever was saved and keeps only what makes sense. */
-export function parseProfile(saved: unknown): Profile {
-  const out = emptyProfile();
-  if (typeof saved !== "object" || saved === null) return out;
-  const s = saved as Partial<Record<keyof Profile, unknown>>;
-  const count = (v: unknown, max = Number.MAX_SAFE_INTEGER): number =>
-    typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.min(v, max) : 0;
+type Saved = Partial<Record<keyof Profile, unknown>>;
+
+/** A saved number if it is finite and positive, capped at max; otherwise 0. */
+const count = (v: unknown, max = Number.MAX_SAFE_INTEGER): number =>
+  typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.min(v, max) : 0;
+
+/** Currency, ranks, unlocks and records. */
+function readProgress(out: Profile, s: Saved): void {
   out.charge = Math.floor(count(s.charge));
   const ranks = (s.ranks ?? {}) as Partial<Ranks>;
   for (const id of UPGRADE_IDS) out.ranks[id] = Math.floor(count(ranks[id], UPGRADES[id].max));
   if (Array.isArray(s.unlocked)) out.unlocked = UNLOCK_IDS.filter((id) => (s.unlocked as unknown[]).includes(id));
   const records = (s.records ?? {}) as Partial<Records>;
   for (const key of Object.keys(out.records) as (keyof Records)[]) out.records[key] = count(records[key]);
+}
+
+/** What was picked on the start screen, if it is still unlocked. */
+function readChoices(out: Profile, s: Saved): void {
   if (typeof s.ship === "string" && s.ship in SHIPS && canUseShip(out, s.ship as ShipId)) out.ship = s.ship as ShipId;
   if (s.weapon === "orbit" || s.weapon === "pulse") out.weapon = canUseWeapon(out, s.weapon) ? s.weapon : "arc";
   if (s.boss === "matriarch" && canUseBoss(out, s.boss)) out.boss = s.boss;
+}
+
+function readStages(out: Profile, s: Saved): void {
   // Profiles from before stages: a past win counts for the first stage.
   const won = out.records.wins > 0;
   if (won && !out.unlocked.includes("rift")) out.unlocked.push("rift");
@@ -198,11 +206,25 @@ export function parseProfile(saved: unknown): Profile {
   if (won) out.threats.grid = Math.max(out.threats.grid, 1);
   if (s.stage === "rift" && canUseStage(out, s.stage)) out.stage = s.stage;
   out.threat = Math.floor(count(s.threat, out.threats[out.stage]));
+}
+
+function readHistory(out: Profile, s: Saved): void {
   if (Array.isArray(s.achievements))
     out.achievements = ACHIEVEMENT_IDS.filter((id) => (s.achievements as unknown[]).includes(id));
   const daily = (s.daily ?? {}) as Partial<Profile["daily"]>;
   if (typeof daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(daily.day))
     out.daily = { day: daily.day, score: count(daily.score) };
+}
+
+/** Accepts whatever was saved and keeps only what makes sense. */
+export function parseProfile(saved: unknown): Profile {
+  const out = emptyProfile();
+  if (typeof saved !== "object" || saved === null) return out;
+  const s = saved as Saved;
+  readProgress(out, s);
+  readChoices(out, s);
+  readStages(out, s);
+  readHistory(out, s);
   return out;
 }
 

@@ -84,6 +84,19 @@ const WEB_GLOW = bgr(0xb46bff);
 const BEAM_GLOW = bgr(0x35ffb0);
 const THUNDER_GLOW = bgr(0xffc02e);
 
+/** Widths and halo colour per style; thunder's widths also grow with the bolt's weight. */
+const BOLTS: Record<ArcStyle, { halo: number; core: number; color: number }> = {
+  arc: { halo: 4.5, core: 1.6, color: ARC_GLOW },
+  web: { halo: 9, core: 2.6, color: WEB_GLOW },
+  thunder: { halo: 9, core: 3, color: THUNDER_GLOW },
+};
+
+const isEnd = (i: number): boolean => i === 0 || i === ARC_POINTS - 1;
+
+function expire(pool: readonly { life: number }[]): void {
+  for (const item of pool) item.life = 0;
+}
+
 /** Pooled cosmetic effects. All pools are rings: a new effect overwrites the oldest. */
 export class Effects {
   private readonly sparks: Spark[] = Array.from({ length: MAX_SPARKS }, () => ({
@@ -171,22 +184,37 @@ export class Effects {
     loud = false,
   ): void {
     for (let i = 0; i < count; i++) {
-      const s = this.sparks[this.nextSpark];
-      this.nextSpark = (this.nextSpark + 1) % MAX_SPARKS;
       const a = Math.random() * Math.PI * 2;
       const v = speed * (0.35 + Math.random() * 0.65);
-      s.x = x;
-      s.y = y;
-      s.vx = Math.cos(a) * v;
-      s.vy = Math.sin(a) * v;
-      s.dur = life * (0.6 + Math.random() * 0.4);
-      s.life = s.dur;
-      s.size = size;
-      s.color = color;
-      s.streak = streak;
-      s.angle = a;
-      s.loud = loud;
+      this.emit(x, y, a, v, life, size, color, streak, loud);
     }
+  }
+
+  /** Takes the next spark and sends it off along `angle` at `v`. */
+  private emit(
+    x: number,
+    y: number,
+    angle: number,
+    v: number,
+    life: number,
+    size: number,
+    color: number,
+    streak: boolean,
+    loud: boolean,
+  ): void {
+    const s = this.sparks[this.nextSpark];
+    this.nextSpark = (this.nextSpark + 1) % MAX_SPARKS;
+    s.x = x;
+    s.y = y;
+    s.vx = Math.cos(angle) * v;
+    s.vy = Math.sin(angle) * v;
+    s.dur = life * (0.6 + Math.random() * 0.4);
+    s.life = s.dur;
+    s.size = size;
+    s.color = color;
+    s.streak = streak;
+    s.angle = angle;
+    s.loud = loud;
   }
 
   /** A destroyed enemy's shape, swelling as it fades out. `scale` is the one it was drawn at. */
@@ -213,21 +241,9 @@ export class Effects {
     color: number,
   ): void {
     for (let i = 0; i < count; i++) {
-      const s = this.sparks[this.nextSpark];
-      this.nextSpark = (this.nextSpark + 1) % MAX_SPARKS;
       const a = heading + (Math.random() - 0.5) * 1.3;
       const v = speed * (0.6 + Math.random() * 0.4);
-      s.x = x;
-      s.y = y;
-      s.vx = Math.cos(a) * v;
-      s.vy = Math.sin(a) * v;
-      s.dur = life * (0.6 + Math.random() * 0.4);
-      s.life = s.dur;
-      s.size = size;
-      s.color = color;
-      s.streak = true;
-      s.angle = a;
-      s.loud = false;
+      this.emit(x, y, a, v, life, size, color, true, false);
     }
   }
 
@@ -271,7 +287,7 @@ export class Effects {
     const jitter = Math.min(22, length * 0.18);
     for (let i = 0; i < ARC_POINTS; i++) {
       const t = i / (ARC_POINTS - 1);
-      const off = i === 0 || i === ARC_POINTS - 1 ? 0 : (Math.random() * 2 - 1) * jitter;
+      const off = isEnd(i) ? 0 : (Math.random() * 2 - 1) * jitter;
       arc.points[i * 2] = x1 + dx * t + nx * off;
       arc.points[i * 2 + 1] = y1 + dy * t + ny * off;
     }
@@ -281,18 +297,26 @@ export class Effects {
   }
 
   clear(): void {
-    for (const s of this.sparks) s.life = 0;
-    for (const a of this.arcs) a.life = 0;
-    for (const p of this.pops) p.life = 0;
-    for (const w of this.waves) w.life = 0;
-    for (const b of this.beams) b.life = 0;
-    for (const e of this.echoes) e.life = 0;
+    expire(this.sparks);
+    expire(this.arcs);
+    expire(this.pops);
+    expire(this.waves);
+    expire(this.beams);
+    expire(this.echoes);
     this.load = 0;
   }
 
   /** Advances by dt and appends to an additive layer. */
   draw(dt: number, layer: Layer, atlas: Atlas): void {
-    const { spark, line, glow } = atlas;
+    this.drawEchoes(dt, layer);
+    this.drawPops(dt, layer, atlas.glow);
+    this.drawWaves(dt, layer, atlas.line);
+    this.drawBeams(dt, layer, atlas.line);
+    this.drawArcs(dt, layer, atlas.line);
+    this.drawSparks(dt, layer, atlas);
+  }
+
+  private drawEchoes(dt: number, layer: Layer): void {
     for (const e of this.echoes) {
       if (e.life <= 0 || !e.texture) continue;
       const k = e.life / ECHO_LIFE;
@@ -301,7 +325,10 @@ export class Effects {
       layer.push(e.texture, e.x, e.y, scale, scale, e.angle, 0xffffff, alpha);
       e.life -= dt;
     }
-    // Decay happens after drawing so a new effect shows at least one frame.
+  }
+
+  // Decay happens after drawing so a new effect shows at least one frame.
+  private drawPops(dt: number, layer: Layer, glow: Texture): void {
     for (const p of this.pops) {
       if (p.life <= 0) continue;
       const k = p.life / p.dur;
@@ -310,7 +337,9 @@ export class Effects {
       layer.push(glow, p.x, p.y, scale, scale, 0, p.color, p.alpha * k * fade);
       p.life -= dt;
     }
+  }
 
+  private drawWaves(dt: number, layer: Layer, line: Texture): void {
     for (const w of this.waves) {
       if (w.life <= 0) continue;
       const k = w.life / w.dur;
@@ -318,7 +347,9 @@ export class Effects {
       if (radius > 1) layer.circle(line, w.x, w.y, radius, w.width * (0.4 + 0.6 * k), w.color, Math.min(1, k * 1.8));
       w.life -= dt;
     }
+  }
 
+  private drawBeams(dt: number, layer: Layer, line: Texture): void {
     for (const b of this.beams) {
       if (b.life <= 0) continue;
       const k = Math.min(1, b.life / BEAM_LIFE);
@@ -327,32 +358,35 @@ export class Effects {
       layer.segment(line, b.x1, b.y1, b.x2, b.y2, b.width * 0.35 * k, ARC_CORE, k);
       b.life -= dt;
     }
+  }
 
+  private drawArcs(dt: number, layer: Layer, line: Texture): void {
     for (const arc of this.arcs) {
       if (arc.life <= 0) continue;
-      const fade = Math.min(1, (arc.life / ARC_LIFE) * 1.6);
-      const p = arc.points;
-      const { style, weight } = arc;
-      const halo = style === "web" ? 9 : style === "thunder" ? 9 * weight : 4.5;
-      const core = style === "web" ? 2.6 : style === "thunder" ? 3 * weight : 1.6;
-      const color = style === "web" ? WEB_GLOW : style === "thunder" ? THUNDER_GLOW : ARC_GLOW;
-      for (let i = 0; i + 3 < p.length; i += 2) {
-        layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], halo, color, fade * 0.8);
-        layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], core, ARC_CORE, fade);
-      }
+      this.drawBolt(arc, layer, line);
       arc.life -= dt;
     }
+  }
 
+  private drawBolt({ points: p, life, style, weight }: Arc, layer: Layer, line: Texture): void {
+    const fade = Math.min(1, (life / ARC_LIFE) * 1.6);
+    const bolt = BOLTS[style];
+    const grow = style === "thunder" ? weight : 1;
+    const halo = bolt.halo * grow;
+    const core = bolt.core * grow;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], halo, bolt.color, fade * 0.8);
+      layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], core, ARC_CORE, fade);
+    }
+  }
+
+  private drawSparks(dt: number, layer: Layer, atlas: Atlas): void {
     const drag = Math.exp(-3.5 * dt);
     let live = 0;
     for (const s of this.sparks) {
       if (s.life <= 0) continue;
       live++;
-      const k = s.life / s.dur;
-      const scale = (s.size / BASE.spark) * (0.4 + 0.6 * k);
-      const alpha = s.loud ? k : k * shipFade(s.x - this.shipX, s.y - this.shipY, NEAR_ALPHA);
-      if (s.streak) layer.push(line, s.x, s.y, (s.size * 5 * k) / LINE_LENGTH, scale * 0.9, s.angle, s.color, alpha);
-      else layer.push(spark, s.x, s.y, scale, scale, 0, s.color, alpha);
+      this.drawSpark(s, layer, atlas);
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.vx *= drag;
@@ -360,5 +394,13 @@ export class Effects {
       s.life -= dt;
     }
     this.load = live;
+  }
+
+  private drawSpark(s: Spark, layer: Layer, { spark, line }: Atlas): void {
+    const k = s.life / s.dur;
+    const scale = (s.size / BASE.spark) * (0.4 + 0.6 * k);
+    const alpha = s.loud ? k : k * shipFade(s.x - this.shipX, s.y - this.shipY, NEAR_ALPHA);
+    if (s.streak) layer.push(line, s.x, s.y, (s.size * 5 * k) / LINE_LENGTH, scale * 0.9, s.angle, s.color, alpha);
+    else layer.push(spark, s.x, s.y, scale, scale, 0, s.color, alpha);
   }
 }

@@ -1,6 +1,8 @@
+import { aim, stalk } from "./boss-chase.ts";
+import { radialShot } from "./boss-shots.ts";
 import { BOSS_SECONDS, DT, RUN_SECONDS } from "./constants.ts";
-import { addEnemy, moveAlong, setPhase } from "./enemies.ts";
-import { armGuard, tickGuard } from "./guard.ts";
+import { addEnemy, moveAlong, setPhase } from "./enemy-core.ts";
+import { armGuard, chaseSeconds, tickGuard } from "./guard.ts";
 import { updateMatriarch } from "./matriarch.ts";
 import { hpScale } from "./scaling.ts";
 import { updateSunderer } from "./sunderer.ts";
@@ -43,25 +45,13 @@ export function spawnBoss(world: World): void {
   world.events.push("bossSpawn", boss.x, boss.y);
 }
 
-/** The pause between attacks, shorter with every shield lost. */
-export const chaseSeconds = (world: World, base: number): number => base * (1 - 0.3 * world.guard.gates);
-
 function fireNova(world: World, boss: Enemy): void {
   // Below half health the ring gets denser.
   const count = boss.hp < boss.maxHp / 2 ? NOVA_SHOTS + 8 : NOVA_SHOTS;
   const offset = world.rng.boss.range(0, Math.PI * 2);
   for (let i = 0; i < count; i++) {
-    const s = world.shots.acquire();
-    if (!s) break;
     const a = offset + (i / count) * Math.PI * 2;
-    s.vx = Math.cos(a) * SHOT_SPEED;
-    s.vy = Math.sin(a) * SHOT_SPEED;
-    s.x = s.px = boss.x + Math.cos(a) * boss.radius;
-    s.y = s.py = boss.y + Math.sin(a) * boss.radius;
-    s.radius = 8;
-    s.damage = SHOT_DAMAGE * world.rules.enemyDamage;
-    s.life = 4;
-    s.dead = false;
+    if (!radialShot(world, boss.x, boss.y, boss.radius, a, SHOT_SPEED, SHOT_DAMAGE, 4)) break;
   }
 }
 
@@ -86,40 +76,32 @@ function reinforce(world: World, boss: Enemy): void {
   setPhase(boss, "chase", 0.2);
 }
 
+function chase(world: World, boss: Enemy): void {
+  if (!stalk(world, boss)) return;
+  // Too far to matter with a ring: dash instead.
+  if (!world.bossNova || aim.dist > 600) {
+    boss.dirX = aim.x;
+    boss.dirY = aim.y;
+    setPhase(boss, "chargeWindup", CHARGE_WINDUP);
+    world.bossNova = true;
+  } else {
+    setPhase(boss, "novaWindup", NOVA_WINDUP);
+    world.bossNova = false;
+  }
+  world.events.push("bossWindup", boss.x, boss.y);
+}
+
 /**
  * Cycle: chase, then alternately a telegraphed dash or a telegraphed ring of
  * shots, each followed by a short pause.
  */
-export function updateBoss(world: World): void {
-  if (!world.bossSpawned && world.time >= BOSS_SECONDS) spawnBoss(world);
-  const boss = world.boss;
-  if (!boss || boss.dead) return;
-  tickGuard(world, boss);
-  if (world.guard.broke) reinforce(world, boss);
-  if (world.loadout.stage === "rift") return updateSunderer(world, boss);
-  if (world.loadout.boss === "matriarch") return updateMatriarch(world, boss);
-
+function updateCore(world: World, boss: Enemy): void {
   boss.phaseT -= DT;
-  const dx = world.player.x - boss.x;
-  const dy = world.player.y - boss.y;
-  const dist = Math.hypot(dx, dy) || 1;
   const done = boss.phaseT <= 0;
 
   switch (boss.phase) {
     case "chase":
-      if (dist > 2) moveAlong(boss, dx / dist, dy / dist, boss.speed);
-      if (!done) break;
-      // Too far to matter with a ring: dash instead.
-      if (!world.bossNova || dist > 600) {
-        boss.dirX = dx / dist;
-        boss.dirY = dy / dist;
-        setPhase(boss, "chargeWindup", CHARGE_WINDUP);
-        world.bossNova = true;
-      } else {
-        setPhase(boss, "novaWindup", NOVA_WINDUP);
-        world.bossNova = false;
-      }
-      world.events.push("bossWindup", boss.x, boss.y);
+      chase(world, boss);
       break;
     case "chargeWindup":
       if (done) {
@@ -141,6 +123,17 @@ export function updateBoss(world: World): void {
     default:
       if (done) setPhase(boss, "chase", chaseSeconds(world, 2.2));
   }
+}
+
+export function updateBoss(world: World): void {
+  if (!world.bossSpawned && world.time >= BOSS_SECONDS) spawnBoss(world);
+  const boss = world.boss;
+  if (!boss || boss.dead) return;
+  tickGuard(world, boss);
+  if (world.guard.broke) reinforce(world, boss);
+  if (world.loadout.stage === "rift") return updateSunderer(world, boss);
+  if (world.loadout.boss === "matriarch") return updateMatriarch(world, boss);
+  updateCore(world, boss);
 }
 
 /** Killing the boss wins. Still standing when the clock runs out loses. */

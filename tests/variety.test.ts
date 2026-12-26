@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { damageEnemy, removeDeadEnemies } from "../src/sim/combat.ts";
 import { BOSS_SECONDS, DT } from "../src/sim/constants.ts";
-import { addEnemy } from "../src/sim/enemies.ts";
+import { addEnemy } from "../src/sim/enemy-core.ts";
 import { CLUSTER_SHARDS } from "../src/sim/foes.ts";
 import { restoreRun, serializeRun } from "../src/sim/save.ts";
 import { pickKind } from "../src/sim/spawner.ts";

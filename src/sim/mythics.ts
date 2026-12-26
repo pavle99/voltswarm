@@ -16,11 +16,6 @@ export const MYTHIC_IDS = Object.keys(MYTHIC_INFO) as MythicId[];
 export const MYTHIC_CHANCE = 0.012;
 export const MYTHIC_MIN_LEVEL = 5;
 
-/** A chain explosion does this share of the dead enemy's max HP. */
-export const CHAIN_SHARE = 0.4;
-export const CHAIN_RADIUS = 75;
-/** A conducted arc does this share of the hit's base damage. */
-export const SPARK_SHARE = 0.6;
 const SPARK_RANGE = 170;
 const SPARK_TARGETS = 2;
 const PHOENIX_RADIUS = 420;
@@ -38,39 +33,44 @@ export function tryRevive(world: World): boolean {
   return true;
 }
 
+function landBlast(world: World, b: World["blasts"][number]): void {
+  const { grid, enemies, boss } = world;
+  world.events.push("blast", b.x, b.y, b.radius);
+  const n = grid.query(b.x, b.y, b.radius);
+  for (let k = 0; k < n; k++) {
+    const e = enemies.items[grid.found[k]];
+    if (e.kind !== "boss" && !e.dead && Math.hypot(e.x - b.x, e.y - b.y) <= b.radius + e.radius) {
+      damageEnemy(world, e, b.damage, b.source, 0, 0, false);
+    }
+  }
+  if (boss && !boss.dead && Math.hypot(boss.x - b.x, boss.y - b.y) <= b.radius + boss.radius) {
+    damageEnemy(world, boss, b.damage, b.source, 0, 0, false);
+  }
+}
+
+function arcSpark(world: World, s: World["sparks"][number]): void {
+  const { grid, enemies } = world;
+  const n = grid.query(s.x, s.y, SPARK_RANGE);
+  let left = SPARK_TARGETS;
+  for (let k = 0; k < n && left > 0; k++) {
+    const e = enemies.items[grid.found[k]];
+    if (e.dead || e.id === s.from || Math.hypot(e.x - s.x, e.y - s.y) > SPARK_RANGE) continue;
+    left--;
+    world.events.push("arc", s.x, s.y, 0, "arc", e.x, e.y);
+    damageEnemy(world, e, s.damage, "conductor", 0, 0, false);
+  }
+}
+
 /**
  * Lands the explosions and arcs queued this tick. They wait until now because hits happen
  * while a weapon is still walking the grid's query results, which a new query would overwrite.
  */
 export function updateMythics(world: World): void {
-  const { blasts, sparks, grid, enemies, boss } = world;
+  const { blasts, sparks } = world;
   // Both lists can grow while being walked; each enemy dies only once, so it ends.
-  for (let i = 0; i < blasts.length; i++) {
-    const b = blasts[i];
-    world.events.push("blast", b.x, b.y, b.radius);
-    const n = grid.query(b.x, b.y, b.radius);
-    for (let k = 0; k < n; k++) {
-      const e = enemies.items[grid.found[k]];
-      if (e.kind !== "boss" && !e.dead && Math.hypot(e.x - b.x, e.y - b.y) <= b.radius + e.radius) {
-        damageEnemy(world, e, b.damage, b.source, 0, 0, false);
-      }
-    }
-    if (boss && !boss.dead && Math.hypot(boss.x - b.x, boss.y - b.y) <= b.radius + boss.radius) {
-      damageEnemy(world, boss, b.damage, b.source, 0, 0, false);
-    }
-  }
+  for (let i = 0; i < blasts.length; i++) landBlast(world, blasts[i]);
   blasts.length = 0;
 
-  for (const s of sparks) {
-    const n = grid.query(s.x, s.y, SPARK_RANGE);
-    let left = SPARK_TARGETS;
-    for (let k = 0; k < n && left > 0; k++) {
-      const e = enemies.items[grid.found[k]];
-      if (e.dead || e.id === s.from || Math.hypot(e.x - s.x, e.y - s.y) > SPARK_RANGE) continue;
-      left--;
-      world.events.push("arc", s.x, s.y, 0, "arc", e.x, e.y);
-      damageEnemy(world, e, s.damage, "conductor", 0, 0, false);
-    }
-  }
+  for (const s of sparks) arcSpark(world, s);
   sparks.length = 0;
 }

@@ -22,6 +22,14 @@ export function button(className: string, onClick: () => void, ...children: (Nod
   return b;
 }
 
+const ARROW_STEPS = new Map([
+  ["ArrowRight", 1],
+  ["ArrowLeft", -1],
+]);
+
+/** Which way a left or right arrow goes; 0 for any other key. */
+export const arrowStep = (name: string): number => ARROW_STEPS.get(name) ?? 0;
+
 export function formatTime(seconds: number): string {
   const s = Math.floor(Math.min(Math.max(seconds, 0), RUN_SECONDS));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;

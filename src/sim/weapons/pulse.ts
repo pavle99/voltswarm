@@ -1,9 +1,9 @@
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
-import { MAX_ENEMY_RADIUS } from "../enemies.ts";
+import { MAX_ENEMY_RADIUS } from "../enemy-core.ts";
 import type { Enemy, Ring, World, WeaponState } from "../types.ts";
 import { falloff } from "./falloff.ts";
-import { toughest } from "./focus.ts";
+import { distanceInReach, toughest } from "./focus.ts";
 
 const SPEED = 520;
 /** Distance between the rings Splitter adds, so they arrive one after another. */
@@ -47,11 +47,10 @@ function nova(world: World, weapon: WeaponState): void {
   world.events.push("fire", x, y, NOVA.radius, "nova");
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
-    if (e.dead) continue;
+    const d = distanceInReach(e, x, y, NOVA.radius);
+    if (d < 0) continue;
     const dx = e.x - x;
     const dy = e.y - y;
-    const d = Math.hypot(dx, dy);
-    if (d > NOVA.radius + e.radius) continue;
     const full = e === target || e.elite || e.kind === "boss";
     const k = d > 0 ? (KNOCKBACK * 3) / d : 0;
     damageEnemy(world, e, full ? damage : damage * NOVA.splash, "pulse", dx * k, dy * k);
@@ -116,33 +115,44 @@ function eraseShots(world: World, ring: Ring): void {
   }
 }
 
+/** Grows the ring, or shrinks it back towards the player. */
+function moveRing(world: World, ring: Ring): void {
+  ring.prevRadius = ring.radius;
+  if (ring.returning) {
+    ring.x += (world.player.x - ring.x) * HOMING;
+    ring.y += (world.player.y - ring.y) * HOMING;
+    ring.radius = Math.max(0, ring.radius - ring.speed * DT);
+  } else ring.radius = Math.min(ring.maxRadius, ring.radius + ring.speed * DT);
+}
+
+function strikeSwept(world: World, ring: Ring): void {
+  const { grid, enemies, boss } = world;
+  const n = grid.query(ring.x, ring.y, ring.radius + MAX_ENEMY_RADIUS);
+  for (let k = 0; k < n; k++) {
+    const e = enemies.items[grid.found[k]];
+    if (e.kind !== "boss") strike(world, ring, e);
+  }
+  if (boss) strike(world, ring, boss);
+  if (ring.undertow) eraseShots(world, ring);
+}
+
+/** True once the ring is spent. An Undertow ring turns round first. */
+function ringDone(ring: Ring): boolean {
+  if (ring.returning) return ring.radius <= 0;
+  if (ring.radius < ring.maxRadius) return false;
+  if (!ring.undertow) return true;
+  // It may strike everything once more on the way back.
+  ring.returning = true;
+  ring.hits.clear();
+  return false;
+}
+
 export function updateRings(world: World): void {
-  const { rings, grid, enemies, boss } = world;
+  const { rings } = world;
   for (let i = rings.count - 1; i >= 0; i--) {
     const ring = rings.items[i];
-    ring.prevRadius = ring.radius;
-    if (ring.returning) {
-      ring.x += (world.player.x - ring.x) * HOMING;
-      ring.y += (world.player.y - ring.y) * HOMING;
-      ring.radius = Math.max(0, ring.radius - ring.speed * DT);
-    } else ring.radius = Math.min(ring.maxRadius, ring.radius + ring.speed * DT);
-    if (ring.radius > 0) {
-      const n = grid.query(ring.x, ring.y, ring.radius + MAX_ENEMY_RADIUS);
-      for (let k = 0; k < n; k++) {
-        const e = enemies.items[grid.found[k]];
-        if (e.kind !== "boss") strike(world, ring, e);
-      }
-      if (boss) strike(world, ring, boss);
-      if (ring.undertow) eraseShots(world, ring);
-    }
-    if (ring.returning) {
-      if (ring.radius <= 0) rings.release(i);
-    } else if (ring.radius >= ring.maxRadius) {
-      // It may strike everything once more on the way back.
-      if (ring.undertow) {
-        ring.returning = true;
-        ring.hits.clear();
-      } else rings.release(i);
-    }
+    moveRing(world, ring);
+    if (ring.radius > 0) strikeSwept(world, ring);
+    if (ringDone(ring)) rings.release(i);
   }
 }
