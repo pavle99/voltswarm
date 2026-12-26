@@ -1,3 +1,4 @@
+import { ruleNow } from "../meta/threat.ts";
 import type { World } from "../types.ts";
 
 /**
@@ -21,7 +22,7 @@ export function radialShot(
   s.x = s.px = x + Math.cos(angle) * rim;
   s.y = s.py = y + Math.sin(angle) * rim;
   s.radius = 8;
-  s.damage = damage * world.rules.enemyDamage;
+  s.damage = damage * ruleNow(world, "enemyDamage");
   s.life = life;
   s.dead = false;
   return true;

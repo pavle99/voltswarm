@@ -225,13 +225,15 @@ Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a
 
 Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one, separately for each stage. Each level adds +0.25 to the score multiplier, and so to Charge. The daily run is always The Grid at Threat 0.
 
-| Level | Name    | Adds                                                  |
-| ----- | ------- | ----------------------------------------------------- |
-| 1     | Armored | enemies have 25% more health                          |
-| 2     | Crowded | 20% more enemies, 15% faster                          |
-| 3     | Apex    | the boss has 60% more health, enemies hit 35% harder  |
-| 4     | Hunted  | elites arrive much more often, enemies hit 15% harder |
-| 5     | Overrun | enemies have 25% more health and move 5% faster       |
+Most of the difficulty comes in the second half: what a level adds is small at first and grows from 4:00 until the boss arrives at 9:00.
+
+| Level | Name    | Adds                                                                                      |
+| ----- | ------- | ----------------------------------------------------------------------------------------- |
+| 1     | Armored | enemies have 10% more health, growing to about double at 9:00                             |
+| 2     | Crowded | 10% more enemies, 5% faster, growing to 60% more and 15% faster                           |
+| 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about twice as hard      |
+| 4     | Hunted  | elites arrive much more often; late enemies grow to 40% more health and damage, 5% faster |
+| 5     | Overrun | enemies have 10% more health, growing to 2.5 times; late, 50% more of them and 8% faster  |
 
 ## Modifiers
 
@@ -265,7 +267,7 @@ Type a seed in **Run setup**, or retry one from the run summary. A seed fixes th
 
 ## The Rift
 
-The second stage, opened by winning a run. It has a teal floor of hexagons and cracks, its own enemies and its own boss. Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over.
+The second stage, opened by winning a run. It has a teal floor of hexagons and cracks, its own enemies and its own boss. Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over. From 4:00 Bursters, Siphons, Darts and Bulwarks steadily replace Drifters.
 
 - **Bursters** (from 0:45) root themselves near you and explode after a fuse. The circle shows the reach: step out, or destroy them first. One that explodes leaves no gem.
 - **Blinkers** (from 1:30) mark a spot ahead of you, then teleport to it. Change course when the ring appears.

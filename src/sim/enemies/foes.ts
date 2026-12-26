@@ -1,5 +1,6 @@
 /** Behaviour of the late-run enemies: the spitter, the herald and the cluster. */
 import { DT } from "../constants.ts";
+import { ruleNow } from "../meta/threat.ts";
 import { damageScale, hpScale } from "../scaling.ts";
 import type { Enemy, World } from "../types.ts";
 import { addEnemy, moveAlong, setPhase } from "./enemy-core.ts";
@@ -52,7 +53,7 @@ function spit(world: World, e: Enemy): void {
   s.x = s.px = e.x + e.dirX * e.radius;
   s.y = s.py = e.y + e.dirY * e.radius;
   s.radius = 7;
-  s.damage = SPIT_DAMAGE * damageScale(world.time) * world.rules.enemyDamage;
+  s.damage = SPIT_DAMAGE * damageScale(world.time) * ruleNow(world, "enemyDamage");
   s.life = 2.6;
   s.dead = false;
   world.events.push("spit", s.x, s.y);

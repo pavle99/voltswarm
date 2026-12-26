@@ -1,4 +1,5 @@
 import { ARENA_HALF, DT } from "../constants.ts";
+import { ruleNow } from "../meta/threat.ts";
 import { createRng } from "../rng.ts";
 import { hpScale, lateShare } from "../scaling.ts";
 import type { EnemyKind, StageId, World } from "../types.ts";
@@ -35,9 +36,9 @@ export function spawnRate(time: number): number {
 const KIND_CAPS: Partial<Record<EnemyKind, readonly [number, number]>> = {
   spitter: [6, 16],
   herald: [3, 6],
-  blinker: [12, 12],
-  burster: [16, 16],
-  siphon: [3, 3],
+  blinker: [6, 8],
+  burster: [16, 48],
+  siphon: [3, 7],
 };
 
 /** Darts join after one minute, bulwarks after two and a half, then spitters (3:00), clusters (4:00) and heralds (5:00). From 4:00 on drifters steadily give way to them. */
@@ -60,7 +61,7 @@ export function pickKind(time: number, roll: number, stage: StageId = "grid"): E
 
 export function updateSpawner(world: World): void {
   // The boss fight gets a thinner swarm.
-  world.spawnBudget += spawnRate(world.time) * (world.bossSpawned ? 0.3 : 1) * world.rules.spawnRate * DT;
+  world.spawnBudget += spawnRate(world.time) * (world.bossSpawned ? 0.3 : 1) * ruleNow(world, "spawnRate") * DT;
   while (world.spawnBudget >= 1) {
     world.spawnBudget -= 1;
     spawnOne(world);
@@ -83,7 +84,7 @@ function surgeKind(late: number, i: number): EnemyKind {
 /** Encircles the player, so kiting in one direction is not enough. */
 function surge(world: World): void {
   const late = lateShare(world.time);
-  const count = Math.round((40 + world.time / 6) * (1 + SURGE_LATE * late) * world.rules.spawnRate);
+  const count = Math.round((40 + world.time / 6) * (1 + SURGE_LATE * late) * ruleNow(world, "spawnRate"));
   const offset = world.rng.spawn.range(0, Math.PI * 2);
   const { x, y } = world.player;
   for (let i = 0; i < count; i++) {
