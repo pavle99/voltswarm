@@ -7,15 +7,18 @@ import { bgr, WHITE } from "../layer.ts";
 import type { Handler, Scene } from "./scene.ts";
 import { lerp } from "./view.ts";
 
-/** Most particles this takes in the additive `fx` layer and in the `gems` layer: three and two for one mine. */
-export const MINE_PARTICLES = { fx: MAX_MINES * 3, ground: MAX_MINES * 2 };
+/** Most particles this takes in the additive `fx` layer and in the `gems` layer: four and two for one mine. */
+export const MINE_PARTICLES = { fx: MAX_MINES * 4, ground: MAX_MINES * 2 };
 
-const MINE_COLOR = bgr(0xb6ff3a);
-/** Tint of a shell that isn't armed yet. */
-const DORMANT = bgr(0x7d8a70);
+/** Cobalt: green belongs to the gems lying between the mines, warm colours to enemies and warnings. */
+const MINE_COLOR = bgr(0x4a70ff);
+/** The heart of an armed mine, and a charge's outline, which has to show on a red enemy. */
+const HOT_COLOR = bgr(0xdce6ff);
+/** Tint of a shell that isn't armed yet: unlit, but still there to see. */
+const DORMANT = bgr(0x9aa3b8);
 const SHADOW = 0;
 /** Radius of a shell, and how high a throw goes, in world units. */
-const SIZE = 12;
+const SIZE = 14;
 const HEIGHT = 46;
 /** The ring's pace, width and opacity, and the core's size and brightness. */
 const HUNT = { pace: 1.8, reach: 40, alpha: 0.4, core: 17, glow: 0.85 };
@@ -30,9 +33,9 @@ export const MINE_EVENTS: Record<string, Handler> = {
   },
 };
 
-function drawCore(scene: Scene, x: number, y: number, size: number, alpha: number): void {
+function drawCore(scene: Scene, x: number, y: number, size: number, alpha: number, color = MINE_COLOR): void {
   const scale = size / BASE.glow;
-  scene.fx.push(scene.atlas.glow, x, y, scale, scale, 0, MINE_COLOR, alpha);
+  scene.fx.push(scene.atlas.glow, x, y, scale, scale, 0, color, alpha);
 }
 
 function drawRing(scene: Scene, x: number, y: number, radius: number, alpha: number): void {
@@ -63,7 +66,8 @@ function drawArmed(scene: Scene, m: Mine, x: number, y: number): void {
   // Offset by the time it was thrown, so they don't all pulse as one.
   const beat = (spin * look.pace + m.born * 0.37) % 1;
   drawShell(scene, x, y, m.born + spin * 0.8, WHITE);
-  drawCore(scene, x, y, look.core, look.glow);
+  drawCore(scene, x, y, look.core * 1.6, look.glow);
+  drawCore(scene, x, y, look.core * 0.6, look.glow, HOT_COLOR);
   drawRing(scene, x, y, SIZE + (look.reach - SIZE) * beat, look.alpha * (1 - beat));
 }
 
@@ -78,7 +82,7 @@ function drawCharge(scene: Scene, m: Mine, x: number, y: number): void {
   const stuck = m.phase === "stuck";
   const k = 1 - m.t / m.full;
   const scale = SIZE / MINE_BASE.shell;
-  scene.fx.push(scene.atlas.mines.clamp, x, y, scale, scale, m.born + (stuck ? 0 : k * 6), MINE_COLOR, 0.8);
+  scene.fx.push(scene.atlas.mines.clamp, x, y, scale, scale, m.born + (stuck ? 0 : k * 6), HOT_COLOR, 0.9);
   const blink = 0.5 + 0.5 * Math.sin(k * k * 32);
   drawCore(scene, x, y, 20, stuck ? scene.view.flashed(0.3 + 0.5 * blink, 0.3 + 0.3 * k) : 0.5);
   if (stuck) drawRing(scene, x, y, 34 - 22 * k, 0.35 * k);
