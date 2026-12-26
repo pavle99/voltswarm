@@ -98,7 +98,7 @@ A card for a new weapon or passive says which slot it would take. On level-up, â
 - **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
   - Repair: 30% of max HP back.
   - Magnet: pulls in every gem.
-  - Surge: double damage for 10 seconds.
+  - Surge: double damage for 10 seconds (not for Chain Reaction).
   - Overload: blasts everything nearby.
   - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
@@ -179,7 +179,7 @@ There are 13 achievements, listed under **Achievements** on the start screen. Ea
 
 ## Mythic upgrades
 
-From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run.
+From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run. Chain Reaction's explosions deal 40% of the destroyed enemy's max health, whatever your damage bonuses.
 
 | Mythic         | What it does                                                          |
 | -------------- | --------------------------------------------------------------------- |
@@ -233,7 +233,7 @@ Most of the difficulty comes in the second half: what a level adds is small at f
 | 2     | Crowded | 10% more enemies, 5% faster, growing to 60% more and 15% faster                           |
 | 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about twice as hard      |
 | 4     | Hunted  | elites arrive much more often; late enemies grow to 40% more health and damage, 5% faster |
-| 5     | Overrun | enemies have 10% more health, growing to 2.5 times; late, 50% more of them and 8% faster  |
+| 5     | Overrun | 10% more health; late, 50% more enemies with 30% more health and damage                   |
 
 ## Modifiers
 

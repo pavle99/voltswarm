@@ -2,7 +2,15 @@ import { expect, test } from "vitest";
 
 import { BOSS_SECONDS } from "../src/sim/constants.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
-import { defaultLoadout, emptyProfile, loadoutFor, parseProfile, settleRun } from "../src/sim/meta/meta.ts";
+import {
+  defaultLoadout,
+  emptyProfile,
+  loadoutFor,
+  parseProfile,
+  settleRun,
+  UPGRADE_IDS,
+  UPGRADES,
+} from "../src/sim/meta/meta.ts";
 import { rulesFor } from "../src/sim/meta/modifiers.ts";
 import { applyThreat, lateThreat, MAX_THREAT, ruleNow } from "../src/sim/meta/threat.ts";
 import { LATE_FROM } from "../src/sim/scaling.ts";
@@ -46,6 +54,15 @@ test("every level makes the end of a run harder than the one below, in some way 
   }
 });
 
+test("Overrun makes the late swarm bigger and harder-hitting, with little more late health and no more speed", () => {
+  const added = (rule: (typeof GROWING)[number]) =>
+    lateThreat(rule, 5, BOSS_SECONDS) / lateThreat(rule, 4, BOSS_SECONDS);
+  expect(added("spawnRate")).toBeCloseTo(1.5);
+  expect(added("enemyDamage")).toBeCloseTo(1.3);
+  expect(added("enemyHp")).toBeCloseTo(1.2);
+  expect(added("enemySpeed")).toBe(1);
+});
+
 test("late enemies carry the threat level, and drifters still can't outrun the ship", () => {
   const plain = addEnemy(at(0, BOSS_SECONDS), "drifter", 500, 0)!;
   const w = at(MAX_THREAT, BOSS_SECONDS);
@@ -54,6 +71,14 @@ test("late enemies carry the threat level, and drifters still can't outrun the s
   expect(hard.damage / plain.damage).toBeCloseTo(ruleNow(w, "enemyDamage"));
   expect(hard.speed).toBeGreaterThan(plain.speed);
   expect(hard.speed).toBeLessThan(w.stats.moveSpeed);
+});
+
+test("at the top level a late dart can't destroy a fully upgraded Spark in one hit", () => {
+  const loadout = { ...defaultLoadout(), threat: MAX_THREAT };
+  for (const id of UPGRADE_IDS) loadout.ranks[id] = UPGRADES[id].max;
+  const w = createWorld("one-hit", [], loadout);
+  w.time = BOSS_SECONDS;
+  expect(addEnemy(w, "dart", 500, 0)!.damage).toBeLessThan(w.player.maxHp);
 });
 
 test("winning opens the next level of that stage", () => {

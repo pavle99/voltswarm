@@ -52,9 +52,11 @@ export const THREATS: readonly ThreatInfo[] = [
   {
     name: "Overrun",
     description:
-      "Enemies have 10% more health. From 4:00 the swarm swells, to 2.5 times the health, 50% more enemies and 8% more speed at 9:00.",
+      "Enemies have 10% more health. From 4:00 the swarm swells, to 50% more enemies with 30% more health and damage at 9:00.",
     apply: (r) => void (r.enemyHp *= 1.1),
-    late: { enemyHp: 2.3, spawnRate: 1.5, enemySpeed: 1.08 },
+    // Little late health: with much more than level 4 has, only builds with Chain Reaction keep up.
+    // With more damage, a late Dart would destroy even a Spark with a maxed Workshop in one hit.
+    late: { enemyHp: 1.2, spawnRate: 1.5, enemyDamage: 1.3 },
   },
 ];
 

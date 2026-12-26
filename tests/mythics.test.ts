@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
 
+import { damageEnemy } from "../src/sim/combat.ts";
+import { CHAIN_SHARE } from "../src/sim/constants.ts";
+import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { step } from "../src/sim/step.ts";
 import type { MythicId, World } from "../src/sim/types.ts";
@@ -96,4 +99,30 @@ test("Chain Reaction spreads from kill to kill", () => {
   }
   step(w, { x: 0, y: 0 });
   expect(w.kills).toBe(12);
+});
+
+test("damage bonuses don't change Chain Reaction's explosions, but do change Phoenix's", () => {
+  const lost = (source: "chain" | "phoenix", boosted: boolean) => {
+    const w = createWorld("chain-bonus");
+    w.weapons.length = 0;
+    if (boosted) {
+      w.stats.damageMul = 4;
+      w.buffs.surge = 10;
+    }
+    const near = addEnemy(w, "bulwark", 60, 0)!;
+    near.hp = near.maxHp = 1e6;
+    near.speed = 0;
+    if (source === "chain") {
+      take(w, "chain");
+      const victim = addEnemy(w, "drifter", 100, 0)!;
+      victim.maxHp = 1000;
+      damageEnemy(w, victim, 1e5, "arc");
+    } else w.blasts.push({ x: 100, y: 0, radius: 150, damage: 400, source });
+    step(w, { x: 0, y: 0 });
+    return near.maxHp - near.hp;
+  };
+  expect(lost("chain", false)).toBeCloseTo(1000 * CHAIN_SHARE);
+  expect(lost("chain", true)).toBeCloseTo(1000 * CHAIN_SHARE);
+  expect(lost("phoenix", false)).toBeCloseTo(400);
+  expect(lost("phoenix", true)).toBeCloseTo(3200);
 });
