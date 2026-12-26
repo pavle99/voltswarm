@@ -86,9 +86,9 @@ A card for a new weapon or passive says which slot it would take. On level-up, �
 
 ## The game
 
-- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving; standing still lays nothing. Wake is in the card pool from the first run, but you can't start with it.
+- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Wake is in the card pool from the first run, but you can't start with it.
 - **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions and Mythics take no slot. Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
-- **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring and beam, and a 20% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)).
+- **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring, beam and spark, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)).
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
 - **Late-run enemies.** From 3:00, Spitters hang back and fire a shot after showing its path, so step aside. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
 - **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
@@ -129,18 +129,18 @@ Each boss wears two layers, and each shield breaks one off: first the outer plat
 
 Take a weapon to level 5 while owning its matching passive and your next level-up offers its two evolutions. It's guaranteed, not a lucky draw.
 
-| Weapon | Passive   | Evolution                                                                                                       |
-| ------ | --------- | --------------------------------------------------------------------------------------------------------------- |
-| Arc    | Capacitor | **Stormweb**: lightning webs across dozens of enemies and slows them; light hits                                |
-| Arc    | Capacitor | **Thunderhead**: hammers the toughest enemy, harder each strike, with sparks around it                          |
-| Orbit  | Magnet    | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe                                    |
-| Orbit  | Magnet    | **Grinder**: tight, fast blades shred what's close and block shots; very short reach                            |
-| Pulse  | Plating   | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits                                     |
-| Pulse  | Plating   | **Nova** (focus): a slow, huge blast for the toughest foe. Lighter on the rest                                  |
-| Lance  | Targeting | **Daybreak** (crowd): the beam sweeps all around you, fading with distance                                      |
-| Lance  | Targeting | **Railgun** (focus): charges, then one massive shot through everything in line                                  |
-| Wake   | Thrusters | **Livewire** (crowd): a long, wide trail that stays and burns whatever crosses it. Lighter hits                 |
-| Wake   | Thrusters | **Afterburner** (focus): a short, white-hot trail that scorches the toughest enemy near it. Lighter on the rest |
+| Weapon | Passive   | Evolution                                                                                                           |
+| ------ | --------- | ------------------------------------------------------------------------------------------------------------------- |
+| Arc    | Capacitor | **Stormweb**: lightning webs across dozens of enemies and slows them; light hits                                    |
+| Arc    | Capacitor | **Thunderhead**: hammers the toughest enemy, harder each strike, with sparks around it                              |
+| Orbit  | Magnet    | **Maelstrom**: big blades sweep wide through the swarm; weak against one foe                                        |
+| Orbit  | Magnet    | **Grinder**: tight, fast blades shred what's close and block shots; very short reach                                |
+| Pulse  | Plating   | **Undertow** (control): rings drag enemies in and erase shots. Lighter hits                                         |
+| Pulse  | Plating   | **Nova** (focus): a slow, huge blast for the toughest foe. Lighter on the rest                                      |
+| Lance  | Targeting | **Daybreak** (crowd): the beam sweeps all around you, fading with distance                                          |
+| Lance  | Targeting | **Railgun** (focus): charges, then one massive shot through everything in line                                      |
+| Wake   | Thrusters | **Livewire** (crowd): a long, wide trail that stays and throws sparks all along it. Lighter hits                    |
+| Wake   | Thrusters | **Afterburner** (focus): jets leap from a short, white-hot trail to the toughest enemy near it. Lighter on the rest |
 
 Each weapon has two paths and you pick one. A plain Pulse ring hits hardest up close and weakens as it spreads.
 
@@ -180,13 +180,13 @@ There are 13 achievements, listed under **Achievements** on the start screen. Ea
 
 From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run.
 
-| Mythic         | What it does                                                  |
-| -------------- | ------------------------------------------------------------- |
-| Chain Reaction | destroyed enemies explode, and those kills explode too        |
-| Conductor      | critical hits arc lightning to two more enemies               |
-| Phoenix Core   | once, come back at full HP and blast the swarm                |
-| Twin Core      | two more jumps, blades, rings and beams, and a 40% wider Wake |
-| Glass Reactor  | 2.5× damage, half max HP                                      |
+| Mythic         | What it does                                                          |
+| -------------- | --------------------------------------------------------------------- |
+| Chain Reaction | destroyed enemies explode, and those kills explode too                |
+| Conductor      | critical hits arc lightning to two more enemies                       |
+| Phoenix Core   | once, come back at full HP and blast the swarm                        |
+| Twin Core      | two more jumps, blades, rings, beams and sparks, and a 20% wider Wake |
+| Glass Reactor  | 2.5× damage, half max HP                                              |
 
 ## Critical hits
 
