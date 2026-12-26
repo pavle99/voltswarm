@@ -17,6 +17,9 @@ export const EVOLUTION_PASSIVE: Record<WeaponId, PassiveId> = {
   pulse: "plating",
   lance: "targeting",
   wake: "thrusters",
+  mines: "overcharge",
+  drones: "splitter",
+  harpoon: "breaker",
 };
 
 const path = (weapon: WeaponId, id: EvolutionId, name: string, description: string): Evolution => ({
@@ -77,6 +80,37 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     "Afterburner",
     "Jets leap from a short, white-hot trail to the toughest enemy near it. Lighter on the rest.",
   ),
+  minefield: path(
+    "mines",
+    "minefield",
+    "Minefield",
+    "Mines cover the ground all around you and set each other off. Lighter blasts.",
+  ),
+  limpet: path(
+    "mines",
+    "limpet",
+    "Limpet",
+    "Charges leap onto the toughest enemy, stick to it and blow up together. Lighter on the rest.",
+  ),
+  hive: path("drones", "hive", "Hive", "A cloud of small drones tears through the whole swarm. Each hit is light."),
+  wolfpack: path(
+    "drones",
+    "wolfpack",
+    "Wolfpack",
+    "Heavy drones hunt the toughest enemy together, and hit harder the longer they stay on it.",
+  ),
+  dragnet: path(
+    "harpoon",
+    "dragnet",
+    "Dragnet",
+    "Several hooks at once swing their catch all around you through the swarm. Lighter hits.",
+  ),
+  impaler: path(
+    "harpoon",
+    "impaler",
+    "Impaler",
+    "One great harpoon pins the toughest enemy and drives charge after charge into it.",
+  ),
 };
 
 /** The two forms each weapon can take: the crowd path first, the focus path second. */
@@ -86,6 +120,9 @@ export const PATHS: Record<WeaponId, readonly [EvolutionId, EvolutionId]> = {
   pulse: ["undertow", "nova"],
   lance: ["daybreak", "railgun"],
   wake: ["livewire", "afterburner"],
+  mines: ["minefield", "limpet"],
+  drones: ["hive", "wolfpack"],
+  harpoon: ["dragnet", "impaler"],
 };
 
 export function canEvolve(world: World, weapon: WeaponState): boolean {

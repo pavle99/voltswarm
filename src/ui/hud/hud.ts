@@ -2,7 +2,7 @@ import { STASIS_SECONDS, SURGE_SECONDS } from "../../sim/constants.ts";
 import { PICKUP_INFO } from "../../sim/loot/pickup-info.ts";
 import { BOSSES } from "../../sim/meta/meta.ts";
 import type { World } from "../../sim/types.ts";
-import { buildKey } from "../build-key.ts";
+import { passivesKey, weaponsKey } from "../build-key.ts";
 import { modifierList } from "../build.ts";
 import { button, el, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
@@ -174,7 +174,8 @@ export function createHud(onCycleSpeed: () => void) {
   const killsChanged = latch(-1);
   const bossChanged = latch(-1);
   const shieldChanged = latch(false);
-  const buildChanged = latch(-1);
+  const weaponsChanged = latch(-1);
+  const passivesChanged = latch(-1);
 
   function updateRun(world: World): void {
     if (!worldChanged(world)) return;
@@ -212,7 +213,9 @@ export function createHud(onCycleSpeed: () => void) {
     swarm.update(world.swarm);
     onslaught.update(world.sites);
 
-    if (buildChanged(buildKey(world))) build.replaceChildren(...hudBuild(world));
+    // Both every time: each remembers what it saw last.
+    const weapons = weaponsChanged(weaponsKey(world));
+    if (passivesChanged(passivesKey(world)) || weapons) build.replaceChildren(...hudBuild(world));
   }
 
   return { root, update, setSpeed };

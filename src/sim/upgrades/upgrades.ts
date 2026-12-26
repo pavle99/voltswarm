@@ -22,7 +22,7 @@ export const PASSIVE_INFO: Record<PassiveId, Info> = {
   splitter: {
     name: "Splitter",
     maxLevel: 3,
-    describe: () => "+1 Arc jump, Orbit blade, Pulse ring, Lance beam and Wake spark.",
+    describe: () => "+1 Arc jump, Orbit blade, Pulse ring, Lance beam, Wake spark, mine, drone and harpoon.",
   },
 };
 

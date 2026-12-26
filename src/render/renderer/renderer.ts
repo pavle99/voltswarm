@@ -23,10 +23,13 @@ import { DamageNumbers, NUMBER_PARTICLES } from "../effects/numbers.ts";
 import { Layer, MAX_CIRCLE_SEGMENTS, WHITE } from "../layer.ts";
 import { SiteView } from "../sites.ts";
 import { updateAftershocks } from "./deaths.ts";
+import { DRONE_PARTICLES, drawDrones } from "./drones.ts";
 import { drawEmbers, EMBER_PARTICLES } from "./embers.ts";
 import { drawEnemies } from "./enemies.ts";
 import { readEvents } from "./events.ts";
+import { drawHarpoons, HARPOON_PARTICLES } from "./harpoon.ts";
 import { createMotes, drawChests, drawGems, drawMotes, drawPickups, drawShots, drawSites, MOTES } from "./items.ts";
+import { drawMines, MINE_PARTICLES } from "./mines.ts";
 import { KILL_COLORS, RIFT_COLOR, WARN_COLOR, type KillKind } from "./palette.ts";
 import type { Scene } from "./scene.ts";
 import { Screen } from "./screen.ts";
@@ -73,7 +76,10 @@ const FX_EXTRA =
   // The second ribbon of a two-engined trail.
   TRAIL_POINTS +
   // Wake's trail.
-  MAX_EMBERS * EMBER_PARTICLES;
+  MAX_EMBERS * EMBER_PARTICLES +
+  MINE_PARTICLES.fx +
+  DRONE_PARTICLES.fx +
+  HARPOON_PARTICLES.fx;
 
 type Layers = Pick<
   Scene,
@@ -85,7 +91,8 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView } {
   return {
     motes: new Layer(MOTES, base, "add"),
     sites: new SiteView(atlas),
-    gems: new Layer(MAX_GEMS, base),
+    // Mines lie on the ground among the gems.
+    gems: new Layer(MAX_GEMS + MINE_PARTICLES.ground, base),
     // Extra room for moving parts, which stop above PART_LIMIT, and the elites' auras.
     enemies: new Layer(MAX_ENEMIES + PART_LIMIT + 64, base),
     // One aim line per winding-up dart, plus the boss telegraph.
@@ -93,7 +100,10 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView } {
     boss: new Layer(5, base),
     fx: new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, "add"),
     pickups: new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base),
-    top: new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 32, base),
+    top: new Layer(
+      MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + DRONE_PARTICLES.top + HARPOON_PARTICLES.top + 32,
+      base,
+    ),
     arrows: new Layer(MAX_PICKUPS * 2 + MAX_CHESTS * 2 + 32, base),
     // Background, fill per enemy.
     bars: new Layer(MAX_ENEMIES * 2, base),
@@ -264,6 +274,7 @@ class PixiRenderer implements Renderer {
     const scene = this.scene;
     drawMotes(scene, world, this.moteData);
     drawGems(scene, world, alpha);
+    drawMines(scene, world, alpha);
     drawEnemies(scene, world, alpha);
     this.armour.drawDebris(dt);
     drawEmbers(scene, world);
@@ -280,6 +291,8 @@ class PixiRenderer implements Renderer {
     drawSites(scene, world, this.sites);
     drawPickups(scene, world, alpha);
     drawBlades(scene, world, alpha);
+    drawHarpoons(scene, world, alpha);
+    drawDrones(scene, world, alpha);
     drawPlayer(scene, world, alpha);
     // Last, so nothing of the player's covers an enemy shot.
     drawShots(scene, world, alpha);

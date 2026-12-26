@@ -4,9 +4,12 @@ import type { ShipId } from "../../sim/meta/meta.ts";
 import type { PickupKind } from "../../sim/types.ts";
 import { createBaker, type EnemyTextures, type PartKind } from "./bake.ts";
 import { bakeBosses } from "./boss-textures.ts";
+import { bakeDrones } from "./drone-textures.ts";
 import { bakeEffects } from "./effect-textures.ts";
 import { bakeEnemies, bakeSunderer } from "./enemy-textures.ts";
+import { bakeHarpoons } from "./harpoon-textures.ts";
 import { bakeChests, bakeItems } from "./item-textures.ts";
+import { bakeMines } from "./mine-textures.ts";
 import { bakeShips } from "./ship-textures.ts";
 
 export interface Atlas {
@@ -48,6 +51,9 @@ export interface Atlas {
   stormBlade: Texture;
   /** Grinder's saw tooth. */
   grinderBlade: Texture;
+  mines: ReturnType<typeof bakeMines>;
+  drones: ReturnType<typeof bakeDrones>;
+  harpoons: ReturnType<typeof bakeHarpoons>;
   spark: Texture;
   line: Texture;
   solid: Texture;
@@ -80,7 +86,18 @@ export function createAtlas(): Atlas {
   const items = bakeItems(bake);
   const effects = bakeEffects(bake, source);
   const chests = bakeChests(bake);
+  const weapons = { mines: bakeMines(bake), drones: bakeDrones(bake), harpoons: bakeHarpoons(bake) };
 
   source.update();
-  return { base: new Texture({ source }), ...bosses, ...enemies, ...rift, ...player, ...items, ...effects, chests };
+  return {
+    base: new Texture({ source }),
+    ...bosses,
+    ...enemies,
+    ...rift,
+    ...player,
+    ...items,
+    ...effects,
+    chests,
+    ...weapons,
+  };
 }

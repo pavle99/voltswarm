@@ -16,17 +16,24 @@ function weaponKey(world: World, id: WeaponId): number {
   return 0;
 }
 
-/** One number for everything the HUD's build shows, so it can detect changes without allocating. */
-export function buildKey(world: World): number {
+/**
+ * Together these two numbers stand for everything the HUD's build shows, so it can detect changes
+ * without allocating. One number could not hold all of it exactly.
+ */
+export function weaponsKey(world: World): number {
   let key = 0;
   for (const id of WEAPON_IDS) key = key * WEAPON_BASE + weaponKey(world, id);
+  let boost = 0;
+  for (const w of world.weapons) boost += w.boost;
+  return key * BOOST_BASE + (Math.round(boost * 100) % BOOST_BASE);
+}
+
+export function passivesKey(world: World): number {
+  let key = 0;
   for (const id of PASSIVE_IDS) key = key * PASSIVE_BASE + (world.passives[id] ?? 0);
   let owned = 0;
   MYTHIC_IDS.forEach((id, i) => (owned |= world.mythics.includes(id) ? 1 << i : 0));
   key = key * 2 ** MYTHIC_IDS.length + owned;
   // A banished passive can close off an evolution.
-  key = key * BANISH_BASE + (world.banished.size % BANISH_BASE);
-  let boost = 0;
-  for (const w of world.weapons) boost += w.boost;
-  return key * BOOST_BASE + (Math.round(boost * 100) % BOOST_BASE);
+  return key * BANISH_BASE + (world.banished.size % BANISH_BASE);
 }

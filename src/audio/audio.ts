@@ -46,6 +46,12 @@ const FIRE: ByKind = {
   railgun: SFX.cleave,
   wake: SFX.sizzle,
   afterburner: SFX.scorch,
+  mines: SFX.mineDrop,
+  mineblast: SFX.mineBlast,
+  drones: SFX.droneLaunch,
+  dronebite: SFX.droneBite,
+  harpoon: SFX.harpoonThrow,
+  harpoonbite: SFX.harpoonBite,
 };
 
 const DASH: ByKind = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap };

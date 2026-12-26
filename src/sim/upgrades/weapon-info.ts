@@ -40,4 +40,28 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
         ? "You leave a burning trail while you move. Sparks jump from it to nearby enemies."
         : "The trail burns hotter, longer and wider, and throws another spark.",
   },
+  mines: {
+    name: "Mines",
+    maxLevel: 5,
+    describe: (l) =>
+      l === 1
+        ? "Drops mines behind you. Once armed, they crawl towards enemies and blow up."
+        : "Bigger, stronger blasts, dropped more often.",
+  },
+  drones: {
+    name: "Drones",
+    maxLevel: 5,
+    describe: (l) =>
+      l === 1
+        ? "Small drones fly out, ram enemies of their own choosing and come back."
+        : "Harder hits and longer flights; extra drone at odd levels.",
+  },
+  harpoon: {
+    name: "Harpoon",
+    maxLevel: 5,
+    describe: (l) =>
+      l === 1
+        ? "Hooks the toughest enemy in reach and swings it through the others."
+        : "Hits harder, holds longer and fires more often.",
+  },
 };

@@ -13,6 +13,11 @@ const ICONS: Record<IconName, string> = {
     '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10" stroke-dasharray="3 3.24"/>',
   lance: '<path d="M4 20 17 7M14 4h6v6M3 15l3-3M12 21l3-3"/>',
   wake: '<path d="M12 2l4 7h-8zM12 12c3 1.500 3 3.500 0 5s-3 3.500 0 5M6 14c1.500 1.500 1.500 3 0 4.500M18 14c-1.500 1.500-1.500 3 0 4.500"/>',
+  mines:
+    '<circle cx="12" cy="13" r="5"/><circle cx="12" cy="13" r="1.5"/><path d="M12 3v5M12 18v3M4 13h3M17 13h3M6 7l2.500 2.500M18 7l-2.500 2.500"/>',
+  drones:
+    '<path d="M12 3l3 6-3-1.500L9 9zM5 12l3 6-3-1.500L2 18zM19 12l3 6-3-1.500-3 1.500z"/><path d="M12 12v3M9 18h6"/>',
+  harpoon: '<path d="M21 3l-8 1.500 6.500 6.500zM16 8l-7 7"/><path d="M9 15c-3 0-5 1-5 3s3 3 5 1"/>',
   // Passives
   thrusters: '<path d="M5 12l7-8 7 8M5 19l7-8 7 8"/>',
   plating: '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM12 8v8M8 12h8"/>',
@@ -43,6 +48,15 @@ const ICONS: Record<IconName, string> = {
     '<circle cx="12" cy="12" r="4"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5M4 4l4 4M16 16l4 4M20 4l-4 4M8 16l-4 4"/>',
   livewire: '<path d="M2 17c4 0 4-10 8-10s4 10 8 10c2 0 3-1 4-3"/><path d="M6 3v3M14 20v2M18 6l2-2M4 21l1.500-1.500"/>',
   afterburner: '<path d="M8 3h8l1 5H7zM7 11h10M12 22c-3-2-4-4.500-4-8h8c0 3.500-1 6-4 8zM12 14v3"/>',
+  minefield:
+    '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.500 6.500l3.300 3.300M17.500 6.500l-3.300 3.300M6.500 17.500l3.300-3.300M17.500 17.500l-3.300-3.300"/>',
+  limpet:
+    '<path d="M12 6l5.500 3v6L12 18l-5.500-3V9z"/><circle cx="12" cy="4" r="2"/><circle cx="19.500" cy="16.500" r="2"/><circle cx="4.500" cy="16.500" r="2"/>',
+  hive: '<path d="M12 2l3 1.800v3.500l-3 1.800-3-1.800V3.800zM7.500 10l3 1.800v3.500l-3 1.800-3-1.800v-3.500zM16.500 10l3 1.800v3.500l-3 1.800-3-1.800v-3.500z"/><path d="M12 19v3"/>',
+  wolfpack:
+    '<circle cx="12" cy="12" r="2.500"/><path d="M12 8l-2.500-6L12 3.500 14.500 2zM8.500 14L2 14.500l2.500 2L4 20zM15.500 14l6.500.500-2.500 2 .500 3.500z"/>',
+  dragnet: '<path d="M4 4c0 10 6 16 16 16M4 4l16 16M4 10l10 10M4 4l3 3M10 4l10 10M16 4l4 4M4 16l4 4"/>',
+  impaler: '<path d="M22 2l-7 2 5 5zM17.500 6.500L3 21"/><path d="M7 11l6 6M4.500 13.500l6 6"/>',
   // Pickups
   heal: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
   surge: '<path d="M12 2l3 7h7l-6 4.500 2.500 8-6.500-5-6.500 5L8 13.500 2 9h7z"/>',

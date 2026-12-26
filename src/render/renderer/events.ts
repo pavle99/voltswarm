@@ -5,6 +5,9 @@ import type { EventType, GameEvent } from "../../sim/events.ts";
 import type { PickupKind, World } from "../../sim/types.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { bossDown, enemyKilled, shipDown } from "./deaths.ts";
+import { DRONE_EVENTS } from "./drones.ts";
+import { HARPOON_EVENTS } from "./harpoon.ts";
+import { MINE_EVENTS } from "./mines.ts";
 import {
   BURNER_COLOR,
   ELITE_COLOR,
@@ -23,7 +26,7 @@ import {
   WARN_HOT,
   type KillKind,
 } from "./palette.ts";
-import type { Scene } from "./scene.ts";
+import type { Handler, Scene } from "./scene.ts";
 import { GHOST_LIFE } from "./state.ts";
 
 const THUNDER_COLOR = bgr(0xffd84a);
@@ -33,7 +36,15 @@ const HIT_COLOR = bgr(0xfff1d0);
 const PICKUP_COLOR = bgr(0x9dff5c);
 const BLINK_COLOR = bgr(0xb98bff);
 
-type Handler = (scene: Scene, e: GameEvent, world: World) => void;
+/** Weapons whose "fire" events are drawn, by the event's `kind`. */
+const FIRED: Partial<Record<string, Handler>> = {
+  nova: (scene, e) => novaBlast(scene, e.x, e.y, e.value),
+  railgun: (scene, e) => railShot(scene, e.x, e.y, e.x2, e.y2, e.value),
+  afterburner: (scene, e) => scorch(scene, e.x, e.y, e.x2, e.y2),
+  ...MINE_EVENTS,
+  ...DRONE_EVENTS,
+  ...HARPOON_EVENTS,
+};
 
 const HANDLERS: Partial<Record<EventType, Handler>> = {
   arc: (scene, e) => {
@@ -44,10 +55,8 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
   block: ({ effects: fx }, e) => {
     fx.burst(e.x, e.y, 6, 200, 0.2, 2.5, WHITE, true);
   },
-  fire: (scene, e) => {
-    if (e.kind === "nova") novaBlast(scene, e.x, e.y, e.value);
-    else if (e.kind === "railgun") railShot(scene, e.x, e.y, e.x2, e.y2, e.value);
-    else if (e.kind === "afterburner") scorch(scene, e.x, e.y, e.x2, e.y2);
+  fire: (scene, e, world) => {
+    FIRED[e.kind]?.(scene, e, world);
   },
   evolve: ({ effects: fx }, e) => {
     fx.burst(e.x, e.y, 90, 520, 0.9, 5, UNDERTOW_BACK, true);

@@ -1,11 +1,14 @@
 import { expect, it } from "vitest";
 
+import type { World } from "../src/sim/types.ts";
 import { MYTHIC_IDS } from "../src/sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../src/sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
 import { createWorld } from "../src/sim/world.ts";
-import { buildKey } from "../src/ui/build-key.ts";
+import { passivesKey, weaponsKey } from "../src/ui/build-key.ts";
 import { PASSIVE_IDS, WEAPON_IDS } from "../src/ui/ids.ts";
+
+const buildKey = (world: World): string => `${weaponsKey(world)} ${passivesKey(world)}`;
 
 it("changes with everything the build in the HUD shows", () => {
   const world = createWorld("key");
@@ -46,7 +49,8 @@ it("stays exact for a build that owns everything", () => {
   }
   world.mythics.push(...MYTHIC_IDS);
   const key = buildKey(world);
-  expect(Number.isSafeInteger(key)).toBe(true);
+  expect(Number.isSafeInteger(weaponsKey(world))).toBe(true);
+  expect(Number.isSafeInteger(passivesKey(world))).toBe(true);
   arc.boost = 1;
   world.weapons[0].boost += 0.08;
   expect(buildKey(world)).not.toBe(key);
