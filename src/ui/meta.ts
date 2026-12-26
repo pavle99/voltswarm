@@ -44,6 +44,29 @@ export interface Equip {
 
 const number = (n: number): string => n.toLocaleString("en-US");
 
+/** One line of the loadout: its name, the options side by side, and a note under them. */
+function optionRow(title: string, options: HTMLElement[], className = "", ...note: HTMLElement[]): HTMLElement {
+  const cards = el("div", `vs-options ${className}`.trim(), ...options);
+  return el("div", "vs-choices", el("span", "vs-choices-title", title), cards, ...note);
+}
+
+interface Option<T extends string> {
+  title: string;
+  id: T;
+  selected: T;
+  open: boolean;
+  onPick: (id: T) => void;
+}
+
+function optionButton<T extends string>(option: Option<T>, ...children: (Node | string)[]): HTMLButtonElement {
+  const { title, id, selected, open, onPick } = option;
+  const b = button("vs-choice", () => onPick(id), ...children);
+  b.disabled = !open;
+  b.dataset.choice = `${title}-${id}`;
+  b.setAttribute("aria-pressed", String(id === selected));
+  return b;
+}
+
 function choices<T extends string>(
   title: string,
   ids: readonly T[],
@@ -52,24 +75,53 @@ function choices<T extends string>(
   text: (id: T) => { name: string; description: string; how: string },
   onPick: (id: T) => void,
 ): HTMLElement {
-  const row = el("div", "vs-choices", el("span", "vs-choices-title", title));
-  // More than one line's worth wraps in its own grid, beside the title.
-  const cards = ids.length > 3 ? row.appendChild(el("div", "vs-choices-wrapped")) : row;
-  for (const id of ids) {
+  const cards = ids.map((id) => {
     const info = text(id);
     const open = usable(id);
-    const b = button(
-      "vs-choice",
-      () => onPick(id),
+    return optionButton(
+      { title, id, selected, open, onPick },
       el("b", "", info.name),
       el("small", "", open ? info.description : `Locked: ${info.how}`),
     );
-    b.disabled = !open;
-    b.dataset.choice = `${title}-${id}`;
-    b.setAttribute("aria-pressed", String(id === selected));
-    cards.append(b);
+  });
+  return optionRow(title, cards);
+}
+
+/** Too many weapons for a card each: a tile each, and the picked one's text under them. */
+function weaponPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
+  const describe = (id: StartWeapon): string => WEAPON_INFO[id].describe(1, 1);
+  const tiles = START_WEAPONS.map((id) => {
+    const open = canUseWeapon(profile, id);
+    const { name } = WEAPON_INFO[id];
+    const tile = optionButton(
+      { title: "Weapon", id, selected: profile.weapon, open, onPick: (weapon) => onEquip({ weapon }) },
+      icon(open ? id : "lock"),
+      el("b", "", name),
+    );
+    tile.title = open || id === "arc" ? describe(id) : `Locked: ${UNLOCKS[id].how}`;
+    tile.setAttribute("aria-label", `${name}. ${tile.title}`);
+    return tile;
+  });
+  const note = el("div", "vs-choices-note", el("p", "", describe(profile.weapon)));
+  if (tiles.some((tile) => tile.disabled)) {
+    note.append(el("p", "vs-muted", "A locked weapon opens once you take it to level 5 in a run."));
   }
-  return row;
+  return optionRow("Weapon", tiles, "vs-tiles", note);
+}
+
+function bossPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
+  // The other stages bring their own boss. The line stays, so nothing moves when the stage changes.
+  if (profile.stage !== "grid") {
+    return optionRow("Boss", [el("p", "vs-choices-fixed", `${STAGES[profile.stage].name} has its own boss.`)]);
+  }
+  return choices(
+    "Boss",
+    Object.keys(BOSSES) as BossId[],
+    profile.boss,
+    (id) => canUseBoss(profile, id),
+    (id) => ({ ...BOSSES[id], how: id === "core" ? "" : UNLOCKS[id].how }),
+    (boss) => onEquip({ boss }),
+  );
 }
 
 /** What a threat level adds: its own line and every one below it. */
@@ -105,13 +157,12 @@ function threatDetail(stage: StageId, open: number, level: number): HTMLElement 
   return detail;
 }
 
-function threatPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
+export function threatPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
   const open = profile.threats[profile.stage];
   const level = pickedThreat(profile);
-  const levels = el("div", "vs-levels");
+  const levels = el("div", "vs-options vs-levels");
   for (let n = 0; n <= MAX_THREAT; n++) levels.append(levelButton(n, open, level, onEquip));
-  const detail = threatDetail(profile.stage, open, level);
-  return el("div", "vs-choices", el("span", "vs-choices-title", "Threat"), levels, detail);
+  return el("div", "vs-threat", levels, threatDetail(profile.stage, open, level));
 }
 
 export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
@@ -134,32 +185,8 @@ export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void)
       (id) => ({ ...SHIPS[id], how: id === "spark" ? "" : UNLOCKS[id].how }),
       (ship) => onEquip({ ship }),
     ),
-    choices(
-      "Weapon",
-      START_WEAPONS,
-      profile.weapon,
-      (id) => canUseWeapon(profile, id),
-      (id) => ({
-        name: WEAPON_INFO[id].name,
-        description: WEAPON_INFO[id].describe(1, 1),
-        how: id === "arc" ? "" : UNLOCKS[id].how,
-      }),
-      (weapon) => onEquip({ weapon }),
-    ),
-    // The other stages bring their own boss.
-    ...(profile.stage === "grid"
-      ? [
-          choices(
-            "Boss",
-            Object.keys(BOSSES) as BossId[],
-            profile.boss,
-            (id) => canUseBoss(profile, id),
-            (id) => ({ ...BOSSES[id], how: id === "core" ? "" : UNLOCKS[id].how }),
-            (boss) => onEquip({ boss }),
-          ),
-        ]
-      : []),
-    threatPicker(profile, onEquip),
+    weaponPicker(profile, onEquip),
+    bossPicker(profile, onEquip),
   );
 }
 

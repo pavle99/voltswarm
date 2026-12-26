@@ -7,7 +7,7 @@ import type { ModifierId } from "../../sim/types.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
-import { achievementsPanel, chargeLabel, loadoutPicker, workshopPanel } from "../meta.ts";
+import { achievementsPanel, chargeLabel, loadoutPicker, threatPicker, workshopPanel, type Equip } from "../meta.ts";
 import { heading, section } from "../pieces.ts";
 import type { Screen } from "../screen.ts";
 import { pickedThreat, runLabel } from "../threat.ts";
@@ -243,7 +243,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
     const start = startButton("Start", state.saved ? "vs-button vs-start" : "vs-button vs-primary vs-start");
     const total = totalOutput();
     const seed = seedInput(start.begin);
-    const cards = modifierCards(total.refresh);
+    const onEquip = (equip: Equip): void => callbacks.onEquip(equip);
 
     return el(
       "div",
@@ -252,9 +252,10 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
       el(
         "div",
         "vs-columns",
-        loadoutPicker(state.profile!, (equip) => callbacks.onEquip(equip)),
-        section("Modifiers: harder run, higher score", cards),
+        section("Loadout", loadoutPicker(state.profile!, onEquip)),
+        section("Threat: tougher enemies, higher score", threatPicker(state.profile!, onEquip)),
       ),
+      section("Modifiers: harder run, higher score", modifierCards(total.refresh)),
       el(
         "div",
         "vs-row vs-launch",

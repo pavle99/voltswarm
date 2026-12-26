@@ -1,15 +1,16 @@
 /* Meta-progression: loadout, Workshop, payout */
-.vs-loadout {
+.vs-loadout,
+.vs-threat {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  width: 100%;
 }
 
 .vs-choices {
   display: grid;
-  grid-template-columns: 62px repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 8px;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 5px 10px;
 }
 
 .vs-choices-title {
@@ -20,6 +21,14 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--vs-dim);
+}
+
+/* However many there are, they fill the line. */
+.vs-options {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 #ui .vs-choice {
@@ -38,34 +47,46 @@
   color: var(--vs-dim);
 }
 
-.vs-choices-wrapped {
-  grid-column: 2 / -1;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: 8px;
+.vs-tiles {
+  gap: 6px;
 }
 
-.vs-levels {
-  grid-column: 2 / -1;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-}
-
+#ui .vs-tiles .vs-choice,
 #ui .vs-levels .vs-choice {
   align-items: center;
   text-align: center;
 }
 
-.vs-threat-detail {
-  grid-column: 2 / -1;
+#ui .vs-tiles .vs-choice {
+  gap: 4px;
+  padding: 8px 2px 6px;
+  font-size: 13px;
+}
+
+#ui .vs-tiles .vs-choice[aria-pressed="true"] .vs-icon {
+  color: var(--vs-cyan);
+}
+
+.vs-choices-note {
+  grid-column: 2;
   font-size: 12px;
-  line-height: 1.45;
   text-align: left;
 }
 
-.vs-threat-detail p {
-  margin: 0;
+.vs-choices-fixed {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  font-size: 12px;
+  color: var(--vs-dim);
+  border: 1px dashed var(--vs-line);
+  border-radius: 9px;
+}
+
+.vs-threat-detail {
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
 }
 
 .vs-threat-list {
@@ -100,9 +121,12 @@
   width: min(960px, 100%);
 }
 
-#ui .vs-workshop,
-#ui .vs-setup {
+#ui .vs-workshop {
   gap: 10px;
+}
+
+#ui .vs-setup {
+  gap: 16px;
 }
 
 .vs-upgrades {
@@ -208,6 +232,20 @@
   cursor: default;
 }
 
+@media (max-width: 1100px) {
+  #ui .vs-tiles .vs-choice {
+    padding-inline: 0;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .vs-tiles {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 520px) {
   .vs-choices {
     grid-template-columns: minmax(0, 1fr);
@@ -217,10 +255,13 @@
     text-align: center;
   }
 
-  .vs-choices-wrapped,
-  .vs-levels,
-  .vs-threat-detail {
+  .vs-choices-note {
     grid-column: 1;
+    text-align: center;
+  }
+
+  .vs-options:not(.vs-tiles, .vs-levels) {
+    grid-auto-flow: row;
   }
 }
 

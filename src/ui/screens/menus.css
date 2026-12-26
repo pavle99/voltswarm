@@ -167,10 +167,7 @@
 
 .vs-setup .vs-columns {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-}
-
-.vs-setup .vs-mods {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
 }
 
 .vs-seed-row,
@@ -214,9 +211,10 @@
   text-shadow: 0 0 10px rgb(255 211 92 / 0.6);
 }
 
+/* Six, so every width that fits gives full lines. */
 .vs-mods {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
 }

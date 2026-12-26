@@ -83,12 +83,13 @@
 
 /* Narrow windows */
 
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
   .vs-mods {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .vs-columns,
+@media (max-width: 960px) {
   .vs-setup .vs-columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -99,9 +100,23 @@
   }
 }
 
+@media (max-width: 760px) {
+  .vs-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .vs-mods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 440px) {
-  .vs-mods,
-  .vs-setup .vs-mods,
+  .vs-mods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .vs-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
