@@ -32,4 +32,10 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
     maxLevel: 5,
     describe: (l) => (l === 1 ? "A shockwave ring around you, strongest up close." : "Bigger, stronger rings."),
   },
+  wake: {
+    name: "Wake",
+    maxLevel: 5,
+    describe: (l) =>
+      l === 1 ? "You leave a burning trail while you move." : "The trail burns hotter and longer, and is wider.",
+  },
 };

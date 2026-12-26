@@ -4,12 +4,13 @@ import { CLEAVE_HALF_WIDTH, cleaveSpokes, COLLAPSE_RADIUS } from "../../src/sim/
  * towards loot, and takes upgrades by a fixed preference. It is much worse than a person at
  * reading a crowd, so compare its results with each other, not with your own.
  */
-import { ARENA_HALF, DT } from "../../src/sim/constants.ts";
+import { ARENA_HALF, DT, WEAPON_SLOTS } from "../../src/sim/constants.ts";
 import { dashCooldown } from "../../src/sim/dash.ts";
 import { burstRadius, FUSE_SECONDS } from "../../src/sim/enemies/rift.ts";
 import { canPay } from "../../src/sim/sites.ts";
 import type { Enemy, EvolutionId, Input, Offer, PassiveId, Site, WeaponId, World } from "../../src/sim/types.ts";
-import { EVOLUTION_PASSIVE, EVOLUTIONS } from "../../src/sim/upgrades/evolutions.ts";
+import { amplifyBonus } from "../../src/sim/upgrades/amplify.ts";
+import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../src/sim/upgrades/evolutions.ts";
 
 export interface BotOptions {
   /** Forms to aim for, one per weapon at most. Others get one of the two at random per seed. */
@@ -241,15 +242,14 @@ function formRank(world: World, id: EvolutionId, options: BotOptions): number {
   const wanted = options.evolve.find((e) => EVOLUTIONS[e].weapon === weapon);
   if (wanted) return wanted === id ? 1000 : 900;
   const even = world.seed.charCodeAt(world.seed.length - 1) % 2 === 0;
-  const crowd = id === "stormweb" || id === "maelstrom" || id === "undertow" || id === "daybreak";
-  return crowd === even ? 1000 : 900;
+  return (id === PATHS[weapon][0]) === even ? 1000 : 900;
 }
 
 function weaponRank(world: World, offer: Offer, main: WeaponId): number {
   if (offer.id === main) return 200;
   // A second weapon early, then finish what we have.
   if (!offer.isNew) return 60;
-  return world.weapons.length < 3 ? 70 : 10;
+  return world.weapons.length < WEAPON_SLOTS ? 70 : 10;
 }
 
 function passiveRank(offer: Offer, main: WeaponId): number {
@@ -258,6 +258,10 @@ function passiveRank(offer: Offer, main: WeaponId): number {
   if (offer.isNew && id === EVOLUTION_PASSIVE[main]) return 180;
   return PASSIVES[id];
 }
+
+/** Below any real upgrade; the main weapon's first, unless another is much rarer. */
+const amplifyRank = (offer: Offer, main: WeaponId): number =>
+  1 + 10 * amplifyBonus(offer.rarity) * (offer.id === main ? 2 : 1);
 
 function rank(world: World, offer: Offer, options: BotOptions): number {
   const main = mainWeapon(world, options);
@@ -270,6 +274,8 @@ function rank(world: World, offer: Offer, options: BotOptions): number {
       return weaponRank(world, offer, main);
     case "passive":
       return passiveRank(offer, main);
+    case "amplify":
+      return amplifyRank(offer, main);
     default:
       return 0;
   }

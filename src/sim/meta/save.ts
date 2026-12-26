@@ -8,9 +8,9 @@ import type { World } from "../types.ts";
 import { createWorld } from "../world.ts";
 
 /** Bump whenever World changes shape: older saves are then dropped. */
-const VERSION = 4;
+const VERSION = 5;
 
-const POOLS = ["pickups", "enemies", "shots", "gems", "rings", "blades", "chests", "sites"] as const;
+const POOLS = ["pickups", "enemies", "shots", "gems", "rings", "blades", "chests", "sites", "embers"] as const;
 const STREAMS = [
   "spawn",
   "offer",
@@ -51,11 +51,12 @@ export function serializeRun(world: World): string {
     blades,
     chests,
     sites,
+    embers,
     banished,
     boss,
     ...plain
   } = world;
-  const pools = { pickups, enemies, shots, gems, rings, blades, chests, sites };
+  const pools = { pickups, enemies, shots, gems, rings, blades, chests, sites, embers };
   const bossAt = boss ? enemies.items.indexOf(boss) : -1;
   return JSON.stringify(
     {

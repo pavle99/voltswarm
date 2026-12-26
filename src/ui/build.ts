@@ -21,6 +21,7 @@ import { arcStats } from "../sim/weapons/arc.ts";
 import { lanceStats } from "../sim/weapons/lance.ts";
 import { orbitStats } from "../sim/weapons/orbit.ts";
 import { pulseStats } from "../sim/weapons/pulse.ts";
+import { wakeStats } from "../sim/weapons/wake.ts";
 import { el } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { weaponProgress, type EvolveState } from "./progress.ts";
@@ -49,6 +50,7 @@ const WEAPON_NUMBERS: Record<WeaponId, (level: number) => Numbers> = {
   orbit: orbitStats,
   lance: lanceStats,
   pulse: pulseStats,
+  wake: wakeStats,
 };
 
 /** How each weapon number reads, as a gain over the level before. */

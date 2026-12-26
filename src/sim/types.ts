@@ -4,7 +4,7 @@ import type { Loadout } from "./meta/meta.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
 
-export type WeaponId = "arc" | "orbit" | "pulse" | "lance";
+export type WeaponId = "arc" | "orbit" | "pulse" | "lance" | "wake";
 export type PassiveId =
   | "thrusters"
   | "plating"
@@ -24,7 +24,9 @@ export type EvolutionId =
   | "undertow"
   | "nova"
   | "daybreak"
-  | "railgun";
+  | "railgun"
+  | "livewire"
+  | "afterburner";
 /** What dealt a hit, for the damage breakdown on the summary. */
 export type DamageSource = WeaponId | MythicId | "bomb" | "dash";
 export type EnemyKind =
@@ -224,6 +226,19 @@ export interface Ring {
   dead: boolean;
 }
 
+/** One stretch of the Wake's trail, from where the one before it was laid. */
+export interface Ember {
+  x: number;
+  y: number;
+  fromX: number;
+  fromY: number;
+  /** Half the width of the trail here. */
+  width: number;
+  /** Seconds left, of the `full` it was laid with. */
+  life: number;
+  full: number;
+}
+
 export interface Blade extends Body {
   angle: number;
 }
@@ -242,6 +257,10 @@ export interface WeaponState {
   /** Daybreak: ticks left in the sweep and where its first beam points. Railgun: ticks left charging and its aim. */
   sweep?: number;
   sweepAngle?: number;
+  /** Wake: where the last ember was laid, and which share of the enemies burns next. */
+  trailX?: number;
+  trailY?: number;
+  turn?: number;
 }
 
 export interface Player extends Body {
@@ -275,7 +294,7 @@ export interface Stats {
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
 
 export interface Offer {
-  kind: "weapon" | "passive" | "mythic" | "evolution" | "heal";
+  kind: "weapon" | "passive" | "mythic" | "evolution" | "amplify" | "heal";
   rarity: Rarity;
   id: EvolutionId | WeaponId | PassiveId | MythicId | "heal";
   name: string;
@@ -401,6 +420,8 @@ export interface World {
   rings: Pool<Ring>;
   /** Orbit weapon blades; count is 0 until the weapon is owned. */
   blades: Pool<Blade>;
+  /** The Wake weapon's trail. */
+  embers: Pool<Ember>;
   grid: SpatialGrid;
   events: EventQueue;
   offers: Offer[];

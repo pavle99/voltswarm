@@ -1,9 +1,11 @@
 import { expect, test } from "vitest";
 
 import { damageEnemy } from "../src/sim/combat.ts";
+import { PASSIVE_SLOTS, WEAPON_SLOTS } from "../src/sim/constants.ts";
 import { gainXp } from "../src/sim/loot/gems.ts";
 import { computeStats, MAX_CRIT_CHANCE } from "../src/sim/stats.ts";
 import { step } from "../src/sim/step.ts";
+import type { PassiveId } from "../src/sim/types.ts";
 import { RARITIES, rarityFor } from "../src/sim/upgrades/rarity.ts";
 import { chooseUpgrade, PASSIVE_INFO } from "../src/sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
@@ -39,20 +41,19 @@ test("the same seed and picks give the same offers", () => {
   expect(run()).toStrictEqual(run());
 });
 
-test("everything can be maxed, after which only a repair is offered", () => {
+test("everything that fits can be maxed, after which only Amplify cards are offered", () => {
   const w = createWorld("max");
   gainXp(w, 1e6);
   step(w, still);
-  const { lance: _, ...unlocked } = WEAPON_INFO;
-  const total = [...Object.values(unlocked), ...Object.values(PASSIVE_INFO)].reduce((n, i) => n + i.maxLevel, 0);
-  // Arc, Orbit and Pulse also get an evolution pick each.
-  for (let i = 1; i < total + 3; i++) chooseUpgrade(w, 0);
-  expect(w.weapons.every((weapon) => weapon.evolved)).toBeTruthy();
-  expect(w.offers.map((o) => o.id)).toStrictEqual(["heal"]);
-  expect(w.stats.extraProjectiles).toBe(3);
-  const { plating } = w.power;
-  expect(plating!).toBeGreaterThanOrEqual(5);
-  expect(w.player.maxHp).toBe(100 + 20 * plating!);
+  let picks = 0;
+  while (w.offers.some((o) => o.kind !== "amplify") && picks++ < 100) chooseUpgrade(w, 0);
+  expect(w.weapons).toHaveLength(WEAPON_SLOTS);
+  expect(w.weapons.every((weapon) => weapon.level === WEAPON_INFO[weapon.id].maxLevel)).toBe(true);
+  const passives = Object.entries(w.passives) as [PassiveId, number][];
+  expect(passives).toHaveLength(PASSIVE_SLOTS);
+  expect(passives.every(([id, level]) => level === PASSIVE_INFO[id].maxLevel)).toBe(true);
+  expect(w.offers).toHaveLength(WEAPON_SLOTS);
+  expect(w.player.maxHp).toBe(100 + 20 * (w.power.plating ?? 0));
 });
 
 test("a rarer pick is worth more of the same upgrade", () => {

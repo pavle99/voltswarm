@@ -1,0 +1,41 @@
+/** A run owns only so many weapons and passives. Evolutions and mythics take no slot. */
+import { PASSIVE_SLOTS, WEAPON_SLOTS } from "../constants.ts";
+import type { Offer, PassiveId, WeaponId, World } from "../types.ts";
+
+export type SlotKind = "weapon" | "passive";
+
+export const SLOTS: Record<SlotKind, number> = { weapon: WEAPON_SLOTS, passive: PASSIVE_SLOTS };
+
+export function slotsUsed(world: World, kind: SlotKind): number {
+  if (kind === "weapon") return world.weapons.length;
+  return Object.values(world.passives).filter((level) => level > 0).length;
+}
+
+function owns(world: World, kind: SlotKind, id: WeaponId | PassiveId): boolean {
+  return kind === "weapon" ? world.weapons.some((w) => w.id === id) : (world.passives[id as PassiveId] ?? 0) > 0;
+}
+
+/** Whether the run owns this or has a slot left for it. New ones among `coming` count as taken. */
+export function fits(
+  world: World,
+  kind: SlotKind,
+  id: WeaponId | PassiveId,
+  coming: readonly Pick<Offer, "kind" | "isNew">[] = [],
+): boolean {
+  if (owns(world, kind, id)) return true;
+  return slotsUsed(world, kind) + coming.filter((o) => o.isNew && o.kind === kind).length < SLOTS[kind];
+}
+
+/** Every weapon is in the card pool from the start, except the Lance. */
+export const unlocked = (world: World, id: WeaponId | PassiveId): boolean => id !== "lance" || world.loadout.lance;
+
+/** Owned, among the cards `coming`, or something later cards can still bring once those have taken their slots. */
+export function obtainable(
+  world: World,
+  kind: SlotKind,
+  id: WeaponId | PassiveId,
+  coming: readonly Pick<Offer, "kind" | "id" | "isNew">[] = [],
+): boolean {
+  if (owns(world, kind, id) || coming.some((o) => o.kind === kind && o.id === id)) return true;
+  return unlocked(world, id) && !world.banished.has(id) && fits(world, kind, id, coming);
+}

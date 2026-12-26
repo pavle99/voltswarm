@@ -12,6 +12,7 @@ const ICONS: Record<IconName, string> = {
   pulse:
     '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10" stroke-dasharray="3 3.24"/>',
   lance: '<path d="M4 20 17 7M14 4h6v6M3 15l3-3M12 21l3-3"/>',
+  wake: '<path d="M12 2l4 7h-8zM12 12c3 1.500 3 3.500 0 5s-3 3.500 0 5M6 14c1.500 1.500 1.500 3 0 4.500M18 14c-1.500 1.500-1.500 3 0 4.500"/>',
   // Passives
   thrusters: '<path d="M5 12l7-8 7 8M5 19l7-8 7 8"/>',
   plating: '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM12 8v8M8 12h8"/>',
@@ -40,6 +41,8 @@ const ICONS: Record<IconName, string> = {
     '<circle cx="12" cy="12" r="3"/><path d="M12 2v5M9.500 4.500 12 7l2.500-2.500M12 22v-5M9.500 19.500 12 17l2.500 2.500M2 12h5M4.500 9.500 7 12l-2.500 2.500M22 12h-5M19.500 9.500 17 12l2.500 2.500"/>',
   daybreak:
     '<circle cx="12" cy="12" r="4"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5M4 4l4 4M16 16l4 4M20 4l-4 4M8 16l-4 4"/>',
+  livewire: '<path d="M2 17c4 0 4-10 8-10s4 10 8 10c2 0 3-1 4-3"/><path d="M6 3v3M14 20v2M18 6l2-2M4 21l1.500-1.500"/>',
+  afterburner: '<path d="M8 3h8l1 5H7zM7 11h10M12 22c-3-2-4-4.500-4-8h8c0 3.500-1 6-4 8zM12 14v3"/>',
   // Pickups
   heal: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
   surge: '<path d="M12 2l3 7h7l-6 4.500 2.500 8-6.500-5-6.500 5L8 13.500 2 9h7z"/>',

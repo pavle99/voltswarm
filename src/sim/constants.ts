@@ -11,6 +11,11 @@ export const MAX_GEMS = 1500;
 export const MAX_RINGS = 32;
 export const MAX_EVENTS = 1024;
 export const MAX_BLADES = 12;
+/** Enough for the longest trail at any speed a run can reach. */
+export const MAX_EMBERS = 220;
+/** How many different weapons and passives a run can own. */
+export const WEAPON_SLOTS = 3;
+export const PASSIVE_SLOTS = 5;
 export const MAX_PICKUPS = 16;
 /** Seconds a pickup stays on the ground. */
 export const PICKUP_LIFE = 30;

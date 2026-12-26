@@ -32,7 +32,7 @@ export interface Loadout {
   ship: ShipId;
   weapon: StartWeapon;
   boss: BossId;
-  /** The fourth weapon has to be unlocked before it is offered. */
+  /** The Lance has to be unlocked before it is offered. */
   lance: boolean;
   stage: StageId;
   /** 0 is the unchanged game. */

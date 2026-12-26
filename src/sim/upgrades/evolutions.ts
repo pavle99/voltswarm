@@ -1,5 +1,6 @@
 /** Weapon evolutions: a maxed weapon plus its matching passive turns into one of two new forms. */
 import type { EvolutionId, Offer, PassiveId, WeaponId, WeaponState, World } from "../types.ts";
+import { obtainable } from "./slots.ts";
 import { WEAPON_INFO } from "./weapon-info.ts";
 
 export interface Evolution {
@@ -15,6 +16,7 @@ export const EVOLUTION_PASSIVE: Record<WeaponId, PassiveId> = {
   orbit: "magnet",
   pulse: "plating",
   lance: "targeting",
+  wake: "thrusters",
 };
 
 const path = (weapon: WeaponId, id: EvolutionId, name: string, description: string): Evolution => ({
@@ -63,6 +65,18 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
   ),
   daybreak: path("lance", "daybreak", "Daybreak", "The beam sweeps all around you. It fades with distance."),
   railgun: path("lance", "railgun", "Railgun", "Charges, then blasts through the toughest enemy and all in line."),
+  livewire: path(
+    "wake",
+    "livewire",
+    "Livewire",
+    "A long, wide trail that stays and burns whatever crosses it. Lighter hits.",
+  ),
+  afterburner: path(
+    "wake",
+    "afterburner",
+    "Afterburner",
+    "A short, white-hot trail that scorches the toughest enemy near it. Lighter on the rest.",
+  ),
 };
 
 /** The two forms each weapon can take: the crowd path first, the focus path second. */
@@ -71,6 +85,7 @@ export const PATHS: Record<WeaponId, readonly [EvolutionId, EvolutionId]> = {
   orbit: ["maelstrom", "grinder"],
   pulse: ["undertow", "nova"],
   lance: ["daybreak", "railgun"],
+  wake: ["livewire", "afterburner"],
 };
 
 export function canEvolve(world: World, weapon: WeaponState): boolean {
@@ -79,6 +94,16 @@ export function canEvolve(world: World, weapon: WeaponState): boolean {
     weapon.level >= WEAPON_INFO[weapon.id].maxLevel &&
     (world.passives[EVOLUTION_PASSIVE[weapon.id]] ?? 0) > 0
   );
+}
+
+/** Whether this weapon can still take one of its forms in this run: both halves owned, `coming` or within reach. */
+export function canReach(world: World, id: WeaponId, coming: readonly Offer[] = []): boolean {
+  const weapon = world.weapons.find((w) => w.id === id);
+  if (weapon?.evolved) return true;
+  // A banished weapon keeps the level it has.
+  const levels = !world.banished.has(id) || (weapon?.level ?? 0) >= WEAPON_INFO[id].maxLevel;
+  if (!levels) return false;
+  return obtainable(world, "weapon", id, coming) && obtainable(world, "passive", EVOLUTION_PASSIVE[id], coming);
 }
 
 function offersFor(weapon: WeaponState): Offer[] {

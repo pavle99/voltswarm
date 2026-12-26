@@ -6,7 +6,10 @@ export const MYTHIC_INFO: Record<MythicId, { name: string; description: string }
   chain: { name: "Chain Reaction", description: "Destroyed enemies explode, and those kills explode too." },
   conductor: { name: "Conductor", description: "Critical hits arc lightning to two more enemies." },
   phoenix: { name: "Phoenix Core", description: "Once, rise from destruction at full HP and blast the swarm." },
-  twin: { name: "Twin Core", description: "Two more Arc jumps, Orbit blades, Pulse rings and Lance beams." },
+  twin: {
+    name: "Twin Core",
+    description: "Two more Arc jumps, Orbit blades, Pulse rings and Lance beams, and a much wider Wake.",
+  },
   reactor: { name: "Glass Reactor", description: "2.5× damage, but half your max HP." },
 };
 
