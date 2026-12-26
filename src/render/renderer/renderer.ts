@@ -5,6 +5,7 @@ import {
   DT,
   MAX_BLADES,
   MAX_CHESTS,
+  MAX_EMBERS,
   MAX_ENEMIES,
   MAX_GEMS,
   MAX_PICKUPS,
@@ -22,6 +23,7 @@ import { DamageNumbers, NUMBER_PARTICLES } from "../effects/numbers.ts";
 import { Layer, MAX_CIRCLE_SEGMENTS, WHITE } from "../layer.ts";
 import { SiteView } from "../sites.ts";
 import { updateAftershocks } from "./deaths.ts";
+import { drawEmbers, EMBER_PARTICLES } from "./embers.ts";
 import { drawEnemies } from "./enemies.ts";
 import { readEvents } from "./events.ts";
 import { createMotes, drawChests, drawGems, drawMotes, drawPickups, drawShots, drawSites, MOTES } from "./items.ts";
@@ -69,7 +71,9 @@ const FX_EXTRA =
   CHARGE_PARTICLES +
   MAX_DEBRIS +
   // The second ribbon of a two-engined trail.
-  TRAIL_POINTS;
+  TRAIL_POINTS +
+  // Wake's trail.
+  MAX_EMBERS * EMBER_PARTICLES;
 
 type Layers = Pick<
   Scene,
@@ -262,6 +266,7 @@ class PixiRenderer implements Renderer {
     drawGems(scene, world, alpha);
     drawEnemies(scene, world, alpha);
     this.armour.drawDebris(dt);
+    drawEmbers(scene, world);
     drawRings(scene, world, alpha);
     drawDaybreak(scene, world, alpha);
     drawCharges(scene, world, alpha);

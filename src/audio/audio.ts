@@ -44,6 +44,8 @@ const FIRE: ByKind = {
   nova: SFX.land,
   railcharge: SFX.fuse,
   railgun: SFX.cleave,
+  wake: SFX.sizzle,
+  afterburner: SFX.scorch,
 };
 
 const DASH: ByKind = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap };

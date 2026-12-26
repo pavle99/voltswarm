@@ -42,6 +42,8 @@ export const SFX = {
   site: 37,
   siteStart: 38,
   siteDone: 39,
+  sizzle: 40,
+  scorch: 41,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -89,6 +91,9 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.5, duration: 0.9, priority: 1 }, // site
   { interval: 0.5, duration: 0.7, priority: 1 }, // siteStart
   { interval: 0.2, duration: 0.9, priority: 2 }, // siteDone
+  // The trail burns all the time, so it is only heard now and then.
+  { interval: 0.35, duration: 0.22, priority: 0 }, // sizzle
+  { interval: 0.25, duration: 0.25, priority: 0 }, // scorch
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

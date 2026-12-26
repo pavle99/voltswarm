@@ -6,6 +6,7 @@ import type { PickupKind, World } from "../../sim/types.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { bossDown, enemyKilled, shipDown } from "./deaths.ts";
 import {
+  BURNER_COLOR,
   ELITE_COLOR,
   HURT_COLOR,
   KILL_COLORS,
@@ -44,6 +45,7 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
   fire: (scene, e) => {
     if (e.kind === "nova") novaBlast(scene, e.x, e.y, e.value);
     else if (e.kind === "railgun") railShot(scene, e.x, e.y, e.x2, e.y2, e.value);
+    else if (e.kind === "afterburner") scorch(scene, e.x2, e.y2);
   },
   evolve: ({ effects: fx }, e) => {
     fx.burst(e.x, e.y, 90, 520, 0.9, 5, UNDERTOW_BACK, true);
@@ -274,6 +276,13 @@ function novaBlast(scene: Scene, x: number, y: number, radius: number): void {
   fx.wave(x, y, 10, radius * 0.7, 0.5, 7, WHITE);
   fx.burst(x, y, 60, 700, 0.45, 5, NOVA_COLOR, true);
   scene.view.jolt(0.4);
+}
+
+/** The Afterburner flares up on its target. */
+function scorch(scene: Scene, x: number, y: number): void {
+  const fx = scene.effects;
+  fx.pop(x, y, 46, 0.2, BURNER_COLOR, scene.view.flashed(0.7, 0.25));
+  fx.burst(x, y, 6, 240, 0.3, 3, BURNER_COLOR, true);
 }
 
 function railShot(scene: Scene, x: number, y: number, tx: number, ty: number, width: number): void {

@@ -142,6 +142,15 @@ const SOUNDS: Record<SfxId, (voice: Voice) => void> = {
     for (const f of [220, 261.63, 329.63, 440]) tone(ctx, out, "triangle", f, f, t, 0.85, 0.09, 0.004);
     noise(ctx, out, buf, "lowpass", 2000, 150, t, 0.3, 0.12);
   },
+  // a faint crackle
+  [SFX.sizzle]: ({ ctx, out, buf, t, jitter }) => {
+    noise(ctx, out, buf, "bandpass", 3400 * jitter, 5200, t, 0.2, 0.045, 5);
+  },
+  // a short jet with a low push under it
+  [SFX.scorch]: ({ ctx, out, buf, t, jitter }) => {
+    noise(ctx, out, buf, "bandpass", 1800 * jitter, 500, t, 0.22, 0.1, 1.5);
+    tone(ctx, out, "sine", 150 * jitter, 60, t, 0.18, 0.08, 0.004);
+  },
   [SFX.hit]: ({ ctx, out, buf, t, jitter }) => {
     noise(ctx, out, buf, "bandpass", 2200 * jitter, 900, t, 0.045, 0.09, 1.5);
   },

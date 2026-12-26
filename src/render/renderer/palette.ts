@@ -35,6 +35,9 @@ export const SURGE_COLOR = bgr(PICKUP_COLORS.surge);
 export const ICE_COLOR = bgr(PICKUP_COLORS.stasis);
 export const NOVA_COLOR = bgr(0x8fd8ff);
 export const RAIL_COLOR = bgr(0x7dffea);
+export const WAKE_COLOR = bgr(0x38b0ff);
+export const LIVEWIRE_COLOR = bgr(0x2fd8ff);
+export const BURNER_COLOR = bgr(0x5fd4ff);
 export const PICKUP_BGR: Record<PickupKind, number> = {
   heal: bgr(PICKUP_COLORS.heal),
   magnet: bgr(PICKUP_COLORS.magnet),
