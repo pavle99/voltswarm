@@ -253,13 +253,13 @@ Threat levels make a stage harder, and each one adds to all the levels below it.
 
 Most of the difficulty comes in the second half: what a level adds is small at first and grows from 4:00 until the boss arrives at 9:00. Levels multiply with each other. The boss hits as hard as the level says, but takes only half of the starting health bonus and none of the growth; Apex is what makes it tougher.
 
-| Level | Name    | Adds                                                                                      |
-| ----- | ------- | ----------------------------------------------------------------------------------------- |
-| 1     | Armored | enemies have 10% more health, growing to about 50% at 9:00                                |
-| 2     | Crowded | 10% more enemies, 5% faster, growing to a third more and 10% faster                       |
-| 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about 55% harder         |
-| 4     | Hunted  | elites arrive much more often; late enemies grow to 15% more health and damage, 3% faster |
-| 5     | Overrun | 10% more health; late, 20% more enemies with 15% more health and damage                   |
+| Level | Name    | Adds                                                                                            |
+| ----- | ------- | ----------------------------------------------------------------------------------------------- |
+| 1     | Armored | enemies have 10% more health, growing to almost double at 9:00                                  |
+| 2     | Crowded | 10% more enemies, 5% faster, growing to 60% more and 15% faster                                 |
+| 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about two thirds harder        |
+| 4     | Hunted  | elites arrive much more often; late enemies grow to 12% more health, 20% more damage, 3% faster |
+| 5     | Overrun | 10% more health; late, 20% more enemies with 15% more health and 10% more damage                |
 
 ## Modifiers
 

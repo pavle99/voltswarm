@@ -58,7 +58,7 @@ test("Overrun makes the late swarm bigger and harder-hitting, with little more l
   const added = (rule: (typeof GROWING)[number]) =>
     lateThreat(rule, 5, BOSS_SECONDS) / lateThreat(rule, 4, BOSS_SECONDS);
   expect(added("spawnRate")).toBeCloseTo(1.2);
-  expect(added("enemyDamage")).toBeCloseTo(1.15);
+  expect(added("enemyDamage")).toBeCloseTo(1.1);
   expect(added("enemyHp")).toBeCloseTo(1.05);
   expect(added("enemySpeed")).toBe(1);
 });
