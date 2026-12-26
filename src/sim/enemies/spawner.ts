@@ -22,6 +22,8 @@ const SURGE_RADIUS = 1000;
 const SURGE_LATE = 0.5;
 const SURGE_DARTS = 0.3;
 const SURGE_BULWARKS = 0.1;
+/** The boss fight gets a thinner swarm. */
+const BOSS_SPAWN_SHARE = 0.2;
 
 /** Enemies per second at a given time. */
 export function spawnRate(time: number): number {
@@ -60,8 +62,8 @@ export function pickKind(time: number, roll: number, stage: StageId = "grid"): E
 }
 
 export function updateSpawner(world: World): void {
-  // The boss fight gets a thinner swarm.
-  world.spawnBudget += spawnRate(world.time) * (world.bossSpawned ? 0.3 : 1) * ruleNow(world, "spawnRate") * DT;
+  world.spawnBudget +=
+    spawnRate(world.time) * (world.bossSpawned ? BOSS_SPAWN_SHARE : 1) * ruleNow(world, "spawnRate") * DT;
   while (world.spawnBudget >= 1) {
     world.spawnBudget -= 1;
     spawnOne(world);

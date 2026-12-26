@@ -361,6 +361,8 @@ export interface SwarmState {
 
 /** The boss's defences; see guard.ts. */
 export interface BossGuard {
+  /** World time when this boss arrived. */
+  arrived: number;
   /** Damage it will still take in full right now. */
   room: number;
   /** Seconds left of the current shield. */

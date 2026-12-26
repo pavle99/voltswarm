@@ -1,9 +1,11 @@
 import { expect, test } from "vitest";
 
-import { EXCESS_SHARE, GATES, SHIELD_SECONDS } from "../src/sim/bosses/guard.ts";
+import { armGuard, EXCESS_SHARE, GATES, SHIELD_SECONDS } from "../src/sim/bosses/guard.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { BOSS_SECONDS, DT, RUN_SECONDS } from "../src/sim/constants.ts";
+import { defaultLoadout } from "../src/sim/meta/meta.ts";
 import { step } from "../src/sim/step.ts";
+import type { EvolutionId, StageId } from "../src/sim/types.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };
@@ -65,7 +67,12 @@ test("damage above the boss rate mostly glances off", () => {
   const boss = w.boss!;
   w.stats.critChance = 0;
   w.guard.room = 100;
+  // The fight has only begun: nothing beyond the rate gets through yet.
   damageEnemy(w, boss, 1100, "arc");
+  expect(boss.maxHp - boss.hp).toBeCloseTo(100);
+  // Well behind the pace, a little of it does.
+  w.time += 10;
+  damageEnemy(w, boss, 1000, "arc");
   expect(boss.maxHp - boss.hp).toBeCloseTo(100 + 1000 * EXCESS_SHARE);
 });
 
@@ -76,4 +83,55 @@ test("the run is lost if the boss outlives the clock", () => {
   w.tick = Math.floor(RUN_SECONDS / DT);
   step(w, still);
   expect(w.status).toBe("lost");
+});
+
+/** Seconds until the boss falls to a steady stream of hits from one weapon, `perSecond` in all. */
+function fightSeconds(perSecond: number, evolved: EvolutionId | undefined, stage: StageId = "grid"): number {
+  const w = createWorld("fight", [], { ...defaultLoadout(), stage });
+  w.weapons.length = 0;
+  w.godMode = true;
+  w.tick = Math.floor(BOSS_SECONDS / DT) - 1;
+  step(w, still);
+  step(w, still);
+  // Too slow to fire by itself.
+  w.weapons.push({ id: "arc", level: 5, boost: 1, timer: 1e9, evolved });
+  w.stats.critChance = 0;
+  while (w.status === "playing" && w.time < RUN_SECONDS) {
+    if (w.boss) damageEnemy(w, w.boss, perSecond * DT * w.boss.maxHp, "arc");
+    step(w, still);
+    w.events.clear();
+  }
+  return w.time - BOSS_SECONDS;
+}
+
+test("however strong the build, a boss lasts about 30 seconds, or 19 against a single-target form", () => {
+  for (const stage of ["grid", "rift"] as const)
+    // From a strong build's damage to a hundred times that, in boss healths per second.
+    for (const perSecond of [0.5, 50]) {
+      const crowd = fightSeconds(perSecond, "stormweb", stage);
+      expect(crowd).toBeGreaterThan(27);
+      expect(crowd).toBeLessThan(32);
+      const focus = fightSeconds(perSecond, "thunderhead", stage);
+      expect(focus).toBeGreaterThan(18);
+      expect(focus).toBeLessThan(21);
+    }
+});
+
+test("a boss that arrives later keeps the same pace", () => {
+  const w = beforeBoss();
+  const boss = w.boss!;
+  w.stats.critChance = 0;
+  w.time = BOSS_SECONDS + 300;
+  armGuard(w, boss);
+  w.guard.room = 0;
+  damageEnemy(w, boss, 1000, "arc");
+  expect(boss.hp).toBe(boss.maxHp);
+  w.time += 10;
+  damageEnemy(w, boss, 1000, "arc");
+  expect(boss.maxHp - boss.hp).toBeCloseTo(1000 * EXCESS_SHARE);
+});
+
+test("a build below the boss rate deals all its damage", () => {
+  for (const seconds of [26, 40])
+    expect(fightSeconds(1 / seconds, undefined)).toBeCloseTo(seconds + 2 * SHIELD_SECONDS, 0);
 });

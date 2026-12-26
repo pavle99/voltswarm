@@ -90,7 +90,7 @@ A card for a new weapon or passive says which slot it would take. On level-up, â
 - **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions and Mythics take no slot. Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
 - **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)).
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
-- **Late-run enemies.** From 3:00, Spitters hang back and fire a shot after showing its path, so step aside. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
+- **Late-run enemies.** From 3:00, Spitters hang back near the edge of the screen and fire a shot after showing its path, so step aside. They never fire from off screen. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
 - **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
 - **XP gems.** Destroyed enemies drop gems that give XP. Past 200 on the floor, ones lying close together combine into a bigger one worth the same total.
 - **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold aura and a health bar. A gold arrow points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside.
@@ -122,7 +122,7 @@ A shrine or zone fades after 45 seconds away from it, the beacons after 22.
 
 ## Bosses
 
-A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun, Afterburner, Limpet, Wolfpack, Impaler) push through that limit far better than the rest.
+A boss can't be melted: damage above roughly a twenty-fourth of its health per second mostly glances off, so even the strongest crowd build needs about 30 seconds. Weaker builds deal their full damage. At two thirds and one third health it raises a shield for three seconds, calls in reinforcements, attacks at once and then attacks more often. The single-target evolutions (Thunderhead, Grinder, Nova, Railgun, Afterburner, Limpet, Wolfpack, Impaler) push through that limit far better than the rest, and can win in about 20.
 
 Each boss wears two layers, and each shield breaks one off: first the outer plates, then the casing over the core, which leaves it bare and burning. The hull underneath never shrinks. Their parts also show what's coming: the Core pushes out prongs before a dash, the Matriarch's spiral shots leave from nozzles, and the Sunderer points a blade down every cleave line.
 
@@ -239,7 +239,7 @@ Most of the difficulty comes in the second half: what a level adds is small at f
 | 2     | Crowded | 10% more enemies, 5% faster, growing to 60% more and 15% faster                           |
 | 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about twice as hard      |
 | 4     | Hunted  | elites arrive much more often; late enemies grow to 40% more health and damage, 5% faster |
-| 5     | Overrun | 10% more health; late, 50% more enemies with 30% more health and damage                   |
+| 5     | Overrun | 10% more health; late, 50% more enemies with 30% more health and 20% more damage          |
 
 ## Modifiers
 

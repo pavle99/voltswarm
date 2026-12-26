@@ -1,5 +1,5 @@
 /** Enemies, their telegraphs and their health bars. */
-import { HERALD_RADIUS } from "../../sim/enemies/foes.ts";
+import { FIRE_RANGE, HERALD_RADIUS } from "../../sim/enemies/foes.ts";
 import { burstRadius, PULL_RADIUS } from "../../sim/enemies/rift.ts";
 import type { Enemy, EnemyKind, EnemyPhase, World } from "../../sim/types.ts";
 import { type EnemyTextures, type PartKind } from "../art/bake.ts";
@@ -160,7 +160,7 @@ function drawDartWindup(scene: Scene, e: Enemy, x: number, y: number): void {
 /** Spitter telegraph: a line along the shot's path that grows until it fires. */
 function drawAim(scene: Scene, e: Enemy, x: number, y: number): void {
   const t = progress(e);
-  const reach = 90 + 290 * t;
+  const reach = 90 + (FIRE_RANGE - 90) * t;
   scene.warnings.segment(
     scene.atlas.line,
     x,

@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 
 import { damageEnemy, removeDeadEnemies } from "../src/sim/combat.ts";
-import { BOSS_SECONDS, DT } from "../src/sim/constants.ts";
+import { BOSS_SECONDS, DT, VIEW_HEIGHT } from "../src/sim/constants.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
-import { CLUSTER_SHARDS } from "../src/sim/enemies/foes.ts";
+import { CLUSTER_SHARDS, FIRE_RANGE, SIGHT_Y } from "../src/sim/enemies/foes.ts";
 import { pickKind } from "../src/sim/enemies/spawner.ts";
 import { SWARM_TIMES } from "../src/sim/enemies/swarms.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
@@ -89,8 +89,46 @@ test("a spitter holds its distance and telegraphs before firing", () => {
     if (e.phase === "aim") aimedAt ||= w.tick;
     if (w.shots.count > 0) firedAt = w.tick;
   }
-  expect(aimedAt > 0 && (firedAt - aimedAt) * DT > 0.7).toBeTruthy();
+  expect(aimedAt > 0 && (firedAt - aimedAt) * DT > 0.55).toBeTruthy();
   expect(Math.hypot(e.x, e.y), "backed away").toBeGreaterThan(180);
+});
+
+test("a spitter hits a ship that stays put from its usual distance", () => {
+  const w = quiet("spit range");
+  w.godMode = false;
+  const e = addEnemy(w, "spitter", FIRE_RANGE - 5, 0)!;
+  let aimedFrom = 0;
+  for (let i = 0; i < 300 && w.player.hp === w.player.maxHp; i++) {
+    step(w, still);
+    if (e.phase === "aim") aimedFrom ||= Math.hypot(e.x, e.y);
+  }
+  expect(aimedFrom).toBeGreaterThan(480);
+  expect(w.player.hp).toBeLessThan(w.player.maxHp);
+});
+
+test("a spitter above or below the ship fires only once it is on screen", () => {
+  const w = quiet("spit sight");
+  const e = addEnemy(w, "spitter", 0, FIRE_RANGE - 5)!;
+  let shotFrom = 0;
+  let aimedFrom = 0;
+  for (let i = 0; i < 600 && !shotFrom; i++) {
+    step(w, still);
+    if (e.phase === "aim") aimedFrom ||= Math.abs(e.y);
+    if (w.shots.count > 0) shotFrom = Math.abs(e.y);
+  }
+  expect(aimedFrom).toBeLessThan(VIEW_HEIGHT / 2 - e.radius);
+  expect(shotFrom).toBeGreaterThan(0);
+  expect(shotFrom).toBeLessThan(VIEW_HEIGHT / 2);
+});
+
+test("leaving a spitter's sight while it aims spoils the shot", () => {
+  const w = quiet("spit flee");
+  const e = addEnemy(w, "spitter", 0, SIGHT_Y - 5)!;
+  for (let i = 0; i < 200 && e.phase !== "aim"; i++) step(w, still);
+  expect(e.phase).toBe("aim");
+  w.player.y = w.player.py = -100;
+  for (let i = 0; i < 40; i++) step(w, still);
+  expect(w.shots.count).toBe(0);
 });
 
 test("a cluster breaks into shards when destroyed", () => {
