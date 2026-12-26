@@ -3,14 +3,14 @@
  * layer off, so how much is left is read from `world.guard.gates` alone. Also the parts that move
  * with their attacks. The hull underneath (atlas.ts) still marks the hitbox once all is gone.
  */
-import { CanvasSource, Rectangle, Texture } from 'pixi.js';
+import { CanvasSource, Rectangle, Texture } from "pixi.js";
 
-import { DT } from '../sim/constants.ts';
-import { cleaveSpokes, collapseProgress } from '../sim/sunderer.ts';
-import type { Enemy, World } from '../sim/types.ts';
-import { BASE, type Atlas } from './atlas.ts';
-import type { Effects } from './effects.ts';
-import { bgr, Layer, WHITE } from './layer.ts';
+import { DT } from "../sim/constants.ts";
+import { cleaveSpokes, collapseProgress } from "../sim/sunderer.ts";
+import type { Enemy, World } from "../sim/types.ts";
+import { BASE, type Atlas } from "./atlas.ts";
+import type { Effects } from "./effects.ts";
+import { bgr, Layer, WHITE } from "./layer.ts";
 
 const TAU = Math.PI * 2;
 const SIZE = 1024;
@@ -20,7 +20,7 @@ const MARGIN = 14;
 const MAX_DEBRIS = 32;
 const DEBRIS_LIFE = 1.1;
 
-export type BossId = 'core' | 'matriarch' | 'sunderer';
+export type BossId = "core" | "matriarch" | "sunderer";
 
 /**
  * A part facing +x, as pairs of (distance from the boss's centre in boss radii, degrees).
@@ -43,8 +43,8 @@ interface Design {
 
 export const DESIGNS: Record<BossId, Design> = {
   core: {
-    color: '#ff2d5e',
-    dark: '#3d0a1c',
+    color: "#ff2d5e",
+    dark: "#3d0a1c",
     plate: [0.82, -23, 1.04, -24, 1.12, -10, 1.2, 0, 1.12, 10, 1.04, 24, 0.82, 23, 0.9, 0],
     plates: 6,
     casing: [0.17, -48, 0.6, -55, 0.68, -20, 0.6, 0, 0.68, 20, 0.6, 55, 0.17, 48],
@@ -53,8 +53,8 @@ export const DESIGNS: Record<BossId, Design> = {
     weapon: [0.8, -9, 1.3, 0, 0.8, 9, 0.95, 0],
   },
   matriarch: {
-    color: '#b44dff',
-    dark: '#2c0a4a',
+    color: "#b44dff",
+    dark: "#2c0a4a",
     plate: [0.7, 0, 0.84, -16, 1.03, -15, 1.2, 0, 1.03, 15, 0.84, 16],
     plates: 9,
     casing: [0.12, 0, 0.3, -34, 0.55, -30, 0.66, -12, 0.66, 12, 0.55, 30, 0.3, 34],
@@ -63,8 +63,8 @@ export const DESIGNS: Record<BossId, Design> = {
     weapon: [0.86, -10, 1.15, -6, 1.24, -9, 1.19, 0, 1.24, 9, 1.15, 6, 0.86, 10],
   },
   sunderer: {
-    color: '#2affc8',
-    dark: '#063a30',
+    color: "#2affc8",
+    dark: "#063a30",
     plate: [0.68, -8, 0.9, -19, 1.2, -5, 0.98, 2, 1.04, 17, 0.76, 11],
     plates: 7,
     casing: [0.14, 0, 0.56, -42, 0.5, -16, 0.68, -4, 0.52, 8, 0.6, 40],
@@ -102,7 +102,7 @@ interface Debris {
 }
 
 export const bossId = (world: World): BossId =>
-  world.loadout.stage === 'rift' ? 'sunderer' : world.loadout.boss === 'matriarch' ? 'matriarch' : 'core';
+  world.loadout.stage === "rift" ? "sunderer" : world.loadout.boss === "matriarch" ? "matriarch" : "core";
 
 /** A part's outline in boss radii, facing +x. */
 export function outline(shape: Shape): [number, number][] {
@@ -115,12 +115,12 @@ export function outline(shape: Shape): [number, number][] {
 }
 
 function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = SIZE;
   canvas.height = SIZE;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('2D canvas unavailable');
-  const source = new CanvasSource({ resource: canvas, scaleMode: 'linear' });
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("2D canvas unavailable");
+  const source = new CanvasSource({ resource: canvas, scaleMode: "linear" });
   let shelfX = PAD;
   let shelfY = PAD;
   let shelfH = 0;
@@ -140,7 +140,7 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
         shelfY += shelfH + PAD;
         shelfH = 0;
       }
-      if (shelfY + h + PAD > SIZE) throw new Error('boss atlas full');
+      if (shelfY + h + PAD > SIZE) throw new Error("boss atlas full");
       const x = shelfX;
       const y = shelfY;
       shelfX += w + PAD;
@@ -153,7 +153,7 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
       c.closePath();
       c.fillStyle = fill;
       c.fill();
-      c.lineJoin = 'round';
+      c.lineJoin = "round";
       c.lineWidth = 5;
       c.strokeStyle = stroke;
       c.shadowColor = stroke;
@@ -166,8 +166,8 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
 
     return {
       normal: make(color, dark),
-      flash: make('#ffffff', '#ffe9d6'),
-      soft: make('#ffd9bd', dark),
+      flash: make("#ffffff", "#ffe9d6"),
+      soft: make("#ffd9bd", dark),
       cx,
       cy,
     };
@@ -250,8 +250,8 @@ export class BossArmour {
     const { gates } = world.guard;
     // Plates open while the ring, brood or strike builds up.
     let spread = 0;
-    if (e.phase === 'novaWindup' || e.phase === 'broodWindup' || e.phase === 'cleaveWindup') spread = 0.12 * t;
-    else if (e.phase === 'collapse') spread = 0.12 * collapseProgress(e);
+    if (e.phase === "novaWindup" || e.phase === "broodWindup" || e.phase === "cleaveWindup") spread = 0.12 * t;
+    else if (e.phase === "collapse") spread = 0.12 * collapseProgress(e);
 
     const hit = e.flash > 0 ? (flash ? 0.45 : 0.25) : 0;
     const put = (part: Part, angle: number, out: number): void => {
@@ -270,18 +270,18 @@ export class BossArmour {
       for (let i = 0; i < design.casings; i++)
         put(parts.casing, casingAngle(time) + (i / design.casings) * TAU, spread * 0.5);
 
-    if (id === 'core' && (e.phase === 'chargeWindup' || e.phase === 'charge')) {
+    if (id === "core" && (e.phase === "chargeWindup" || e.phase === "charge")) {
       // Prongs slide out ahead of the dash.
       const heading = Math.atan2(e.dirY, e.dirX);
-      const out = e.phase === 'charge' ? 0 : -0.4 * (1 - t);
+      const out = e.phase === "charge" ? 0 : -0.4 * (1 - t);
       for (let i = -1; i <= 1; i++) put(parts.weapon, heading + i * 0.45, out);
-    } else if (id === 'matriarch' && (e.phase === 'spiralWindup' || e.phase === 'spiral')) {
+    } else if (id === "matriarch" && (e.phase === "spiralWindup" || e.phase === "spiral")) {
       // Turned like the volleys in matriarch.ts, so the shots leave from the nozzles.
       const arms = e.hp < e.maxHp / 2 ? 6 : 4;
-      const turn = e.phase === 'spiral' ? Math.round((e.phaseDur - e.phaseT) / DT / 8) * 0.23 : 0;
-      const out = e.phase === 'spiral' ? 0 : -0.3 * (1 - t);
+      const turn = e.phase === "spiral" ? Math.round((e.phaseDur - e.phaseT) / DT / 8) * 0.23 : 0;
+      const out = e.phase === "spiral" ? 0 : -0.3 * (1 - t);
       for (let i = 0; i < arms; i++) put(parts.weapon, turn + (i / arms) * TAU, out);
-    } else if (e.phase === 'cleaveWindup' || e.phase === 'cleaveEcho') {
+    } else if (e.phase === "cleaveWindup" || e.phase === "cleaveEcho") {
       const spokes = cleaveSpokes(e);
       const base = Math.atan2(e.dirY, e.dirX);
       const out = -0.3 * (1 - t);

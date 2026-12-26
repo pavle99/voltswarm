@@ -3,12 +3,12 @@
  * circles under the player one after another. Below half health the cleave strikes twice and
  * the collapses come faster and throw shots.
  */
-import { chaseSeconds } from './boss.ts';
-import { DT } from './constants.ts';
-import { airborne } from './dash.ts';
-import { moveAlong, setPhase } from './enemies.ts';
-import { hurtPlayer } from './player.ts';
-import type { Enemy, World } from './types.ts';
+import { chaseSeconds } from "./boss.ts";
+import { DT } from "./constants.ts";
+import { airborne } from "./dash.ts";
+import { moveAlong, setPhase } from "./enemies.ts";
+import { hurtPlayer } from "./player.ts";
+import type { Enemy, World } from "./types.ts";
 
 export const CLEAVE_LENGTH = 1400;
 export const CLEAVE_HALF_WIDTH = 34;
@@ -39,7 +39,7 @@ const enraged = (boss: Enemy): boolean => boss.hp < boss.maxHp / 2;
  * cannot make the strike differ from what was shown.
  */
 export function cleaveSpokes(boss: Enemy): number {
-  if (boss.phase === 'cleaveEcho') return CLEAVE_SPOKES_ENRAGED;
+  if (boss.phase === "cleaveEcho") return CLEAVE_SPOKES_ENRAGED;
   return boss.phaseDur === CLEAVE_WINDUP ? CLEAVE_SPOKES : CLEAVE_SPOKES_ENRAGED;
 }
 
@@ -64,11 +64,11 @@ function cleave(world: World, boss: Enemy): void {
     const along = Math.min(CLEAVE_LENGTH, Math.max(0, (p.x - boss.x) * ux + (p.y - boss.y) * uy));
     hit ||= Math.hypot(p.x - boss.x - ux * along, p.y - boss.y - uy * along) < CLEAVE_HALF_WIDTH + p.radius;
     world.events.push(
-      'cleave',
+      "cleave",
       boss.x,
       boss.y,
       CLEAVE_HALF_WIDTH,
-      'boss',
+      "boss",
       boss.x + ux * CLEAVE_LENGTH,
       boss.y + uy * CLEAVE_LENGTH,
     );
@@ -86,7 +86,7 @@ function collapse(world: World, boss: Enemy): void {
   const p = world.player;
   const x = boss.dirX;
   const y = boss.dirY;
-  world.events.push('collapse', x, y, COLLAPSE_RADIUS, 'boss');
+  world.events.push("collapse", x, y, COLLAPSE_RADIUS, "boss");
   const reach = COLLAPSE_RADIUS + p.radius;
   if (!airborne(world) && (p.x - x) ** 2 + (p.y - y) ** 2 < reach * reach)
     hurtPlayer(world, COLLAPSE_DAMAGE * world.rules.enemyDamage);
@@ -116,44 +116,44 @@ export function updateSunderer(world: World, boss: Enemy): void {
   const dy = world.player.y - boss.y;
   const dist = Math.hypot(dx, dy) || 1;
   switch (boss.phase) {
-    case 'chase':
+    case "chase":
       if (dist > 2) moveAlong(boss, dx / dist, dy / dist, boss.speed);
       if (!done) break;
       // bossNova doubles as "the collapse is next".
       if (world.bossNova) {
-        setPhase(boss, 'collapse', enraged(boss) ? ENRAGED_COLLAPSE : (COLLAPSES * STEP_TICKS) / 60);
+        setPhase(boss, "collapse", enraged(boss) ? ENRAGED_COLLAPSE : (COLLAPSES * STEP_TICKS) / 60);
         mark(world, boss);
       } else {
         // One spoke points at the player, so standing still is never safe.
         boss.dirX = dx / dist;
         boss.dirY = dy / dist;
-        setPhase(boss, 'cleaveWindup', enraged(boss) ? CLEAVE_WINDUP_ENRAGED : CLEAVE_WINDUP);
+        setPhase(boss, "cleaveWindup", enraged(boss) ? CLEAVE_WINDUP_ENRAGED : CLEAVE_WINDUP);
       }
       world.bossNova = !world.bossNova;
-      world.events.push('bossWindup', boss.x, boss.y);
+      world.events.push("bossWindup", boss.x, boss.y);
       break;
-    case 'cleaveWindup': {
+    case "cleaveWindup": {
       if (!done) break;
       const again = cleaveSpokes(boss) === CLEAVE_SPOKES_ENRAGED;
       cleave(world, boss);
       if (!again) {
-        setPhase(boss, 'recover', 0.8);
+        setPhase(boss, "recover", 0.8);
         break;
       }
       // The echo falls halfway between the first spokes.
       const turned = Math.atan2(boss.dirY, boss.dirX) + Math.PI / CLEAVE_SPOKES_ENRAGED;
       boss.dirX = Math.cos(turned);
       boss.dirY = Math.sin(turned);
-      setPhase(boss, 'cleaveEcho', CLEAVE_ECHO);
+      setPhase(boss, "cleaveEcho", CLEAVE_ECHO);
       break;
     }
-    case 'cleaveEcho':
+    case "cleaveEcho":
       if (done) {
         cleave(world, boss);
-        setPhase(boss, 'recover', 0.8);
+        setPhase(boss, "recover", 0.8);
       }
       break;
-    case 'collapse': {
+    case "collapse": {
       const elapsed = elapsedTicks(boss);
       const step = stepTicks(boss);
       const last = elapsed >= Math.round(boss.phaseDur / DT);
@@ -161,10 +161,10 @@ export function updateSunderer(world: World, boss: Enemy): void {
         collapse(world, boss);
         if (!last) mark(world, boss);
       }
-      if (last) setPhase(boss, 'recover', 0.8);
+      if (last) setPhase(boss, "recover", 0.8);
       break;
     }
     default:
-      if (done) setPhase(boss, 'chase', chaseSeconds(world, 2.2));
+      if (done) setPhase(boss, "chase", chaseSeconds(world, 2.2));
   }
 }

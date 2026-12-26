@@ -1,9 +1,9 @@
 /** All game audio, synthesized with the Web Audio API. */
-import type { Settings, VolumeKind } from '../settings.ts';
-import type { EventQueue, GameEvent } from '../sim/events.ts';
-import { Combo, VoiceLimiter } from './limiter.ts';
-import { Music } from './music.ts';
-import { playSfx, SFX, SFX_RULES, type SfxId } from './sfx.ts';
+import type { Settings, VolumeKind } from "../settings.ts";
+import type { EventQueue, GameEvent } from "../sim/events.ts";
+import { Combo, VoiceLimiter } from "./limiter.ts";
+import { Music } from "./music.ts";
+import { playSfx, SFX, SFX_RULES, type SfxId } from "./sfx.ts";
 
 export interface GameAudio {
   /** Call from a user gesture; creates/resumes the AudioContext. Safe to call repeatedly. */
@@ -44,47 +44,47 @@ const COLLECT: Readonly<Record<string, SfxId>> = {
 
 function soundFor(e: GameEvent): SfxId | -1 {
   switch (e.type) {
-    case 'fire':
-      if (e.kind === 'arc') return SFX.fireArc;
-      if (e.kind === 'orbit') return SFX.fireOrbit;
-      if (e.kind === 'pulse') return SFX.firePulse;
-      if (e.kind === 'lance') return SFX.fireLance;
-      if (e.kind === 'nova') return SFX.land;
-      if (e.kind === 'railcharge') return SFX.fuse;
-      if (e.kind === 'railgun') return SFX.cleave;
+    case "fire":
+      if (e.kind === "arc") return SFX.fireArc;
+      if (e.kind === "orbit") return SFX.fireOrbit;
+      if (e.kind === "pulse") return SFX.firePulse;
+      if (e.kind === "lance") return SFX.fireLance;
+      if (e.kind === "nova") return SFX.land;
+      if (e.kind === "railcharge") return SFX.fuse;
+      if (e.kind === "railgun") return SFX.cleave;
       return -1;
-    case 'siteGone':
-    case 'muster':
-    case 'beam':
-    case 'blast': // the kills it causes are heard
-    case 'arc': // one segment of a chain; the 'fire' event already made the sound
+    case "siteGone":
+    case "muster":
+    case "beam":
+    case "blast": // the kills it causes are heard
+    case "arc": // one segment of a chain; the 'fire' event already made the sound
       return -1;
-    case 'hit':
-    case 'block':
+    case "hit":
+    case "block":
       return SFX.hit;
-    case 'kill':
+    case "kill":
       return SFX.kill;
-    case 'bossShield':
+    case "bossShield":
       return SFX.bossPhase;
-    case 'revive':
+    case "revive":
       return SFX.collectBomb;
-    case 'dash':
+    case "dash":
       return DASH[e.kind] ?? -1;
-    case 'elite':
+    case "elite":
       return SFX.bossWindup;
-    case 'eliteDown':
+    case "eliteDown":
       return SFX.drop;
-    case 'chest':
-    case 'evolve':
+    case "chest":
+    case "evolve":
       return SFX.levelup;
-    case 'collect':
+    case "collect":
       return COLLECT[e.kind] ?? -1;
     default:
       return SFX[e.type];
   }
 }
 
-export function createAudio(initial: Pick<Settings, 'muted' | VolumeKind>): GameAudio {
+export function createAudio(initial: Pick<Settings, "muted" | VolumeKind>): GameAudio {
   const limiter = new VoiceLimiter(SFX_RULES, MAX_VOICES, 8, 3);
   const combo = new Combo(0.35, Infinity);
   let ctx: AudioContext | null = null;
@@ -137,7 +137,7 @@ export function createAudio(initial: Pick<Settings, 'muted' | VolumeKind>): Game
 
     unlock() {
       if (!ctx) create();
-      if (!paused && ctx!.state === 'suspended') void ctx!.resume();
+      if (!paused && ctx!.state === "suspended") void ctx!.resume();
     },
 
     handle(events) {
@@ -150,7 +150,7 @@ export function createAudio(initial: Pick<Settings, 'muted' | VolumeKind>): Game
         // The streak counts every gem, including ones too close together to sound.
         const step = id === SFX.pickup ? combo.next(now) : 0;
         if (!limiter.tryPlay(id, now)) continue;
-        const heavy = e.kind === 'bulwark' || e.kind === 'boss';
+        const heavy = e.kind === "bulwark" || e.kind === "boss";
         playSfx(ctx, sfxBus, noiseBuffer, id, step, heavy);
       }
     },
@@ -183,8 +183,8 @@ export function createAudio(initial: Pick<Settings, 'muted' | VolumeKind>): Game
 
     setVolume(kind, value) {
       volume[kind] = value;
-      const bus = kind === 'music' ? musicBus : sfxBus;
-      const gain = gainFor(value) * (kind === 'sfx' ? SFX_GAIN : 1);
+      const bus = kind === "music" ? musicBus : sfxBus;
+      const gain = gainFor(value) * (kind === "sfx" ? SFX_GAIN : 1);
       if (ctx && bus) bus.gain.setTargetAtTime(gain, ctx.currentTime, 0.02);
     },
 

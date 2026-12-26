@@ -2,35 +2,35 @@
  * A run in progress as plain data, so it can be stored and resumed exactly.
  * The grid and event queue are left out: the next tick rebuilds them.
  */
-import type { Pool } from './pool.ts';
-import { computeStats } from './stats.ts';
-import type { World } from './types.ts';
-import { createWorld } from './world.ts';
+import type { Pool } from "./pool.ts";
+import { computeStats } from "./stats.ts";
+import type { World } from "./types.ts";
+import { createWorld } from "./world.ts";
 
 /** Bump whenever World changes shape: older saves are then dropped. */
 const VERSION = 4;
 
-const POOLS = ['pickups', 'enemies', 'shots', 'gems', 'rings', 'blades', 'chests', 'sites'] as const;
+const POOLS = ["pickups", "enemies", "shots", "gems", "rings", "blades", "chests", "sites"] as const;
 const STREAMS = [
-  'spawn',
-  'offer',
-  'boss',
-  'supply',
-  'drop',
-  'rarity',
-  'crit',
-  'mythic',
-  'elite',
-  'chest',
-  'swarm',
-  'site',
+  "spawn",
+  "offer",
+  "boss",
+  "supply",
+  "drop",
+  "rarity",
+  "crit",
+  "mythic",
+  "elite",
+  "chest",
+  "swarm",
+  "site",
 ] as const;
 
 /** The shape serializeRun writes. */
 interface SavedRun {
   version: number;
-  plain: Pick<World, 'seed' | 'modifiers' | 'loadout'>;
-  banished: Parameters<World['banished']['add']>[0][];
+  plain: Pick<World, "seed" | "modifiers" | "loadout">;
+  banished: Parameters<World["banished"]["add"]>[0][];
   boss: number;
   rng: number[];
   pools: object[][];

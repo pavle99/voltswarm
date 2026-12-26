@@ -1,8 +1,8 @@
-import type { Texture } from 'pixi.js';
+import type { Texture } from "pixi.js";
 
-import { BASE, LINE_LENGTH, type Atlas } from './atlas.ts';
-import { shipFade } from './clarity.ts';
-import { bgr, MAX_CIRCLE_SEGMENTS, type Layer } from './layer.ts';
+import { BASE, LINE_LENGTH, type Atlas } from "./atlas.ts";
+import { shipFade } from "./clarity.ts";
+import { bgr, MAX_CIRCLE_SEGMENTS, type Layer } from "./layer.ts";
 
 const MAX_SPARKS = 1600;
 const MAX_ARCS = 192;
@@ -44,7 +44,7 @@ interface Spark {
   loud: boolean;
 }
 
-type ArcStyle = 'arc' | 'web' | 'thunder';
+type ArcStyle = "arc" | "web" | "thunder";
 
 interface Arc {
   /** x, y pairs, jittered once at spawn. */
@@ -102,7 +102,7 @@ export class Effects {
   private readonly arcs: Arc[] = Array.from({ length: MAX_ARCS }, () => ({
     points: new Float32Array(ARC_POINTS * 2),
     life: 0,
-    style: 'arc',
+    style: "arc",
     weight: 1,
   }));
   private readonly pops: Pop[] = Array.from({ length: MAX_POPS }, () => ({
@@ -260,7 +260,7 @@ export class Effects {
     Object.assign(b, { x1, y1, x2, y2, width, life: BEAM_LIFE, color });
   }
 
-  arc(x1: number, y1: number, x2: number, y2: number, style: ArcStyle = 'arc', weight = 1): void {
+  arc(x1: number, y1: number, x2: number, y2: number, style: ArcStyle = "arc", weight = 1): void {
     const arc = this.arcs[this.nextArc];
     this.nextArc = (this.nextArc + 1) % MAX_ARCS;
     const dx = x2 - x1;
@@ -333,9 +333,9 @@ export class Effects {
       const fade = Math.min(1, (arc.life / ARC_LIFE) * 1.6);
       const p = arc.points;
       const { style, weight } = arc;
-      const halo = style === 'web' ? 9 : style === 'thunder' ? 9 * weight : 4.5;
-      const core = style === 'web' ? 2.6 : style === 'thunder' ? 3 * weight : 1.6;
-      const color = style === 'web' ? WEB_GLOW : style === 'thunder' ? THUNDER_GLOW : ARC_GLOW;
+      const halo = style === "web" ? 9 : style === "thunder" ? 9 * weight : 4.5;
+      const core = style === "web" ? 2.6 : style === "thunder" ? 3 * weight : 1.6;
+      const color = style === "web" ? WEB_GLOW : style === "thunder" ? THUNDER_GLOW : ARC_GLOW;
       for (let i = 0; i + 3 < p.length; i += 2) {
         layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], halo, color, fade * 0.8);
         layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], core, ARC_CORE, fade);

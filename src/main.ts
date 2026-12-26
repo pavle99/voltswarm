@@ -1,22 +1,22 @@
-import { createAudio } from './audio/audio.ts';
-import { SFX } from './audio/sfx-rules.ts';
-import { HIT_STOP, HitStop, PhaseWatch, warningDue } from './feel.ts';
-import { createInput } from './input.ts';
-import { startLoop } from './loop.ts';
-import { clearRun, loadProfile, loadRun, loadSettings, saveProfile, saveRun, saveSettings } from './profile.ts';
-import { createRenderer } from './render/renderer.ts';
-import { BOSS_SECONDS, DT } from './sim/constants.ts';
-import { createDailyWorld, dailyKey } from './sim/daily.ts';
-import { buy, loadoutFor, refund, sell, settleRun, type Profile, type RunResult } from './sim/meta.ts';
-import { spawnTestPickups } from './sim/pickups.ts';
-import { spawnStress } from './sim/spawner.ts';
-import { step } from './sim/step.ts';
-import type { ModifierId, Offer, World } from './sim/types.ts';
-import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from './sim/upgrades.ts';
-import { createWorld } from './sim/world.ts';
-import { nextSpeed } from './speed.ts';
-import { bossCard, createAnnouncer } from './ui/announce.ts';
-import { createUi } from './ui/ui.ts';
+import { createAudio } from "./audio/audio.ts";
+import { SFX } from "./audio/sfx-rules.ts";
+import { HIT_STOP, HitStop, PhaseWatch, warningDue } from "./feel.ts";
+import { createInput } from "./input.ts";
+import { startLoop } from "./loop.ts";
+import { clearRun, loadProfile, loadRun, loadSettings, saveProfile, saveRun, saveSettings } from "./profile.ts";
+import { createRenderer } from "./render/renderer.ts";
+import { BOSS_SECONDS, DT } from "./sim/constants.ts";
+import { createDailyWorld, dailyKey } from "./sim/daily.ts";
+import { buy, loadoutFor, refund, sell, settleRun, type Profile, type RunResult } from "./sim/meta.ts";
+import { spawnTestPickups } from "./sim/pickups.ts";
+import { spawnStress } from "./sim/spawner.ts";
+import { step } from "./sim/step.ts";
+import type { ModifierId, Offer, World } from "./sim/types.ts";
+import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from "./sim/upgrades.ts";
+import { createWorld } from "./sim/world.ts";
+import { nextSpeed } from "./speed.ts";
+import { bossCard, createAnnouncer } from "./ui/announce.ts";
+import { createUi } from "./ui/ui.ts";
 
 /** Lets the death or victory effects play before the summary covers them. */
 const SUMMARY_DELAY = 1;
@@ -28,17 +28,17 @@ const AUTOSAVE_SECONDS = 5;
 const randomSeed = (): string => Math.random().toString(36).slice(2, 8);
 
 async function main(): Promise<void> {
-  const gameEl = document.getElementById('game')!;
-  const uiEl = document.getElementById('ui')!;
+  const gameEl = document.getElementById("game")!;
+  const uiEl = document.getElementById("ui")!;
   const renderer = await createRenderer(gameEl);
   const settings = loadSettings();
   const audio = createAudio(settings);
-  const input = createInput(() => screen === 'run' && world.status === 'playing');
+  const input = createInput(() => screen === "run" && world.status === "playing");
 
   let profile = loadProfile();
   let result: RunResult | null = null;
   let world: World = createWorld(randomSeed());
-  let screen: 'start' | 'run' | 'paused' | 'over' = 'start';
+  let screen: "start" | "run" | "paused" | "over" = "start";
   let shownOffers: Offer[] | null = null;
   let overFor = 0;
   let summaryShown = false;
@@ -59,8 +59,8 @@ async function main(): Promise<void> {
 
   /** Stores the run in progress. A finished one is dealt with when it is paid out. */
   const persist = (): void => {
-    if (screen !== 'run' && screen !== 'paused') return;
-    if (world.status === 'won' || world.status === 'lost') return;
+    if (screen !== "run" && screen !== "paused") return;
+    if (world.status === "won" || world.status === "lost") return;
     unsaved = 0;
     saveRun(world);
   };
@@ -75,10 +75,10 @@ async function main(): Promise<void> {
   const playBeats = (frameDt: number): void => {
     // Impact effects like shake, so the same setting turns the freeze off.
     hitStop.tick(frameDt);
-    if (screen !== 'run') return;
+    if (screen !== "run") return;
     if (settings.shake) hitStop.observe(world.events);
     for (let i = 0; i < world.events.count; i++) {
-      if (world.events.items[i].type !== 'bossSpawn') continue;
+      if (world.events.items[i].type !== "bossSpawn") continue;
       announcer.arrive(bossCard(world));
       audio.play(SFX.bossEnter);
     }
@@ -88,7 +88,7 @@ async function main(): Promise<void> {
       announcer.warn(warning, settings.flash);
       if (warning) audio.play(SFX.bossWarning);
     }
-    if (phases.crossed(world) && world.status === 'playing') {
+    if (phases.crossed(world) && world.status === "playing") {
       renderer.enraged(world);
       audio.play(SFX.bossPhase);
       if (settings.shake) hitStop.request(HIT_STOP.enrage, true);
@@ -99,7 +99,7 @@ async function main(): Promise<void> {
   const enterRun = (next: World): void => {
     world = next;
     result = null;
-    screen = 'run';
+    screen = "run";
     shownOffers = null;
     overFor = 0;
     summaryShown = false;
@@ -131,7 +131,7 @@ async function main(): Promise<void> {
     modifiers = run.modifiers;
     enterRun(run);
     // Paused, so the swarm doesn't pounce before the player is ready. A level-up is already a pause.
-    if (run.status === 'playing') setPaused(true);
+    if (run.status === "playing") setPaused(true);
   };
 
   /** The start screen, offering whatever run was left unfinished. */
@@ -150,8 +150,8 @@ async function main(): Promise<void> {
   };
 
   const setPaused = (paused: boolean): void => {
-    if (screen !== (paused ? 'run' : 'paused') || world.status !== 'playing') return;
-    screen = paused ? 'paused' : 'run';
+    if (screen !== (paused ? "run" : "paused") || world.status !== "playing") return;
+    screen = paused ? "paused" : "run";
     audio.setPaused(paused);
     if (paused) ui.showPause(settings, world);
     else ui.hide();
@@ -174,10 +174,10 @@ async function main(): Promise<void> {
   const applySettings = (): void => {
     saveSettings(settings);
     renderer.setOptions(settings);
-    if (screen === 'start') ui.showStart(settings, profile);
-    else if (screen === 'paused') ui.showPause(settings, world);
+    if (screen === "start") ui.showStart(settings, profile);
+    else if (screen === "paused") ui.showPause(settings, world);
   };
-  const toggle = (key: 'shake' | 'flash' | 'numbers' | 'bars'): void => {
+  const toggle = (key: "shake" | "flash" | "numbers" | "bars"): void => {
     settings[key] = !settings[key];
     applySettings();
   };
@@ -196,7 +196,7 @@ async function main(): Promise<void> {
     onContinue: continueRun,
     onMenu: () => {
       persist();
-      screen = 'start';
+      screen = "start";
       world = createWorld(randomSeed());
       shownOffers = null;
       renderer.reset();
@@ -211,7 +211,7 @@ async function main(): Promise<void> {
     onChoose: (index) => {
       chooseUpgrade(world, index);
       persist();
-      if (world.status === 'playing') {
+      if (world.status === "playing") {
         shownOffers = null;
         ui.hide();
       }
@@ -219,7 +219,7 @@ async function main(): Promise<void> {
     onClaim: (pick) => {
       claimChest(world, pick);
       persist();
-      if (world.status === 'playing') {
+      if (world.status === "playing") {
         shownOffers = null;
         ui.hide();
       }
@@ -248,11 +248,11 @@ async function main(): Promise<void> {
     },
     onRefund: () => updateProfile(refund(profile)),
     onEquip: (equip) => updateProfile({ ...profile, ...equip }),
-    onToggleShake: () => toggle('shake'),
-    onToggleFlash: () => toggle('flash'),
+    onToggleShake: () => toggle("shake"),
+    onToggleFlash: () => toggle("flash"),
     onToggleMute: toggleMute,
-    onToggleNumbers: () => toggle('numbers'),
-    onToggleBars: () => toggle('bars'),
+    onToggleNumbers: () => toggle("numbers"),
+    onToggleBars: () => toggle("bars"),
     onVolume: (kind, value) => {
       settings[kind] = value;
       audio.setVolume(kind, value);
@@ -269,58 +269,58 @@ async function main(): Promise<void> {
   ui.setSpeed(speed);
   showStart();
 
-  window.addEventListener('keydown', (e) => {
+  window.addEventListener("keydown", (e) => {
     if (e.repeat) return;
     switch (e.code) {
-      case 'Escape':
-      case 'KeyP':
-        setPaused(screen === 'run');
+      case "Escape":
+      case "KeyP":
+        setPaused(screen === "run");
         break;
-      case 'KeyF':
+      case "KeyF":
         setSpeed(nextSpeed(speed));
         break;
-      case 'KeyM':
+      case "KeyM":
         toggleMute();
         break;
-      case 'KeyK':
-        toggle('shake');
+      case "KeyK":
+        toggle("shake");
         break;
-      case 'KeyN':
-        toggle('numbers');
+      case "KeyN":
+        toggle("numbers");
         break;
-      case 'KeyH':
-        toggle('bars');
+      case "KeyH":
+        toggle("bars");
         break;
-      case 'KeyL':
-        toggle('flash');
+      case "KeyL":
+        toggle("flash");
         break;
-      case 'F3':
+      case "F3":
         e.preventDefault();
         debug = !debug;
         if (!debug) ui.setDebug(null);
         break;
-      case 'F4':
+      case "F4":
         e.preventDefault();
-        if (screen === 'run') spawnStress(world, STRESS_COUNT);
+        if (screen === "run") spawnStress(world, STRESS_COUNT);
         break;
-      case 'F6':
+      case "F6":
         e.preventDefault();
-        if (screen === 'run') spawnTestPickups(world);
+        if (screen === "run") spawnTestPickups(world);
         break;
     }
   });
   // Don't let a run carry on in a tab nobody is looking at.
-  document.addEventListener('visibilitychange', () => {
+  document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
     setPaused(true);
     persist();
   });
-  window.addEventListener('pagehide', persist);
+  window.addEventListener("pagehide", persist);
 
   const update = (): void => {
     // Read even when frozen, so a dash pressed just before a pause doesn't fire after it.
     const controls = input.read();
-    if (screen !== 'run' || world.status !== 'playing') return;
+    if (screen !== "run" || world.status !== "playing") return;
     const t0 = performance.now();
     step(world, controls);
     simMs += (performance.now() - t0 - simMs) * 0.05;
@@ -328,31 +328,31 @@ async function main(): Promise<void> {
 
   const render = (alpha: number, frameDt: number): void => {
     // A frozen world must not be interpolated, or it jitters between two ticks.
-    const moving = screen === 'run' && world.status === 'playing';
+    const moving = screen === "run" && world.status === "playing";
     const t0 = performance.now();
-    const shownDt = screen === 'paused' ? 0 : frameDt;
+    const shownDt = screen === "paused" ? 0 : frameDt;
     // A hit stop holds the picture: no sim time passed, and effects don't age.
     renderer.draw(world, moving ? alpha : 1, hitStop.active ? 0 : shownDt);
     audio.handle(world.events);
     playBeats(shownDt);
     announcer.tick(shownDt);
     world.events.clear();
-    if (screen !== 'start') ui.updateHud(world);
+    if (screen !== "start") ui.updateHud(world);
     // CPU time only: the GPU finishes the frame later.
     drawMs += (performance.now() - t0 - drawMs) * 0.05;
 
-    if (screen === 'run') {
+    if (screen === "run") {
       audio.setIntensity(world.bossSpawned ? 1 : world.time / BOSS_SECONDS);
-      if (world.status === 'levelup' && shownOffers !== world.offers) {
+      if (world.status === "levelup" && shownOffers !== world.offers) {
         shownOffers = world.offers;
         ui.showLevelUp(world.offers, world);
         persist();
-      } else if (world.status === 'chest' && shownOffers !== world.reward) {
+      } else if (world.status === "chest" && shownOffers !== world.reward) {
         shownOffers = world.reward;
         ui.showChest(world.reward);
         persist();
-      } else if (world.status === 'won' || world.status === 'lost') {
-        screen = 'over';
+      } else if (world.status === "won" || world.status === "lost") {
+        screen = "over";
         clearRun();
         audio.stopMusic();
         // Paid and saved at once, so closing the tab on the summary loses nothing.
@@ -360,7 +360,7 @@ async function main(): Promise<void> {
         profile = result.profile;
         saveProfile(profile);
       }
-    } else if (screen === 'over' && !summaryShown) {
+    } else if (screen === "over" && !summaryShown) {
       overFor += frameDt;
       if (overFor >= SUMMARY_DELAY) {
         summaryShown = true;
@@ -368,7 +368,7 @@ async function main(): Promise<void> {
       }
     }
 
-    if (screen === 'run' && world.status === 'playing') {
+    if (screen === "run" && world.status === "playing") {
       unsaved += frameDt;
       if (unsaved >= AUTOSAVE_SECONDS) persist();
     }
@@ -383,7 +383,7 @@ async function main(): Promise<void> {
             `sim ${simMs.toFixed(2)} ms / ${(DT * 1000).toFixed(1)} ms tick\n` +
             `draw ${drawMs.toFixed(2)} ms cpu  canvas ${renderer.canvasSize()}\n` +
             `enemies ${world.enemies.count}  gems ${world.gems.count}  shots ${world.shots.count}\n` +
-            `seed ${world.seed}${world.godMode ? '  GOD MODE' : ''}`,
+            `seed ${world.seed}${world.godMode ? "  GOD MODE" : ""}`,
         );
       }
       frames = 0;
@@ -407,7 +407,7 @@ async function main(): Promise<void> {
 
   startLoop(update, render, () => {
     if (hitStop.active) return 0;
-    return screen === 'run' ? world.rules.timeScale * speed : 1;
+    return screen === "run" ? world.rules.timeScale * speed : 1;
   });
 }
 

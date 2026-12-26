@@ -2,7 +2,7 @@
  * The looping track: 8 bars of section A, 8 of section B, scheduled ahead on the
  * AudioContext clock. Every other pass varies the arpeggio so long runs stay fresh.
  */
-import { noise, tone } from './synth.ts';
+import { noise, tone } from "./synth.ts";
 
 const BPM = 112;
 const STEP = 60 / BPM / 4; // one sixteenth
@@ -115,15 +115,15 @@ export class Music {
       for (let i = 0; i < c.pad.length; i++) {
         const f = c.pad[i];
         const length = STEP * BAR_STEPS * 2;
-        tone(ctx, bus, 'sawtooth', f, f, t, length, 0.022, 0.4, 600 + 1400 * level);
+        tone(ctx, bus, "sawtooth", f, f, t, length, 0.022, 0.4, 600 + 1400 * level);
       }
     }
 
     const bassPattern = isB ? BASS_B : BASS_A;
     if (bassPattern[s]) {
-      tone(ctx, bus, 'sawtooth', c.bass, c.bass, t, STEP * 1.8, 0.14, 0.005, 320 + 500 * level);
+      tone(ctx, bus, "sawtooth", c.bass, c.bass, t, STEP * 1.8, 0.14, 0.005, 320 + 500 * level);
     } else if (level > 0.6 && s % 4 === 2) {
-      tone(ctx, bus, 'square', c.bass * 2, c.bass * 2, t, STEP * 0.9, 0.045, 0.005, 900);
+      tone(ctx, bus, "square", c.bass * 2, c.bass * 2, t, STEP * 0.9, 0.045, 0.005, 900);
     }
 
     // Arpeggio: eighths when calm, sixteenths once things heat up.
@@ -132,29 +132,29 @@ export class Music {
       const index = pattern[alt ? (s + 6) % BAR_STEPS : s];
       if (index >= 0) {
         const f = c.arp[index];
-        const wave = isB === alt ? 'square' : 'triangle';
-        const peak = (wave === 'square' ? 0.022 : 0.05) * (0.7 + 0.5 * level);
+        const wave = isB === alt ? "square" : "triangle";
+        const peak = (wave === "square" ? 0.022 : 0.05) * (0.7 + 0.5 * level);
         tone(ctx, bus, wave, f, f, t, STEP * 1.5, peak, 0.004, 1800 + 3000 * level);
       }
     }
 
     // Kick: half time when calm, four on the floor later.
     if (s === 0 || s === 8 || (level >= 0.25 && s % 4 === 0)) {
-      tone(ctx, bus, 'sine', 140, 45, t, 0.16, 0.3, 0.002);
+      tone(ctx, bus, "sine", 140, 45, t, 0.16, 0.3, 0.002);
     }
     if (level >= 0.2 && (s === 4 || s === 12 || (fill && level >= 0.4))) {
-      noise(ctx, bus, this.buffer, 'bandpass', 1900, 1200, t, 0.12, 0.12, 0.8);
+      noise(ctx, bus, this.buffer, "bandpass", 1900, 1200, t, 0.12, 0.12, 0.8);
     }
     if (level >= 0.4 && (s % 2 === 0 || level >= 0.65)) {
       const open = s % 4 === 2;
-      noise(ctx, bus, this.buffer, 'highpass', 7500, 7500, t, open ? 0.09 : 0.03, open ? 0.06 : 0.035, 0.7);
+      noise(ctx, bus, this.buffer, "highpass", 7500, 7500, t, open ? 0.09 : 0.03, open ? 0.06 : 0.035, 0.7);
     }
 
     if (level >= 0.75 && s % 2 === 0) {
       const index = LEAD[((barInSection % 2) * 8 + s / 2 + (alt ? 5 : 0)) % LEAD.length];
       if (index >= 0) {
         const f = c.arp[index];
-        tone(ctx, bus, 'sawtooth', f, f, t, STEP * 3.5, 0.028, 0.02, 2600);
+        tone(ctx, bus, "sawtooth", f, f, t, STEP * 3.5, 0.028, 0.02, 2600);
       }
     }
   }

@@ -1,15 +1,15 @@
 /** `pnpm sim --help` explains the options. */
-import { availableParallelism } from 'node:os';
-import { parseArgs } from 'node:util';
-import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+import { availableParallelism } from "node:os";
+import { parseArgs } from "node:util";
+import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 
-import { EVOLUTIONS } from '../../src/sim/evolutions.ts';
-import { defaultLoadout, type Loadout, SHIPS, STAGE_IDS, UPGRADE_IDS, UPGRADES } from '../../src/sim/meta.ts';
-import { MODIFIER_IDS } from '../../src/sim/modifiers.ts';
-import { MAX_THREAT } from '../../src/sim/threat.ts';
-import type { EvolutionId } from '../../src/sim/types.ts';
-import { summarize } from './report.ts';
-import { playRun, type RunReport, type RunSpec } from './run.ts';
+import { EVOLUTIONS } from "../../src/sim/evolutions.ts";
+import { defaultLoadout, type Loadout, SHIPS, STAGE_IDS, UPGRADE_IDS, UPGRADES } from "../../src/sim/meta.ts";
+import { MODIFIER_IDS } from "../../src/sim/modifiers.ts";
+import { MAX_THREAT } from "../../src/sim/threat.ts";
+import type { EvolutionId } from "../../src/sim/types.ts";
+import { summarize } from "./report.ts";
+import { playRun, type RunReport, type RunSpec } from "./run.ts";
 
 const HELP = `Plays whole runs without graphics and summarises them.
 
@@ -17,13 +17,13 @@ const HELP = `Plays whole runs without graphics and summarises them.
 
   --runs N          how many seeds to play (default 30)
   --seed NAME       seed prefix (default "sim"); the same options and seed give the same result
-  --ship NAME       ${Object.keys(SHIPS).join(', ')}
+  --ship NAME       ${Object.keys(SHIPS).join(", ")}
   --weapon NAME     starting weapon: arc, orbit, pulse
-  --evolve A,B      forms to aim for: ${Object.keys(EVOLUTIONS).join(', ')}
-  --stage NAME      ${STAGE_IDS.join(', ')}
+  --evolve A,B      forms to aim for: ${Object.keys(EVOLUTIONS).join(", ")}
+  --stage NAME      ${STAGE_IDS.join(", ")}
   --boss NAME       core, matriarch (Grid only)
   --threat N        0 to ${MAX_THREAT}
-  --modifiers A,B   ${MODIFIER_IDS.join(', ')}
+  --modifiers A,B   ${MODIFIER_IDS.join(", ")}
   --upgrades        max out the Workshop
   --events          go for shrines, zones and the split
   --jobs N          runs in parallel (default: CPU cores minus one)`;
@@ -31,7 +31,7 @@ const HELP = `Plays whole runs without graphics and summarises them.
 /** The value if it is one of the allowed ones; otherwise say what was wrong. */
 function oneOf<T extends string>(flag: string, value: string, allowed: readonly T[]): T {
   if (!(allowed as readonly string[]).includes(value))
-    throw new Error(`--${flag}: "${value}" is not one of ${allowed.join(', ')}`);
+    throw new Error(`--${flag}: "${value}" is not one of ${allowed.join(", ")}`);
   return value as T;
 }
 
@@ -46,43 +46,43 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
   const { values } = parseArgs({
     args,
     options: {
-      help: { type: 'boolean' },
-      runs: { type: 'string', default: '30' },
-      seed: { type: 'string', default: 'sim' },
-      ship: { type: 'string', default: 'spark' },
-      weapon: { type: 'string', default: 'arc' },
-      evolve: { type: 'string', default: '' },
-      stage: { type: 'string', default: 'grid' },
-      boss: { type: 'string', default: 'core' },
-      threat: { type: 'string', default: '0' },
-      modifiers: { type: 'string', default: '' },
-      upgrades: { type: 'boolean', default: false },
-      events: { type: 'boolean', default: false },
-      jobs: { type: 'string', default: String(Math.max(1, availableParallelism() - 1)) },
+      help: { type: "boolean" },
+      runs: { type: "string", default: "30" },
+      seed: { type: "string", default: "sim" },
+      ship: { type: "string", default: "spark" },
+      weapon: { type: "string", default: "arc" },
+      evolve: { type: "string", default: "" },
+      stage: { type: "string", default: "grid" },
+      boss: { type: "string", default: "core" },
+      threat: { type: "string", default: "0" },
+      modifiers: { type: "string", default: "" },
+      upgrades: { type: "boolean", default: false },
+      events: { type: "boolean", default: false },
+      jobs: { type: "string", default: String(Math.max(1, availableParallelism() - 1)) },
     },
   });
   if (values.help) return null;
-  const list = (value: string) => value.split(',').filter(Boolean);
-  const evolve = list(values.evolve).map((v) => oneOf('evolve', v, Object.keys(EVOLUTIONS) as EvolutionId[]));
+  const list = (value: string) => value.split(",").filter(Boolean);
+  const evolve = list(values.evolve).map((v) => oneOf("evolve", v, Object.keys(EVOLUTIONS) as EvolutionId[]));
   const loadout: Loadout = {
     ...defaultLoadout(),
-    ship: oneOf('ship', values.ship, ['spark', 'wisp', 'bastion']),
-    weapon: oneOf('weapon', values.weapon, ['arc', 'orbit', 'pulse']),
-    boss: oneOf('boss', values.boss, ['core', 'matriarch']),
-    stage: oneOf('stage', values.stage, STAGE_IDS),
-    threat: whole('threat', values.threat, 0, MAX_THREAT),
-    lance: evolve.some((id) => EVOLUTIONS[id].weapon === 'lance'),
+    ship: oneOf("ship", values.ship, ["spark", "wisp", "bastion"]),
+    weapon: oneOf("weapon", values.weapon, ["arc", "orbit", "pulse"]),
+    boss: oneOf("boss", values.boss, ["core", "matriarch"]),
+    stage: oneOf("stage", values.stage, STAGE_IDS),
+    threat: whole("threat", values.threat, 0, MAX_THREAT),
+    lance: evolve.some((id) => EVOLUTIONS[id].weapon === "lance"),
   };
   if (values.upgrades) for (const id of UPGRADE_IDS) loadout.ranks[id] = UPGRADES[id].max;
-  const modifiers = list(values.modifiers).map((v) => oneOf('modifiers', v, MODIFIER_IDS));
-  const specs = Array.from({ length: whole('runs', values.runs, 1, 100_000) }, (_, i) => ({
+  const modifiers = list(values.modifiers).map((v) => oneOf("modifiers", v, MODIFIER_IDS));
+  const specs = Array.from({ length: whole("runs", values.runs, 1, 100_000) }, (_, i) => ({
     seed: `${values.seed}-${i}`,
     loadout,
     modifiers,
     evolve,
     events: values.events,
   }));
-  return { specs, jobs: Math.min(whole('jobs', values.jobs, 1, 256), specs.length) };
+  return { specs, jobs: Math.min(whole("jobs", values.jobs, 1, 256), specs.length) };
 }
 
 /** Each worker plays every `jobs`th run; the order of the results does not depend on timing. */
@@ -93,12 +93,12 @@ async function playAll(specs: RunSpec[], jobs: number): Promise<RunReport[]> {
       const worker = new Worker(new URL(import.meta.url), { workerData: specs.filter((_, i) => i % jobs === w) });
       return new Promise<void>((done, fail) => {
         let at = w;
-        worker.on('message', (report: RunReport) => {
+        worker.on("message", (report: RunReport) => {
           results[at] = report;
           at += jobs;
         });
-        worker.on('error', fail);
-        worker.on('exit', (code) => (code === 0 ? done() : fail(new Error(`a worker stopped with code ${code}`))));
+        worker.on("error", fail);
+        worker.on("exit", (code) => (code === 0 ? done() : fail(new Error(`a worker stopped with code ${code}`))));
       });
     }),
   );
@@ -106,13 +106,13 @@ async function playAll(specs: RunSpec[], jobs: number): Promise<RunReport[]> {
 }
 
 async function main(): Promise<void> {
-  const parsed = parse(process.argv.slice(2).filter((a) => a !== '--'));
+  const parsed = parse(process.argv.slice(2).filter((a) => a !== "--"));
   if (!parsed) return console.log(HELP);
   const started = Date.now();
   const runs = await playAll(parsed.specs, parsed.jobs);
   console.log(summarize(runs));
   console.log(`\n${((Date.now() - started) / 1000).toFixed(1)}s with ${parsed.jobs} in parallel`);
-  if (runs.some((r) => r.outcome === 'crash')) process.exitCode = 1;
+  if (runs.some((r) => r.outcome === "crash")) process.exitCode = 1;
 }
 
 if (isMainThread) {

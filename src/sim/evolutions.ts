@@ -1,6 +1,6 @@
 /** Weapon evolutions: a maxed weapon plus its matching passive turns into one of two new forms. */
-import type { EvolutionId, Offer, PassiveId, WeaponId, WeaponState, World } from './types.ts';
-import { WEAPON_INFO } from './upgrades.ts';
+import type { EvolutionId, Offer, PassiveId, WeaponId, WeaponState, World } from "./types.ts";
+import { WEAPON_INFO } from "./upgrades.ts";
 
 export interface Evolution {
   id: EvolutionId;
@@ -11,10 +11,10 @@ export interface Evolution {
 
 /** Owning any level of this is what the maxed weapon needs, for either path. */
 export const EVOLUTION_PASSIVE: Record<WeaponId, PassiveId> = {
-  arc: 'capacitor',
-  orbit: 'magnet',
-  pulse: 'plating',
-  lance: 'targeting',
+  arc: "capacitor",
+  orbit: "magnet",
+  pulse: "plating",
+  lance: "targeting",
 };
 
 const path = (weapon: WeaponId, id: EvolutionId, name: string, description: string): Evolution => ({
@@ -26,51 +26,51 @@ const path = (weapon: WeaponId, id: EvolutionId, name: string, description: stri
 
 export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
   stormweb: path(
-    'arc',
-    'stormweb',
-    'Stormweb',
-    'Lightning webs across dozens of enemies and slows them. Each hit is light.',
+    "arc",
+    "stormweb",
+    "Stormweb",
+    "Lightning webs across dozens of enemies and slows them. Each hit is light.",
   ),
   thunderhead: path(
-    'arc',
-    'thunderhead',
-    'Thunderhead',
-    'Hammers the toughest enemy, harder with every strike, with sparks around it.',
+    "arc",
+    "thunderhead",
+    "Thunderhead",
+    "Hammers the toughest enemy, harder with every strike, with sparks around it.",
   ),
   maelstrom: path(
-    'orbit',
-    'maelstrom',
-    'Maelstrom',
-    'Great blades sweep wide through the swarm. Weak against a single foe.',
+    "orbit",
+    "maelstrom",
+    "Maelstrom",
+    "Great blades sweep wide through the swarm. Weak against a single foe.",
   ),
   grinder: path(
-    'orbit',
-    'grinder',
-    'Grinder',
-    'Tight, fast blades shred what is close and block shots. Very short reach.',
+    "orbit",
+    "grinder",
+    "Grinder",
+    "Tight, fast blades shred what is close and block shots. Very short reach.",
   ),
   undertow: path(
-    'pulse',
-    'undertow',
-    'Undertow',
-    'Rings crash back, dragging enemies in and erasing shots. Lighter hits.',
+    "pulse",
+    "undertow",
+    "Undertow",
+    "Rings crash back, dragging enemies in and erasing shots. Lighter hits.",
   ),
   nova: path(
-    'pulse',
-    'nova',
-    'Nova',
-    'A huge blast every few seconds that crushes the toughest foe. Lighter on the rest.',
+    "pulse",
+    "nova",
+    "Nova",
+    "A huge blast every few seconds that crushes the toughest foe. Lighter on the rest.",
   ),
-  daybreak: path('lance', 'daybreak', 'Daybreak', 'The beam sweeps all around you. It fades with distance.'),
-  railgun: path('lance', 'railgun', 'Railgun', 'Charges, then blasts through the toughest enemy and all in line.'),
+  daybreak: path("lance", "daybreak", "Daybreak", "The beam sweeps all around you. It fades with distance."),
+  railgun: path("lance", "railgun", "Railgun", "Charges, then blasts through the toughest enemy and all in line."),
 };
 
 /** The two forms each weapon can take: the crowd path first, the focus path second. */
 export const PATHS: Record<WeaponId, readonly [EvolutionId, EvolutionId]> = {
-  arc: ['stormweb', 'thunderhead'],
-  orbit: ['maelstrom', 'grinder'],
-  pulse: ['undertow', 'nova'],
-  lance: ['daybreak', 'railgun'],
+  arc: ["stormweb", "thunderhead"],
+  orbit: ["maelstrom", "grinder"],
+  pulse: ["undertow", "nova"],
+  lance: ["daybreak", "railgun"],
 };
 
 export function canEvolve(world: World, weapon: WeaponState): boolean {
@@ -84,9 +84,9 @@ export function canEvolve(world: World, weapon: WeaponState): boolean {
 function offersFor(weapon: WeaponState): Offer[] {
   const { level } = weapon;
   return PATHS[weapon.id].map((id) => ({
-    kind: 'evolution',
+    kind: "evolution",
     id,
-    rarity: 'legendary',
+    rarity: "legendary",
     name: EVOLUTIONS[id].name,
     description: EVOLUTIONS[id].description,
     level,
@@ -110,6 +110,6 @@ export function evolve(world: World, id: EvolutionId): boolean {
   if (!weapon || !canEvolve(world, weapon)) return false;
   weapon.evolved = id;
   weapon.timer = 0;
-  world.events.push('evolve', world.player.x, world.player.y, 0, id);
+  world.events.push("evolve", world.player.x, world.player.y, 0, id);
   return true;
 }

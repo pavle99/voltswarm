@@ -1,5 +1,5 @@
-import { THREAT_BONUS } from './threat.ts';
-import type { ModifierId, Rules, World } from './types.ts';
+import { THREAT_BONUS } from "./threat.ts";
+import type { ModifierId, Rules, World } from "./types.ts";
 
 interface ModifierInfo {
   name: string;
@@ -11,26 +11,26 @@ interface ModifierInfo {
 
 export const MODIFIERS: Record<ModifierId, ModifierInfo> = {
   overclock: {
-    name: 'Overclock',
-    description: 'The whole game runs 30% faster.',
+    name: "Overclock",
+    description: "The whole game runs 30% faster.",
     bonus: 0.25,
     apply: (r) => void (r.timeScale *= 1.3),
   },
   hardened: {
-    name: 'Hardened',
-    description: 'Enemies have 50% more health.',
+    name: "Hardened",
+    description: "Enemies have 50% more health.",
     bonus: 0.25,
     apply: (r) => void (r.enemyHp *= 1.5),
   },
   swarm: {
-    name: 'Swarm',
-    description: '50% more enemies.',
+    name: "Swarm",
+    description: "50% more enemies.",
     bonus: 0.25,
     apply: (r) => void (r.spawnRate *= 1.5),
   },
   frenzy: {
-    name: 'Frenzy',
-    description: 'Enemies are 25% faster and hit 25% harder.',
+    name: "Frenzy",
+    description: "Enemies are 25% faster and hit 25% harder.",
     bonus: 0.3,
     apply: (r) => {
       r.enemySpeed *= 1.25;
@@ -38,14 +38,14 @@ export const MODIFIERS: Record<ModifierId, ModifierInfo> = {
     },
   },
   fragile: {
-    name: 'Fragile',
-    description: 'Your max health is halved.',
+    name: "Fragile",
+    description: "Your max health is halved.",
     bonus: 0.3,
     apply: (r) => void (r.playerHp *= 0.5),
   },
   famine: {
-    name: 'Famine',
-    description: 'No repair pickups, and other pickups are half as common.',
+    name: "Famine",
+    description: "No repair pickups, and other pickups are half as common.",
     bonus: 0.2,
     apply: (r) => {
       r.pickupRate *= 0.5;
@@ -80,6 +80,6 @@ export function scoreMultiplier(modifiers: readonly ModifierId[], threat = 0): n
 /** For the run summary. Nothing is saved between runs. */
 export function runScore(world: World): number {
   const base =
-    world.kills * 10 + world.player.level * 100 + Math.floor(world.time) * 5 + (world.status === 'won' ? 20000 : 0);
+    world.kills * 10 + world.player.level * 100 + Math.floor(world.time) * 5 + (world.status === "won" ? 20000 : 0);
   return Math.round(base * scoreMultiplier(world.modifiers, world.loadout.threat));
 }

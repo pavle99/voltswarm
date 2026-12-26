@@ -1,7 +1,7 @@
-import { ARENA_HALF, DT } from './constants.ts';
-import { dashMove } from './dash.ts';
-import { tryRevive } from './mythics.ts';
-import type { Input, World } from './types.ts';
+import { ARENA_HALF, DT } from "./constants.ts";
+import { dashMove } from "./dash.ts";
+import { tryRevive } from "./mythics.ts";
+import type { Input, World } from "./types.ts";
 
 export function clampToArena(v: number, radius: number): number {
   const max = ARENA_HALF - radius;
@@ -27,15 +27,15 @@ export function movePlayer(world: World, input: Input): void {
 
 export function hurtPlayer(world: World, damage: number): void {
   const p = world.player;
-  if (world.godMode || p.invuln > 0 || world.status !== 'playing') return;
+  if (world.godMode || p.invuln > 0 || world.status !== "playing") return;
   // Whole numbers keep the HUD honest.
   damage = Math.round(damage);
   p.hp -= damage;
   p.invuln = 0.6;
-  world.events.push('hurt', p.x, p.y, damage);
+  world.events.push("hurt", p.x, p.y, damage);
   if (p.hp <= 0 && !tryRevive(world)) {
     p.hp = 0;
-    world.status = 'lost';
-    world.events.push('death', p.x, p.y);
+    world.status = "lost";
+    world.events.push("death", p.x, p.y);
   }
 }

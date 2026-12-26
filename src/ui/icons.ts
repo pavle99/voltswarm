@@ -1,7 +1,7 @@
 /** Inline icons on a 24×24 grid, drawn with the current text colour. */
-import type { EvolutionId, ModifierId, MythicId, PassiveId, PickupKind, WeaponId } from '../sim/types.ts';
+import type { EvolutionId, ModifierId, MythicId, PassiveId, PickupKind, WeaponId } from "../sim/types.ts";
 
-export type IconName = WeaponId | PassiveId | PickupKind | ModifierId | MythicId | EvolutionId | 'copy' | 'lock';
+export type IconName = WeaponId | PassiveId | PickupKind | ModifierId | MythicId | EvolutionId | "copy" | "lock";
 
 // Passive "magnet" and pickup "magnet" share a name, and a drawing.
 const ICONS: Record<IconName, string> = {
@@ -56,11 +56,11 @@ const ICONS: Record<IconName, string> = {
   copy: '<path d="M9 9h11v11H9zM15 5V4H4v11h1"/>',
 };
 
-export function icon(name: IconName, className = ''): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', `vs-icon ${className}`.trim());
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
+export function icon(name: IconName, className = ""): SVGSVGElement {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", `vs-icon ${className}`.trim());
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
   svg.innerHTML = ICONS[name];
   return svg;
 }

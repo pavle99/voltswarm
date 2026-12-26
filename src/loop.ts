@@ -1,4 +1,4 @@
-import { DT } from './sim/constants.ts';
+import { DT } from "./sim/constants.ts";
 
 /** Never simulate more than this after a stall (e.g. a background tab). */
 const MAX_FRAME = 0.1;

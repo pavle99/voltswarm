@@ -1,8 +1,8 @@
 /** The second boss: slow, but fills the arena with her brood and spirals of shots. */
-import { DT } from './constants.ts';
-import { addEnemy, moveAlong, setPhase } from './enemies.ts';
-import { hpScale } from './scaling.ts';
-import type { Enemy, World } from './types.ts';
+import { DT } from "./constants.ts";
+import { addEnemy, moveAlong, setPhase } from "./enemies.ts";
+import { hpScale } from "./scaling.ts";
+import type { Enemy, World } from "./types.ts";
 
 const BROOD_WINDUP = 1;
 const BROOD_SIZE = 16;
@@ -22,7 +22,7 @@ function brood(world: World, boss: Enemy): void {
     const a = offset + (i / size) * Math.PI * 2;
     addEnemy(
       world,
-      i % 4 === 0 ? 'dart' : 'drifter',
+      i % 4 === 0 ? "dart" : "drifter",
       boss.x + Math.cos(a) * 110,
       boss.y + Math.sin(a) * 110,
       hpScale(world.time),
@@ -53,37 +53,37 @@ export function updateMatriarch(world: World, boss: Enemy): void {
   boss.phaseT -= DT;
   const done = boss.phaseT <= 0;
   switch (boss.phase) {
-    case 'chase': {
+    case "chase": {
       const dx = world.player.x - boss.x;
       const dy = world.player.y - boss.y;
       const dist = Math.hypot(dx, dy) || 1;
       if (dist > 2) moveAlong(boss, dx / dist, dy / dist, boss.speed);
       if (!done) break;
       // bossNova doubles as "the spiral is next".
-      if (world.bossNova) setPhase(boss, 'spiralWindup', SPIRAL_WINDUP);
-      else setPhase(boss, 'broodWindup', BROOD_WINDUP);
+      if (world.bossNova) setPhase(boss, "spiralWindup", SPIRAL_WINDUP);
+      else setPhase(boss, "broodWindup", BROOD_WINDUP);
       world.bossNova = !world.bossNova;
-      world.events.push('bossWindup', boss.x, boss.y);
+      world.events.push("bossWindup", boss.x, boss.y);
       break;
     }
-    case 'broodWindup':
+    case "broodWindup":
       if (done) {
         brood(world, boss);
-        world.events.push('bossAttack', boss.x, boss.y);
-        setPhase(boss, 'recover', 0.8);
+        world.events.push("bossAttack", boss.x, boss.y);
+        setPhase(boss, "recover", 0.8);
       }
       break;
-    case 'spiralWindup':
+    case "spiralWindup":
       if (done) {
-        setPhase(boss, 'spiral', SPIRAL_TIME);
-        world.events.push('bossAttack', boss.x, boss.y);
+        setPhase(boss, "spiral", SPIRAL_TIME);
+        world.events.push("bossAttack", boss.x, boss.y);
       }
       break;
-    case 'spiral':
+    case "spiral":
       if (Math.round(boss.phaseT / DT) % VOLLEY_TICKS === 0) volley(world, boss);
-      if (done) setPhase(boss, 'recover', 0.8);
+      if (done) setPhase(boss, "recover", 0.8);
       break;
     default:
-      if (done) setPhase(boss, 'chase', boss.hp < boss.maxHp / 2 ? 1.4 : 2.4);
+      if (done) setPhase(boss, "chase", boss.hp < boss.maxHp / 2 ? 1.4 : 2.4);
   }
 }

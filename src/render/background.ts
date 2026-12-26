@@ -1,8 +1,8 @@
-import { Container, Graphics, Texture, TilingSprite } from 'pixi.js';
+import { Container, Graphics, Texture, TilingSprite } from "pixi.js";
 
-import { ARENA_HALF } from '../sim/constants.ts';
-import { createRng } from '../sim/rng.ts';
-import type { StageId } from '../sim/types.ts';
+import { ARENA_HALF } from "../sim/constants.ts";
+import { createRng } from "../sim/rng.ts";
+import type { StageId } from "../sim/types.ts";
 
 const GRID = 100;
 const MAJOR = GRID * 4;
@@ -37,7 +37,7 @@ function lattice(g: Graphics): void {
 
 /** Jagged cracks across the floor, the same every time. */
 function fissures(g: Graphics): void {
-  const rng = createRng('rift', 'arena');
+  const rng = createRng("rift", "arena");
   const cracks: number[][] = [];
   for (let i = 0; i < FISSURES; i++) {
     let x = rng.range(-ARENA_HALF, ARENA_HALF);
@@ -105,7 +105,7 @@ export function createArena(stage: StageId): Graphics {
   // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type
   g.fill({ color: BACKDROPS[stage].outside, alpha: 0.85 });
 
-  if (stage === 'rift') {
+  if (stage === "rift") {
     lattice(g);
     fissures(g);
   } else squares(g);
@@ -123,11 +123,11 @@ export function createArena(stage: StageId): Graphics {
 }
 
 function canvas2d(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('2D canvas unavailable');
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("2D canvas unavailable");
   return [canvas, ctx];
 }
 
@@ -143,7 +143,7 @@ function tile(draw: (ctx: CanvasRenderingContext2D) => void): Texture {
     }
   }
   const texture = Texture.from(canvas);
-  texture.source.addressMode = 'repeat';
+  texture.source.addressMode = "repeat";
   return texture;
 }
 
@@ -170,26 +170,26 @@ export class Parallax {
   private readonly near: TilingSprite;
 
   constructor(stage: StageId) {
-    const rift = stage === 'rift';
+    const rift = stage === "rift";
     const clouds = scatter(
       9,
       70,
       190,
       rift
-        ? ['rgba(10,130,100,0.16)', 'rgba(20,80,80,0.15)', 'rgba(150,90,20,0.08)']
-        : ['rgba(70,40,170,0.16)', 'rgba(20,90,150,0.13)', 'rgba(130,30,110,0.09)'],
+        ? ["rgba(10,130,100,0.16)", "rgba(20,80,80,0.15)", "rgba(150,90,20,0.08)"]
+        : ["rgba(70,40,170,0.16)", "rgba(20,90,150,0.13)", "rgba(130,30,110,0.09)"],
     );
     const dim = scatter(
       90,
       0.6,
       1.3,
-      rift ? ['rgba(130,255,215,0.4)', 'rgba(200,255,235,0.25)'] : ['rgba(150,170,255,0.45)', 'rgba(200,200,255,0.3)'],
+      rift ? ["rgba(130,255,215,0.4)", "rgba(200,255,235,0.25)"] : ["rgba(150,170,255,0.45)", "rgba(200,200,255,0.3)"],
     );
     const bright = scatter(
       26,
       1,
       2.2,
-      rift ? ['rgba(90,255,200,0.55)', 'rgba(255,200,110,0.45)'] : ['rgba(120,220,255,0.55)', 'rgba(190,150,255,0.5)'],
+      rift ? ["rgba(90,255,200,0.55)", "rgba(255,200,110,0.45)"] : ["rgba(120,220,255,0.55)", "rgba(190,150,255,0.5)"],
     );
     const dots = (ctx: CanvasRenderingContext2D, list: readonly Dot[]): void => {
       for (const d of list) {
@@ -203,7 +203,7 @@ export class Parallax {
       for (const c of clouds) {
         const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r);
         g.addColorStop(0, c.color);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
+        g.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = g;
         ctx.fillRect(c.x - c.r, c.y - c.r, c.r * 2, c.r * 2);
       }

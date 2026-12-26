@@ -1,14 +1,14 @@
 /** Saves progress in the browser. Storage can be blocked or full: the game then just forgets. */
-import { parseSettings, type Settings } from './settings.ts';
-import { parseProfile, type Profile } from './sim/meta.ts';
-import { restoreRun, serializeRun } from './sim/save.ts';
-import type { World } from './sim/types.ts';
+import { parseSettings, type Settings } from "./settings.ts";
+import { parseProfile, type Profile } from "./sim/meta.ts";
+import { restoreRun, serializeRun } from "./sim/save.ts";
+import type { World } from "./sim/types.ts";
 
-const KEY = 'voltswarm.profile';
+const KEY = "voltswarm.profile";
 
 export function loadProfile(): Profile {
   try {
-    return parseProfile(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+    return parseProfile(JSON.parse(localStorage.getItem(KEY) ?? "null"));
   } catch {
     return parseProfile(null);
   }
@@ -22,11 +22,11 @@ export function saveProfile(profile: Profile): void {
   }
 }
 
-const SETTINGS_KEY = 'voltswarm.settings';
+const SETTINGS_KEY = "voltswarm.settings";
 
 export function loadSettings(): Settings {
   try {
-    return parseSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? 'null'));
+    return parseSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "null"));
   } catch {
     return parseSettings(null);
   }
@@ -40,7 +40,7 @@ export function saveSettings(settings: Settings): void {
   }
 }
 
-const RUN_KEY = 'voltswarm.run';
+const RUN_KEY = "voltswarm.run";
 
 /** The run left unfinished, if any. */
 export function loadRun(): World | null {

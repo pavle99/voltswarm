@@ -1,5 +1,5 @@
 /** How enemies move on screen. Pure maths, nothing allocated per enemy. */
-import type { EnemyKind, EnemyPhase } from '../sim/types.ts';
+import type { EnemyKind, EnemyPhase } from "../sim/types.ts";
 
 /** With more enemies than this alive, only elites keep moving parts and nothing breaks into pieces. */
 export const PART_LIMIT = 900;
@@ -29,52 +29,52 @@ export function enemyPose(out: Pose, kind: EnemyKind, phase: EnemyPhase, t: numb
   out.partAngle = 0;
   out.partScale = 1;
   switch (kind) {
-    case 'drifter':
+    case "drifter":
       out.partAngle = -time * 3.2 - id;
       break;
-    case 'dart':
+    case "dart":
       // Draws itself out while winding up, longest in the lunge, and squats as it stops.
-      if (phase === 'windup') out.sx = 1 + 0.25 * t;
-      else if (phase === 'lunge') out.sx = 1.45;
-      else if (phase === 'recover') out.sy = 1 + 0.2 * (1 - t);
+      if (phase === "windup") out.sx = 1 + 0.25 * t;
+      else if (phase === "lunge") out.sx = 1.45;
+      else if (phase === "recover") out.sy = 1 + 0.2 * (1 - t);
       else out.sx = 1 + 0.08 * beat(time, 9, id);
       break;
-    case 'bulwark':
+    case "bulwark":
       out.partAngle = -time * 1.5 - id;
       break;
-    case 'spitter':
-      if (phase === 'aim') out.partAngle = JAW_OPEN * t;
-      else if (phase === 'recover') out.partAngle = JAW_OPEN * (1 - t);
+    case "spitter":
+      if (phase === "aim") out.partAngle = JAW_OPEN * t;
+      else if (phase === "recover") out.partAngle = JAW_OPEN * (1 - t);
       break;
-    case 'cluster': {
+    case "cluster": {
       const wobble = beat(time, 6, id);
       out.sx = 1 + 0.14 * wobble;
       out.sy = 1 + 0.14 * (1 - wobble);
       break;
     }
-    case 'shard':
+    case "shard":
       out.sx = 1 + 0.25 * beat(time, 14, id);
       break;
-    case 'herald':
+    case "herald":
       out.partScale = 1 + 0.45 * beat(time, 5, id);
       break;
-    case 'blinker': {
+    case "blinker": {
       // The blades take turns reaching out. Its windup has its own shrink.
-      if (phase === 'blinkWindup') break;
+      if (phase === "blinkWindup") break;
       const reach = beat(time, 7, id);
       out.sx = 1 + 0.22 * reach;
       out.sy = 1 + 0.22 * (1 - reach);
       break;
     }
-    case 'burster': {
+    case "burster": {
       // The fuse beats faster and faster.
-      const swell = phase === 'fuse' ? 0.14 * beat(t * t, 45, 0) : 0.12 * beat(time, 6, id);
+      const swell = phase === "fuse" ? 0.14 * beat(t * t, 45, 0) : 0.12 * beat(time, 6, id);
       out.sx = out.sy = 1 + swell;
       break;
     }
-    case 'siphon':
+    case "siphon":
       out.sx = out.sy = 1 + 0.07 * beat(time, 3, id);
-      out.partAngle = time * (phase === 'pull' ? 9 : 3) + id;
+      out.partAngle = time * (phase === "pull" ? 9 : 3) + id;
       break;
     default:
       break;

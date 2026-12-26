@@ -1,6 +1,6 @@
-import { Application, Container, Sprite } from 'pixi.js';
+import { Application, Container, Sprite } from "pixi.js";
 
-import { Budget, effectOpacity, INTRO_SECONDS, introPan } from '../feel.ts';
+import { Budget, effectOpacity, INTRO_SECONDS, introPan } from "../feel.ts";
 import {
   BOMB_RADIUS,
   DT,
@@ -12,17 +12,17 @@ import {
   MAX_RINGS,
   MAX_SHOTS,
   VIEW_HEIGHT,
-} from '../sim/constants.ts';
-import { airborne, dashCooldown, DASHES, SLAM_RADIUS } from '../sim/dash.ts';
-import { ENEMY_KINDS } from '../sim/enemies.ts';
-import { HERALD_RADIUS } from '../sim/foes.ts';
-import type { ShipId } from '../sim/meta.ts';
-import { burstRadius, PULL_RADIUS } from '../sim/rift.ts';
-import { CLEAVE_HALF_WIDTH, CLEAVE_LENGTH, cleaveSpokes, COLLAPSE_RADIUS, collapseProgress } from '../sim/sunderer.ts';
-import type { Enemy, PickupKind, StageId, World, WeaponState } from '../sim/types.ts';
-import { DAYBREAK, DAYBREAK_FADE, DAYBREAK_TURN, LENGTH as BEAM_LENGTH, RAILGUN } from '../sim/weapons/lance.ts';
-import { GRINDER, MAELSTROM } from '../sim/weapons/orbit.ts';
-import { NOVA, PULSE_CORE } from '../sim/weapons/pulse.ts';
+} from "../sim/constants.ts";
+import { airborne, dashCooldown, DASHES, SLAM_RADIUS } from "../sim/dash.ts";
+import { ENEMY_KINDS } from "../sim/enemies.ts";
+import { HERALD_RADIUS } from "../sim/foes.ts";
+import type { ShipId } from "../sim/meta.ts";
+import { burstRadius, PULL_RADIUS } from "../sim/rift.ts";
+import { CLEAVE_HALF_WIDTH, CLEAVE_LENGTH, cleaveSpokes, COLLAPSE_RADIUS, collapseProgress } from "../sim/sunderer.ts";
+import type { Enemy, PickupKind, StageId, World, WeaponState } from "../sim/types.ts";
+import { DAYBREAK, DAYBREAK_FADE, DAYBREAK_TURN, LENGTH as BEAM_LENGTH, RAILGUN } from "../sim/weapons/lance.ts";
+import { GRINDER, MAELSTROM } from "../sim/weapons/orbit.ts";
+import { NOVA, PULSE_CORE } from "../sim/weapons/pulse.ts";
 import {
   BASE,
   createAtlas,
@@ -32,17 +32,17 @@ import {
   type EnemyTextures,
   type PartKind,
   DIGIT_ADVANCE,
-} from './atlas.ts';
-import { BACKDROPS, createArena, Parallax, vignetteTexture } from './background.ts';
-import { BossArmour } from './bossParts.ts';
-import { SOFT_FLASH_RADIUS } from './clarity.ts';
-import { cutPieces, Debris, MAX_DEBRIS, type Piece } from './debris.ts';
-import { EFFECT_PARTICLES, Effects } from './effects.ts';
-import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from './layer.ts';
-import { DamageNumbers, NUMBER_PARTICLES } from './numbers.ts';
-import { enemyPose, PART_LIMIT, type Pose } from './parts.ts';
-import { SHIP_SCALE, TRAILS } from './ships.ts';
-import { SiteView } from './sites.ts';
+} from "./atlas.ts";
+import { BACKDROPS, createArena, Parallax, vignetteTexture } from "./background.ts";
+import { BossArmour } from "./bossParts.ts";
+import { SOFT_FLASH_RADIUS } from "./clarity.ts";
+import { cutPieces, Debris, MAX_DEBRIS, type Piece } from "./debris.ts";
+import { EFFECT_PARTICLES, Effects } from "./effects.ts";
+import { bgr, Layer, MAX_CIRCLE_SEGMENTS, WHITE } from "./layer.ts";
+import { DamageNumbers, NUMBER_PARTICLES } from "./numbers.ts";
+import { enemyPose, PART_LIMIT, type Pose } from "./parts.ts";
+import { SHIP_SCALE, TRAILS } from "./ships.ts";
+import { SiteView } from "./sites.ts";
 
 export interface Renderer {
   /** alpha = interpolation factor between previous (px,py) and current (x,y); frameDt in seconds. Reads world.events (do not clear it). */
@@ -218,9 +218,9 @@ class PixiRenderer implements Renderer {
   private readonly numbers: Layer;
   private numbersEnabled = true;
   private barsEnabled = true;
-  private readonly shade = new Sprite(vignetteTexture('0,0,6', 80, 0.7));
-  private readonly frost = new Sprite(vignetteTexture('150,222,255', 60, 0.75));
-  private readonly vignette = new Sprite(vignetteTexture('255,30,60', 70, 1));
+  private readonly shade = new Sprite(vignetteTexture("0,0,6", 80, 0.7));
+  private readonly frost = new Sprite(vignetteTexture("150,222,255", 60, 0.75));
+  private readonly vignette = new Sprite(vignetteTexture("255,30,60", 70, 1));
   /** x, y, vx, vy, size per mote. */
   private readonly moteData = new Float32Array(MOTES * 5);
   /** Recent player positions, newest at trailHead. */
@@ -257,8 +257,8 @@ class PixiRenderer implements Renderer {
     const { ships } = this.atlas;
     this.shipPieces = { spark: cutPieces(ships.spark), wisp: cutPieces(ships.wisp), bastion: cutPieces(ships.bastion) };
     for (const kind of Object.keys(KILL_COLORS) as (keyof typeof KILL_COLORS)[])
-      if (kind !== 'boss') this.enemyPieces.set(kind, cutPieces(this.atlas[kind].normal));
-    this.motes = new Layer(MOTES, base, 'add');
+      if (kind !== "boss") this.enemyPieces.set(kind, cutPieces(this.atlas[kind].normal));
+    this.motes = new Layer(MOTES, base, "add");
     this.sites = new SiteView(this.atlas);
     this.gems = new Layer(MAX_GEMS, base);
     // Extra room for moving parts, which stop above PART_LIMIT, and the elites' auras.
@@ -266,7 +266,7 @@ class PixiRenderer implements Renderer {
     // One aim line per winding-up dart, plus the boss telegraph.
     this.warnings = new Layer(MAX_ENEMIES + 1024, base);
     this.boss = new Layer(5, base);
-    this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, 'add');
+    this.fx = new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, "add");
     this.pickups = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base);
     this.top = new Layer(MAX_BLADES + MAX_SHOTS * 2 + MAX_CIRCLE_SEGMENTS + 32, base);
     this.arrows = new Layer(MAX_PICKUPS * 2 + MAX_CHESTS * 2 + 32, base);
@@ -300,7 +300,7 @@ class PixiRenderer implements Renderer {
     }
 
     this.camera.addChild(this.floor);
-    this.showStage('grid');
+    this.showStage("grid");
     for (const layer of this.layers) {
       if (layer !== this.arrows) this.camera.addChild(layer.view);
     }
@@ -412,7 +412,7 @@ class PixiRenderer implements Renderer {
 
   /** Effects and damage numbers give way around the ship, while there is one. */
   private focusShip(world: World): void {
-    const lost = world.status === 'lost';
+    const lost = world.status === "lost";
     const x = lost ? Infinity : world.player.x;
     const y = lost ? Infinity : world.player.y;
     this.effects.focus(x, y);
@@ -425,124 +425,124 @@ class PixiRenderer implements Renderer {
     for (let i = 0; i < events.count; i++) {
       const e = events.items[i];
       switch (e.type) {
-        case 'arc':
-          if (e.kind === 'thunderhead') this.thunder(e.x2, e.y2, e.value);
-          else fx.arc(e.x, e.y, e.x2, e.y2, e.kind === 'stormweb' ? 'web' : 'arc');
+        case "arc":
+          if (e.kind === "thunderhead") this.thunder(e.x2, e.y2, e.value);
+          else fx.arc(e.x, e.y, e.x2, e.y2, e.kind === "stormweb" ? "web" : "arc");
           break;
-        case 'block':
+        case "block":
           fx.burst(e.x, e.y, 6, 200, 0.2, 2.5, WHITE, true);
           break;
-        case 'fire':
-          if (e.kind === 'nova') this.novaBlast(e.x, e.y, e.value);
-          else if (e.kind === 'railgun') this.railShot(e.x, e.y, e.x2, e.y2, e.value);
+        case "fire":
+          if (e.kind === "nova") this.novaBlast(e.x, e.y, e.value);
+          else if (e.kind === "railgun") this.railShot(e.x, e.y, e.x2, e.y2, e.value);
           break;
-        case 'evolve':
+        case "evolve":
           fx.burst(e.x, e.y, 90, 520, 0.9, 5, UNDERTOW_BACK, true);
           fx.wave(e.x, e.y, 10, 320, 0.7, 10, UNDERTOW_BACK);
           fx.wave(e.x, e.y, 10, 220, 0.5, 5, WHITE);
           break;
-        case 'blast':
+        case "blast":
           fx.wave(e.x, e.y, 8, e.value, 0.28, 3, MYTHIC_COLOR);
           break;
-        case 'revive':
+        case "revive":
           fx.burst(e.x, e.y, 120, 620, 1, 6, MYTHIC_COLOR, true);
           fx.wave(e.x, e.y, 20, 420, 0.6, 8, MYTHIC_COLOR);
           break;
-        case 'dash':
+        case "dash":
           this.dashed(e.x, e.y, e.x2, e.y2, e.kind, world);
           break;
-        case 'land':
+        case "land":
           fx.wave(e.x, e.y, 20, e.value, 0.32, 12, SLAM_COLOR);
           fx.wave(e.x, e.y, 10, e.value * 0.7, 0.45, 5, WHITE);
           fx.burst(e.x, e.y, 34, 520, 0.45, 4.5, SLAM_COLOR, true);
           fx.pop(e.x, e.y, e.value, 0.3, SLAM_COLOR, this.flashEnabled ? 0.8 : 0.25);
           this.trauma = Math.min(1, this.trauma + 0.5);
           break;
-        case 'warp':
+        case "warp":
           fx.wave(e.x, e.y, 30, 4, 0.25, 3, KILL_COLORS.blinker);
           fx.wave(e.x2, e.y2, 4, 40, 0.3, 3, KILL_COLORS.blinker);
           fx.burst(e.x2, e.y2, 10, 220, 0.3, 3, KILL_COLORS.blinker, true);
           break;
-        case 'burst':
+        case "burst":
           fx.wave(e.x, e.y, 10, e.value, 0.3, 9, KILL_COLORS.burster);
           fx.burst(e.x, e.y, 26, 420, 0.4, 4.5, KILL_COLORS.burster, true);
           fx.pop(e.x, e.y, e.value, 0.25, KILL_COLORS.burster, this.flashEnabled ? 0.8 : 0.3);
           break;
-        case 'cleave':
+        case "cleave":
           fx.beam(e.x, e.y, e.x2, e.y2, e.value, RIFT_COLOR);
           this.trauma = Math.min(1, this.trauma + 0.15);
           break;
-        case 'collapse':
+        case "collapse":
           fx.wave(e.x, e.y, e.value, 10, 0.3, 10, RIFT_COLOR);
           fx.burst(e.x, e.y, 40, 380, 0.5, 4.5, RIFT_COLOR, true);
           this.trauma = Math.min(1, this.trauma + 0.3);
           break;
-        case 'beam':
+        case "beam":
           fx.beam(e.x, e.y, e.x2, e.y2, e.value);
           break;
-        case 'crit':
-          if (this.numbersEnabled && this.visible(e.x, e.y, 0)) this.damage.add(e.x, e.y, e.value, 'crit');
+        case "crit":
+          if (this.numbersEnabled && this.visible(e.x, e.y, 0)) this.damage.add(e.x, e.y, e.value, "crit");
           if (!this.visible(e.x, e.y, 40) || !this.hitSparks.take(6)) break;
           fx.burst(e.x, e.y, 5, 320, 0.22, 3.4, CRIT_COLOR, true);
           fx.pop(e.x, e.y, 26, 0.12, CRIT_COLOR, this.flashEnabled ? 0.9 : 0.4);
           break;
-        case 'hit':
+        case "hit":
           // Numbers only for what is on screen, or they'd crowd out the visible ones.
           if (this.numbersEnabled && this.visible(e.x, e.y, 0))
-            this.damage.add(e.x, e.y, e.value, world.buffs.surge > 0 ? 'surge' : 'normal');
+            this.damage.add(e.x, e.y, e.value, world.buffs.surge > 0 ? "surge" : "normal");
           if (!this.visible(e.x, e.y, 40) || !this.hitSparks.take(3)) break;
           // Thrown away from the player, with a bright point where it landed.
           fx.spray(e.x, e.y, 3, Math.atan2(e.y - world.player.y, e.x - world.player.x), 340, 0.18, 3, HIT_COLOR);
           fx.pop(e.x, e.y, 13, 0.08, HIT_COLOR, this.flashEnabled ? 0.8 : 0.3);
           break;
-        case 'kill':
-          if (e.kind === 'boss') this.bossDown(e.x, e.y);
+        case "kill":
+          if (e.kind === "boss") this.bossDown(e.x, e.y);
           else this.killed(world, e.x, e.y, e.kind as keyof typeof KILL_COLORS);
           break;
-        case 'elite':
+        case "elite":
           this.trauma = Math.min(1, this.trauma + 0.25);
           break;
-        case 'eliteDown':
+        case "eliteDown":
           fx.burst(e.x, e.y, 60, 460, 0.8, 5, ELITE_COLOR, true);
           fx.wave(e.x, e.y, 20, 220, 0.5, 8, ELITE_COLOR);
           fx.wave(e.x, e.y, 10, 130, 0.3, 5, WHITE);
           fx.pop(e.x, e.y, 150, 0.35, ELITE_COLOR, this.flashEnabled ? 0.9 : 0.35);
           this.trauma = Math.min(1, this.trauma + 0.5);
           break;
-        case 'muster':
+        case "muster":
           fx.wave(e.x, e.y, 34, 4, 0.3, 3, WARN_HOT);
           break;
-        case 'siteDone':
+        case "siteDone":
           fx.burst(e.x, e.y, 70, 480, 0.9, 5, ELITE_COLOR, true);
           fx.wave(e.x, e.y, 20, 240, 0.5, 8, ELITE_COLOR);
           break;
-        case 'chest':
+        case "chest":
           fx.burst(e.x, e.y, 80, 520, 1, 5, ELITE_COLOR, true);
           fx.pop(e.x, e.y, 120, 0.4, ELITE_COLOR, this.flashEnabled ? 0.8 : 0.35);
           break;
-        case 'hurt':
+        case "hurt":
           fx.burst(e.x, e.y, 18, 300, 0.4, 4, HURT_COLOR, false, true);
           this.hurt = 1;
           this.trauma = Math.min(1, this.trauma + 0.45);
           break;
-        case 'pickup':
+        case "pickup":
           fx.burst(e.x, e.y, 2, 90, 0.25, 2.5, PICKUP_COLOR);
           break;
-        case 'levelup':
+        case "levelup":
           fx.burst(world.player.x, world.player.y, 60, 420, 0.7, 4.5, PLAYER_COLOR);
           fx.wave(world.player.x, world.player.y, 10, 170, 0.5, 6, PLAYER_COLOR);
           break;
-        case 'drop': {
+        case "drop": {
           const color = PICKUP_BGR[e.kind as PickupKind] ?? WHITE;
           fx.wave(e.x, e.y, 110, 24, 0.45, 4, color);
           fx.pop(e.x, e.y, 70, 0.45, color, this.flashEnabled ? 0.8 : 0.4);
           fx.burst(e.x, e.y, 14, 170, 0.5, 3, color);
           break;
         }
-        case 'collect':
+        case "collect":
           this.collect(e.x, e.y, e.kind as PickupKind);
           break;
-        case 'bossSpawn':
+        case "bossSpawn":
           fx.burst(e.x, e.y, 90, 500, 0.9, 6, KILL_COLORS.boss);
           fx.wave(e.x, e.y, 520, 80, 0.7, 10, WARN_COLOR);
           fx.wave(e.x, e.y, 360, 80, 0.5, 6, WARN_HOT);
@@ -551,16 +551,16 @@ class PixiRenderer implements Renderer {
           this.intro = INTRO_SECONDS;
           this.trauma = Math.min(1, this.trauma + 0.6);
           break;
-        case 'bossShield':
+        case "bossShield":
           if (world.boss) this.armour.shed(world, world.boss, world.time, fx, this.flashEnabled);
           fx.wave(e.x, e.y, 60, 320, 0.5, 9, SHIELD_COLOR);
           fx.wave(e.x, e.y, 40, 220, 0.4, 4, WHITE);
           this.trauma = Math.min(1, this.trauma + 0.5);
           break;
-        case 'bossAttack':
+        case "bossAttack":
           this.trauma = Math.min(1, this.trauma + 0.5);
           break;
-        case 'death': {
+        case "death": {
           const { ship } = world.loadout;
           const scale = (world.player.radius * SHIP_SCALE) / BASE.player;
           const heading = Math.atan2(world.player.faceY, world.player.faceX);
@@ -571,7 +571,7 @@ class PixiRenderer implements Renderer {
           this.hurt = 1;
           break;
         }
-        case 'win':
+        case "win":
           fx.burst(world.player.x, world.player.y, 160, 520, 1.6, 5, PLAYER_COLOR);
           break;
         default:
@@ -585,8 +585,8 @@ class PixiRenderer implements Renderer {
     if (!this.visible(x, y, 60)) return;
     const fx = this.effects;
     const color = KILL_COLORS[kind] ?? KILL_COLORS.drifter;
-    const heavy = kind === 'bulwark';
-    if (kind !== 'boss') {
+    const heavy = kind === "bulwark";
+    if (kind !== "boss") {
       const set = this.atlas[kind] ?? this.atlas.drifter;
       fx.echo(this.flashEnabled ? set.flash : set.normal, x, y, ENEMY_KINDS[kind].radius / BASE.enemy);
     }
@@ -638,7 +638,7 @@ class PixiRenderer implements Renderer {
   enraged(world: World): void {
     const boss = world.boss;
     if (!boss) return;
-    const color = world.loadout.stage === 'rift' ? RIFT_COLOR : WARN_COLOR;
+    const color = world.loadout.stage === "rift" ? RIFT_COLOR : WARN_COLOR;
     this.effects.wave(boss.x, boss.y, boss.radius, 440, 0.6, 12, color);
     this.effects.wave(boss.x, boss.y, boss.radius, 300, 0.45, 5, WHITE);
     this.effects.burst(boss.x, boss.y, 90, 560, 0.7, 5.5, color, true);
@@ -648,7 +648,7 @@ class PixiRenderer implements Renderer {
   /** Turns the additive effects down when they would compete with what has to be read. */
   private dimEffects(world: World, dt: number): void {
     const boss = world.boss;
-    const attacking = boss !== null && !boss.dead && boss.phase !== 'chase' && boss.phase !== 'recover';
+    const attacking = boss !== null && !boss.dead && boss.phase !== "chase" && boss.phase !== "recover";
     const target = effectOpacity(this.effects.load, attacking);
     const view = this.fx.view;
     view.alpha += (target - view.alpha) * (1 - Math.exp(-8 * dt));
@@ -667,7 +667,7 @@ class PixiRenderer implements Renderer {
   private dashed(x: number, y: number, tx: number, ty: number, ship: string, world: World): void {
     const fx = this.effects;
     const angle = Math.atan2(world.player.faceY, world.player.faceX);
-    if (ship === 'wisp') {
+    if (ship === "wisp") {
       // The afterimage stays where it was, fading out along the way to the new spot.
       for (let i = 0; i < 5; i++) {
         const k = i / 5;
@@ -680,7 +680,7 @@ class PixiRenderer implements Renderer {
       this.lagX += x - tx;
       this.lagY += y - ty;
       this.trailStale = true;
-    } else if (ship === 'bastion') {
+    } else if (ship === "bastion") {
       fx.wave(x, y, 10, 60, 0.3, 5, SLAM_COLOR);
       fx.burst(x, y, 14, 220, 0.4, 3.5, SLAM_COLOR);
     } else {
@@ -691,7 +691,7 @@ class PixiRenderer implements Renderer {
   private drawGhosts(world: World, alpha: number, dt: number): void {
     const p = world.player;
     // Spark leaves copies of itself behind while it rushes.
-    if (dt > 0 && world.status === 'playing' && world.loadout.ship === 'spark' && world.dash.ticks > 0) {
+    if (dt > 0 && world.status === "playing" && world.loadout.ship === "spark" && world.dash.ticks > 0) {
       this.ghost(
         p.px + (p.x - p.px) * alpha,
         p.py + (p.y - p.py) * alpha,
@@ -716,7 +716,7 @@ class PixiRenderer implements Renderer {
     fx.burst(x, y, 30, 340, 0.55, 4, color);
     fx.pop(x, y, 90, 0.35, color, this.flashEnabled ? 0.8 : 0.35);
     switch (kind) {
-      case 'bomb':
+      case "bomb":
         fx.wave(x, y, 0, BOMB_RADIUS, 0.65, 34, color);
         fx.wave(x, y, 0, BOMB_RADIUS, 0.8, 10, WHITE);
         fx.wave(x, y, 0, BOMB_RADIUS * 0.7, 0.55, 12, WARN_HOT);
@@ -724,12 +724,12 @@ class PixiRenderer implements Renderer {
         if (this.flashEnabled) fx.pop(x, y, 560, 0.45, color, 0.7);
         this.trauma = 1;
         break;
-      case 'magnet':
+      case "magnet":
         // Closing rings read as "everything comes to you".
         fx.wave(x, y, 620, 20, 0.6, 7, color);
         fx.wave(x, y, 420, 20, 0.45, 4, color);
         break;
-      case 'stasis':
+      case "stasis":
         fx.wave(x, y, 0, 800, 0.7, 12, color);
         fx.burst(x, y, 60, 800, 0.8, 4, color, true);
         break;
@@ -831,7 +831,7 @@ class PixiRenderer implements Renderer {
       const x = e.px + (e.x - e.px) * alpha;
       const y = e.py + (e.y - e.py) * alpha;
 
-      if (e.kind === 'boss') {
+      if (e.kind === "boss") {
         this.drawBoss(world, e, x, y);
         continue;
       }
@@ -855,22 +855,22 @@ class PixiRenderer implements Renderer {
         );
       }
       // Before culling: the landing spot can be on screen when the blinker is not.
-      if (e.phase === 'blinkWindup') this.drawLanding(e, x, y);
+      if (e.phase === "blinkWindup") this.drawLanding(e, x, y);
       // Wide margin: an off-screen dart's aim line can reach the view.
-      let margin = e.kind === 'herald' ? HERALD_RADIUS : 60;
-      if (e.phase === 'windup' || e.phase === 'aim') margin = 260;
-      else if (e.phase === 'fuse') margin = burstRadius(e);
-      else if (e.phase === 'pullWindup' || e.phase === 'pull') margin = PULL_RADIUS;
+      let margin = e.kind === "herald" ? HERALD_RADIUS : 60;
+      if (e.phase === "windup" || e.phase === "aim") margin = 260;
+      else if (e.phase === "fuse") margin = burstRadius(e);
+      else if (e.phase === "pullWindup" || e.phase === "pull") margin = PULL_RADIUS;
       if (!this.visible(x, y, margin)) continue;
 
       let set: EnemyTextures;
       let rotation = 0;
       let scale = e.radius / BASE.enemy;
-      if (e.kind === 'dart') {
+      if (e.kind === "dart") {
         set = atlas.dart;
         let dx = e.x - e.px;
         let dy = e.y - e.py;
-        if (e.phase === 'windup') {
+        if (e.phase === "windup") {
           dx = e.dirX;
           dy = e.dirY;
         } else if (dx * dx + dy * dy < 1e-4) {
@@ -878,7 +878,7 @@ class PixiRenderer implements Renderer {
           dy = player.y - e.y;
         }
         rotation = Math.atan2(dy, dx);
-        if (e.phase === 'windup') {
+        if (e.phase === "windup") {
           const t = progress(e);
           const pulse = this.flashEnabled ? 0.5 + 0.5 * Math.sin(this.clock * TAU * 4) : 1;
           scale *= 1.15 + 0.25 * t;
@@ -894,40 +894,40 @@ class PixiRenderer implements Renderer {
           );
           this.enemies.push(atlas.halo, x, y, e.radius / 30, e.radius / 30, 0, bgr(0xff9030), 0.5 + 0.3 * pulse);
         }
-      } else if (e.kind === 'bulwark') {
+      } else if (e.kind === "bulwark") {
         set = atlas.bulwark;
         rotation = time * 0.4 + e.id;
-      } else if (e.kind === 'spitter') {
+      } else if (e.kind === "spitter") {
         set = atlas.spitter;
-        rotation = e.phase === 'aim' ? Math.atan2(e.dirY, e.dirX) : Math.atan2(player.y - e.y, player.x - e.x);
-        if (e.phase === 'aim') this.drawAim(e, x, y);
-      } else if (e.kind === 'cluster') {
+        rotation = e.phase === "aim" ? Math.atan2(e.dirY, e.dirX) : Math.atan2(player.y - e.y, player.x - e.x);
+        if (e.phase === "aim") this.drawAim(e, x, y);
+      } else if (e.kind === "cluster") {
         set = atlas.cluster;
         rotation = time * 0.7 + e.id;
-      } else if (e.kind === 'shard') {
+      } else if (e.kind === "shard") {
         set = atlas.shard;
         rotation = time * 4 + e.id;
-      } else if (e.kind === 'herald') {
+      } else if (e.kind === "herald") {
         set = atlas.herald;
         rotation = time * 0.9 + e.id;
         const beat = this.flashEnabled ? 0.5 + 0.5 * Math.sin(this.clock * 4 + e.id) : 0.5;
         this.warnings.circle(atlas.line, x, y, HERALD_RADIUS, 2, KILL_COLORS.herald, 0.16 + 0.14 * beat);
-      } else if (e.kind === 'blinker') {
+      } else if (e.kind === "blinker") {
         set = atlas.blinker;
         rotation = time * 2 + e.id;
         // Flickers out as it prepares to jump.
-        if (e.phase === 'blinkWindup') scale *= 1 - 0.45 * progress(e);
-      } else if (e.kind === 'burster') {
+        if (e.phase === "blinkWindup") scale *= 1 - 0.45 * progress(e);
+      } else if (e.kind === "burster") {
         set = atlas.burster;
         rotation = time * 0.8 + e.id;
-        if (e.phase === 'fuse') {
+        if (e.phase === "fuse") {
           this.drawFuse(e, x, y);
           scale *= 1 + 0.35 * progress(e);
         }
-      } else if (e.kind === 'siphon') {
+      } else if (e.kind === "siphon") {
         set = atlas.siphon;
         rotation = -time * 1.5 - e.id;
-        if (e.phase === 'pullWindup' || e.phase === 'pull') this.drawPull(e, x, y);
+        if (e.phase === "pullWindup" || e.phase === "pull") this.drawPull(e, x, y);
       } else {
         set = atlas.drifter;
         rotation = time * 1.2 + e.id;
@@ -947,15 +947,15 @@ class PixiRenderer implements Renderer {
       // Shut jaws look like the whole crescent, so a spitter only needs them while it shoots.
       const jointed =
         (e.elite || !crowded) &&
-        (e.kind === 'spitter'
+        (e.kind === "spitter"
           ? pose.partAngle > 0
-          : e.kind === 'drifter' || e.kind === 'bulwark' || e.kind === 'herald' || e.kind === 'siphon');
+          : e.kind === "drifter" || e.kind === "bulwark" || e.kind === "herald" || e.kind === "siphon");
       if (jointed) set = atlas.shells[e.kind as PartKind];
-      const state = e.flash > 0 ? (bright ? 'flash' : 'soft') : frozen ? 'ice' : 'normal';
+      const state = e.flash > 0 ? (bright ? "flash" : "soft") : frozen ? "ice" : "normal";
       this.enemies.push(set[state], x, y, scale * pose.sx, scale * pose.sy, rotation, tint, 1);
       if (jointed) {
         const part = atlas.parts[e.kind as PartKind][state];
-        if (e.kind === 'spitter') {
+        if (e.kind === "spitter") {
           this.enemies.push(part, x, y, scale, scale, rotation + pose.partAngle, tint, 1);
           this.enemies.push(part, x, y, scale, -scale, rotation - pose.partAngle, tint, 1);
         } else {
@@ -967,7 +967,7 @@ class PixiRenderer implements Renderer {
       if (this.barsEnabled && e.elite) this.drawBar(x, y - e.radius * 1.5 - 8, e.radius * 2.4, e.hp / e.maxHp);
       else if (
         this.barsEnabled &&
-        (e.kind === 'bulwark' || e.kind === 'cluster' || e.kind === 'herald' || e.kind === 'siphon') &&
+        (e.kind === "bulwark" || e.kind === "cluster" || e.kind === "herald" || e.kind === "siphon") &&
         e.hp < e.maxHp
       )
         this.drawBar(x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
@@ -1014,7 +1014,7 @@ class PixiRenderer implements Renderer {
   /** Siphon: rings closing in on it, faint while it warns and bright while it drags. */
   private drawPull(e: Enemy, x: number, y: number): void {
     const { line } = this.atlas;
-    const pulling = e.phase === 'pull';
+    const pulling = e.phase === "pull";
     this.warnings.circle(line, x, y, PULL_RADIUS, 2, KILL_COLORS.siphon, pulling ? 0.55 : 0.2 + 0.4 * progress(e));
     for (let i = 0; i < 2; i++) {
       const k = (this.spin * (pulling ? 1.4 : 0.6) + i / 2) % 1;
@@ -1043,27 +1043,27 @@ class PixiRenderer implements Renderer {
   private drawBoss(world: World, e: Enemy, x: number, y: number): void {
     const atlas = this.atlas;
     const time = this.lastTime;
-    const rift = world.loadout.stage === 'rift';
-    const matriarch = !rift && world.loadout.boss === 'matriarch';
+    const rift = world.loadout.stage === "rift";
+    const matriarch = !rift && world.loadout.boss === "matriarch";
     const set = rift ? atlas.sunderer : matriarch ? atlas.matriarch : atlas.boss;
     const core = rift ? atlas.sundererCore : matriarch ? atlas.matriarchCore : atlas.bossCore;
     const t = progress(e);
 
-    if (e.phase === 'cleaveWindup' || e.phase === 'cleaveEcho') {
+    if (e.phase === "cleaveWindup" || e.phase === "cleaveEcho") {
       const spokes = cleaveSpokes(e);
       const base = Math.atan2(e.dirY, e.dirX);
       for (let i = 0; i < spokes; i++) {
         const a = base + (i / spokes) * TAU;
         this.drawLane(x, y, Math.cos(a), Math.sin(a), CLEAVE_HALF_WIDTH, t, CLEAVE_LENGTH);
       }
-    } else if (e.phase === 'collapse') {
+    } else if (e.phase === "collapse") {
       const filled = collapseProgress(e);
       const radius = (COLLAPSE_RADIUS * filled) / BASE.disc;
       this.warnings.push(atlas.disc, e.dirX, e.dirY, radius, radius, 0, RIFT_COLOR, 0.2);
       this.warnings.circle(atlas.line, e.dirX, e.dirY, COLLAPSE_RADIUS, 3, RIFT_COLOR, 0.6 + 0.35 * filled);
-    } else if (e.phase === 'chargeWindup') {
+    } else if (e.phase === "chargeWindup") {
       this.drawLane(x, y, e.dirX, e.dirY, e.radius, t);
-    } else if (e.phase === 'novaWindup' || e.phase === 'broodWindup' || e.phase === 'spiralWindup') {
+    } else if (e.phase === "novaWindup" || e.phase === "broodWindup" || e.phase === "spiralWindup") {
       const reach = e.radius + NOVA_REACH;
       const radius = e.radius + NOVA_REACH * t;
       const scale = radius / BASE.disc;
@@ -1149,13 +1149,13 @@ class PixiRenderer implements Renderer {
 
   /** Nova gathering light, and the Railgun's sight narrowing onto its target. */
   private drawCharges(world: World, alpha: number): void {
-    if (world.status === 'lost') return;
+    if (world.status === "lost") return;
     const p = world.player;
     const x = p.px + (p.x - p.px) * alpha;
     const y = p.py + (p.y - p.py) * alpha;
     const { line, glow } = this.atlas;
     for (const w of world.weapons) {
-      if (w.evolved === 'nova') {
+      if (w.evolved === "nova") {
         const full = NOVA.cooldown * world.stats.cooldownMul;
         const t = Math.min(1, Math.max(0, 1 - w.timer / full));
         const size = (20 + 50 * t * t) / BASE.glow;
@@ -1164,7 +1164,7 @@ class PixiRenderer implements Renderer {
         if (t < 0.65) continue;
         const k = (t - 0.65) / 0.35;
         this.fx.circle(line, x, y, NOVA.radius * (1 - k) + 30, 2 + 4 * k, NOVA_COLOR, 0.15 + 0.6 * k);
-      } else if (w.evolved === 'railgun' && w.sweep) {
+      } else if (w.evolved === "railgun" && w.sweep) {
         const t = 1 - w.sweep / RAILGUN.charge;
         const angle = w.sweepAngle!;
         const spread = 60 * (1 - t);
@@ -1204,7 +1204,7 @@ class PixiRenderer implements Renderer {
   /** Drawn from the weapon's state, as the beam lasts many frames. */
   private drawDaybreak(world: World, alpha: number): void {
     for (const w of world.weapons) {
-      if (w.evolved !== 'daybreak' || !w.sweep || world.status === 'lost') continue;
+      if (w.evolved !== "daybreak" || !w.sweep || world.status === "lost") continue;
       const p = world.player;
       const x = p.px + (p.x - p.px) * alpha;
       const y = p.py + (p.y - p.py) * alpha;
@@ -1267,7 +1267,7 @@ class PixiRenderer implements Renderer {
   }
 
   private drawTrail(world: World, alpha: number, dt: number): void {
-    if (world.status === 'lost') return;
+    if (world.status === "lost") return;
     const p = world.player;
     const trail = TRAILS[world.loadout.ship];
     const color = bgr(trail.color);
@@ -1287,7 +1287,7 @@ class PixiRenderer implements Renderer {
       this.trailHead = (this.trailHead + 1) % TRAIL_POINTS;
       t[this.trailHead * 2] = x;
       t[this.trailHead * 2 + 1] = y;
-      if (world.status === 'playing' && (p.x !== p.px || p.y !== p.py))
+      if (world.status === "playing" && (p.x !== p.px || p.y !== p.py))
         this.effects.burst(x, y, 1, 45, 0.35, 2.4, color);
     }
     let ax = x;
@@ -1327,7 +1327,7 @@ class PixiRenderer implements Renderer {
   /** Surge: a gold glow with spinning spokes around the player, blinking as it runs out. */
   private drawAura(world: World, alpha: number, dt: number): void {
     const left = world.buffs.surge;
-    if (left <= 0 || world.status === 'lost') return;
+    if (left <= 0 || world.status === "lost") return;
     const p = world.player;
     const x = p.px + (p.x - p.px) * alpha;
     const y = p.py + (p.y - p.py) * alpha;
@@ -1465,17 +1465,17 @@ class PixiRenderer implements Renderer {
   /** A Thunderhead strike from overhead, heavier as the ramp (0 to 1) builds. */
   private thunder(x: number, y: number, ramp: number): void {
     const fx = this.effects;
-    fx.arc(x + (Math.random() - 0.5) * 60, y - 300, x, y, 'thunder', 1 + ramp);
+    fx.arc(x + (Math.random() - 0.5) * 60, y - 300, x, y, "thunder", 1 + ramp);
     fx.pop(x, y, 34 + 36 * ramp, 0.18, THUNDER_COLOR, this.flashEnabled ? 0.8 : 0.3);
     fx.burst(x, y, 4 + Math.round(6 * ramp), 260, 0.25, 3, THUNDER_COLOR, true);
   }
 
   private drawBlades(world: World, alpha: number): void {
     const { items, count } = world.blades;
-    let form: WeaponState['evolved'];
-    for (const w of world.weapons) if (w.id === 'orbit') form = w.evolved;
-    const storm = form === 'maelstrom';
-    const grinder = form === 'grinder';
+    let form: WeaponState["evolved"];
+    for (const w of world.weapons) if (w.id === "orbit") form = w.evolved;
+    const storm = form === "maelstrom";
+    const grinder = form === "grinder";
     const scale = (storm ? MAELSTROM.size : grinder ? GRINDER.size : BLADE_RADIUS) / BASE.blade;
     const texture = storm ? this.atlas.stormBlade : grinder ? this.atlas.grinderBlade : this.atlas.blade;
     if (grinder && count > 0) {
@@ -1497,7 +1497,7 @@ class PixiRenderer implements Renderer {
   }
 
   private drawPlayer(world: World, alpha: number): void {
-    if (world.status === 'lost') return;
+    if (world.status === "lost") return;
     const p = world.player;
     const x = p.px + (p.x - p.px) * alpha;
     const y = p.py + (p.y - p.py) * alpha;
@@ -1548,7 +1548,7 @@ class PixiRenderer implements Renderer {
     const advance = DIGIT_ADVANCE * scale;
     let at = x - (advance * (text.length - 1)) / 2;
     for (const glyph of text) {
-      this.top.push(digits[glyph === '/' ? 11 : Number(glyph)], at, y, scale, scale, 0, color, 1);
+      this.top.push(digits[glyph === "/" ? 11 : Number(glyph)], at, y, scale, scale, 0, color, 1);
       at += advance;
     }
   }
@@ -1582,7 +1582,7 @@ class PixiRenderer implements Renderer {
 export async function createRenderer(container: HTMLElement): Promise<Renderer> {
   const app = new Application();
   await app.init({
-    preference: 'webgl',
+    preference: "webgl",
     // The UI is plain DOM: skip Pixi's events, filters, accessibility and DOM extensions.
     skipExtensionImports: true,
     background: 0x070a17,
@@ -1594,7 +1594,7 @@ export async function createRenderer(container: HTMLElement): Promise<Renderer> 
     // The game loop calls draw(); Pixi must not render on its own.
     autoStart: false,
   });
-  app.canvas.style.display = 'block';
+  app.canvas.style.display = "block";
   container.appendChild(app.canvas);
 
   const renderer = new PixiRenderer(app);
@@ -1606,6 +1606,6 @@ export async function createRenderer(container: HTMLElement): Promise<Renderer> 
   };
   new ResizeObserver(resize).observe(container);
   // Also fires when only devicePixelRatio changes (zoom, moving between monitors).
-  window.addEventListener('resize', resize);
+  window.addEventListener("resize", resize);
   return renderer;
 }

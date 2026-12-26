@@ -19,7 +19,7 @@ export function hashSeed(text: string): number {
   return h >>> 0;
 }
 
-export function createRng(seed: string, stream = ''): Rng {
+export function createRng(seed: string, stream = ""): Rng {
   let state = hashSeed(`${seed}/${stream}`);
   const next = (): number => {
     state = (state + 0x6d2b79f5) >>> 0;

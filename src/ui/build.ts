@@ -1,29 +1,29 @@
-import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from '../sim/evolutions.ts';
-import { MODIFIERS } from '../sim/modifiers.ts';
-import { MYTHIC_IDS, MYTHIC_INFO } from '../sim/mythics.ts';
+import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../sim/evolutions.ts";
+import { MODIFIERS } from "../sim/modifiers.ts";
+import { MYTHIC_IDS, MYTHIC_INFO } from "../sim/mythics.ts";
 /** The build and modifier chips shared by the HUD, pause and summary screens. */
-import { RARITIES } from '../sim/rarity.ts';
-import { hpMultiplier } from '../sim/stats.ts';
-import type { DamageSource, ModifierId, MythicId, PassiveId, Rarity, WeaponId, World } from '../sim/types.ts';
-import { PASSIVE_INFO, WEAPON_INFO } from '../sim/upgrades.ts';
-import { arcStats } from '../sim/weapons/arc.ts';
-import { lanceStats } from '../sim/weapons/lance.ts';
-import { orbitStats } from '../sim/weapons/orbit.ts';
-import { pulseStats } from '../sim/weapons/pulse.ts';
-import { el } from './dom.ts';
-import { icon } from './icons.ts';
-import { weaponProgress } from './progress.ts';
+import { RARITIES } from "../sim/rarity.ts";
+import { hpMultiplier } from "../sim/stats.ts";
+import type { DamageSource, ModifierId, MythicId, PassiveId, Rarity, WeaponId, World } from "../sim/types.ts";
+import { PASSIVE_INFO, WEAPON_INFO } from "../sim/upgrades.ts";
+import { arcStats } from "../sim/weapons/arc.ts";
+import { lanceStats } from "../sim/weapons/lance.ts";
+import { orbitStats } from "../sim/weapons/orbit.ts";
+import { pulseStats } from "../sim/weapons/pulse.ts";
+import { el } from "./dom.ts";
+import { icon } from "./icons.ts";
+import { weaponProgress } from "./progress.ts";
 
 const WEAPON_IDS = Object.keys(WEAPON_INFO) as WeaponId[];
 const PASSIVE_IDS = Object.keys(PASSIVE_INFO) as PassiveId[];
 
 /** `level - 1` filled pips plus the new one when `next`, out of `max`. */
 export function pips(level: number, max: number, next = false): HTMLElement {
-  const row = el('span', 'vs-pips');
-  row.setAttribute('role', 'img');
-  row.setAttribute('aria-label', `Level ${level} of ${max}`);
+  const row = el("span", "vs-pips");
+  row.setAttribute("role", "img");
+  row.setAttribute("aria-label", `Level ${level} of ${max}`);
   for (let i = 1; i <= max; i++) {
-    row.append(el('i', i < level || (i === level && !next) ? 'vs-on' : i === level ? 'vs-next' : ''));
+    row.append(el("i", i < level || (i === level && !next) ? "vs-on" : i === level ? "vs-next" : ""));
   }
   return row;
 }
@@ -44,7 +44,7 @@ const GAIN: Record<string, (n: number) => string> = {
   blades: (n) => `+${n} blade`,
   radius: (n) => `+${n} reach`,
   width: (n) => `+${n} width`,
-  cooldown: () => 'faster',
+  cooldown: () => "faster",
 };
 
 function weaponGain(id: WeaponId, level: number, rarity: Rarity | null): string {
@@ -55,7 +55,7 @@ function weaponGain(id: WeaponId, level: number, rarity: Rarity | null): string 
     .map((key) => GAIN[key](now[key] - before[key]));
   const bonus = rarity ? RARITIES[rarity].weapon : 0;
   if (bonus) gains.push(`+${Math.round(bonus * 100)}% bonus`);
-  return gains.join(' · ');
+  return gains.join(" · ");
 }
 
 /** What a passive is worth at a summed rarity multiplier. */
@@ -76,32 +76,32 @@ function passiveGain(world: World, id: PassiveId, power: number, levels: number)
 
 /** One line per possible level, so every card has the same shape. */
 function levelRows(maxLevel: number, level: number, rows: (at: number) => [Rarity | null, string, string]): Node {
-  const list = el('ol', 'vs-ranks');
+  const list = el("ol", "vs-ranks");
   for (let at = 1; at <= 5; at++) {
     if (at > maxLevel) {
-      list.append(el('li', 'vs-rank-none'));
+      list.append(el("li", "vs-rank-none"));
       continue;
     }
     const [rarity, label, gain] = rows(at);
-    const state = at > level ? 'vs-rank-next' : rarity ? `vs-r-${rarity}` : 'vs-rank-plain';
+    const state = at > level ? "vs-rank-next" : rarity ? `vs-r-${rarity}` : "vs-rank-plain";
     // One span a gain, so a column can stack them.
-    const gains = el('span', 'vs-gains', ...gain.split(' · ').map((part) => el('span', '', part)));
-    list.append(el('li', state, el('b', '', String(at)), el('span', 'vs-rank-rarity', label), gains));
+    const gains = el("span", "vs-gains", ...gain.split(" · ").map((part) => el("span", "", part)));
+    list.append(el("li", state, el("b", "", String(at)), el("span", "vs-rank-rarity", label), gains));
   }
   return list;
 }
 
-const rarityName = (rarity: Rarity | null): string => (rarity ? RARITIES[rarity].name : '');
+const rarityName = (rarity: Rarity | null): string => (rarity ? RARITIES[rarity].name : "");
 
 function cardHead(iconId: Parameters<typeof icon>[0], name: string, tag: string): Node {
-  return el('div', 'vs-item-head', icon(iconId), el('b', '', name), el('span', 'vs-item-tag', tag));
+  return el("div", "vs-item-head", icon(iconId), el("b", "", name), el("span", "vs-item-tag", tag));
 }
 
 /** An owned weapon, passive or mythic: what it does, and what each level gave. */
 export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTMLElement {
   if (id in MYTHIC_INFO) {
     const { name, description } = MYTHIC_INFO[id as MythicId];
-    return el('div', 'vs-item vs-r-mythic', cardHead(id, name, 'Mythic'), el('p', 'vs-item-text', description));
+    return el("div", "vs-item vs-r-mythic", cardHead(id, name, "Mythic"), el("p", "vs-item-text", description));
   }
   const history = world.history[id as WeaponId | PassiveId] ?? [];
   const weapon = world.weapons.find((w) => w.id === id);
@@ -109,14 +109,14 @@ export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTM
     const info = WEAPON_INFO[weapon.id];
     const form = weapon.evolved ? EVOLUTIONS[weapon.evolved] : null;
     const card = el(
-      'div',
-      form ? 'vs-item vs-item-weapon vs-evolved' : 'vs-item vs-item-weapon vs-weapon',
+      "div",
+      form ? "vs-item vs-item-weapon vs-evolved" : "vs-item vs-item-weapon vs-weapon",
       cardHead(
         weapon.evolved ?? weapon.id,
         form ? form.name : info.name,
-        form ? 'Evolved' : `Lv ${weapon.level}/${info.maxLevel}`,
+        form ? "Evolved" : `Lv ${weapon.level}/${info.maxLevel}`,
       ),
-      el('p', 'vs-item-text', form ? form.description : info.describe(1, 1)),
+      el("p", "vs-item-text", form ? form.description : info.describe(1, 1)),
     );
     if (!form) {
       const now = WEAPON_NUMBERS[weapon.id](weapon.level);
@@ -124,27 +124,27 @@ export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTM
       if (now.targets) stats.push(`${now.targets} targets`);
       if (now.blades) stats.push(`${now.blades} blades`);
       if (now.cooldown) stats.push(`every ${now.cooldown.toFixed(2)}s`);
-      card.append(el('p', 'vs-item-total', stats.join(' · ')));
+      card.append(el("p", "vs-item-total", stats.join(" · ")));
     }
     card.append(
       levelRows(info.maxLevel, weapon.level, (at) => {
         const rarity = history[at - 1] ?? null;
         return [
           rarity,
-          at === 1 && !rarity ? 'Start' : rarityName(rarity),
-          at === 1 ? 'New weapon' : weaponGain(weapon.id, at, rarity),
+          at === 1 && !rarity ? "Start" : rarityName(rarity),
+          at === 1 ? "New weapon" : weaponGain(weapon.id, at, rarity),
         ];
       }),
     );
     if (!form) {
       const partner = EVOLUTION_PASSIVE[weapon.id];
       const owned = !!world.passives[partner];
-      const paths = PATHS[weapon.id].map((path) => EVOLUTIONS[path].name).join(' or ');
+      const paths = PATHS[weapon.id].map((path) => EVOLUTIONS[path].name).join(" or ");
       card.append(
         el(
-          'p',
-          owned ? 'vs-item-evolve vs-met' : 'vs-item-evolve',
-          `${owned ? '✓' : '○'} Lv ${info.maxLevel} + ${PASSIVE_INFO[partner].name} → choose ${paths}`,
+          "p",
+          owned ? "vs-item-evolve vs-met" : "vs-item-evolve",
+          `${owned ? "✓" : "○"} Lv ${info.maxLevel} + ${PASSIVE_INFO[partner].name} → choose ${paths}`,
         ),
       );
     }
@@ -154,27 +154,27 @@ export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTM
   const info = PASSIVE_INFO[passive];
   const level = world.passives[passive] ?? 0;
   return el(
-    'div',
-    'vs-item vs-passive',
+    "div",
+    "vs-item vs-passive",
     cardHead(passive, info.name, `Lv ${level}/${info.maxLevel}`),
-    el('p', 'vs-item-total', passiveGain(world, passive, world.power[passive] ?? level, level)),
+    el("p", "vs-item-total", passiveGain(world, passive, world.power[passive] ?? level, level)),
     levelRows(info.maxLevel, level, (at) => {
       const rarity = history[at - 1] ?? null;
       const mult = rarity ? RARITIES[rarity].passive : 1;
       // The card's total names the stat, so a row only needs the number.
-      return [rarity, rarityName(rarity), passiveGain(world, passive, mult, 1).split(' ', 1)[0]];
+      return [rarity, rarityName(rarity), passiveGain(world, passive, mult, 1).split(" ", 1)[0]];
     }),
   );
 }
 
 const cardGrid = (world: World, kind: string, ids: (WeaponId | PassiveId | MythicId)[]) =>
-  el('ul', `vs-build-details ${kind}`, ...ids.map((id) => el('li', '', itemCard(world, id))));
+  el("ul", `vs-build-details ${kind}`, ...ids.map((id) => el("li", "", itemCard(world, id))));
 
 /** A full-width card for each weapon. */
 export function weaponDetails(world: World): HTMLElement {
   return cardGrid(
     world,
-    'vs-build-weapons',
+    "vs-build-weapons",
     world.weapons.map((w) => w.id),
   );
 }
@@ -182,44 +182,44 @@ export function weaponDetails(world: World): HTMLElement {
 /** Passives and Mythics, side by side. */
 export function upgradeDetails(world: World): HTMLElement {
   const ids = [...PASSIVE_IDS.filter((id) => world.passives[id]), ...world.mythics];
-  return ids.length ? cardGrid(world, 'vs-build-rest', ids) : el('p', 'vs-muted', 'No upgrades yet.');
+  return ids.length ? cardGrid(world, "vs-build-rest", ids) : el("p", "vs-muted", "No upgrades yet.");
 }
 
 const tip = (world: World, id: WeaponId | PassiveId | MythicId): HTMLElement =>
-  el('div', 'vs-tip', itemCard(world, id));
+  el("div", "vs-tip", itemCard(world, id));
 
 /** One icon in the HUD; its name and the rest are in the hover card. */
 function hudTile(world: World, id: WeaponId | PassiveId | MythicId, className: string, label: string): HTMLElement {
-  const tile = el('li', className, tip(world, id));
-  tile.setAttribute('aria-label', label);
+  const tile = el("li", className, tip(world, id));
+  tile.setAttribute("aria-label", label);
   return tile;
 }
 
 /** The HUD's build as icons: weapons, then passives and mythics. */
 export function hudBuild(world: World): HTMLElement[] {
-  const weapons = el('ul', 'vs-hud-weapons');
+  const weapons = el("ul", "vs-hud-weapons");
   for (const w of world.weapons) {
     const { state, name, level, max, note } = weaponProgress(world, w);
     const tile = hudTile(world, w.id, `vs-hud-weapon vs-weapon vs-state-${state}`, `${name}, level ${level}. ${note}`);
     tile.prepend(
       icon(w.evolved ?? w.id),
-      ...(state === 'evolved' ? [] : [pips(level, max)]),
-      ...(state === 'evolved' ? [el('b', '', '★')] : state === 'ready' ? [el('b', '', '●')] : []),
+      ...(state === "evolved" ? [] : [pips(level, max)]),
+      ...(state === "evolved" ? [el("b", "", "★")] : state === "ready" ? [el("b", "", "●")] : []),
     );
     weapons.append(tile);
   }
 
-  const items = el('ul', 'vs-hud-items');
+  const items = el("ul", "vs-hud-items");
   for (const id of PASSIVE_IDS) {
     const level = world.passives[id];
     if (!level) continue;
     const { name, maxLevel } = PASSIVE_INFO[id];
-    const tile = hudTile(world, id, 'vs-hud-item vs-passive', `${name}, level ${level} of ${maxLevel}`);
-    tile.prepend(icon(id), el('b', '', level < maxLevel ? String(level) : '✓'));
+    const tile = hudTile(world, id, "vs-hud-item vs-passive", `${name}, level ${level} of ${maxLevel}`);
+    tile.prepend(icon(id), el("b", "", level < maxLevel ? String(level) : "✓"));
     items.append(tile);
   }
   for (const id of world.mythics) {
-    const tile = hudTile(world, id, 'vs-hud-item vs-mythic', MYTHIC_INFO[id].name);
+    const tile = hudTile(world, id, "vs-hud-item vs-mythic", MYTHIC_INFO[id].name);
     tile.prepend(icon(id));
     items.append(tile);
   }
@@ -227,32 +227,32 @@ export function hudBuild(world: World): HTMLElement[] {
 }
 
 export function buildList(world: World): HTMLElement {
-  const list = el('ul', 'vs-build');
-  const add = (kind: 'weapon' | 'passive', id: WeaponId | PassiveId, level: number) => {
-    const info = kind === 'weapon' ? WEAPON_INFO[id as WeaponId] : PASSIVE_INFO[id as PassiveId];
+  const list = el("ul", "vs-build");
+  const add = (kind: "weapon" | "passive", id: WeaponId | PassiveId, level: number) => {
+    const info = kind === "weapon" ? WEAPON_INFO[id as WeaponId] : PASSIVE_INFO[id as PassiveId];
     list.append(
       el(
-        'li',
+        "li",
         `vs-chip vs-${kind}`,
         icon(id),
-        el('span', 'vs-chip-body', el('span', 'vs-chip-name', info.name), pips(level, info.maxLevel)),
+        el("span", "vs-chip-body", el("span", "vs-chip-name", info.name), pips(level, info.maxLevel)),
       ),
     );
   };
   for (const w of world.weapons) {
     if (!w.evolved) {
-      add('weapon', w.id, w.level);
+      add("weapon", w.id, w.level);
       continue;
     }
     const { id, name } = EVOLUTIONS[w.evolved];
-    list.append(el('li', 'vs-chip vs-evolved', icon(id), el('span', 'vs-chip-name', name)));
+    list.append(el("li", "vs-chip vs-evolved", icon(id), el("span", "vs-chip-name", name)));
   }
   for (const id of PASSIVE_IDS) {
     const level = world.passives[id];
-    if (level) add('passive', id, level);
+    if (level) add("passive", id, level);
   }
   for (const id of world.mythics) {
-    list.append(el('li', 'vs-chip vs-mythic', icon(id), el('span', 'vs-chip-name', MYTHIC_INFO[id].name)));
+    list.append(el("li", "vs-chip vs-mythic", icon(id), el("span", "vs-chip-name", MYTHIC_INFO[id].name)));
   }
   return list;
 }
@@ -274,9 +274,9 @@ export function buildKey(world: World): number {
 
 /** Every recipe the run can reach, and how far along it is. */
 export function recipeList(world: World): HTMLElement {
-  const list = el('ul', 'vs-recipes');
+  const list = el("ul", "vs-recipes");
   for (const id of WEAPON_IDS) {
-    if (id === 'lance' && !world.loadout.lance) continue;
+    if (id === "lance" && !world.loadout.lance) continue;
     const passive = EVOLUTION_PASSIVE[id];
     const weapon = world.weapons.find((w) => w.id === id);
     const max = WEAPON_INFO[id].maxLevel;
@@ -284,29 +284,29 @@ export function recipeList(world: World): HTMLElement {
     const level = weapon?.level ?? 0;
     const owned = (world.passives[passive] ?? 0) > 0;
     const need = (met: boolean, text: string) =>
-      el('span', met ? 'vs-need vs-met' : 'vs-need', `${met ? '✓' : '○'} ${text}`);
+      el("span", met ? "vs-need vs-met" : "vs-need", `${met ? "✓" : "○"} ${text}`);
     const form = (path: (typeof PATHS)[WeaponId][number]) => {
       const { name, description } = EVOLUTIONS[path];
-      const state = !taken ? '' : taken === path ? ' vs-taken' : ' vs-passed';
-      return el('div', `vs-form${state}`, icon(path), el('b', '', name), el('p', '', description));
+      const state = !taken ? "" : taken === path ? " vs-taken" : " vs-passed";
+      return el("div", `vs-form${state}`, icon(path), el("b", "", name), el("p", "", description));
     };
     list.append(
       el(
-        'li',
-        '',
+        "li",
+        "",
         el(
-          'div',
-          'vs-recipe-head',
-          el('b', '', WEAPON_INFO[id].name),
+          "div",
+          "vs-recipe-head",
+          el("b", "", WEAPON_INFO[id].name),
           ...(taken
-            ? [el('span', 'vs-need vs-met', '★ Evolved')]
+            ? [el("span", "vs-need vs-met", "★ Evolved")]
             : [
-                need(level >= max, `Lv ${max}${level && level < max ? ` (now ${level})` : ''}`),
+                need(level >= max, `Lv ${max}${level && level < max ? ` (now ${level})` : ""}`),
                 need(owned, PASSIVE_INFO[passive].name),
-                el('span', 'vs-recipe-pick', 'then choose one'),
+                el("span", "vs-recipe-pick", "then choose one"),
               ]),
         ),
-        el('div', 'vs-forms', ...PATHS[id].map(form)),
+        el("div", "vs-forms", ...PATHS[id].map(form)),
       ),
     );
   }
@@ -314,20 +314,20 @@ export function recipeList(world: World): HTMLElement {
 }
 
 /** Chips for the active modifiers. `explain` says what each does, on hover or written out. */
-export function modifierList(modifiers: readonly ModifierId[], explain?: 'hover' | 'text'): HTMLElement {
-  const list = el('ul', explain === 'text' ? 'vs-mod-lines' : 'vs-mods-active');
-  list.setAttribute('aria-label', 'Active modifiers');
+export function modifierList(modifiers: readonly ModifierId[], explain?: "hover" | "text"): HTMLElement {
+  const list = el("ul", explain === "text" ? "vs-mod-lines" : "vs-mods-active");
+  list.setAttribute("aria-label", "Active modifiers");
   for (const id of modifiers) {
     const { name, description, bonus } = MODIFIERS[id];
     const effect = `${description} +${Math.round(bonus * 100)}% score.`;
-    const chip = el('li', 'vs-chip vs-mod-chip', icon(id), name);
-    if (explain === 'hover') chip.append(el('div', 'vs-tip', effect));
-    list.append(explain === 'text' ? el('li', '', chip.firstChild!, el('b', '', name), el('span', '', effect)) : chip);
+    const chip = el("li", "vs-chip vs-mod-chip", icon(id), name);
+    if (explain === "hover") chip.append(el("div", "vs-tip", effect));
+    list.append(explain === "text" ? el("li", "", chip.firstChild!, el("b", "", name), el("span", "", effect)) : chip);
   }
   return list;
 }
 
-const SOURCE_NAMES: Partial<Record<DamageSource, string>> = { bomb: 'Overload', dash: 'Dash' };
+const SOURCE_NAMES: Partial<Record<DamageSource, string>> = { bomb: "Overload", dash: "Dash" };
 
 function sourceName(world: World, id: DamageSource): string {
   const evolved = world.weapons.find((w) => w.id === id && w.evolved);
@@ -341,20 +341,20 @@ export function damageList(world: World): HTMLElement {
     .filter(([, v]) => v > 0)
     .toSorted((a, b) => b[1] - a[1]);
   const total = rows.reduce((sum, [, v]) => sum + v, 0);
-  const list = el('ul', 'vs-damage');
+  const list = el("ul", "vs-damage");
   for (const [id, value] of rows) {
-    const bar = el('i');
+    const bar = el("i");
     bar.style.transform = `scaleX(${value / rows[0][1]})`;
     list.append(
       el(
-        'li',
-        '',
-        el('span', '', sourceName(world, id)),
-        el('span', 'vs-damage-bar', bar),
+        "li",
+        "",
+        el("span", "", sourceName(world, id)),
+        el("span", "vs-damage-bar", bar),
         el(
-          'span',
-          'vs-damage-value',
-          `${Math.round(value).toLocaleString('en-US')} · ${Math.round((100 * value) / total)}%`,
+          "span",
+          "vs-damage-value",
+          `${Math.round(value).toLocaleString("en-US")} · ${Math.round((100 * value) / total)}%`,
         ),
       ),
     );

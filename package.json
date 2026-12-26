@@ -4,19 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json",
-    "test": "vitest run --dir tests",
-    "test:watch": "vitest --dir tests",
     "build": "pnpm typecheck && vite build",
-    "start": "vite preview",
-    "sim": "node scripts/sim/cli.ts",
-    "lint:check": "oxlint",
-    "lint:fix": "oxlint --fix",
+    "check": "pnpm typecheck && pnpm lint:check && pnpm format:check && pnpm fallow && pnpm test",
+    "dev": "vite",
+    "fallow": "fallow --fail-on-issues",
     "format:check": "oxfmt --check",
     "format:fix": "oxfmt",
-    "fallow": "fallow --fail-on-issues",
-    "check": "pnpm typecheck && pnpm lint:check && pnpm format:check && pnpm fallow && pnpm test"
+    "lint:check": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "sim": "node scripts/sim/cli.ts",
+    "start": "vite preview",
+    "test": "vitest run --dir tests",
+    "test:watch": "vitest --dir tests",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json && tsc -p scripts/tsconfig.json"
   },
   "dependencies": {
     "pixi.js": "8.24.0"

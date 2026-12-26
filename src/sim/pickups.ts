@@ -1,8 +1,8 @@
-import { damageEnemy } from './combat.ts';
-import { ARENA_HALF, BOMB_RADIUS, DT, PICKUP_LIFE, STASIS_SECONDS, SURGE_SECONDS } from './constants.ts';
-import { clampToArena } from './player.ts';
-import { hpScale } from './scaling.ts';
-import type { Enemy, PickupKind, World } from './types.ts';
+import { damageEnemy } from "./combat.ts";
+import { ARENA_HALF, BOMB_RADIUS, DT, PICKUP_LIFE, STASIS_SECONDS, SURGE_SECONDS } from "./constants.ts";
+import { clampToArena } from "./player.ts";
+import { hpScale } from "./scaling.ts";
+import type { Enemy, PickupKind, World } from "./types.ts";
 
 /** How close the player's centre must get. Generous, so grabbing one feels easy. */
 const GRAB_DISTANCE = 42;
@@ -16,7 +16,7 @@ const WEIGHTS: Record<PickupKind, number> = { heal: 30, magnet: 20, surge: 22, b
 const KINDS = Object.keys(WEIGHTS) as PickupKind[];
 
 export function pickKind(roll: number, healAllowed: boolean): PickupKind {
-  const kinds = healAllowed ? KINDS : KINDS.filter((k) => k !== 'heal');
+  const kinds = healAllowed ? KINDS : KINDS.filter((k) => k !== "heal");
   let left = roll * kinds.reduce((sum, k) => sum + WEIGHTS[k], 0);
   for (const kind of kinds) {
     left -= WEIGHTS[kind];
@@ -40,15 +40,15 @@ export function addPickup(world: World, kind: PickupKind, x: number, y: number):
   p.y = p.py = clampToArena(y, 20);
   p.life = PICKUP_LIFE;
   p.dead = false;
-  world.events.push('drop', p.x, p.y, 0, kind);
+  world.events.push("drop", p.x, p.y, 0, kind);
 }
 
 /** Chance drop from a kill. Always draws one number per kill. */
 export function maybeDrop(world: World, e: Enemy): void {
   const rng = world.rng.drop;
   const roll = rng.next();
-  const chance = (e.kind === 'bulwark' ? 0.015 : 0.0006) * world.rules.pickupRate;
-  if (e.kind === 'boss' || roll >= chance) return;
+  const chance = (e.kind === "bulwark" ? 0.015 : 0.0006) * world.rules.pickupRate;
+  if (e.kind === "boss" || roll >= chance) return;
   addPickup(world, pickKind(rng.next(), world.rules.healDrops), e.x, e.y);
 }
 
@@ -75,7 +75,7 @@ function bomb(world: World): void {
   const damage = BOMB_DAMAGE * hpScale(world.time) * world.rules.enemyHp;
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
-    if (inBlast(e.x, e.y)) damageEnemy(world, e, e.kind === 'boss' ? BOMB_BOSS_DAMAGE : damage, 'bomb', 0, 0, false);
+    if (inBlast(e.x, e.y)) damageEnemy(world, e, e.kind === "boss" ? BOMB_BOSS_DAMAGE : damage, "bomb", 0, 0, false);
   }
   for (let i = world.shots.count - 1; i >= 0; i--) {
     const s = world.shots.items[i];
@@ -85,25 +85,25 @@ function bomb(world: World): void {
 
 export function applyPickup(world: World, kind: PickupKind): void {
   const p = world.player;
-  world.events.push('collect', p.x, p.y, 0, kind);
+  world.events.push("collect", p.x, p.y, 0, kind);
   switch (kind) {
-    case 'heal':
+    case "heal":
       p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * HEAL_FRACTION));
       break;
-    case 'magnet':
+    case "magnet":
       for (let i = 0; i < world.gems.count; i++) {
         const g = world.gems.items[i];
         g.pulled = true;
         g.speed = Math.max(g.speed, 500);
       }
       break;
-    case 'surge':
+    case "surge":
       world.buffs.surge = SURGE_SECONDS;
       break;
-    case 'stasis':
+    case "stasis":
       world.buffs.stasis = STASIS_SECONDS;
       break;
-    case 'bomb':
+    case "bomb":
       bomb(world);
       break;
   }

@@ -3,8 +3,8 @@
  * at two thirds and one third health a shield goes up. Builds below the rate only meet the shields.
  * The single-target weapon forms push far more of their excess through.
  */
-import { DT } from './constants.ts';
-import type { BossGuard, DamageSource, Enemy, EvolutionId, World } from './types.ts';
+import { DT } from "./constants.ts";
+import type { BossGuard, DamageSource, Enemy, EvolutionId, World } from "./types.ts";
 
 /** A boss takes full damage for at most this share of its health per second. */
 const SECONDS_TO_KILL = 24;
@@ -13,7 +13,7 @@ const BANK_SECONDS = 1.5;
 /** Share of the damage above the rate that still gets through. */
 export const EXCESS_SHARE = 0.04;
 export const FOCUS_EXCESS_SHARE = 0.3;
-const FOCUS_FORMS: ReadonlySet<EvolutionId> = new Set(['thunderhead', 'grinder', 'nova', 'railgun']);
+const FOCUS_FORMS: ReadonlySet<EvolutionId> = new Set(["thunderhead", "grinder", "nova", "railgun"]);
 /** Health fractions where the shield goes up, in order. */
 export const GATES: readonly number[] = [2 / 3, 1 / 3];
 export const SHIELD_SECONDS = 3;
@@ -46,6 +46,6 @@ export function guardHit(world: World, boss: Enemy, amount: number, source: Dama
   guard.gates++;
   guard.shield = SHIELD_SECONDS;
   guard.broke = true;
-  world.events.push('bossShield', boss.x, boss.y);
+  world.events.push("bossShield", boss.x, boss.y);
   return Math.max(0, boss.hp - boss.maxHp * gate);
 }

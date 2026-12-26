@@ -1,25 +1,25 @@
-import { expect, test } from 'vitest';
+import { expect, test } from "vitest";
 
-import { restoreRun, serializeRun } from '../src/sim/save.ts';
-import { spawnStress } from '../src/sim/spawner.ts';
-import { step } from '../src/sim/step.ts';
-import type { World } from '../src/sim/types.ts';
-import { chooseUpgrade, claimChest } from '../src/sim/upgrades.ts';
-import { createWorld } from '../src/sim/world.ts';
+import { restoreRun, serializeRun } from "../src/sim/save.ts";
+import { spawnStress } from "../src/sim/spawner.ts";
+import { step } from "../src/sim/step.ts";
+import type { World } from "../src/sim/types.ts";
+import { chooseUpgrade, claimChest } from "../src/sim/upgrades.ts";
+import { createWorld } from "../src/sim/world.ts";
 
 function play(w: World, ticks: number): void {
   for (let i = 0; i < ticks; i++) {
-    if (w.status === 'chest') claimChest(w);
-    if (w.status === 'levelup') chooseUpgrade(w, 0);
+    if (w.status === "chest") claimChest(w);
+    if (w.status === "levelup") chooseUpgrade(w, 0);
     w.events.clear();
     step(w, { x: Math.sin(w.tick / 90), y: Math.cos(w.tick / 90) });
   }
 }
 
-test('a restored run carries on exactly like the original', () => {
-  const original = createWorld('resume', ['swarm']);
+test("a restored run carries on exactly like the original", () => {
+  const original = createWorld("resume", ["swarm"]);
   original.godMode = true;
-  original.weapons.push({ id: 'pulse', level: 3, boost: 1, timer: 0 }, { id: 'orbit', level: 2, boost: 1, timer: 0 });
+  original.weapons.push({ id: "pulse", level: 3, boost: 1, timer: 0 }, { id: "orbit", level: 2, boost: 1, timer: 0 });
   play(original, 600);
   spawnStress(original, 200);
   play(original, 45);
@@ -31,7 +31,7 @@ test('a restored run carries on exactly like the original', () => {
   expect(serializeRun(copy)).toBe(serializeRun(original));
 });
 
-test('unreadable saves are dropped', () => {
-  expect(restoreRun('nonsense')).toBe(null);
+test("unreadable saves are dropped", () => {
+  expect(restoreRun("nonsense")).toBe(null);
   expect(restoreRun('{"version":0}')).toBe(null);
 });

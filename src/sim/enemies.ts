@@ -1,9 +1,9 @@
-import { DT } from './constants.ts';
-import { HASTE_SPEED, spreadHaste, updateHerald, updateSpitter } from './foes.ts';
-import { clampToArena, hurtPlayer } from './player.ts';
-import { updateBlinker, updateBurster, updateSiphon } from './rift.ts';
-import { damageScale, speedScale } from './scaling.ts';
-import type { Enemy, EnemyKind, World } from './types.ts';
+import { DT } from "./constants.ts";
+import { HASTE_SPEED, spreadHaste, updateHerald, updateSpitter } from "./foes.ts";
+import { clampToArena, hurtPlayer } from "./player.ts";
+import { updateBlinker, updateBurster, updateSiphon } from "./rift.ts";
+import { damageScale, speedScale } from "./scaling.ts";
+import type { Enemy, EnemyKind, World } from "./types.ts";
 
 interface KindInfo {
   radius: number;
@@ -48,7 +48,7 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.x = e.px = clampToArena(x, info.radius);
   e.y = e.py = clampToArena(y, info.radius);
   e.radius = info.radius;
-  const boss = kind === 'boss';
+  const boss = kind === "boss";
   const { rules } = world;
   // The boss fight has a time limit, so it gets only half the extra health.
   e.hp = e.maxHp = info.hp * hpScale * (boss ? 1 + (rules.enemyHp - 1) / 2 : rules.enemyHp);
@@ -56,7 +56,7 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.damage = info.damage * (boss ? 1 : damageScale(world.time)) * rules.enemyDamage;
   e.xp = info.xp;
   e.flash = 0;
-  e.phase = 'chase';
+  e.phase = "chase";
   // Darts wait a little before their first lunge.
   e.phaseT = 1;
   e.phaseDur = 1;
@@ -85,7 +85,7 @@ export function makeElite(e: Enemy): void {
   e.xp = info.xp + ELITE_XP;
 }
 
-export function setPhase(e: Enemy, phase: Enemy['phase'], seconds: number): void {
+export function setPhase(e: Enemy, phase: Enemy["phase"], seconds: number): void {
   e.phase = phase;
   e.phaseT = e.phaseDur = seconds;
 }
@@ -99,23 +99,23 @@ const LUNGE_SPEED = 520;
 function updateDart(e: Enemy, dx: number, dy: number, dist: number, speed: number): void {
   e.phaseT -= DT;
   switch (e.phase) {
-    case 'chase':
+    case "chase":
       moveAlong(e, dx / dist, dy / dist, speed);
       if (e.phaseT <= 0 && dist < LUNGE_RANGE) {
         e.dirX = dx / dist;
         e.dirY = dy / dist;
-        setPhase(e, 'windup', 0.55);
+        setPhase(e, "windup", 0.55);
       }
       break;
-    case 'windup':
-      if (e.phaseT <= 0) setPhase(e, 'lunge', 0.35);
+    case "windup":
+      if (e.phaseT <= 0) setPhase(e, "lunge", 0.35);
       break;
-    case 'lunge':
+    case "lunge":
       moveAlong(e, e.dirX, e.dirY, LUNGE_SPEED);
-      if (e.phaseT <= 0) setPhase(e, 'recover', 0.6);
+      if (e.phaseT <= 0) setPhase(e, "recover", 0.6);
       break;
     default:
-      if (e.phaseT <= 0) setPhase(e, 'chase', 1.2);
+      if (e.phaseT <= 0) setPhase(e, "chase", 1.2);
   }
 }
 
@@ -134,7 +134,7 @@ export function updateEnemies(world: World): void {
     e.py = e.y;
     if (e.flash > 0) e.flash -= DT;
     if (e.bladeCd > 0) e.bladeCd -= DT;
-    if (e.kind === 'boss' || frozen) continue; // the boss is driven by updateBoss
+    if (e.kind === "boss" || frozen) continue; // the boss is driven by updateBoss
     const dx = player.x - e.x;
     const dy = player.y - e.y;
     const dist = Math.hypot(dx, dy) || 1;
@@ -144,13 +144,13 @@ export function updateEnemies(world: World): void {
       e.slow -= DT;
       speed *= SLOWED_SPEED;
     }
-    if (e.phase === 'march') updateMarch(world, e, e.slow > 0 ? SLOWED_SPEED : 1);
-    else if (e.kind === 'dart') updateDart(e, dx, dy, dist, speed);
-    else if (e.kind === 'spitter') updateSpitter(world, e, dx, dy, dist, speed);
-    else if (e.kind === 'herald') updateHerald(e, dx, dy, dist, speed);
-    else if (e.kind === 'blinker') updateBlinker(world, e, dx, dy, dist, speed);
-    else if (e.kind === 'burster') updateBurster(world, e, dx, dy, dist, speed);
-    else if (e.kind === 'siphon') updateSiphon(world, e, dx, dy, dist, speed);
+    if (e.phase === "march") updateMarch(world, e, e.slow > 0 ? SLOWED_SPEED : 1);
+    else if (e.kind === "dart") updateDart(e, dx, dy, dist, speed);
+    else if (e.kind === "spitter") updateSpitter(world, e, dx, dy, dist, speed);
+    else if (e.kind === "herald") updateHerald(e, dx, dy, dist, speed);
+    else if (e.kind === "blinker") updateBlinker(world, e, dx, dy, dist, speed);
+    else if (e.kind === "burster") updateBurster(world, e, dx, dy, dist, speed);
+    else if (e.kind === "siphon") updateSiphon(world, e, dx, dy, dist, speed);
     else if (dist > 2) moveAlong(e, dx / dist, dy / dist, speed);
   }
   rebuildGrid(world);
@@ -166,7 +166,7 @@ function updateMarch(world: World, e: Enemy, pace: number): void {
   e.phaseT -= DT;
   if (e.phaseT > 0) return;
   e.speed = ENEMY_KINDS[e.kind].speed * speedScale(world.time) * world.rules.enemySpeed;
-  setPhase(e, 'chase', 1);
+  setPhase(e, "chase", 1);
 }
 
 export function rebuildGrid(world: World): void {
@@ -187,14 +187,14 @@ function separate(world: World): void {
   for (let i = 0; i < enemies.count; i++) {
     const a = enemies.items[i];
     // Elites shoulder through the crowd rather than being shoved by it.
-    if (a.kind === 'boss' || a.elite) continue;
+    if (a.kind === "boss" || a.elite) continue;
     const n = grid.query(a.x, a.y, a.radius * 2);
     let pushes = 0;
     for (let k = 0; k < n && pushes < MAX_PUSHES; k++) {
       const j = grid.found[k];
       if (j === i) continue;
       const b = enemies.items[j];
-      if (b.kind === 'boss') continue;
+      if (b.kind === "boss") continue;
       const dx = a.x - b.x;
       const dy = a.y - b.y;
       const min = a.radius + b.radius;
@@ -218,7 +218,7 @@ export function damagePlayerOnContact(world: World): void {
   const n = grid.query(player.x, player.y, player.radius + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) {
     const e = enemies.items[grid.found[k]];
-    if (e.dead || e.kind === 'boss') continue;
+    if (e.dead || e.kind === "boss") continue;
     if (touches(e, player.x, player.y, player.radius)) {
       hurtPlayer(world, e.damage);
       return;

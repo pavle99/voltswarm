@@ -1,8 +1,8 @@
-import type { Atlas } from './atlas.ts';
-import { DIGIT_ADVANCE } from './atlas.ts';
-import { shipFade } from './clarity.ts';
-import { bgr, type Layer } from './layer.ts';
-import { MAX_NUMBERS, NUMBER_LIFE, NumberPool, type NumberStyle } from './number-pool.ts';
+import type { Atlas } from "./atlas.ts";
+import { DIGIT_ADVANCE } from "./atlas.ts";
+import { shipFade } from "./clarity.ts";
+import { bgr, type Layer } from "./layer.ts";
+import { MAX_NUMBERS, NUMBER_LIFE, NumberPool, type NumberStyle } from "./number-pool.ts";
 
 /** Five digits and the crit mark. */
 const MAX_GLYPHS = 6;
@@ -53,14 +53,14 @@ export class DamageNumbers {
       const k = n.life / NUMBER_LIFE;
       let count = 0;
       // Filled back to front, so the mark goes in first.
-      if (n.style === 'crit') this.digits[count++] = MARK;
+      if (n.style === "crit") this.digits[count++] = MARK;
       for (let v = Math.max(1, Math.round(n.value)); v > 0; v = (v / 10) | 0) this.digits[count++] = v % 10;
       const { color, size } = STYLES[n.style];
       // Pops in slightly larger, then settles.
       const scale = ((HEIGHT * size) / atlas.digits[0].height) * (1 + 0.4 * Math.max(0, k - 0.75) * 4);
       const advance = DIGIT_ADVANCE * scale;
       const y = n.y - RISE * (1 - k * k);
-      const fade = shipFade(n.x - this.shipX, y - this.shipY, n.style === 'crit' ? NEAR_CRIT_ALPHA : NEAR_ALPHA);
+      const fade = shipFade(n.x - this.shipX, y - this.shipY, n.style === "crit" ? NEAR_CRIT_ALPHA : NEAR_ALPHA);
       const alpha = Math.min(1, k * 2.5) * fade;
       let x = n.x - (advance * (count - 1)) / 2;
       for (let i = count - 1; i >= 0; i--) {

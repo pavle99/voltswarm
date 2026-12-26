@@ -1,47 +1,47 @@
-import { MAX_EVENTS } from './constants.ts';
+import { MAX_EVENTS } from "./constants.ts";
 
 /** Things that happened in the simulation, for rendering and audio to react to. */
 export type EventType =
-  | 'arc' // lightning segment from (x, y) to (x2, y2)
-  | 'beam' // lance shot from (x, y) to (x2, y2); value = half width
-  | 'fire' // weapon triggered at (x, y); kind = weapon id
-  | 'hit' // enemy damaged; value = damage, kind = enemy kind
-  | 'crit' // the same, for a critical hit (sent instead of 'hit')
-  | 'kill' // enemy died; kind = enemy kind
-  | 'hurt' // player damaged; value = damage
-  | 'pickup' // gem collected; value = xp
-  | 'levelup'
-  | 'choose' // upgrade picked
-  | 'bossShield' // the boss at (x, y) raised a shield
-  | 'evolve' // a weapon evolved; kind = evolution id
-  | 'bossSpawn'
-  | 'bossWindup' // boss starts telegraphing
-  | 'bossAttack'
-  | 'death' // player died
-  | 'drop' // a pickup appeared; kind = pickup kind
-  | 'collect' // a pickup was collected at (x, y); kind = pickup kind
-  | 'blast' // a mythic explosion at (x, y); value = radius
-  | 'revive' // the Phoenix Core went off
-  | 'dash' // the Space ability, from (x, y) towards (x2, y2); kind = ship id
-  | 'land' // a leap came down at (x, y); value = radius
-  | 'elite' // an elite arrived; kind = enemy kind
-  | 'eliteDown' // an elite died and left a chest at (x, y)
-  | 'chest' // the chest at (x, y) was opened
-  | 'spit' // a spitter fired from (x, y)
-  | 'block' // a Grinder blade destroyed an enemy shot at (x, y)
-  | 'swarm' // a swarm event was announced; kind = swarm kind
-  | 'warp' // a blinker teleported from (x, y) to (x2, y2)
-  | 'fuse' // a burster lit up at (x, y)
-  | 'burst' // it exploded; value = radius
-  | 'pull' // a siphon started dragging from (x, y)
-  | 'cleave' // one spoke of the Rift boss's strike from (x, y) to (x2, y2); value = half width
-  | 'collapse' // one of its circles went off at (x, y); value = radius
-  | 'site' // a map event appeared at (x, y); kind = site kind
-  | 'siteStart' // the player began holding it
-  | 'siteDone' // it was taken, or an onslaught survived
-  | 'siteGone' // it faded unused
-  | 'muster' // a site called in an enemy at (x, y)
-  | 'win';
+  | "arc" // lightning segment from (x, y) to (x2, y2)
+  | "beam" // lance shot from (x, y) to (x2, y2); value = half width
+  | "fire" // weapon triggered at (x, y); kind = weapon id
+  | "hit" // enemy damaged; value = damage, kind = enemy kind
+  | "crit" // the same, for a critical hit (sent instead of 'hit')
+  | "kill" // enemy died; kind = enemy kind
+  | "hurt" // player damaged; value = damage
+  | "pickup" // gem collected; value = xp
+  | "levelup"
+  | "choose" // upgrade picked
+  | "bossShield" // the boss at (x, y) raised a shield
+  | "evolve" // a weapon evolved; kind = evolution id
+  | "bossSpawn"
+  | "bossWindup" // boss starts telegraphing
+  | "bossAttack"
+  | "death" // player died
+  | "drop" // a pickup appeared; kind = pickup kind
+  | "collect" // a pickup was collected at (x, y); kind = pickup kind
+  | "blast" // a mythic explosion at (x, y); value = radius
+  | "revive" // the Phoenix Core went off
+  | "dash" // the Space ability, from (x, y) towards (x2, y2); kind = ship id
+  | "land" // a leap came down at (x, y); value = radius
+  | "elite" // an elite arrived; kind = enemy kind
+  | "eliteDown" // an elite died and left a chest at (x, y)
+  | "chest" // the chest at (x, y) was opened
+  | "spit" // a spitter fired from (x, y)
+  | "block" // a Grinder blade destroyed an enemy shot at (x, y)
+  | "swarm" // a swarm event was announced; kind = swarm kind
+  | "warp" // a blinker teleported from (x, y) to (x2, y2)
+  | "fuse" // a burster lit up at (x, y)
+  | "burst" // it exploded; value = radius
+  | "pull" // a siphon started dragging from (x, y)
+  | "cleave" // one spoke of the Rift boss's strike from (x, y) to (x2, y2); value = half width
+  | "collapse" // one of its circles went off at (x, y); value = radius
+  | "site" // a map event appeared at (x, y); kind = site kind
+  | "siteStart" // the player began holding it
+  | "siteDone" // it was taken, or an onslaught survived
+  | "siteGone" // it faded unused
+  | "muster" // a site called in an enemy at (x, y)
+  | "win";
 
 export interface GameEvent {
   type: EventType;
@@ -55,18 +55,18 @@ export interface GameEvent {
 
 export class EventQueue {
   readonly items: GameEvent[] = Array.from({ length: MAX_EVENTS }, () => ({
-    type: 'hit',
+    type: "hit",
     x: 0,
     y: 0,
     x2: 0,
     y2: 0,
     value: 0,
-    kind: '',
+    kind: "",
   }));
   count = 0;
 
   /** Drops the event when full: these are cosmetic, never gameplay state. */
-  push(type: EventType, x = 0, y = 0, value = 0, kind = '', x2 = 0, y2 = 0): void {
+  push(type: EventType, x = 0, y = 0, value = 0, kind = "", x2 = 0, y2 = 0): void {
     if (this.count >= MAX_EVENTS) return;
     const e = this.items[this.count++];
     e.type = type;

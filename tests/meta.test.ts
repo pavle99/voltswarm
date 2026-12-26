@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest';
+import { expect, test } from "vitest";
 
-import { spawnBoss, updateBoss } from '../src/sim/boss.ts';
+import { spawnBoss, updateBoss } from "../src/sim/boss.ts";
 import {
   buy,
   defaultLoadout,
@@ -12,58 +12,58 @@ import {
   settleRun,
   UPGRADE_IDS,
   UPGRADES,
-} from '../src/sim/meta.ts';
-import { spawnStress } from '../src/sim/spawner.ts';
-import { step } from '../src/sim/step.ts';
-import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from '../src/sim/upgrades.ts';
-import { createWorld } from '../src/sim/world.ts';
+} from "../src/sim/meta.ts";
+import { spawnStress } from "../src/sim/spawner.ts";
+import { step } from "../src/sim/step.ts";
+import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from "../src/sim/upgrades.ts";
+import { createWorld } from "../src/sim/world.ts";
 
-test('buying costs Charge, stops at the last rank and refunds in full', () => {
+test("buying costs Charge, stops at the last rank and refunds in full", () => {
   let p = { ...emptyProfile(), charge: 10_000 };
   for (const id of UPGRADE_IDS) {
     for (let i = 0; i < UPGRADES[id].max; i++) p = buy(p, id)!;
     expect(buy(p, id)).toBe(null);
   }
   expect(refund(p).charge).toBe(10_000);
-  expect(buy(emptyProfile(), 'hull')).toBe(null);
+  expect(buy(emptyProfile(), "hull")).toBe(null);
 });
 
-test('one rank can be sold back for what it cost', () => {
+test("one rank can be sold back for what it cost", () => {
   const start = { ...emptyProfile(), charge: 100 };
-  const twice = buy(buy(start, 'hull')!, 'hull')!;
-  expect(sell(sell(twice, 'hull')!, 'hull')).toStrictEqual(start);
-  expect(sell(start, 'hull')).toBe(null);
+  const twice = buy(buy(start, "hull")!, "hull")!;
+  expect(sell(sell(twice, "hull")!, "hull")).toStrictEqual(start);
+  expect(sell(start, "hull")).toBe(null);
 });
 
-test('a broken or edited save is cleaned up', () => {
-  expect(parseProfile('nonsense')).toStrictEqual(emptyProfile());
+test("a broken or edited save is cleaned up", () => {
+  expect(parseProfile("nonsense")).toStrictEqual(emptyProfile());
   const p = parseProfile({
     charge: -5,
     ranks: { hull: 99 },
-    unlocked: ['wisp', 'bogus'],
-    ship: 'bastion',
-    weapon: 'orbit',
+    unlocked: ["wisp", "bogus"],
+    ship: "bastion",
+    weapon: "orbit",
   });
   expect(p.charge).toBe(0);
   expect(p.ranks.hull).toBe(5);
-  expect(p.unlocked).toStrictEqual(['wisp']);
-  expect(p.ship).toBe('spark');
-  expect(p.weapon).toBe('arc');
+  expect(p.unlocked).toStrictEqual(["wisp"]);
+  expect(p.ship).toBe("spark");
+  expect(p.weapon).toBe("arc");
 });
 
-test('ship, weapon and Workshop ranks shape the run', () => {
-  const loadout = { ...defaultLoadout(), ship: 'bastion' as const, weapon: 'pulse' as const };
+test("ship, weapon and Workshop ranks shape the run", () => {
+  const loadout = { ...defaultLoadout(), ship: "bastion" as const, weapon: "pulse" as const };
   loadout.ranks.hull = 5;
   loadout.ranks.reroll = 2;
-  const w = createWorld('meta', [], loadout);
+  const w = createWorld("meta", [], loadout);
   expect(w.player.maxHp).toBe(Math.round(100 * 1.25 * 1.5));
-  expect(w.weapons[0].id).toBe('pulse');
+  expect(w.weapons[0].id).toBe("pulse");
   expect(w.rerolls).toBe(3);
 });
 
-test('reroll deals new cards, banish removes an upgrade for good', () => {
+test("reroll deals new cards, banish removes an upgrade for good", () => {
   const loadout = defaultLoadout();
-  const w = createWorld('cards', [], loadout);
+  const w = createWorld("cards", [], loadout);
   w.pendingLevels = 1;
   openLevelUp(w);
   const first = w.offers;
@@ -76,19 +76,19 @@ test('reroll deals new cards, banish removes an upgrade for good', () => {
   expect(w.offers.every((o) => o.id !== gone)).toBeTruthy();
   for (let i = 0; i < 50; i++) {
     openLevelUp(w);
-    expect(w.offers.every((o) => o.id !== gone && o.id !== 'lance')).toBeTruthy();
+    expect(w.offers.every((o) => o.id !== gone && o.id !== "lance")).toBeTruthy();
   }
 });
 
-test('a finished run pays Charge and unlocks; a debugged one pays nothing', () => {
-  const w = createWorld('pay', ['swarm']);
+test("a finished run pays Charge and unlocks; a debugged one pays nothing", () => {
+  const w = createWorld("pay", ["swarm"]);
   w.time = 560;
   w.kills = 3500;
-  w.status = 'won';
+  w.status = "won";
   const result = settleRun(emptyProfile(), w);
   expect(result.earned).toBeGreaterThan(0);
   expect(result.profile.charge).toBe(result.earned);
-  expect(result.unlocked).toStrictEqual(['wisp', 'bastion', 'lance', 'rift']);
+  expect(result.unlocked).toStrictEqual(["wisp", "bastion", "lance", "rift"]);
   expect(result.profile.records.fastestBoss).toBe(20);
   expect(loadoutFor(result.profile).lance).toBe(true);
 
@@ -96,14 +96,14 @@ test('a finished run pays Charge and unlocks; a debugged one pays nothing', () =
   expect(settleRun(emptyProfile(), w).earned).toBe(0);
 });
 
-test('the Lance pierces a whole line', () => {
-  const w = createWorld('lance');
-  w.weapons = [{ id: 'lance', level: 5, boost: 1, timer: 0 }];
+test("the Lance pierces a whole line", () => {
+  const w = createWorld("lance");
+  w.weapons = [{ id: "lance", level: 5, boost: 1, timer: 0 }];
   for (let i = 1; i <= 3; i++) {
     const e = w.enemies.acquire()!;
     Object.assign(e, {
       id: i,
-      kind: 'drifter',
+      kind: "drifter",
       x: i * 120,
       y: 0,
       px: 0,
@@ -120,8 +120,8 @@ test('the Lance pierces a whole line', () => {
   expect(w.kills).toBe(3);
 });
 
-test('the Matriarch births a brood and sprays a spiral', () => {
-  const w = createWorld('matriarch', [], { ...defaultLoadout(), boss: 'matriarch' });
+test("the Matriarch births a brood and sprays a spiral", () => {
+  const w = createWorld("matriarch", [], { ...defaultLoadout(), boss: "matriarch" });
   w.time = 540;
   spawnBoss(w);
   for (let i = 0; i < 60 * 12; i++) updateBoss(w);
@@ -129,29 +129,29 @@ test('the Matriarch births a brood and sprays a spiral', () => {
   expect(w.shots.count).toBeGreaterThan(0);
 });
 
-test('a locked card survives rerolls and picking another card', () => {
-  const w = createWorld('lock');
+test("a locked card survives rerolls and picking another card", () => {
+  const w = createWorld("lock");
   w.pendingLevels = 3;
   openLevelUp(w);
   const kept = w.offers[1];
   toggleLock(w, 1);
   expect(w.locks).toBe(0);
   toggleLock(w, 1);
-  expect(w.locks, 'taking it back on the same screen is free').toBe(1);
+  expect(w.locks, "taking it back on the same screen is free").toBe(1);
   toggleLock(w, 1);
   toggleLock(w, 0);
-  expect(w.offers[0].locked, 'no charge left').toBe(undefined);
+  expect(w.offers[0].locked, "no charge left").toBe(undefined);
   rerollOffers(w);
   expect(w.offers[1]).toBe(kept);
   chooseUpgrade(w, 0);
   expect(w.offers[1].id).toBe(kept.id);
   expect(new Set(w.offers.map((o) => o.id)).size).toBe(w.offers.length);
   toggleLock(w, 1);
-  expect(w.locks, 'a held card gives nothing back').toBe(0);
+  expect(w.locks, "a held card gives nothing back").toBe(0);
 });
 
-test('a locked third card is still third at the next level-up', () => {
-  const w = createWorld('lock-third');
+test("a locked third card is still third at the next level-up", () => {
+  const w = createWorld("lock-third");
   w.pendingLevels = 3;
   openLevelUp(w);
   const { id } = w.offers[2];

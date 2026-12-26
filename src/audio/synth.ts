@@ -37,7 +37,7 @@ export function tone(
   const gain = envelope(ctx, out, t, duration, peak, attack);
   if (lowpass > 0) {
     const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
+    filter.type = "lowpass";
     filter.frequency.value = lowpass;
     osc.connect(filter);
     filter.connect(gain);

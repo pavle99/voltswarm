@@ -1,13 +1,13 @@
-import { expect, test } from 'vitest';
+import { expect, test } from "vitest";
 
-import { addEnemy } from '../src/sim/enemies.ts';
-import { EVOLUTION_PASSIVE, evolve } from '../src/sim/evolutions.ts';
-import { restoreRun, serializeRun } from '../src/sim/save.ts';
-import { computeStats } from '../src/sim/stats.ts';
-import { step } from '../src/sim/step.ts';
-import type { Enemy, EvolutionId, WeaponId, World } from '../src/sim/types.ts';
-import { STORM } from '../src/sim/weapons/arc.ts';
-import { createWorld } from '../src/sim/world.ts';
+import { addEnemy } from "../src/sim/enemies.ts";
+import { EVOLUTION_PASSIVE, evolve } from "../src/sim/evolutions.ts";
+import { restoreRun, serializeRun } from "../src/sim/save.ts";
+import { computeStats } from "../src/sim/stats.ts";
+import { step } from "../src/sim/step.ts";
+import type { Enemy, EvolutionId, WeaponId, World } from "../src/sim/types.ts";
+import { STORM } from "../src/sim/weapons/arc.ts";
+import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };
 
@@ -24,7 +24,7 @@ function evolved(weapon: WeaponId, id: EvolutionId): World {
 
 /** An enemy that stays put and doesn't die. */
 function post(w: World, x: number, y: number, hp = 1e6): Enemy {
-  const e = addEnemy(w, 'bulwark', x, y)!;
+  const e = addEnemy(w, "bulwark", x, y)!;
   e.speed = 0;
   e.hp = e.maxHp = hp;
   return e;
@@ -34,8 +34,8 @@ function shoot(w: World, x: number, y: number, vx: number): void {
   Object.assign(w.shots.acquire()!, { x, y, px: x, py: y, vx, vy: 0, radius: 6, damage: 1, life: 100, dead: false });
 }
 
-test('Stormweb slows what it strikes, and the slow wears off', () => {
-  const w = evolved('arc', 'stormweb');
+test("Stormweb slows what it strikes, and the slow wears off", () => {
+  const w = evolved("arc", "stormweb");
   const e = post(w, 200, 0);
   e.speed = 100;
   step(w, still);
@@ -48,8 +48,8 @@ test('Stormweb slows what it strikes, and the slow wears off', () => {
   expect(e.slow).toBeLessThanOrEqual(0);
 });
 
-test('Thunderhead stays on the toughest enemy and ramps up', () => {
-  const w = evolved('arc', 'thunderhead');
+test("Thunderhead stays on the toughest enemy and ramps up", () => {
+  const w = evolved("arc", "thunderhead");
   const weak = post(w, 100, 0, 1e5);
   const tough = post(w, 400, 0);
   const hits: number[] = [];
@@ -66,18 +66,18 @@ test('Thunderhead stays on the toughest enemy and ramps up', () => {
   expect(weak.hp).toBe(weak.maxHp);
 });
 
-test('Thunderhead goes for the boss first', () => {
-  const w = evolved('arc', 'thunderhead');
+test("Thunderhead goes for the boss first", () => {
+  const w = evolved("arc", "thunderhead");
   post(w, 100, 0);
-  const boss = addEnemy(w, 'boss', 300, 0)!;
+  const boss = addEnemy(w, "boss", 300, 0)!;
   w.boss = boss;
   w.bossSpawned = true;
   step(w, still);
   expect(w.weapons[0].target).toBe(boss.id);
 });
 
-test('Grinder destroys shots before they reach the ship, and reaches only close', () => {
-  const w = evolved('orbit', 'grinder');
+test("Grinder destroys shots before they reach the ship, and reaches only close", () => {
+  const w = evolved("orbit", "grinder");
   w.godMode = false;
   const far = post(w, 200, 0);
   const near = post(w, 0, 40);
@@ -91,20 +91,20 @@ test('Grinder destroys shots before they reach the ship, and reaches only close'
   expect(near.hp).toBeLessThan(near.maxHp);
 });
 
-test('Thunderhead and Grinder resume exactly, mid-ramp', () => {
-  const w = evolved('arc', 'thunderhead');
-  w.weapons.push({ id: 'orbit', level: 5, boost: 1, timer: 0 });
+test("Thunderhead and Grinder resume exactly, mid-ramp", () => {
+  const w = evolved("arc", "thunderhead");
+  w.weapons.push({ id: "orbit", level: 5, boost: 1, timer: 0 });
   w.passives.magnet = 1;
-  evolve(w, 'grinder');
+  evolve(w, "grinder");
   // Restoring recomputes stats, so undo the test's override.
   w.stats = computeStats(w);
   post(w, 300, 0);
-  for (let i = 0; i < 100; i++) addEnemy(w, 'drifter', Math.cos(i) * (100 + i * 3), Math.sin(i) * (100 + i * 3));
+  for (let i = 0; i < 100; i++) addEnemy(w, "drifter", Math.cos(i) * (100 + i * 3), Math.sin(i) * (100 + i * 3));
   const play = (world: World, ticks: number) => {
     for (let i = 0; i < ticks; i++) {
       world.events.clear();
       step(world, still);
-      world.status = 'playing';
+      world.status = "playing";
       world.pendingLevels = 0;
     }
   };

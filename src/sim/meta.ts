@@ -2,27 +2,27 @@
  * Progress kept between runs: currency, permanent upgrades, unlocks and records.
  * Pure data and rules; saving it is the caller's job (see src/profile.ts).
  */
-import { ACHIEVEMENT_IDS, ACHIEVEMENTS, type AchievementId } from './achievements.ts';
-import { BOSS_SECONDS } from './constants.ts';
-import { runScore, scoreMultiplier } from './modifiers.ts';
-import { MAX_THREAT } from './threat.ts';
-import type { StageId, WeaponId, World } from './types.ts';
+import { ACHIEVEMENT_IDS, ACHIEVEMENTS, type AchievementId } from "./achievements.ts";
+import { BOSS_SECONDS } from "./constants.ts";
+import { runScore, scoreMultiplier } from "./modifiers.ts";
+import { MAX_THREAT } from "./threat.ts";
+import type { StageId, WeaponId, World } from "./types.ts";
 
 export type UpgradeId =
-  | 'hull'
-  | 'coils'
-  | 'drive'
-  | 'collector'
-  | 'optics'
-  | 'luck'
-  | 'reroll'
-  | 'banish'
-  | 'lock'
-  | 'reflex';
-export type ShipId = 'spark' | 'wisp' | 'bastion';
-export type BossId = 'core' | 'matriarch';
-export type StartWeapon = 'arc' | 'orbit' | 'pulse';
-export type UnlockId = 'orbit' | 'pulse' | 'wisp' | 'bastion' | 'lance' | 'matriarch' | 'rift';
+  | "hull"
+  | "coils"
+  | "drive"
+  | "collector"
+  | "optics"
+  | "luck"
+  | "reroll"
+  | "banish"
+  | "lock"
+  | "reflex";
+export type ShipId = "spark" | "wisp" | "bastion";
+export type BossId = "core" | "matriarch";
+export type StartWeapon = "arc" | "orbit" | "pulse";
+export type UnlockId = "orbit" | "pulse" | "wisp" | "bastion" | "lance" | "matriarch" | "rift";
 
 export type Ranks = Record<UpgradeId, number>;
 
@@ -77,48 +77,48 @@ interface UpgradeInfo {
 }
 
 export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
-  hull: { name: 'Hull', description: '+5% max HP', max: 5, cost: 15 },
-  coils: { name: 'Coils', description: '+3% damage', max: 5, cost: 20 },
-  drive: { name: 'Drive', description: '+2% move speed', max: 5, cost: 15 },
-  collector: { name: 'Collector', description: '+10% pickup radius', max: 3, cost: 10 },
-  optics: { name: 'Optics', description: '+2% critical hit chance', max: 5, cost: 20 },
-  luck: { name: 'Luck', description: '+15% odds of better rarities and Mythics', max: 5, cost: 25 },
-  reflex: { name: 'Reflex', description: '-7% dash, blink and leap cooldown', max: 3, cost: 25 },
-  reroll: { name: 'Reroll', description: '+1 reroll of level-up cards per run', max: 3, cost: 40 },
-  banish: { name: 'Banish', description: '+1 upgrade removed from the run', max: 3, cost: 40 },
-  lock: { name: 'Lock', description: '+1 card lock per run', max: 2, cost: 30 },
+  hull: { name: "Hull", description: "+5% max HP", max: 5, cost: 15 },
+  coils: { name: "Coils", description: "+3% damage", max: 5, cost: 20 },
+  drive: { name: "Drive", description: "+2% move speed", max: 5, cost: 15 },
+  collector: { name: "Collector", description: "+10% pickup radius", max: 3, cost: 10 },
+  optics: { name: "Optics", description: "+2% critical hit chance", max: 5, cost: 20 },
+  luck: { name: "Luck", description: "+15% odds of better rarities and Mythics", max: 5, cost: 25 },
+  reflex: { name: "Reflex", description: "-7% dash, blink and leap cooldown", max: 3, cost: 25 },
+  reroll: { name: "Reroll", description: "+1 reroll of level-up cards per run", max: 3, cost: 40 },
+  banish: { name: "Banish", description: "+1 upgrade removed from the run", max: 3, cost: 40 },
+  lock: { name: "Lock", description: "+1 card lock per run", max: 2, cost: 30 },
 };
 export const UPGRADE_IDS = Object.keys(UPGRADES) as UpgradeId[];
 
 export const SHIPS: Record<ShipId, { name: string; description: string; hp: number; speed: number }> = {
-  spark: { name: 'Spark', description: 'No strengths, no weaknesses. Space: dash.', hp: 1, speed: 1 },
-  wisp: { name: 'Wisp', description: '20% faster, 30% less HP. Space: blink.', hp: 0.7, speed: 1.2 },
-  bastion: { name: 'Bastion', description: '50% more HP, 15% slower. Space: leap and slam.', hp: 1.5, speed: 0.85 },
+  spark: { name: "Spark", description: "No strengths, no weaknesses. Space: dash.", hp: 1, speed: 1 },
+  wisp: { name: "Wisp", description: "20% faster, 30% less HP. Space: blink.", hp: 0.7, speed: 1.2 },
+  bastion: { name: "Bastion", description: "50% more HP, 15% slower. Space: leap and slam.", hp: 1.5, speed: 0.85 },
 };
 
 export const BOSSES: Record<BossId, { name: string; description: string }> = {
-  core: { name: 'The Core', description: 'Dashes and throws rings of shots.' },
-  matriarch: { name: 'Matriarch', description: 'Births broods and sprays spirals of shots.' },
+  core: { name: "The Core", description: "Dashes and throws rings of shots." },
+  matriarch: { name: "Matriarch", description: "Births broods and sprays spirals of shots." },
 };
 
 export const STAGES: Record<StageId, { name: string; description: string }> = {
-  grid: { name: 'The Grid', description: 'The first arena.' },
-  rift: { name: 'The Rift', description: 'New enemies and a new boss.' },
+  grid: { name: "The Grid", description: "The first arena." },
+  rift: { name: "The Rift", description: "New enemies and a new boss." },
 };
 export const STAGE_IDS = Object.keys(STAGES) as StageId[];
 
 const level = (world: World, id: WeaponId): number => world.weapons.find((w) => w.id === id)?.level ?? 0;
 const wonWith = (world: World, modifiers: number): boolean =>
-  world.status === 'won' && world.modifiers.length >= modifiers;
+  world.status === "won" && world.modifiers.length >= modifiers;
 
 export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: World): boolean }> = {
-  orbit: { name: 'Start with Orbit', how: 'Take Orbit to level 5.', done: (w) => level(w, 'orbit') >= 5 },
-  pulse: { name: 'Start with Pulse', how: 'Take Pulse to level 5.', done: (w) => level(w, 'pulse') >= 5 },
-  wisp: { name: 'Wisp', how: 'Survive for 5 minutes.', done: (w) => w.time >= 300 },
-  bastion: { name: 'Bastion', how: 'Destroy 3,000 enemies in one run.', done: (w) => w.kills >= 3000 },
-  lance: { name: 'Lance', how: 'Win with a modifier on.', done: (w) => wonWith(w, 1) },
-  matriarch: { name: 'Matriarch', how: 'Win with two modifiers on.', done: (w) => wonWith(w, 2) },
-  rift: { name: 'The Rift', how: 'Win a run.', done: (w) => wonWith(w, 0) },
+  orbit: { name: "Start with Orbit", how: "Take Orbit to level 5.", done: (w) => level(w, "orbit") >= 5 },
+  pulse: { name: "Start with Pulse", how: "Take Pulse to level 5.", done: (w) => level(w, "pulse") >= 5 },
+  wisp: { name: "Wisp", how: "Survive for 5 minutes.", done: (w) => w.time >= 300 },
+  bastion: { name: "Bastion", how: "Destroy 3,000 enemies in one run.", done: (w) => w.kills >= 3000 },
+  lance: { name: "Lance", how: "Win with a modifier on.", done: (w) => wonWith(w, 1) },
+  matriarch: { name: "Matriarch", how: "Win with two modifiers on.", done: (w) => wonWith(w, 2) },
+  rift: { name: "The Rift", how: "Win a run.", done: (w) => wonWith(w, 0) },
 };
 export const UNLOCK_IDS = Object.keys(UNLOCKS) as UnlockId[];
 
@@ -137,11 +137,11 @@ const noRanks = (): Ranks => ({
 
 export const defaultLoadout = (): Loadout => ({
   ranks: noRanks(),
-  ship: 'spark',
-  weapon: 'arc',
-  boss: 'core',
+  ship: "spark",
+  weapon: "arc",
+  boss: "core",
   lance: false,
-  stage: 'grid',
+  stage: "grid",
   threat: 0,
 });
 
@@ -151,57 +151,57 @@ export const emptyProfile = (): Profile => ({
   ranks: noRanks(),
   unlocked: [],
   records: { runs: 0, wins: 0, bestScore: 0, fastestBoss: 0, topMultiplier: 0 },
-  ship: 'spark',
-  weapon: 'arc',
-  boss: 'core',
+  ship: "spark",
+  weapon: "arc",
+  boss: "core",
   achievements: [],
-  stage: 'grid',
+  stage: "grid",
   threat: 0,
   threats: { grid: 0, rift: 0 },
-  daily: { day: '', score: 0 },
+  daily: { day: "", score: 0 },
 });
 
 export function canUseShip(p: Profile, ship: ShipId): boolean {
-  return ship === 'spark' || p.unlocked.includes(ship);
+  return ship === "spark" || p.unlocked.includes(ship);
 }
 export function canUseWeapon(p: Profile, weapon: StartWeapon): boolean {
-  return weapon === 'arc' || p.unlocked.includes(weapon);
+  return weapon === "arc" || p.unlocked.includes(weapon);
 }
 export function canUseStage(p: Profile, stage: StageId): boolean {
-  return stage === 'grid' || p.unlocked.includes(stage);
+  return stage === "grid" || p.unlocked.includes(stage);
 }
 export function canUseBoss(p: Profile, boss: BossId): boolean {
-  return boss === 'core' || p.unlocked.includes(boss);
+  return boss === "core" || p.unlocked.includes(boss);
 }
 
 /** Accepts whatever was saved and keeps only what makes sense. */
 export function parseProfile(saved: unknown): Profile {
   const out = emptyProfile();
-  if (typeof saved !== 'object' || saved === null) return out;
+  if (typeof saved !== "object" || saved === null) return out;
   const s = saved as Partial<Record<keyof Profile, unknown>>;
   const count = (v: unknown, max = Number.MAX_SAFE_INTEGER): number =>
-    typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.min(v, max) : 0;
+    typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.min(v, max) : 0;
   out.charge = Math.floor(count(s.charge));
   const ranks = (s.ranks ?? {}) as Partial<Ranks>;
   for (const id of UPGRADE_IDS) out.ranks[id] = Math.floor(count(ranks[id], UPGRADES[id].max));
   if (Array.isArray(s.unlocked)) out.unlocked = UNLOCK_IDS.filter((id) => (s.unlocked as unknown[]).includes(id));
   const records = (s.records ?? {}) as Partial<Records>;
   for (const key of Object.keys(out.records) as (keyof Records)[]) out.records[key] = count(records[key]);
-  if (typeof s.ship === 'string' && s.ship in SHIPS && canUseShip(out, s.ship as ShipId)) out.ship = s.ship as ShipId;
-  if (s.weapon === 'orbit' || s.weapon === 'pulse') out.weapon = canUseWeapon(out, s.weapon) ? s.weapon : 'arc';
-  if (s.boss === 'matriarch' && canUseBoss(out, s.boss)) out.boss = s.boss;
+  if (typeof s.ship === "string" && s.ship in SHIPS && canUseShip(out, s.ship as ShipId)) out.ship = s.ship as ShipId;
+  if (s.weapon === "orbit" || s.weapon === "pulse") out.weapon = canUseWeapon(out, s.weapon) ? s.weapon : "arc";
+  if (s.boss === "matriarch" && canUseBoss(out, s.boss)) out.boss = s.boss;
   // Profiles from before stages: a past win counts for the first stage.
   const won = out.records.wins > 0;
-  if (won && !out.unlocked.includes('rift')) out.unlocked.push('rift');
-  const threats = (s.threats ?? {}) as Partial<Profile['threats']>;
+  if (won && !out.unlocked.includes("rift")) out.unlocked.push("rift");
+  const threats = (s.threats ?? {}) as Partial<Profile["threats"]>;
   for (const id of STAGE_IDS) out.threats[id] = Math.floor(count(threats[id], MAX_THREAT));
   if (won) out.threats.grid = Math.max(out.threats.grid, 1);
-  if (s.stage === 'rift' && canUseStage(out, s.stage)) out.stage = s.stage;
+  if (s.stage === "rift" && canUseStage(out, s.stage)) out.stage = s.stage;
   out.threat = Math.floor(count(s.threat, out.threats[out.stage]));
   if (Array.isArray(s.achievements))
     out.achievements = ACHIEVEMENT_IDS.filter((id) => (s.achievements as unknown[]).includes(id));
-  const daily = (s.daily ?? {}) as Partial<Profile['daily']>;
-  if (typeof daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(daily.day))
+  const daily = (s.daily ?? {}) as Partial<Profile["daily"]>;
+  if (typeof daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(daily.day))
     out.daily = { day: daily.day, score: count(daily.score) };
   return out;
 }
@@ -238,13 +238,13 @@ export function loadoutFor(p: Profile): Loadout {
     ship: p.ship,
     weapon: p.weapon,
     boss: p.boss,
-    lance: p.unlocked.includes('lance'),
+    lance: p.unlocked.includes("lance"),
     stage: p.stage,
     threat: Math.min(p.threat, p.threats[p.stage]),
   };
 }
 
-export type RecordKey = 'bestScore' | 'fastestBoss' | 'topMultiplier' | 'dailyBest';
+export type RecordKey = "bestScore" | "fastestBoss" | "topMultiplier" | "dailyBest";
 
 export interface RunResult {
   profile: Profile;
@@ -267,14 +267,14 @@ export function settleRun(p: Profile, world: World): RunResult {
   records.runs++;
   if (score > records.bestScore) {
     records.bestScore = score;
-    beaten.push('bestScore');
+    beaten.push("bestScore");
   }
-  if (world.status === 'won') {
+  if (world.status === "won") {
     records.wins++;
     const kill = world.time - BOSS_SECONDS;
     if (records.fastestBoss === 0 || kill < records.fastestBoss) {
       records.fastestBoss = kill;
-      beaten.push('fastestBoss');
+      beaten.push("fastestBoss");
     }
     const { stage, threat } = world.loadout;
     // A daily is always level 0, so it opens level 1 like any first win.
@@ -282,14 +282,14 @@ export function settleRun(p: Profile, world: World): RunResult {
     const multiplier = scoreMultiplier(world.modifiers, threat);
     if (multiplier > records.topMultiplier) {
       records.topMultiplier = multiplier;
-      beaten.push('topMultiplier');
+      beaten.push("topMultiplier");
     }
   }
   let { daily } = p;
   // A daily carried over from an earlier day must not replace a newer day's best.
   if (world.daily !== null && world.daily >= daily.day && (world.daily > daily.day || score > daily.score)) {
     daily = { day: world.daily, score };
-    beaten.push('dailyBest');
+    beaten.push("dailyBest");
   }
   const profile = {
     ...p,

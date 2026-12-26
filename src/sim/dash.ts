@@ -2,13 +2,13 @@
  * The Space ability, one per ship. Spark dashes, Wisp blinks, Bastion leaps and lands in a
  * shockwave. All of it is plain state in world.dash, so a saved run resumes mid-move.
  */
-import { damageEnemy } from './combat.ts';
-import { DT } from './constants.ts';
-import { MAX_ENEMY_RADIUS } from './enemies.ts';
-import type { ShipId } from './meta.ts';
-import { clampToArena } from './player.ts';
-import { hpScale } from './scaling.ts';
-import type { Enemy, World } from './types.ts';
+import { damageEnemy } from "./combat.ts";
+import { DT } from "./constants.ts";
+import { MAX_ENEMY_RADIUS } from "./enemies.ts";
+import type { ShipId } from "./meta.ts";
+import { clampToArena } from "./player.ts";
+import { hpScale } from "./scaling.ts";
+import type { Enemy, World } from "./types.ts";
 
 interface DashInfo {
   name: string;
@@ -23,10 +23,10 @@ interface DashInfo {
 }
 
 export const DASHES: Record<ShipId, DashInfo> = {
-  spark: { name: 'Dash', cooldown: 3.5, distance: 190, ticks: 10, invuln: 0.3 },
-  wisp: { name: 'Blink', cooldown: 4, distance: 230, ticks: 0, invuln: 0.35 },
+  spark: { name: "Dash", cooldown: 3.5, distance: 190, ticks: 10, invuln: 0.3 },
+  wisp: { name: "Blink", cooldown: 4, distance: 230, ticks: 0, invuln: 0.35 },
   // Safe for the whole flight and a moment after, so the landing isn't a trap.
-  bastion: { name: 'Leap', cooldown: 5, distance: 210, ticks: 33, invuln: 0.8 },
+  bastion: { name: "Leap", cooldown: 5, distance: 210, ticks: 33, invuln: 0.8 },
 };
 
 /** Cooldown taken off per Workshop rank. */
@@ -43,7 +43,7 @@ export function dashCooldown(world: World): number {
 
 /** In the air over the swarm: shots pass underneath. */
 export function airborne(world: World): boolean {
-  return world.loadout.ship === 'bastion' && world.dash.ticks > 0;
+  return world.loadout.ship === "bastion" && world.dash.ticks > 0;
 }
 
 /** Starts and advances the move. True if it moved the player this tick, in place of walking. */
@@ -58,7 +58,7 @@ export function dashMove(world: World, pressed: boolean): boolean {
     p.invuln = Math.max(p.invuln, info.invuln);
     const tx = clampToArena(p.x + p.faceX * info.distance, p.radius);
     const ty = clampToArena(p.y + p.faceY * info.distance, p.radius);
-    world.events.push('dash', p.x, p.y, 0, ship, tx, ty);
+    world.events.push("dash", p.x, p.y, 0, ship, tx, ty);
     if (info.ticks === 0) {
       // Teleport: nothing to interpolate.
       p.x = p.px = tx;
@@ -73,7 +73,7 @@ export function dashMove(world: World, pressed: boolean): boolean {
   d.ticks--;
   p.x = clampToArena(p.x + d.vx * DT, p.radius);
   p.y = clampToArena(p.y + d.vy * DT, p.radius);
-  if (d.ticks === 0 && world.loadout.ship === 'bastion') d.landed = true;
+  if (d.ticks === 0 && world.loadout.ship === "bastion") d.landed = true;
   return true;
 }
 
@@ -84,7 +84,7 @@ function slam(world: World, e: Enemy, damage: number): void {
   const dist = Math.hypot(dx, dy);
   if (e.dead || dist > SLAM_RADIUS + e.radius) return;
   const push = dist > 0 ? SLAM_KNOCKBACK / dist : 0;
-  damageEnemy(world, e, damage, 'dash', dx * push, dy * push);
+  damageEnemy(world, e, damage, "dash", dx * push, dy * push);
 }
 
 /** Lands the leap's shockwave. Needs this tick's enemy grid. */
@@ -92,12 +92,12 @@ export function updateDash(world: World): void {
   if (!world.dash.landed) return;
   world.dash.landed = false;
   const { grid, enemies, boss, player } = world;
-  world.events.push('land', player.x, player.y, SLAM_RADIUS);
+  world.events.push("land", player.x, player.y, SLAM_RADIUS);
   const damage = SLAM_DAMAGE * hpScale(world.time) * world.rules.enemyHp;
   const n = grid.query(player.x, player.y, SLAM_RADIUS + MAX_ENEMY_RADIUS);
   for (let i = 0; i < n; i++) {
     const e = enemies.items[grid.found[i]];
-    if (e.kind !== 'boss') slam(world, e, damage);
+    if (e.kind !== "boss") slam(world, e, damage);
   }
   // Too big for the grid query's margin.
   if (boss) slam(world, boss, damage);

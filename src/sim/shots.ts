@@ -1,7 +1,7 @@
-import { DT } from './constants.ts';
-import { airborne } from './dash.ts';
-import { hurtPlayer } from './player.ts';
-import type { World } from './types.ts';
+import { DT } from "./constants.ts";
+import { airborne } from "./dash.ts";
+import { hurtPlayer } from "./player.ts";
+import type { World } from "./types.ts";
 
 export function updateShots(world: World): void {
   const { shots, player } = world;

@@ -1,6 +1,6 @@
-import { DT } from './constants.ts';
-import type { Gem, World } from './types.ts';
-import { xpForLevel } from './world.ts';
+import { DT } from "./constants.ts";
+import type { Gem, World } from "./types.ts";
+import { xpForLevel } from "./world.ts";
 
 const PULL_START = 120;
 const PULL_ACCEL = 1400;
@@ -53,7 +53,7 @@ export function gainXp(world: World, amount: number): void {
     p.level++;
     p.xpToNext = xpForLevel(p.level);
     world.pendingLevels++;
-    world.events.push('levelup', p.x, p.y);
+    world.events.push("levelup", p.x, p.y);
   }
 }
 
@@ -74,7 +74,7 @@ export function updateGems(world: World): void {
     const d = Math.sqrt(d2);
     const move = g.speed * DT;
     if (d <= move + player.radius) {
-      world.events.push('pickup', g.x, g.y, g.value);
+      world.events.push("pickup", g.x, g.y, g.value);
       gainXp(world, g.value);
       gems.release(i);
       continue;

@@ -1,8 +1,8 @@
-import { cooldown, damageEnemy } from '../combat.ts';
-import { DT } from '../constants.ts';
-import type { Enemy, World, WeaponState } from '../types.ts';
-import { falloff } from './falloff.ts';
-import { toughest } from './focus.ts';
+import { cooldown, damageEnemy } from "../combat.ts";
+import { DT } from "../constants.ts";
+import type { Enemy, World, WeaponState } from "../types.ts";
+import { falloff } from "./falloff.ts";
+import { toughest } from "./focus.ts";
 
 export const LENGTH = 620;
 /** Angle between the extra beams Splitter adds. */
@@ -34,13 +34,13 @@ function fire(world: World, angle: number, damage: number, width: number): void 
   const { x, y } = world.player;
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
-  world.events.push('beam', x, y, width, 'lance', x + dx * LENGTH, y + dy * LENGTH);
+  world.events.push("beam", x, y, width, "lance", x + dx * LENGTH, y + dy * LENGTH);
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
     if (e.dead) continue;
     const along = Math.min(LENGTH, Math.max(0, (e.x - x) * dx + (e.y - y) * dy));
     if (Math.hypot(e.x - x - dx * along, e.y - y - dy * along) > e.radius + width) continue;
-    damageEnemy(world, e, damage, 'lance', dx * 12, dy * 12);
+    damageEnemy(world, e, damage, "lance", dx * 12, dy * 12);
   }
 }
 
@@ -67,7 +67,7 @@ function sweep(world: World, weapon: WeaponState): void {
     // Just behind the nearest enemy, so it is struck first.
     weapon.sweepAngle = angle - DAYBREAK_TURN / 2;
     weapon.timer = Math.max(cooldown(world, DAYBREAK.cooldown), DAYBREAK.ticks * DT);
-    world.events.push('fire', world.player.x, world.player.y, 0, 'lance');
+    world.events.push("fire", world.player.x, world.player.y, 0, "lance");
   }
   const { x, y } = world.player;
   const from = weapon.sweepAngle!;
@@ -86,7 +86,7 @@ function sweep(world: World, weapon: WeaponState): void {
     if (past >= DAYBREAK_TURN) continue;
     const k = d > 0 ? 8 / d : 0;
     const share = falloff(d, DAYBREAK_FADE.core, DAYBREAK_FADE.far, DAYBREAK_FADE.edge);
-    damageEnemy(world, e, damage * share, 'lance', dx * k, dy * k);
+    damageEnemy(world, e, damage * share, "lance", dx * k, dy * k);
   }
   weapon.sweepAngle = from + DAYBREAK_TURN;
   weapon.sweep--;
@@ -104,13 +104,13 @@ function slug(world: World, angle: number, damage: number, target: Enemy | null)
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
   const { range, width, pierce } = RAILGUN;
-  world.events.push('fire', x, y, width, 'railgun', x + dx * range, y + dy * range);
+  world.events.push("fire", x, y, width, "railgun", x + dx * range, y + dy * range);
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
     if (e.dead) continue;
     const along = Math.min(range, Math.max(0, (e.x - x) * dx + (e.y - y) * dy));
     if (e !== target && Math.hypot(e.x - x - dx * along, e.y - y - dy * along) > e.radius + width) continue;
-    damageEnemy(world, e, e === target ? damage : damage * pierce, 'lance', dx * 24, dy * 24);
+    damageEnemy(world, e, e === target ? damage : damage * pierce, "lance", dx * 24, dy * 24);
   }
 }
 
@@ -127,7 +127,7 @@ function railgun(world: World, weapon: WeaponState): void {
     }
     weapon.sweep = RAILGUN.charge;
     weapon.timer = Math.max(cooldown(world, RAILGUN.cooldown), RAILGUN.charge * DT);
-    world.events.push('fire', x, y, 0, 'railcharge');
+    world.events.push("fire", x, y, 0, "railcharge");
   }
   if (--weapon.sweep > 0) return;
   const angle = weapon.sweepAngle!;
@@ -140,8 +140,8 @@ function railgun(world: World, weapon: WeaponState): void {
 }
 
 export function updateLance(world: World, weapon: WeaponState): void {
-  if (weapon.evolved === 'daybreak') return sweep(world, weapon);
-  if (weapon.evolved === 'railgun') return railgun(world, weapon);
+  if (weapon.evolved === "daybreak") return sweep(world, weapon);
+  if (weapon.evolved === "railgun") return railgun(world, weapon);
   if (weapon.timer > 0) return;
   const stats = lanceStats(weapon.level);
   const angle = aim(world);
@@ -155,6 +155,6 @@ export function updateLance(world: World, weapon: WeaponState): void {
     const side = i % 2 === 1 ? (i + 1) / 2 : -i / 2;
     fire(world, angle + side * FAN, stats.damage * weapon.boost, stats.width);
   }
-  world.events.push('fire', world.player.x, world.player.y, 0, 'lance');
+  world.events.push("fire", world.player.x, world.player.y, 0, "lance");
   weapon.timer = cooldown(world, stats.cooldown);
 }

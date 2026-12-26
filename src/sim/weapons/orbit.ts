@@ -1,7 +1,7 @@
-import { cooldown, damageEnemy } from '../combat.ts';
-import { DT, MAX_BLADES } from '../constants.ts';
-import { MAX_ENEMY_RADIUS, touches } from '../enemies.ts';
-import type { Enemy, World, WeaponState } from '../types.ts';
+import { cooldown, damageEnemy } from "../combat.ts";
+import { DT, MAX_BLADES } from "../constants.ts";
+import { MAX_ENEMY_RADIUS, touches } from "../enemies.ts";
+import type { Enemy, World, WeaponState } from "../types.ts";
 
 const BLADE_RADIUS = 14;
 const SPIN = 3.2;
@@ -17,15 +17,15 @@ export const GRINDER = { damage: 34, blades: 7, radius: 68, rehit: 0.15, size: 2
 /** How far Maelstrom drags what it cuts along its spin. */
 const SWEEP = 16;
 
-function hit(world: World, e: Enemy, damage: number, rehit: number, form: WeaponState['evolved']): void {
+function hit(world: World, e: Enemy, damage: number, rehit: number, form: WeaponState["evolved"]): void {
   e.bladeCd = cooldown(world, rehit);
   const dx = e.x - world.player.x;
   const dy = e.y - world.player.y;
   const d = Math.hypot(dx, dy) || 1;
   // Plain blades push outwards, Maelstrom carries enemies round with it, Grinder holds them in the teeth.
-  if (form === 'maelstrom') damageEnemy(world, e, damage, 'orbit', (-dy / d) * SWEEP, (dx / d) * SWEEP);
-  else if (form === 'grinder') damageEnemy(world, e, damage, 'orbit');
-  else damageEnemy(world, e, damage, 'orbit', (dx / d) * 10, (dy / d) * 10);
+  if (form === "maelstrom") damageEnemy(world, e, damage, "orbit", (-dy / d) * SWEEP, (dx / d) * SWEEP);
+  else if (form === "grinder") damageEnemy(world, e, damage, "orbit");
+  else damageEnemy(world, e, damage, "orbit", (dx / d) * 10, (dy / d) * 10);
 }
 
 /** Destroys enemy shots that reach the Grinder's outer edge. */
@@ -36,7 +36,7 @@ function blockShots(world: World): void {
     const s = shots.items[i];
     const min = reach + s.radius;
     if ((s.x - player.x) ** 2 + (s.y - player.y) ** 2 >= min * min) continue;
-    world.events.push('block', s.x, s.y);
+    world.events.push("block", s.x, s.y);
     shots.release(i);
   }
 }
@@ -44,8 +44,8 @@ function blockShots(world: World): void {
 /** Blades circling the player, cutting whatever they touch. */
 export function updateOrbit(world: World, weapon: WeaponState): void {
   const form = weapon.evolved;
-  const maelstrom = form === 'maelstrom';
-  const grinder = form === 'grinder';
+  const maelstrom = form === "maelstrom";
+  const grinder = form === "grinder";
   const stats = maelstrom ? MAELSTROM : grinder ? GRINDER : orbitStats(weapon.level);
   const size = maelstrom ? MAELSTROM.size : grinder ? GRINDER.size : BLADE_RADIUS;
   const spin = grinder ? GRINDER.spin : SPIN;
@@ -74,7 +74,7 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
     const n = grid.query(b.x, b.y, size + MAX_ENEMY_RADIUS);
     for (let k = 0; k < n; k++) {
       const e = enemies.items[grid.found[k]];
-      if (!e.dead && e.bladeCd <= 0 && e.kind !== 'boss' && touches(e, b.x, b.y, size))
+      if (!e.dead && e.bladeCd <= 0 && e.kind !== "boss" && touches(e, b.x, b.y, size))
         hit(world, e, damage, stats.rehit, form);
     }
     if (boss && !boss.dead && boss.bladeCd <= 0 && touches(boss, b.x, b.y, size))
@@ -83,7 +83,7 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
   if (grinder) blockShots(world);
   if (weapon.timer <= 0) {
     // The hum, once per turn.
-    world.events.push('fire', player.x, player.y, 0, 'orbit');
+    world.events.push("fire", player.x, player.y, 0, "orbit");
     weapon.timer = (Math.PI * 2) / spin - DT / 2;
   }
 }

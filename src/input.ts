@@ -1,4 +1,4 @@
-import type { Input } from './sim/types.ts';
+import type { Input } from "./sim/types.ts";
 
 const AXES: Record<string, readonly [number, number]> = {
   KeyW: [0, -1],
@@ -20,20 +20,20 @@ export function createInput(playing: () => boolean) {
   const held = new Set<string>();
   const vector: Input = { x: 0, y: 0, dash: false };
   let dash = false;
-  window.addEventListener('keydown', (e) => {
+  window.addEventListener("keydown", (e) => {
     // A focused volume slider keeps its arrow keys.
-    if (e.code.startsWith('Arrow') && e.target instanceof HTMLInputElement && e.target.type === 'range') return;
+    if (e.code.startsWith("Arrow") && e.target instanceof HTMLInputElement && e.target.type === "range") return;
     if (e.code in AXES) {
       e.preventDefault();
       held.add(e.code);
-    } else if (e.code === 'Space' && playing() && !(e.target instanceof HTMLButtonElement)) {
+    } else if (e.code === "Space" && playing() && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault();
       // Holding the key is still one press.
       if (!e.repeat) dash = true;
     }
   });
-  window.addEventListener('keyup', (e) => held.delete(e.code));
-  window.addEventListener('blur', () => {
+  window.addEventListener("keyup", (e) => held.delete(e.code));
+  window.addEventListener("blur", () => {
     held.clear();
     dash = false;
   });

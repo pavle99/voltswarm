@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test } from "vitest";
 
 import {
   Budget,
@@ -9,13 +9,13 @@ import {
   introPan,
   PhaseWatch,
   warningDue,
-} from '../src/feel.ts';
-import { spawnBoss } from '../src/sim/boss.ts';
-import { BOSS_SECONDS } from '../src/sim/constants.ts';
-import { EventQueue } from '../src/sim/events.ts';
-import { createWorld } from '../src/sim/world.ts';
+} from "../src/feel.ts";
+import { spawnBoss } from "../src/sim/boss.ts";
+import { BOSS_SECONDS } from "../src/sim/constants.ts";
+import { EventQueue } from "../src/sim/events.ts";
+import { createWorld } from "../src/sim/world.ts";
 
-test('hit stop rate-limits minor freezes but never major ones', () => {
+test("hit stop rate-limits minor freezes but never major ones", () => {
   const stop = new HitStop();
   stop.request(HIT_STOP.elite);
   expect(stop.active).toBe(true);
@@ -30,21 +30,21 @@ test('hit stop rate-limits minor freezes but never major ones', () => {
   expect(stop.active).toBe(true);
 });
 
-test('only big events freeze the game', () => {
+test("only big events freeze the game", () => {
   const stop = new HitStop();
   const events = new EventQueue();
-  events.push('kill', 0, 0, 0, 'drifter');
-  events.push('collect', 0, 0, 0, 'heal');
-  events.push('hit', 0, 0, 5, 'boss');
+  events.push("kill", 0, 0, 0, "drifter");
+  events.push("collect", 0, 0, 0, "heal");
+  events.push("hit", 0, 0, 5, "boss");
   stop.observe(events);
   expect(stop.active).toBe(false);
-  events.push('eliteDown');
+  events.push("eliteDown");
   stop.observe(events);
   expect(stop.active).toBe(true);
 });
 
-test('the warning runs just before the boss arrives', () => {
-  const world = createWorld('warn');
+test("the warning runs just before the boss arrives", () => {
+  const world = createWorld("warn");
   expect(warningDue(world)).toBe(false);
   world.time = BOSS_SECONDS - 1;
   expect(warningDue(world)).toBe(true);
@@ -52,8 +52,8 @@ test('the warning runs just before the boss arrives', () => {
   expect(warningDue(world)).toBe(false);
 });
 
-test('the half-health beat fires once, and not for a run loaded past it', () => {
-  const world = createWorld('phase');
+test("the half-health beat fires once, and not for a run loaded past it", () => {
+  const world = createWorld("phase");
   spawnBoss(world);
   const watch = new PhaseWatch();
   expect(watch.crossed(world)).toBe(false);
@@ -63,13 +63,13 @@ test('the half-health beat fires once, and not for a run loaded past it', () => 
   expect(new PhaseWatch().crossed(world)).toBe(false);
 });
 
-test('the camera lean starts and ends at rest', () => {
+test("the camera lean starts and ends at rest", () => {
   expect(introPan(0)).toBe(0);
   expect(introPan(0.5)).toBe(1);
   expect(introPan(1)).toBe(0);
 });
 
-test('a budget caps bursts and refills over time', () => {
+test("a budget caps bursts and refills over time", () => {
   const budget = new Budget(10, 2);
   expect(budget.take()).toBe(true);
   expect(budget.take()).toBe(true);
@@ -80,7 +80,7 @@ test('a budget caps bursts and refills over time', () => {
   expect(budget.take(3)).toBe(false);
 });
 
-test('effects dim with a busy screen and during boss attacks', () => {
+test("effects dim with a busy screen and during boss attacks", () => {
   expect(effectOpacity(0, false)).toBe(1);
   expect(effectOpacity(5000, false)).toBeCloseTo(0.7);
   expect(effectOpacity(0, true)).toBeCloseTo(0.65);

@@ -1,53 +1,53 @@
-import type { EventQueue } from './events.ts';
-import type { SpatialGrid } from './grid.ts';
-import type { Loadout } from './meta.ts';
-import type { Pool } from './pool.ts';
-import type { Rng } from './rng.ts';
+import type { EventQueue } from "./events.ts";
+import type { SpatialGrid } from "./grid.ts";
+import type { Loadout } from "./meta.ts";
+import type { Pool } from "./pool.ts";
+import type { Rng } from "./rng.ts";
 
-export type WeaponId = 'arc' | 'orbit' | 'pulse' | 'lance';
+export type WeaponId = "arc" | "orbit" | "pulse" | "lance";
 export type PassiveId =
-  | 'thrusters'
-  | 'plating'
-  | 'magnet'
-  | 'capacitor'
-  | 'overcharge'
-  | 'splitter'
-  | 'targeting'
-  | 'breaker';
-export type MythicId = 'chain' | 'conductor' | 'phoenix' | 'twin' | 'reactor';
+  | "thrusters"
+  | "plating"
+  | "magnet"
+  | "capacitor"
+  | "overcharge"
+  | "splitter"
+  | "targeting"
+  | "breaker";
+export type MythicId = "chain" | "conductor" | "phoenix" | "twin" | "reactor";
 /** The evolved form of a weapon; see evolutions.ts. */
 export type EvolutionId =
-  | 'stormweb'
-  | 'thunderhead'
-  | 'maelstrom'
-  | 'grinder'
-  | 'undertow'
-  | 'nova'
-  | 'daybreak'
-  | 'railgun';
+  | "stormweb"
+  | "thunderhead"
+  | "maelstrom"
+  | "grinder"
+  | "undertow"
+  | "nova"
+  | "daybreak"
+  | "railgun";
 /** What dealt a hit, for the damage breakdown on the summary. */
-export type DamageSource = WeaponId | MythicId | 'bomb' | 'dash';
+export type DamageSource = WeaponId | MythicId | "bomb" | "dash";
 export type EnemyKind =
-  | 'drifter'
-  | 'dart'
-  | 'bulwark'
-  | 'boss'
-  | 'spitter'
-  | 'cluster'
-  | 'shard'
-  | 'herald'
-  | 'blinker'
-  | 'burster'
-  | 'siphon';
+  | "drifter"
+  | "dart"
+  | "bulwark"
+  | "boss"
+  | "spitter"
+  | "cluster"
+  | "shard"
+  | "herald"
+  | "blinker"
+  | "burster"
+  | "siphon";
 /**
  * heal: restores HP. magnet: pulls every gem. surge: double damage for a while.
  * bomb: heavy damage to everything nearby, at once. stasis: enemies and shots freeze for a while.
  */
-export type PickupKind = 'heal' | 'magnet' | 'surge' | 'bomb' | 'stasis';
+export type PickupKind = "heal" | "magnet" | "surge" | "bomb" | "stasis";
 /** grid: the first arena. rift: the second, with its own enemies and boss. */
-export type StageId = 'grid' | 'rift';
+export type StageId = "grid" | "rift";
 /** Optional difficulty switches, chosen before a run. */
-export type ModifierId = 'overclock' | 'hardened' | 'swarm' | 'frenzy' | 'fragile' | 'famine';
+export type ModifierId = "overclock" | "hardened" | "swarm" | "frenzy" | "fragile" | "famine";
 
 /**
  * chase: moving at the player.
@@ -63,25 +63,25 @@ export type ModifierId = 'overclock' | 'hardened' | 'swarm' | 'frenzy' | 'fragil
  * march: holding a straight course along (dirX, dirY) as part of a swarm event.
  */
 export type EnemyPhase =
-  | 'chase'
-  | 'windup'
-  | 'lunge'
-  | 'recover'
-  | 'chargeWindup'
-  | 'charge'
-  | 'novaWindup'
-  | 'broodWindup'
-  | 'spiralWindup'
-  | 'spiral'
-  | 'aim'
-  | 'blinkWindup'
-  | 'fuse'
-  | 'pullWindup'
-  | 'pull'
-  | 'cleaveWindup'
-  | 'cleaveEcho'
-  | 'collapse'
-  | 'march';
+  | "chase"
+  | "windup"
+  | "lunge"
+  | "recover"
+  | "chargeWindup"
+  | "charge"
+  | "novaWindup"
+  | "broodWindup"
+  | "spiralWindup"
+  | "spiral"
+  | "aim"
+  | "blinkWindup"
+  | "fuse"
+  | "pullWindup"
+  | "pull"
+  | "cleaveWindup"
+  | "cleaveEcho"
+  | "collapse"
+  | "march";
 
 /** x/y are the current tick, px/py the previous one (for render interpolation). */
 export interface Body {
@@ -120,7 +120,7 @@ export interface Enemy extends Body {
 }
 
 /** shrine: health for a mythic. zone: hold it for a cache. onslaught / calm: the two sides of a split. */
-export type SiteKind = 'shrine' | 'zone' | 'onslaught' | 'calm';
+export type SiteKind = "shrine" | "zone" | "onslaught" | "calm";
 
 /** An optional event standing on the map; see sites.ts. */
 export interface Site {
@@ -272,12 +272,12 @@ export interface Stats {
   extraProjectiles: number;
 }
 
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'mythic';
+export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
 
 export interface Offer {
-  kind: 'weapon' | 'passive' | 'mythic' | 'evolution' | 'heal';
+  kind: "weapon" | "passive" | "mythic" | "evolution" | "heal";
   rarity: Rarity;
-  id: EvolutionId | WeaponId | PassiveId | MythicId | 'heal';
+  id: EvolutionId | WeaponId | PassiveId | MythicId | "heal";
   name: string;
   description: string;
   /** Level the player will have after picking it. */
@@ -285,12 +285,12 @@ export interface Offer {
   maxLevel: number;
   isNew: boolean;
   /** 'new' can still be taken back for its charge; 'held' survived a level-up. */
-  locked?: 'new' | 'held';
+  locked?: "new" | "held";
   /** Which card a locked offer was, while it waits for the next level-up. */
   slot?: number;
 }
 
-export type Status = 'playing' | 'levelup' | 'chest' | 'won' | 'lost';
+export type Status = "playing" | "levelup" | "chest" | "won" | "lost";
 
 export interface Input {
   /** Each in [-1, 1]; the sim normalises diagonals. */
@@ -313,7 +313,7 @@ export interface DashState {
 }
 
 /** ring: closes in with one gap. wall: a line sweeping across. rush: a column of darts. */
-export type SwarmKind = 'ring' | 'wall' | 'rush';
+export type SwarmKind = "ring" | "wall" | "rush";
 
 /** The timed swarm events of a run. */
 export interface SwarmState {

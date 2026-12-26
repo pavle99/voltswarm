@@ -1,13 +1,13 @@
 /** Mythic upgrades: one of each per run, and each changes how the run plays. */
-import { damageEnemy } from './combat.ts';
-import type { MythicId, World } from './types.ts';
+import { damageEnemy } from "./combat.ts";
+import type { MythicId, World } from "./types.ts";
 
 export const MYTHIC_INFO: Record<MythicId, { name: string; description: string }> = {
-  chain: { name: 'Chain Reaction', description: 'Destroyed enemies explode, and those kills explode too.' },
-  conductor: { name: 'Conductor', description: 'Critical hits arc lightning to two more enemies.' },
-  phoenix: { name: 'Phoenix Core', description: 'Once, rise from destruction at full HP and blast the swarm.' },
-  twin: { name: 'Twin Core', description: 'Two more Arc jumps, Orbit blades, Pulse rings and Lance beams.' },
-  reactor: { name: 'Glass Reactor', description: '2.5× damage, but half your max HP.' },
+  chain: { name: "Chain Reaction", description: "Destroyed enemies explode, and those kills explode too." },
+  conductor: { name: "Conductor", description: "Critical hits arc lightning to two more enemies." },
+  phoenix: { name: "Phoenix Core", description: "Once, rise from destruction at full HP and blast the swarm." },
+  twin: { name: "Twin Core", description: "Two more Arc jumps, Orbit blades, Pulse rings and Lance beams." },
+  reactor: { name: "Glass Reactor", description: "2.5× damage, but half your max HP." },
 };
 
 export const MYTHIC_IDS = Object.keys(MYTHIC_INFO) as MythicId[];
@@ -28,13 +28,13 @@ const PHOENIX_DAMAGE = 400;
 
 /** Saves the player from a killing blow, once. The blast follows at the end of the tick. */
 export function tryRevive(world: World): boolean {
-  if (world.phoenixSpent || !world.mythics.includes('phoenix')) return false;
+  if (world.phoenixSpent || !world.mythics.includes("phoenix")) return false;
   const p = world.player;
   world.phoenixSpent = true;
   p.hp = p.maxHp;
   p.invuln = 2.5;
-  world.blasts.push({ x: p.x, y: p.y, radius: PHOENIX_RADIUS, damage: PHOENIX_DAMAGE, source: 'phoenix' });
-  world.events.push('revive', p.x, p.y);
+  world.blasts.push({ x: p.x, y: p.y, radius: PHOENIX_RADIUS, damage: PHOENIX_DAMAGE, source: "phoenix" });
+  world.events.push("revive", p.x, p.y);
   return true;
 }
 
@@ -47,11 +47,11 @@ export function updateMythics(world: World): void {
   // Both lists can grow while being walked; each enemy dies only once, so it ends.
   for (let i = 0; i < blasts.length; i++) {
     const b = blasts[i];
-    world.events.push('blast', b.x, b.y, b.radius);
+    world.events.push("blast", b.x, b.y, b.radius);
     const n = grid.query(b.x, b.y, b.radius);
     for (let k = 0; k < n; k++) {
       const e = enemies.items[grid.found[k]];
-      if (e.kind !== 'boss' && !e.dead && Math.hypot(e.x - b.x, e.y - b.y) <= b.radius + e.radius) {
+      if (e.kind !== "boss" && !e.dead && Math.hypot(e.x - b.x, e.y - b.y) <= b.radius + e.radius) {
         damageEnemy(world, e, b.damage, b.source, 0, 0, false);
       }
     }
@@ -68,8 +68,8 @@ export function updateMythics(world: World): void {
       const e = enemies.items[grid.found[k]];
       if (e.dead || e.id === s.from || Math.hypot(e.x - s.x, e.y - s.y) > SPARK_RANGE) continue;
       left--;
-      world.events.push('arc', s.x, s.y, 0, 'arc', e.x, e.y);
-      damageEnemy(world, e, s.damage, 'conductor', 0, 0, false);
+      world.events.push("arc", s.x, s.y, 0, "arc", e.x, e.y);
+      damageEnemy(world, e, s.damage, "conductor", 0, 0, false);
     }
   }
   sparks.length = 0;

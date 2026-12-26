@@ -2,9 +2,9 @@
  * Game feel that lives outside the simulation: hit stop, boss beats and effect limits.
  * Nothing here changes the world, so seeds and saves are unaffected. Pure, so it can be tested in Node.
  */
-import { BOSS_SECONDS } from './sim/constants.ts';
-import type { EventQueue } from './sim/events.ts';
-import type { World } from './sim/types.ts';
+import { BOSS_SECONDS } from "./sim/constants.ts";
+import type { EventQueue } from "./sim/events.ts";
+import type { World } from "./sim/types.ts";
 
 /** Real seconds each big moment freezes the game. */
 export const HIT_STOP = { elite: 0.07, bomb: 0.08, enrage: 0.12, bossDeath: 0.22 } as const;
@@ -30,9 +30,9 @@ export class HitStop {
   observe(events: EventQueue): void {
     for (let i = 0; i < events.count; i++) {
       const e = events.items[i];
-      if (e.type === 'kill' && e.kind === 'boss') this.request(HIT_STOP.bossDeath, true);
-      else if (e.type === 'eliteDown') this.request(HIT_STOP.elite);
-      else if (e.type === 'collect' && e.kind === 'bomb') this.request(HIT_STOP.bomb);
+      if (e.type === "kill" && e.kind === "boss") this.request(HIT_STOP.bossDeath, true);
+      else if (e.type === "eliteDown") this.request(HIT_STOP.elite);
+      else if (e.type === "collect" && e.kind === "bomb") this.request(HIT_STOP.bomb);
     }
   }
 
@@ -52,7 +52,7 @@ export class HitStop {
 export const WARNING_LEAD = 5;
 
 export function warningDue(world: World): boolean {
-  return world.status !== 'lost' && !world.bossSpawned && world.time >= BOSS_SECONDS - WARNING_LEAD;
+  return world.status !== "lost" && !world.bossSpawned && world.time >= BOSS_SECONDS - WARNING_LEAD;
 }
 
 const belowHalf = (world: World): boolean => {

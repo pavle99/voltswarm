@@ -1,33 +1,33 @@
 /** The player's current numbers, for the Tab card and the pause screen. */
-import { aboveCommon } from '../sim/rarity.ts';
-import { BASE_STATS } from '../sim/stats.ts';
-import type { World } from '../sim/types.ts';
-import { el, formatMultiplier } from './dom.ts';
+import { aboveCommon } from "../sim/rarity.ts";
+import { BASE_STATS } from "../sim/stats.ts";
+import type { World } from "../sim/types.ts";
+import { el, formatMultiplier } from "./dom.ts";
 
 const percent = (n: number): string => `${Math.round(n * 100)}%`;
 /** A change from the base value, such as +12% or -15%. */
-const change = (ratio: number): string => `${ratio >= 0.995 ? '+' : ''}${percent(ratio - 1)}`;
+const change = (ratio: number): string => `${ratio >= 0.995 ? "+" : ""}${percent(ratio - 1)}`;
 
 export function statRows(world: World): [string, string][] {
   const s = world.stats;
   const p = world.player;
   const surge = world.buffs.surge > 0 ? 2 : 1;
   return [
-    ['Health', `${Math.max(Math.ceil(p.hp), 0)} / ${Math.round(p.maxHp)}`],
-    ['Damage', change(s.damageMul * surge)],
-    ['Crit chance', percent(s.critChance)],
-    ['Crit damage', formatMultiplier(s.critMul)],
-    ['Fire rate', change(1 / s.cooldownMul)],
-    ['Move speed', change(s.moveSpeed / BASE_STATS.moveSpeed)],
-    ['Pickup radius', change(s.pickupRadius / BASE_STATS.pickupRadius)],
-    ['Extra projectiles', `+${s.extraProjectiles}`],
-    ['Above Common odds', percent(aboveCommon(world.loadout.ranks.luck))],
-    ['Reroll / banish / lock', `${world.rerolls} / ${world.banishes} / ${world.locks}`],
+    ["Health", `${Math.max(Math.ceil(p.hp), 0)} / ${Math.round(p.maxHp)}`],
+    ["Damage", change(s.damageMul * surge)],
+    ["Crit chance", percent(s.critChance)],
+    ["Crit damage", formatMultiplier(s.critMul)],
+    ["Fire rate", change(1 / s.cooldownMul)],
+    ["Move speed", change(s.moveSpeed / BASE_STATS.moveSpeed)],
+    ["Pickup radius", change(s.pickupRadius / BASE_STATS.pickupRadius)],
+    ["Extra projectiles", `+${s.extraProjectiles}`],
+    ["Above Common odds", percent(aboveCommon(world.loadout.ranks.luck))],
+    ["Reroll / banish / lock", `${world.rerolls} / ${world.banishes} / ${world.locks}`],
   ];
 }
 
 export function statList(rows: [string, string][]): HTMLElement {
-  const list = el('dl', 'vs-statlist');
-  for (const [name, value] of rows) list.append(el('dt', '', name), el('dd', '', value));
+  const list = el("dl", "vs-statlist");
+  for (const [name, value] of rows) list.append(el("dt", "", name), el("dd", "", value));
   return list;
 }

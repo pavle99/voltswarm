@@ -41,9 +41,9 @@ body {
     ui-sans-serif,
     system-ui,
     -apple-system,
-    'Segoe UI',
+    "Segoe UI",
     Roboto,
-    'Noto Sans',
+    "Noto Sans",
     sans-serif;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
@@ -82,7 +82,7 @@ body {
   padding: 0 5px;
   font:
     600 11px/18px ui-monospace,
-    'JetBrains Mono',
+    "JetBrains Mono",
     monospace;
   text-align: center;
   color: var(--vs-text);
@@ -291,7 +291,7 @@ body {
 
 /* Where the shields go up. */
 .vs-boss::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -703,7 +703,7 @@ body {
   padding: 7px 10px;
   font:
     13px ui-monospace,
-    'JetBrains Mono',
+    "JetBrains Mono",
     monospace;
   color: var(--vs-text);
   background: #060913;
@@ -761,7 +761,7 @@ body {
   line-height: 1.35;
 }
 
-#ui .vs-mod[aria-pressed='true'] {
+#ui .vs-mod[aria-pressed="true"] {
   color: var(--vs-pink);
   background: rgb(255 79 163 / 0.14);
   border-color: var(--vs-pink);
@@ -770,7 +770,7 @@ body {
     inset 0 0 0 1px var(--vs-pink);
 }
 
-#ui .vs-mod[aria-pressed='true'] .vs-mod-text {
+#ui .vs-mod[aria-pressed="true"] .vs-mod-text {
   color: var(--vs-text);
 }
 
@@ -906,7 +906,7 @@ body {
   font-size: 11px;
 }
 
-.vs-toggle[aria-pressed='false'] b {
+.vs-toggle[aria-pressed="false"] b {
   color: var(--vs-dim);
 }
 
@@ -1227,7 +1227,7 @@ body {
 }
 
 #ui code {
-  font-family: ui-monospace, 'JetBrains Mono', monospace;
+  font-family: ui-monospace, "JetBrains Mono", monospace;
   color: var(--vs-text);
   user-select: all;
   overflow-wrap: anywhere;
@@ -1415,7 +1415,7 @@ body {
   background: rgb(53 242 255 / 0.09);
 }
 
-#ui .vs-tabs button[aria-selected='true'] {
+#ui .vs-tabs button[aria-selected="true"] {
   color: #031018;
   text-shadow: none;
   background: var(--vs-cyan);
@@ -1560,7 +1560,7 @@ body {
 }
 
 .vs-gains span + span::before {
-  content: ' · ';
+  content: " · ";
 }
 
 /* In the pause screen levels run left to right: every card of a kind is one height. */
@@ -1818,7 +1818,7 @@ body {
   text-align: left;
 }
 
-#ui .vs-choice[aria-pressed='true'] {
+#ui .vs-choice[aria-pressed="true"] {
   border-color: var(--vs-cyan);
   box-shadow:
     inset 0 0 0 1px var(--vs-cyan),

@@ -9,19 +9,19 @@ import {
   MAX_RINGS,
   MAX_SHOTS,
   MAX_SITES,
-} from './constants.ts';
-import { EventQueue } from './events.ts';
-import { SpatialGrid } from './grid.ts';
-import { createGuard } from './guard.ts';
-import { defaultLoadout, type Loadout } from './meta.ts';
-import { rulesFor } from './modifiers.ts';
-import { Pool } from './pool.ts';
-import { createRng } from './rng.ts';
-import { createSchedule } from './sites.ts';
-import { computeStats } from './stats.ts';
-import { createSwarm } from './swarms.ts';
-import { applyThreat } from './threat.ts';
-import type { Enemy, ModifierId, World } from './types.ts';
+} from "./constants.ts";
+import { EventQueue } from "./events.ts";
+import { SpatialGrid } from "./grid.ts";
+import { createGuard } from "./guard.ts";
+import { defaultLoadout, type Loadout } from "./meta.ts";
+import { rulesFor } from "./modifiers.ts";
+import { Pool } from "./pool.ts";
+import { createRng } from "./rng.ts";
+import { createSchedule } from "./sites.ts";
+import { computeStats } from "./stats.ts";
+import { createSwarm } from "./swarms.ts";
+import { applyThreat } from "./threat.ts";
+import type { Enemy, ModifierId, World } from "./types.ts";
 
 export function xpForLevel(level: number): number {
   return Math.floor(5 + (level - 1) * 5 + (level - 1) ** 2 * 0.5);
@@ -30,7 +30,7 @@ export function xpForLevel(level: number): number {
 function createEnemy(): Enemy {
   return {
     id: 0,
-    kind: 'drifter',
+    kind: "drifter",
     x: 0,
     y: 0,
     px: 0,
@@ -42,7 +42,7 @@ function createEnemy(): Enemy {
     damage: 0,
     xp: 0,
     flash: 0,
-    phase: 'chase',
+    phase: "chase",
     phaseT: 0,
     phaseDur: 0,
     dirX: 1,
@@ -64,8 +64,8 @@ export function createWorld(
   applyThreat(rules, loadout.threat);
   const stats = computeStats({ loadout, rules, power: {}, passives: {}, mythics: [] });
   const { maxHp } = stats;
-  const swarmRng = createRng(seed, 'swarm');
-  const siteRng = createRng(seed, 'site');
+  const swarmRng = createRng(seed, "swarm");
+  const siteRng = createRng(seed, "site");
   return {
     seed,
     daily: null,
@@ -83,23 +83,23 @@ export function createWorld(
     sparks: [],
     cheated: false,
     buffs: { surge: 0, stasis: 0 },
-    pickups: new Pool(MAX_PICKUPS, () => ({ x: 0, y: 0, px: 0, py: 0, kind: 'heal' as const, life: 0, dead: false })),
+    pickups: new Pool(MAX_PICKUPS, () => ({ x: 0, y: 0, px: 0, py: 0, kind: "heal" as const, life: 0, dead: false })),
     rng: {
-      spawn: createRng(seed, 'spawn'),
-      offer: createRng(seed, 'offer'),
-      boss: createRng(seed, 'boss'),
-      supply: createRng(seed, 'supply'),
-      drop: createRng(seed, 'drop'),
-      rarity: createRng(seed, 'rarity'),
-      crit: createRng(seed, 'crit'),
-      mythic: createRng(seed, 'mythic'),
-      elite: createRng(seed, 'elite'),
-      chest: createRng(seed, 'chest'),
+      spawn: createRng(seed, "spawn"),
+      offer: createRng(seed, "offer"),
+      boss: createRng(seed, "boss"),
+      supply: createRng(seed, "supply"),
+      drop: createRng(seed, "drop"),
+      rarity: createRng(seed, "rarity"),
+      crit: createRng(seed, "crit"),
+      mythic: createRng(seed, "mythic"),
+      elite: createRng(seed, "elite"),
+      chest: createRng(seed, "chest"),
       swarm: swarmRng,
       site: siteRng,
     },
     sites: new Pool(MAX_SITES, () => ({
-      kind: 'zone' as const,
+      kind: "zone" as const,
       x: 0,
       y: 0,
       radius: 0,
@@ -115,7 +115,7 @@ export function createWorld(
     swarm: createSwarm(swarmRng),
     tick: 0,
     time: 0,
-    status: 'playing',
+    status: "playing",
     player: {
       x: 0,
       y: 0,

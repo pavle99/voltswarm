@@ -1,8 +1,8 @@
 /** Things that came apart: pieces of their own texture, flying outwards. Pooled, oldest overwritten. */
-import { Rectangle, Texture } from 'pixi.js';
+import { Rectangle, Texture } from "pixi.js";
 
-import type { Layer } from './layer.ts';
-import { PIECES } from './parts.ts';
+import type { Layer } from "./layer.ts";
+import { PIECES } from "./parts.ts";
 
 export const MAX_DEBRIS = 192;
 

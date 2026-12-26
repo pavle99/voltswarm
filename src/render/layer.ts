@@ -1,6 +1,6 @@
-import { Particle, ParticleContainer, type BLEND_MODES, type Texture } from 'pixi.js';
+import { Particle, ParticleContainer, type BLEND_MODES, type Texture } from "pixi.js";
 
-import { LINE_CORE, LINE_LENGTH } from './atlas.ts';
+import { LINE_CORE, LINE_LENGTH } from "./atlas.ts";
 
 /** 0xRRGGBB to the 0xBBGGRR order Particle.color stores. */
 export function bgr(rgb: number): number {
@@ -19,7 +19,7 @@ export class Layer {
   private readonly all: Particle[];
   private count = 0;
 
-  constructor(capacity: number, atlas: Texture, blendMode: BLEND_MODES = 'normal') {
+  constructor(capacity: number, atlas: Texture, blendMode: BLEND_MODES = "normal") {
     this.all = Array.from({ length: capacity }, () => new Particle({ texture: atlas, anchorX: 0.5, anchorY: 0.5 }));
     this.view = new ParticleContainer({
       texture: atlas,

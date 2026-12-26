@@ -1,8 +1,8 @@
-import { expect, test } from 'vitest';
+import { expect, test } from "vitest";
 
-import { BOSS_SECONDS, DT } from '../src/sim/constants.ts';
-import { defaultLoadout } from '../src/sim/meta.ts';
-import { restoreRun, serializeRun } from '../src/sim/save.ts';
+import { BOSS_SECONDS, DT } from "../src/sim/constants.ts";
+import { defaultLoadout } from "../src/sim/meta.ts";
+import { restoreRun, serializeRun } from "../src/sim/save.ts";
 import {
   addSite,
   CALM_HEAL,
@@ -15,16 +15,16 @@ import {
   SITE_SCHEDULE,
   shrineCost,
   updateSites,
-} from '../src/sim/sites.ts';
-import { step } from '../src/sim/step.ts';
-import type { Site, StageId, World } from '../src/sim/types.ts';
-import { chestReward, claimChest } from '../src/sim/upgrades.ts';
-import { createWorld } from '../src/sim/world.ts';
+} from "../src/sim/sites.ts";
+import { step } from "../src/sim/step.ts";
+import type { Site, StageId, World } from "../src/sim/types.ts";
+import { chestReward, claimChest } from "../src/sim/upgrades.ts";
+import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };
 
 /** No weapons, no damage, no timed events: only what the test opens. */
-function quiet(seed: string, stage: StageId = 'grid'): World {
+function quiet(seed: string, stage: StageId = "grid"): World {
   const w = createWorld(seed, [], { ...defaultLoadout(), stage });
   w.weapons.length = 0;
   w.godMode = true;
@@ -60,7 +60,7 @@ function schedule(seed: string): { tick: number; kind: string; x: number; y: num
     updateSites(w);
     for (let i = 0; i < w.events.count; i++) {
       const e = w.events.items[i];
-      if (e.type === 'site') seen.push({ tick: w.tick, kind: e.kind, x: e.x, y: e.y });
+      if (e.type === "site") seen.push({ tick: w.tick, kind: e.kind, x: e.x, y: e.y });
     }
     w.events.clear();
     if (w.time >= SITE_CUTOFF) late += w.sites.count;
@@ -69,16 +69,16 @@ function schedule(seed: string): { tick: number; kind: string; x: number; y: num
   return seen;
 }
 
-test('events follow the seed and are over before the boss', () => {
-  const first = schedule('sites');
+test("events follow the seed and are over before the boss", () => {
+  const first = schedule("sites");
   // The split is two beacons.
   expect(first.length).toBe(SITE_SCHEDULE.length + 1);
   expect(first.every((s) => s.tick * DT < BOSS_SECONDS - 100)).toBeTruthy();
-  expect(schedule('sites')).toStrictEqual(first);
+  expect(schedule("sites")).toStrictEqual(first);
 });
 
-test('ignored events fade and cost nothing', () => {
-  const w = quiet('ignored');
+test("ignored events fade and cost nothing", () => {
+  const w = quiet("ignored");
   openShrine(w);
   openZone(w);
   openSplit(w);
@@ -90,8 +90,8 @@ test('ignored events fade and cost nothing', () => {
   expect(w.enemies.count).toBe(0);
 });
 
-test('a shrine trades health for the mythic it names, after a short hold', () => {
-  const w = quiet('shrine');
+test("a shrine trades health for the mythic it names, after a short hold", () => {
+  const w = quiet("shrine");
   openShrine(w);
   const [s] = live(w);
   const mythic = s.mythic!;
@@ -106,8 +106,8 @@ test('a shrine trades health for the mythic it names, after a short hold', () =>
   expect(w.sites.count).toBe(0);
 });
 
-test('a shrine refuses a player it would destroy', () => {
-  const w = quiet('poor');
+test("a shrine refuses a player it would destroy", () => {
+  const w = quiet("poor");
   openShrine(w);
   const [s] = live(w);
   standOn(w, s);
@@ -117,9 +117,9 @@ test('a shrine refuses a player it would destroy', () => {
   expect(w.player.hp).toBe(shrineCost(w));
 });
 
-test('a zone calls in more enemies and pays a cache once held', () => {
-  for (const stage of ['grid', 'rift'] as const) {
-    const w = quiet('zone', stage);
+test("a zone calls in more enemies and pays a cache once held", () => {
+  for (const stage of ["grid", "rift"] as const) {
+    const w = quiet("zone", stage);
     w.time = 150;
     openZone(w);
     const [s] = live(w);
@@ -134,8 +134,8 @@ test('a zone calls in more enemies and pays a cache once held', () => {
   }
 });
 
-test('leaving a zone drains its progress', () => {
-  const w = quiet('drain');
+test("leaving a zone drains its progress", () => {
+  const w = quiet("drain");
   openZone(w);
   const [s] = live(w);
   standOn(w, s);
@@ -145,14 +145,14 @@ test('leaving a zone drains its progress', () => {
   expect(s.progress).toBeCloseTo(1, 1);
 });
 
-test('choosing the onslaught removes calm and leaves a rich cache', () => {
-  const w = quiet('onslaught');
+test("choosing the onslaught removes calm and leaves a rich cache", () => {
+  const w = quiet("onslaught");
   w.time = 230;
   openSplit(w);
-  const hard = live(w).find((s) => s.kind === 'onslaught')!;
+  const hard = live(w).find((s) => s.kind === "onslaught")!;
   standOn(w, hard);
   hold(w, SITE_INFO.onslaught.need + DT);
-  expect(live(w).map((s) => s.kind)).toStrictEqual(['onslaught']);
+  expect(live(w).map((s) => s.kind)).toStrictEqual(["onslaught"]);
   hold(w, ONSLAUGHT_SECONDS + DT);
   expect(w.enemies.count).toBeGreaterThan(100);
   expect(w.sites.count).toBe(0);
@@ -160,10 +160,10 @@ test('choosing the onslaught removes calm and leaves a rich cache', () => {
   expect(w.chests.items[0].size).toBeGreaterThanOrEqual(2);
 });
 
-test('choosing calm heals and removes the onslaught', () => {
-  const w = quiet('calm');
+test("choosing calm heals and removes the onslaught", () => {
+  const w = quiet("calm");
   openSplit(w);
-  const soft = live(w).find((s) => s.kind === 'calm')!;
+  const soft = live(w).find((s) => s.kind === "calm")!;
   standOn(w, soft);
   w.player.hp = 10;
   hold(w, SITE_INFO.calm.need + DT);
@@ -172,44 +172,44 @@ test('choosing calm heals and removes the onslaught', () => {
   expect(w.enemies.count).toBe(0);
 });
 
-test('a rich cache holds at least two upgrades and is used up', () => {
+test("a rich cache holds at least two upgrades and is used up", () => {
   for (let i = 0; i < 20; i++) {
     const w = createWorld(`rich${i}`);
     w.passives = { overcharge: 1, magnet: 1 };
     w.chestSizes = [2];
     w.pendingChests = 1;
     w.reward = chestReward(w);
-    w.status = 'chest';
+    w.status = "chest";
     expect(w.reward.length).toBeGreaterThanOrEqual(2);
     claimChest(w);
     expect(w.chestSizes).toStrictEqual([]);
   }
 });
 
-test('the boss clears the map', () => {
-  const w = quiet('boss');
-  addSite(w, 'zone', 0, 0);
+test("the boss clears the map", () => {
+  const w = quiet("boss");
+  addSite(w, "zone", 0, 0);
   w.bossSpawned = true;
   updateSites(w);
   expect(w.sites.count).toBe(0);
 });
 
-test('events leave the other random streams alone', () => {
-  const plain = quiet('streams');
-  const busy = quiet('streams');
+test("events leave the other random streams alone", () => {
+  const plain = quiet("streams");
+  const busy = quiet("streams");
   openShrine(busy);
   openZone(busy);
   standOn(busy, live(busy)[1]);
   hold(busy, SITE_INFO.zone.need - 1);
   const others = (w: World): number[] =>
     Object.entries(w.rng)
-      .filter(([name]) => name !== 'site')
+      .filter(([name]) => name !== "site")
       .map(([, rng]) => rng.state);
   expect(others(busy)).toStrictEqual(others(plain));
 });
 
-test('a run saved mid-event resumes exactly', () => {
-  const w = quiet('resume-site');
+test("a run saved mid-event resumes exactly", () => {
+  const w = quiet("resume-site");
   w.tick = 60 * 150;
   w.time = 150;
   openZone(w);
@@ -222,7 +222,7 @@ test('a run saved mid-event resumes exactly', () => {
   expect(serializeRun(copy)).toBe(serializeRun(w));
   for (let i = 0; i < 900; i++) {
     for (const x of [w, copy]) {
-      if (x.status === 'chest') claimChest(x);
+      if (x.status === "chest") claimChest(x);
       step(x, still);
       x.events.clear();
     }

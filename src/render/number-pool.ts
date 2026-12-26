@@ -1,5 +1,5 @@
 /** Which damage numbers are on screen: hits close in time and place add up into one. Pure. */
-import { QUIET_OUTER } from './clarity.ts';
+import { QUIET_OUTER } from "./clarity.ts";
 
 /** A ring: when full, a new number replaces the oldest, which caps the clutter. */
 export const MAX_NUMBERS = 220;
@@ -14,7 +14,7 @@ const MAX_VALUE = 99999;
 /** A power of two, several times MAX_NUMBERS, so squares rarely collide. */
 const SLOTS = 1024;
 
-export type NumberStyle = 'normal' | 'surge' | 'crit';
+export type NumberStyle = "normal" | "surge" | "crit";
 
 export interface DamageNumber {
   x: number;
@@ -35,7 +35,7 @@ export class NumberPool {
     y: 0,
     value: 0,
     life: 0,
-    style: 'normal',
+    style: "normal",
     cellX: 0,
     cellY: 0,
     group: 0,
@@ -57,7 +57,7 @@ export class NumberPool {
     const cellX = Math.floor(x / size);
     const cellY = Math.floor(y / size);
     // Crits never add into ordinary numbers, or they would stop standing out.
-    const group = (near ? 2 : 0) + (style === 'crit' ? 1 : 0);
+    const group = (near ? 2 : 0) + (style === "crit" ? 1 : 0);
     const slot = (Math.imul(cellX, 73856093) ^ Math.imul(cellY, 19349663) ^ Math.imul(group, 83492791)) & (SLOTS - 1);
 
     const open = this.items[this.slots[slot]];

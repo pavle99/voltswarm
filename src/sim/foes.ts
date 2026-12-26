@@ -1,8 +1,8 @@
 /** Behaviour of the late-run enemies: the spitter, the herald and the cluster. */
-import { DT } from './constants.ts';
-import { addEnemy, moveAlong, setPhase } from './enemies.ts';
-import { damageScale, hpScale } from './scaling.ts';
-import type { Enemy, World } from './types.ts';
+import { DT } from "./constants.ts";
+import { addEnemy, moveAlong, setPhase } from "./enemies.ts";
+import { damageScale, hpScale } from "./scaling.ts";
+import type { Enemy, World } from "./types.ts";
 
 /** A spitter backs off inside the first distance, closes in beyond the second, and circles between. */
 const KEEP_NEAR = 270;
@@ -20,14 +20,14 @@ export function updateSpitter(world: World, e: Enemy, dx: number, dy: number, di
   const nx = dx / dist;
   const ny = dy / dist;
   switch (e.phase) {
-    case 'aim':
+    case "aim":
       if (e.phaseT <= 0) {
         spit(world, e);
-        setPhase(e, 'recover', 0.4);
+        setPhase(e, "recover", 0.4);
       }
       break;
-    case 'recover':
-      if (e.phaseT <= 0) setPhase(e, 'chase', AIM_PAUSE);
+    case "recover":
+      if (e.phaseT <= 0) setPhase(e, "chase", AIM_PAUSE);
       break;
     default:
       if (dist > KEEP_FAR) moveAlong(e, nx, ny, speed);
@@ -39,7 +39,7 @@ export function updateSpitter(world: World, e: Enemy, dx: number, dy: number, di
       if (e.phaseT <= 0 && dist < FIRE_RANGE) {
         e.dirX = nx;
         e.dirY = ny;
-        setPhase(e, 'aim', AIM_SECONDS);
+        setPhase(e, "aim", AIM_SECONDS);
       }
   }
 }
@@ -55,7 +55,7 @@ function spit(world: World, e: Enemy): void {
   s.damage = SPIT_DAMAGE * damageScale(world.time) * world.rules.enemyDamage;
   s.life = 2.6;
   s.dead = false;
-  world.events.push('spit', s.x, s.y);
+  world.events.push("spit", s.x, s.y);
 }
 
 export const HERALD_RADIUS = 170;
@@ -74,11 +74,11 @@ export function spreadHaste(world: World): void {
   const { enemies, grid } = world;
   for (let i = 0; i < enemies.count; i++) {
     const herald = enemies.items[i];
-    if (herald.kind !== 'herald' || herald.dead) continue;
+    if (herald.kind !== "herald" || herald.dead) continue;
     const n = grid.query(herald.x, herald.y, HERALD_RADIUS);
     for (let k = 0; k < n; k++) {
       const e = enemies.items[grid.found[k]];
-      if (e.kind === 'herald' || e.kind === 'boss') continue;
+      if (e.kind === "herald" || e.kind === "boss") continue;
       if ((e.x - herald.x) ** 2 + (e.y - herald.y) ** 2 < HERALD_RADIUS * HERALD_RADIUS) e.haste = HASTE_SECONDS;
     }
   }
@@ -90,6 +90,6 @@ export const CLUSTER_SHARDS = 3;
 export function splitCluster(world: World, x: number, y: number): void {
   for (let i = 0; i < CLUSTER_SHARDS; i++) {
     const a = (i / CLUSTER_SHARDS) * Math.PI * 2 + x;
-    addEnemy(world, 'shard', x + Math.cos(a) * 24, y + Math.sin(a) * 24, hpScale(world.time));
+    addEnemy(world, "shard", x + Math.cos(a) * 24, y + Math.sin(a) * 24, hpScale(world.time));
   }
 }

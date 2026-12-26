@@ -1,8 +1,8 @@
 /** The boss warning and name card. Above the arena, under every menu, and clear of the ship. */
-import './announce.css';
-import { BOSSES, type BossId } from '../sim/meta.ts';
-import type { World } from '../sim/types.ts';
-import { el } from './dom.ts';
+import "./announce.css";
+import { BOSSES, type BossId } from "../sim/meta.ts";
+import type { World } from "../sim/types.ts";
+import { el } from "./dom.ts";
 
 /** Real seconds the name card stays up. */
 const CARD_SECONDS = 2.6;
@@ -12,20 +12,20 @@ export interface BossCard {
   title: string;
 }
 
-const TITLES: Record<BossId, string> = { core: 'Heart of the Grid', matriarch: 'Mother of the swarm' };
+const TITLES: Record<BossId, string> = { core: "Heart of the Grid", matriarch: "Mother of the swarm" };
 
 export function bossCard(world: World): BossCard {
-  if (world.loadout.stage === 'rift') return { name: 'The Sunderer', title: 'Breaker of the Rift' };
+  if (world.loadout.stage === "rift") return { name: "The Sunderer", title: "Breaker of the Rift" };
   return { name: BOSSES[world.loadout.boss].name, title: TITLES[world.loadout.boss] };
 }
 
 export function createAnnouncer(root: HTMLElement) {
-  const warning = el('div', 'vs-warning', el('b', '', 'Warning'), el('span', '', 'Something big is coming'));
-  const name = el('b');
-  const title = el('span');
-  const card = el('div', 'vs-bosscard', title, name);
-  card.setAttribute('role', 'status');
-  warning.setAttribute('role', 'status');
+  const warning = el("div", "vs-warning", el("b", "", "Warning"), el("span", "", "Something big is coming"));
+  const name = el("b");
+  const title = el("span");
+  const card = el("div", "vs-bosscard", title, name);
+  card.setAttribute("role", "status");
+  warning.setAttribute("role", "status");
   warning.hidden = true;
   card.hidden = true;
   // First, so that menus and overlays draw over it.
@@ -35,7 +35,7 @@ export function createAnnouncer(root: HTMLElement) {
   return {
     warn(show: boolean, flash: boolean): void {
       warning.hidden = !show;
-      warning.classList.toggle('vs-steady', !flash);
+      warning.classList.toggle("vs-steady", !flash);
     },
     arrive(boss: BossCard): void {
       warning.hidden = true;

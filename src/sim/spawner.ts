@@ -1,9 +1,9 @@
-import { ARENA_HALF, DT } from './constants.ts';
-import { addEnemy } from './enemies.ts';
-import { pickRiftKind } from './rift.ts';
-import { createRng } from './rng.ts';
-import { hpScale } from './scaling.ts';
-import type { EnemyKind, StageId, World } from './types.ts';
+import { ARENA_HALF, DT } from "./constants.ts";
+import { addEnemy } from "./enemies.ts";
+import { pickRiftKind } from "./rift.ts";
+import { createRng } from "./rng.ts";
+import { hpScale } from "./scaling.ts";
+import type { EnemyKind, StageId, World } from "./types.ts";
 
 /** Past the corner of the view up to roughly 21:9, so nothing pops into sight. */
 const SPAWN_MIN = 1050;
@@ -34,20 +34,20 @@ export const KIND_CAPS: Partial<Record<EnemyKind, number>> = {
 };
 
 /** Darts join after one minute, bulwarks after two and a half, then spitters (3:00), clusters (4:00) and heralds (5:00). */
-export function pickKind(time: number, roll: number, stage: StageId = 'grid'): EnemyKind {
-  if (stage === 'rift') return pickRiftKind(time, roll);
+export function pickKind(time: number, roll: number, stage: StageId = "grid"): EnemyKind {
+  if (stage === "rift") return pickRiftKind(time, roll);
   const dart = time < 60 ? 0 : Math.min(0.3, 0.1 + (time - 60) / 1200);
   const bulwark = time < 150 ? 0 : Math.min(0.12, 0.02 + (time - 150) / 3000);
-  if (roll < bulwark) return 'bulwark';
-  if (roll < bulwark + dart) return 'dart';
+  if (roll < bulwark) return "bulwark";
+  if (roll < bulwark + dart) return "dart";
   const spitter = time < 180 ? 0 : Math.min(0.018, 0.008 + (time - 180) / 30000);
   const cluster = time < 240 ? 0 : Math.min(0.03, 0.015 + (time - 240) / 20000);
   const herald = time < 300 ? 0 : 0.005;
   let edge = bulwark + dart;
-  if (roll < (edge += spitter)) return 'spitter';
-  if (roll < (edge += cluster)) return 'cluster';
-  if (roll < edge + herald) return 'herald';
-  return 'drifter';
+  if (roll < (edge += spitter)) return "spitter";
+  if (roll < (edge += cluster)) return "cluster";
+  if (roll < edge + herald) return "herald";
+  return "drifter";
 }
 
 export function updateSpawner(world: World): void {
@@ -76,7 +76,7 @@ function surge(world: World): void {
     const ey = y + Math.sin(a) * SURGE_RADIUS;
     // Points outside the arena are skipped, which leaves the wall side open.
     if (Math.abs(ex) > ARENA_HALF || Math.abs(ey) > ARENA_HALF) continue;
-    addEnemy(world, 'drifter', ex, ey, hpScale(world.time));
+    addEnemy(world, "drifter", ex, ey, hpScale(world.time));
   }
 }
 
@@ -87,7 +87,7 @@ function spawnOne(world: World): void {
   const dist = rng.range(SPAWN_MIN, SPAWN_MAX) * (world.time < OPENING_SECONDS ? OPENING_SCALE : 1);
   let kind = pickKind(world.time, rng.next(), world.loadout.stage);
   if (world.enemies.count >= MAX_ALIVE * world.rules.spawnRate) return;
-  if (atCap(world, kind)) kind = 'drifter';
+  if (atCap(world, kind)) kind = "drifter";
   const { x, y } = world.player;
   let dx = Math.cos(angle) * dist;
   let dy = Math.sin(angle) * dist;
@@ -115,20 +115,20 @@ export function spawnStress(world: World, count: number): void {
   world.cheated = true;
   for (let i = 0; i < count; i++) {
     const roll = rng.next();
-    const rift = world.loadout.stage === 'rift';
+    const rift = world.loadout.stage === "rift";
     const kind: EnemyKind = rift
       ? pickRiftKind(world.time + 300, roll)
       : roll < 0.05
-        ? 'bulwark'
+        ? "bulwark"
         : roll < 0.3
-          ? 'dart'
+          ? "dart"
           : roll < 0.33
-            ? 'cluster'
+            ? "cluster"
             : roll < 0.34
-              ? 'spitter'
+              ? "spitter"
               : roll < 0.343
-                ? 'herald'
-                : 'drifter';
+                ? "herald"
+                : "drifter";
     addEnemy(world, kind, world.player.x + rng.range(-750, 750), world.player.y + rng.range(-420, 420), 1000);
   }
 }

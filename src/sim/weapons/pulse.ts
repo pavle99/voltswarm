@@ -1,9 +1,9 @@
-import { cooldown, damageEnemy } from '../combat.ts';
-import { DT } from '../constants.ts';
-import { MAX_ENEMY_RADIUS } from '../enemies.ts';
-import type { Enemy, Ring, World, WeaponState } from '../types.ts';
-import { falloff } from './falloff.ts';
-import { toughest } from './focus.ts';
+import { cooldown, damageEnemy } from "../combat.ts";
+import { DT } from "../constants.ts";
+import { MAX_ENEMY_RADIUS } from "../enemies.ts";
+import type { Enemy, Ring, World, WeaponState } from "../types.ts";
+import { falloff } from "./falloff.ts";
+import { toughest } from "./focus.ts";
 
 const SPEED = 520;
 /** Distance between the rings Splitter adds, so they arrive one after another. */
@@ -44,7 +44,7 @@ function nova(world: World, weapon: WeaponState): void {
   }
   const { x, y } = world.player;
   const damage = NOVA.damage * weapon.boost * (1 + NOVA.echo * world.stats.extraProjectiles);
-  world.events.push('fire', x, y, NOVA.radius, 'nova');
+  world.events.push("fire", x, y, NOVA.radius, "nova");
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
     if (e.dead) continue;
@@ -52,17 +52,17 @@ function nova(world: World, weapon: WeaponState): void {
     const dy = e.y - y;
     const d = Math.hypot(dx, dy);
     if (d > NOVA.radius + e.radius) continue;
-    const full = e === target || e.elite || e.kind === 'boss';
+    const full = e === target || e.elite || e.kind === "boss";
     const k = d > 0 ? (KNOCKBACK * 3) / d : 0;
-    damageEnemy(world, e, full ? damage : damage * NOVA.splash, 'pulse', dx * k, dy * k);
+    damageEnemy(world, e, full ? damage : damage * NOVA.splash, "pulse", dx * k, dy * k);
   }
   weapon.timer = cooldown(world, NOVA.cooldown);
 }
 
 export function updatePulse(world: World, weapon: WeaponState): void {
   if (weapon.timer > 0) return;
-  if (weapon.evolved === 'nova') return nova(world, weapon);
-  const stats = weapon.evolved === 'undertow' ? UNDERTOW : pulseStats(weapon.level);
+  if (weapon.evolved === "nova") return nova(world, weapon);
+  const stats = weapon.evolved === "undertow" ? UNDERTOW : pulseStats(weapon.level);
   const { x, y } = world.player;
   for (let i = 0; i <= world.stats.extraProjectiles; i++) {
     const ring = world.rings.acquire();
@@ -76,11 +76,11 @@ export function updatePulse(world: World, weapon: WeaponState): void {
     ring.damage = stats.damage * weapon.boost * (i > 0 ? ECHO_SHARE : 1);
     ring.id = world.nextId++;
     ring.hits.clear();
-    ring.undertow = weapon.evolved === 'undertow';
+    ring.undertow = weapon.evolved === "undertow";
     ring.returning = false;
     ring.dead = false;
   }
-  world.events.push('fire', x, y, 0, 'pulse');
+  world.events.push("fire", x, y, 0, "pulse");
   weapon.timer = cooldown(world, stats.cooldown);
 }
 
@@ -96,12 +96,12 @@ function strike(world: World, ring: Ring, e: Enemy): void {
   if (ring.undertow) {
     const pull = Math.min(ring.returning ? UNDERTOW.pullBack : UNDERTOW.pullOut, Math.max(0, d - UNDERTOW.hold));
     const k = d > 0 ? -pull / d : 0;
-    damageEnemy(world, e, ring.damage, 'pulse', dx * k, dy * k);
+    damageEnemy(world, e, ring.damage, "pulse", dx * k, dy * k);
     return;
   }
   const k = d > 0 ? KNOCKBACK / d : 0;
   const share = falloff(d, ring.maxRadius * PULSE_CORE, ring.maxRadius * PULSE_FAR, PULSE_EDGE);
-  damageEnemy(world, e, ring.damage * share, 'pulse', dx * k, dy * k);
+  damageEnemy(world, e, ring.damage * share, "pulse", dx * k, dy * k);
 }
 
 /** Removes enemy shots the ring swept over this tick. */
@@ -130,7 +130,7 @@ export function updateRings(world: World): void {
       const n = grid.query(ring.x, ring.y, ring.radius + MAX_ENEMY_RADIUS);
       for (let k = 0; k < n; k++) {
         const e = enemies.items[grid.found[k]];
-        if (e.kind !== 'boss') strike(world, ring, e);
+        if (e.kind !== "boss") strike(world, ring, e);
       }
       if (boss) strike(world, ring, boss);
       if (ring.undertow) eraseShots(world, ring);

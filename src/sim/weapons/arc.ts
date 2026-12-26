@@ -1,5 +1,5 @@
-import { cooldown, damageEnemy } from '../combat.ts';
-import type { Enemy, World, WeaponState } from '../types.ts';
+import { cooldown, damageEnemy } from "../combat.ts";
+import type { Enemy, World, WeaponState } from "../types.ts";
 
 const RANGE = 340;
 const JUMP = 185;
@@ -47,15 +47,15 @@ function updateWeb(world: World, weapon: WeaponState): void {
   hit.clear();
   web.length = 0;
   const strike = (fromX: number, fromY: number, e: Enemy) => {
-    world.events.push('arc', fromX, fromY, 0, 'stormweb', e.x, e.y);
+    world.events.push("arc", fromX, fromY, 0, "stormweb", e.x, e.y);
     hit.add(e.id);
     web.push(e);
     e.slow = WEB.slow;
-    damageEnemy(world, e, damage, 'arc');
+    damageEnemy(world, e, damage, "arc");
   };
   const first = nearest(world, x, y, RANGE, hit);
   if (first) {
-    world.events.push('fire', x, y, 0, 'arc');
+    world.events.push("fire", x, y, 0, "arc");
     strike(x, y, first);
   }
   for (let i = 0; i < web.length; i++) {
@@ -92,7 +92,7 @@ function toughest(world: World, x: number, y: number, current: number | undefine
   let bestD = Infinity;
   for (let k = 0; k < n; k++) {
     const e = enemies.items[grid.found[k]];
-    if (e.dead || e.kind === 'boss') continue;
+    if (e.dead || e.kind === "boss") continue;
     const d = (e.x - x) ** 2 + (e.y - y) ** 2;
     if (d >= STORM.range * STORM.range) continue;
     const rank = e.id === current ? -1 : d;
@@ -115,18 +115,18 @@ function updateThunderhead(world: World, weapon: WeaponState): void {
   weapon.ramp = e.id === weapon.target ? Math.min(STORM.maxRamp, (weapon.ramp ?? 0) + 1) : 0;
   weapon.target = e.id;
   const damage = STORM.damage * (1 + STORM.ramp * weapon.ramp) * weapon.boost;
-  world.events.push('fire', x, y, 0, 'arc');
+  world.events.push("fire", x, y, 0, "arc");
   // The value is how far the ramp has built, for the look of the bolt.
-  world.events.push('arc', x, y, weapon.ramp / STORM.maxRamp, 'thunderhead', e.x, e.y);
+  world.events.push("arc", x, y, weapon.ramp / STORM.maxRamp, "thunderhead", e.x, e.y);
   hit.clear();
   hit.add(e.id);
-  damageEnemy(world, e, damage, 'arc');
+  damageEnemy(world, e, damage, "arc");
   for (let i = 0; i < STORM.splash + world.stats.extraProjectiles; i++) {
     const near = nearest(world, e.x, e.y, JUMP, hit);
     if (!near) break;
     hit.add(near.id);
-    world.events.push('arc', e.x, e.y, 0, 'arc', near.x, near.y);
-    damageEnemy(world, near, STORM.splashDamage * weapon.boost, 'arc');
+    world.events.push("arc", e.x, e.y, 0, "arc", near.x, near.y);
+    damageEnemy(world, near, STORM.splashDamage * weapon.boost, "arc");
   }
   weapon.timer = cooldown(world, STORM.cooldown);
 }
@@ -134,8 +134,8 @@ function updateThunderhead(world: World, weapon: WeaponState): void {
 /** Chain lightning: strikes the nearest enemy, then jumps between neighbours. */
 export function updateArc(world: World, weapon: WeaponState): void {
   if (weapon.timer > 0) return;
-  if (weapon.evolved === 'stormweb') return updateWeb(world, weapon);
-  if (weapon.evolved === 'thunderhead') return updateThunderhead(world, weapon);
+  if (weapon.evolved === "stormweb") return updateWeb(world, weapon);
+  if (weapon.evolved === "thunderhead") return updateThunderhead(world, weapon);
   const stats = arcStats(weapon.level);
   const targets = stats.targets + world.stats.extraProjectiles;
   hit.clear();
@@ -145,13 +145,13 @@ export function updateArc(world: World, weapon: WeaponState): void {
   for (let i = 0; i < targets; i++) {
     const e = nearest(world, x, y, range, hit);
     if (!e) break;
-    if (i === 0) world.events.push('fire', x, y, 0, 'arc');
-    world.events.push('arc', x, y, 0, 'arc', e.x, e.y);
+    if (i === 0) world.events.push("fire", x, y, 0, "arc");
+    world.events.push("arc", x, y, 0, "arc", e.x, e.y);
     hit.add(e.id);
     x = e.x;
     y = e.y;
     range = JUMP;
-    damageEnemy(world, e, stats.damage * weapon.boost, 'arc');
+    damageEnemy(world, e, stats.damage * weapon.boost, "arc");
   }
   // Nothing in range: look again shortly.
   weapon.timer = hit.size > 0 ? cooldown(world, stats.cooldown) : 0.1;

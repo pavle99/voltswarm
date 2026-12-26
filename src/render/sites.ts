@@ -1,11 +1,11 @@
 /** Map events: the marked ground, its progress ring, a label and the off-screen arrow. */
-import { Container, Text, type Texture } from 'pixi.js';
+import { Container, Text, type Texture } from "pixi.js";
 
-import { MAX_SITES } from '../sim/constants.ts';
-import { siteLabel } from '../sim/sites.ts';
-import type { Site, SiteKind, World } from '../sim/types.ts';
-import { BASE, type Atlas } from './atlas.ts';
-import { bgr, Layer, MAX_CIRCLE_SEGMENTS } from './layer.ts';
+import { MAX_SITES } from "../sim/constants.ts";
+import { siteLabel } from "../sim/sites.ts";
+import type { Site, SiteKind, World } from "../sim/types.ts";
+import { BASE, type Atlas } from "./atlas.ts";
+import { bgr, Layer, MAX_CIRCLE_SEGMENTS } from "./layer.ts";
 
 const COLORS: Record<SiteKind, number> = { shrine: 0xff4d5e, zone: 0xffb13d, onslaught: 0xff3355, calm: 0x8dff9e };
 /** Seconds of life left during which a site fades out. */
@@ -24,16 +24,16 @@ export class SiteView {
     this.ground = new Layer(MAX_SITES * PARTICLES, atlas.base);
     this.texts = Array.from({ length: MAX_SITES }, () => {
       const text = new Text({
-        text: '',
+        text: "",
         anchor: { x: 0.5, y: 1 },
         resolution: 2,
         style: {
-          fontFamily: 'ui-sans-serif, system-ui, sans-serif',
+          fontFamily: "ui-sans-serif, system-ui, sans-serif",
           fontSize: 18,
-          fontWeight: '800',
+          fontWeight: "800",
           fill: 0xffffff,
-          align: 'center',
-          stroke: { color: 0x05070f, width: 5, join: 'round' },
+          align: "center",
+          stroke: { color: 0x05070f, width: 5, join: "round" },
         },
       });
       text.visible = false;

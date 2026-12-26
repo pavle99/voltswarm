@@ -1,5 +1,5 @@
 /** Player preferences kept between visits. Pure, so it can be tested in Node. */
-import { SPEEDS } from './speed.ts';
+import { SPEEDS } from "./speed.ts";
 
 export interface Settings {
   shake: boolean;
@@ -15,7 +15,7 @@ export interface Settings {
   sfx: number;
 }
 
-export type VolumeKind = 'music' | 'sfx';
+export type VolumeKind = "music" | "sfx";
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
   shake: true,
@@ -31,26 +31,26 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
 
 /** Anything missing or unreadable falls back to its default, one field at a time. */
 export function parseSettings(data: unknown): Settings {
-  const raw = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>;
-  const flag = (key: 'shake' | 'flash' | 'numbers' | 'bars' | 'muted' | 'stats'): boolean => {
+  const raw = (typeof data === "object" && data !== null ? data : {}) as Record<string, unknown>;
+  const flag = (key: "shake" | "flash" | "numbers" | "bars" | "muted" | "stats"): boolean => {
     const value = raw[key];
-    return typeof value === 'boolean' ? value : DEFAULT_SETTINGS[key];
+    return typeof value === "boolean" ? value : DEFAULT_SETTINGS[key];
   };
   const volume = (key: VolumeKind): number => {
     const value = raw[key];
-    return typeof value === 'number' && Number.isFinite(value)
+    return typeof value === "number" && Number.isFinite(value)
       ? Math.min(1, Math.max(0, value))
       : DEFAULT_SETTINGS[key];
   };
   return {
-    shake: flag('shake'),
-    flash: flag('flash'),
-    numbers: flag('numbers'),
-    bars: flag('bars'),
-    muted: flag('muted'),
-    stats: flag('stats'),
+    shake: flag("shake"),
+    flash: flag("flash"),
+    numbers: flag("numbers"),
+    bars: flag("bars"),
+    muted: flag("muted"),
+    stats: flag("stats"),
     speed: SPEEDS.find((s) => s === raw.speed) ?? DEFAULT_SETTINGS.speed,
-    music: volume('music'),
-    sfx: volume('sfx'),
+    music: volume("music"),
+    sfx: volume("sfx"),
   };
 }

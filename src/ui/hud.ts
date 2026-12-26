@@ -1,18 +1,18 @@
-import { STASIS_SECONDS, SURGE_SECONDS } from '../sim/constants.ts';
-import { BOSSES } from '../sim/meta.ts';
-import { PICKUP_INFO } from '../sim/pickup-info.ts';
-import type { World } from '../sim/types.ts';
-import { buildKey, hudBuild, modifierList } from './build.ts';
-import { button, el, formatTime } from './dom.ts';
-import { icon } from './icons.ts';
-import { lettering, setLettering } from './lettering.ts';
-import { threatList } from './meta.ts';
-import { runLabel } from './threat.ts';
+import { STASIS_SECONDS, SURGE_SECONDS } from "../sim/constants.ts";
+import { BOSSES } from "../sim/meta.ts";
+import { PICKUP_INFO } from "../sim/pickup-info.ts";
+import type { World } from "../sim/types.ts";
+import { buildKey, hudBuild, modifierList } from "./build.ts";
+import { button, el, formatTime } from "./dom.ts";
+import { icon } from "./icons.ts";
+import { lettering, setLettering } from "./lettering.ts";
+import { threatList } from "./meta.ts";
+import { runLabel } from "./threat.ts";
 
 function bar(className: string) {
-  const fill = el('div', 'vs-fill');
-  const label = el('span', 'vs-bar-label');
-  return { root: el('div', `vs-bar ${className}`, fill, label), fill, label };
+  const fill = el("div", "vs-fill");
+  const label = el("span", "vs-bar-label");
+  return { root: el("div", `vs-bar ${className}`, fill, label), fill, label };
 }
 
 function scale(fill: HTMLElement, thousandths: number): void {
@@ -24,9 +24,9 @@ function permille(value: number, max: number): number {
 }
 
 /** Countdown bar for a timed pickup effect. */
-function buff(kind: 'surge' | 'stasis', max: number) {
+function buff(kind: "surge" | "stasis", max: number) {
   const { root, fill, label } = bar(`vs-buff vs-pickup-${kind}`);
-  const time = el('span', 'vs-buff-time');
+  const time = el("span", "vs-buff-time");
   label.append(icon(kind), PICKUP_INFO[kind].name, time);
   root.hidden = true;
   let shownFill = -1;
@@ -49,45 +49,45 @@ function buff(kind: 'surge' | 'stasis', max: number) {
   };
 }
 
-const SIDE: Record<string, string> = { '1,0': 'east', '-1,0': 'west', '0,1': 'south', '0,-1': 'north' };
+const SIDE: Record<string, string> = { "1,0": "east", "-1,0": "west", "0,1": "south", "0,-1": "north" };
 
 /** Warning for an announced swarm event, shown until it arrives. */
 function swarmBanner() {
-  const title = el('b');
-  const detail = el('span');
-  const root = el('div', 'vs-swarm', title, detail);
-  root.setAttribute('role', 'status');
+  const title = el("b");
+  const detail = el("span");
+  const root = el("div", "vs-swarm", title, detail);
+  root.setAttribute("role", "status");
   root.hidden = true;
   let shown = 0;
   return {
     root,
-    update({ strikeAt, kind, dirX, dirY }: World['swarm']): void {
+    update({ strikeAt, kind, dirX, dirY }: World["swarm"]): void {
       if (strikeAt === shown) return;
       shown = strikeAt;
       root.hidden = strikeAt === 0;
       if (root.hidden) return;
       const side = SIDE[`${dirX},${dirY}`];
       title.textContent = SWARM_NAMES[kind];
-      detail.textContent = kind === 'ring' ? `Break out to the ${side}` : `From the ${side}`;
+      detail.textContent = kind === "ring" ? `Break out to the ${side}` : `From the ${side}`;
     },
   };
 }
 
-const SWARM_NAMES: Record<World['swarm']['kind'], string> = {
-  ring: 'Closing ring',
-  wall: 'Swarm wall',
-  rush: 'Dart rush',
+const SWARM_NAMES: Record<World["swarm"]["kind"], string> = {
+  ring: "Closing ring",
+  wall: "Swarm wall",
+  rush: "Dart rush",
 };
 
 /** Countdown for a chosen onslaught, in the swarm banner's clothes. */
 function onslaughtBanner() {
-  const detail = el('span');
-  const root = el('div', 'vs-swarm', el('b', '', 'Onslaught'), detail);
+  const detail = el("span");
+  const root = el("div", "vs-swarm", el("b", "", "Onslaught"), detail);
   root.hidden = true;
   let shown = 0;
   return {
     root,
-    update({ items, count }: World['sites']): void {
+    update({ items, count }: World["sites"]): void {
       let left = 0;
       for (let i = 0; i < count; i++) left = Math.max(left, Math.ceil(items[i].timer));
       if (left === shown) return;
@@ -99,40 +99,40 @@ function onslaughtBanner() {
 }
 
 export function createHud(onCycleSpeed: () => void) {
-  const xp = bar('vs-xp');
-  const boss = bar('vs-boss');
-  boss.label.textContent = 'BOSS';
+  const xp = bar("vs-xp");
+  const boss = bar("vs-boss");
+  boss.label.textContent = "BOSS";
   boss.root.hidden = true;
-  const surge = buff('surge', SURGE_SECONDS);
-  const stasis = buff('stasis', STASIS_SECONDS);
+  const surge = buff("surge", SURGE_SECONDS);
+  const stasis = buff("stasis", STASIS_SECONDS);
   const swarm = swarmBanner();
   const onslaught = onslaughtBanner();
-  const clock = lettering('00:00');
-  const timer = el('div', 'vs-timer');
+  const clock = lettering("00:00");
+  const timer = el("div", "vs-timer");
   timer.append(clock);
-  const killValue = el('b');
-  const kills = el('div', 'vs-kills', el('span', '', 'Kills'), killValue);
-  const speed = button('vs-speed', () => {
+  const killValue = el("b");
+  const kills = el("div", "vs-kills", el("span", "", "Kills"), killValue);
+  const speed = button("vs-speed", () => {
     onCycleSpeed();
     // Otherwise Enter or Space would press it again later.
     speed.blur();
   });
-  speed.title = 'Game speed (F)';
+  speed.title = "Game speed (F)";
   const setSpeed = (value: number): void => {
-    speed.replaceChildren(el('b', '', `${value}×`), el('kbd', '', 'F'));
-    speed.classList.toggle('vs-fast', value > 1);
+    speed.replaceChildren(el("b", "", `${value}×`), el("kbd", "", "F"));
+    speed.classList.toggle("vs-fast", value > 1);
   };
   setSpeed(1);
-  const build = el('div', 'vs-hud-build');
-  const mods = el('div', 'vs-hud-mods');
+  const build = el("div", "vs-hud-build");
+  const mods = el("div", "vs-hud-mods");
   const root = el(
-    'div',
-    'vs-hud',
+    "div",
+    "vs-hud",
     xp.root,
     timer,
     kills,
     speed,
-    el('div', 'vs-hud-center', boss.root, surge.root, stasis.root, swarm.root, onslaught.root),
+    el("div", "vs-hud-center", boss.root, surge.root, stasis.root, swarm.root, onslaught.root),
     build,
     mods,
   );
@@ -151,16 +151,16 @@ export function createHud(onCycleSpeed: () => void) {
   function update(world: World): void {
     if (world !== shownWorld) {
       shownWorld = world;
-      const chips = modifierList(world.modifiers, 'hover');
+      const chips = modifierList(world.modifiers, "hover");
       const { stage, threat } = world.loadout;
-      if (stage !== 'grid' || threat) {
-        const chip = el('li', 'vs-chip vs-threat-chip', runLabel(stage, threat));
-        if (threat) chip.append(el('div', 'vs-tip', threatList(threat)));
+      if (stage !== "grid" || threat) {
+        const chip = el("li", "vs-chip vs-threat-chip", runLabel(stage, threat));
+        if (threat) chip.append(el("div", "vs-tip", threatList(threat)));
         chips.append(chip);
       }
       mods.replaceChildren(chips);
       // Only the first stage lets the boss be picked.
-      boss.label.textContent = (stage === 'grid' ? BOSSES[world.loadout.boss].name : 'The Sunderer').toUpperCase();
+      boss.label.textContent = (stage === "grid" ? BOSSES[world.loadout.boss].name : "The Sunderer").toUpperCase();
     }
 
     const p = world.player;
@@ -191,7 +191,7 @@ export function createHud(onCycleSpeed: () => void) {
     const shielded = world.guard.shield > 0;
     if (shielded !== bossShielded) {
       bossShielded = shielded;
-      boss.root.classList.toggle('vs-shielded', shielded);
+      boss.root.classList.toggle("vs-shielded", shielded);
     }
 
     surge.update(world.buffs.surge);

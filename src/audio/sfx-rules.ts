@@ -1,4 +1,4 @@
-import type { SoundRule } from './limiter.ts';
+import type { SoundRule } from "./limiter.ts";
 
 /** Sound ids and their limits. No Web Audio here, so tests can load it in Node. */
 export const SFX = {

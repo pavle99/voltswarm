@@ -1,11 +1,11 @@
 /** Timed swarm events: each is announced, then strikes a moment later. */
-import { ARENA_HALF, DT } from './constants.ts';
-import { addEnemy, setPhase } from './enemies.ts';
-import type { Rng } from './rng.ts';
-import { hpScale } from './scaling.ts';
-import type { Enemy, EnemyKind, SwarmKind, SwarmState, World } from './types.ts';
+import { ARENA_HALF, DT } from "./constants.ts";
+import { addEnemy, setPhase } from "./enemies.ts";
+import type { Rng } from "./rng.ts";
+import { hpScale } from "./scaling.ts";
+import type { Enemy, EnemyKind, SwarmKind, SwarmState, World } from "./types.ts";
 
-export const SWARM_KINDS: readonly SwarmKind[] = ['ring', 'wall', 'rush'];
+export const SWARM_KINDS: readonly SwarmKind[] = ["ring", "wall", "rush"];
 /** Seconds into the run, before jitter. All of them end well ahead of the boss. */
 export const SWARM_TIMES: readonly number[] = [185, 275, 365, 455];
 const JITTER = 8;
@@ -28,7 +28,7 @@ const FROM_ABOVE = 650;
 
 export function createSwarm(rng: Rng): SwarmState {
   const first = rng.int(SWARM_KINDS.length);
-  return { next: swarmTick(rng, 0), count: 0, first, strikeAt: 0, kind: 'ring', dirX: 1, dirY: 0 };
+  return { next: swarmTick(rng, 0), count: 0, first, strikeAt: 0, kind: "ring", dirX: 1, dirY: 0 };
 }
 
 function swarmTick(rng: Rng, index: number): number {
@@ -67,7 +67,7 @@ function announce(world: World): void {
     s.dirY = -s.dirY || 0;
   }
   s.strikeAt = world.tick + Math.round(SWARM_WARNING / DT);
-  world.events.push('swarm', x, y, 0, s.kind);
+  world.events.push("swarm", x, y, 0, s.kind);
 }
 
 function strike(world: World): void {
@@ -75,14 +75,14 @@ function strike(world: World): void {
   const { x, y } = world.player;
   const distance = dirX !== 0 ? FROM_SIDE : FROM_ABOVE;
   const rate = world.rules.spawnRate;
-  if (kind === 'ring') {
+  if (kind === "ring") {
     const count = Math.round((30 + world.time / 20) * rate);
     const gap = Math.atan2(dirY, dirX);
     for (let i = 0; i < count; i++) {
       const a = gap + (RING_GAP / 2 + ((i + 0.5) / count) * (1 - RING_GAP)) * Math.PI * 2;
       march(
         world,
-        'drifter',
+        "drifter",
         x + Math.cos(a) * RING_RADIUS,
         y + Math.sin(a) * RING_RADIUS,
         -Math.cos(a),
@@ -91,13 +91,13 @@ function strike(world: World): void {
         (RING_RADIUS - RING_STOP) / RING_SPEED,
       );
     }
-  } else if (kind === 'wall') {
+  } else if (kind === "wall") {
     const count = Math.round((28 + world.time / 40) * rate);
     for (let i = 0; i < count; i++) {
       const along = (i - (count - 1) / 2) * WALL_SPACING;
       march(
         world,
-        'drifter',
+        "drifter",
         x + dirX * distance - dirY * along,
         y + dirY * distance + dirX * along,
         -dirX,
@@ -114,7 +114,7 @@ function strike(world: World): void {
       const back = distance + Math.floor(i / 5) * 55;
       march(
         world,
-        'dart',
+        "dart",
         x + dirX * back - dirY * along,
         y + dirY * back + dirX * along,
         -dirX,
@@ -141,7 +141,7 @@ function march(
   if (Math.abs(x) > ARENA_HALF || Math.abs(y) > ARENA_HALF) return;
   const e: Enemy | null = addEnemy(world, kind, x, y, hpScale(world.time));
   if (!e) return;
-  setPhase(e, 'march', seconds);
+  setPhase(e, "march", seconds);
   e.dirX = dirX;
   e.dirY = dirY;
   e.speed = speed * world.rules.enemySpeed;

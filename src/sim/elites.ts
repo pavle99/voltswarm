@@ -1,10 +1,10 @@
 /** Elites arrive on a timer; each leaves a chest holding free upgrades. */
-import { ARENA_HALF, BOSS_SECONDS, ELITE_GAP_MAX, ELITE_GAP_MIN } from './constants.ts';
-import { addEnemy, makeElite } from './enemies.ts';
-import { clampToArena } from './player.ts';
-import { hpScale } from './scaling.ts';
-import { pickKind } from './spawner.ts';
-import type { World } from './types.ts';
+import { ARENA_HALF, BOSS_SECONDS, ELITE_GAP_MAX, ELITE_GAP_MIN } from "./constants.ts";
+import { addEnemy, makeElite } from "./enemies.ts";
+import { clampToArena } from "./player.ts";
+import { hpScale } from "./scaling.ts";
+import { pickKind } from "./spawner.ts";
+import type { World } from "./types.ts";
 
 /** Just past the view, so the arrow has a moment to announce it. */
 const SPAWN_DISTANCE = 880;
@@ -30,7 +30,7 @@ export function updateElites(world: World): void {
   const e = addEnemy(world, kind, x + dx, y + dy, hpScale(world.time));
   if (!e) return;
   makeElite(e);
-  world.events.push('elite', e.x, e.y, 0, e.kind);
+  world.events.push("elite", e.x, e.y, 0, e.kind);
 }
 
 /** Odds that a chest holds three upgrades, or at least two. */
@@ -54,7 +54,7 @@ export function dropChest(world: World, x: number, y: number, rich = false): voi
   // Rolled now, so the chest can show what it holds.
   chest.size = chestSize(world.rng.chest.next(), rich);
   chest.dead = false;
-  world.events.push('eliteDown', chest.x, chest.y);
+  world.events.push("eliteDown", chest.x, chest.y);
 }
 
 export function updateChests(world: World): void {
@@ -62,7 +62,7 @@ export function updateChests(world: World): void {
   for (let i = chests.count - 1; i >= 0; i--) {
     const chest = chests.items[i];
     if ((chest.x - player.x) ** 2 + (chest.y - player.y) ** 2 >= OPEN_DISTANCE ** 2) continue;
-    world.events.push('chest', chest.x, chest.y);
+    world.events.push("chest", chest.x, chest.y);
     chests.release(i);
     world.pendingChests++;
     world.chestSizes.push(chest.size || (chest.rich ? 2 : 1));

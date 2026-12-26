@@ -1,15 +1,15 @@
 // The atlas draws on a canvas, so this file needs the DOM types.
 /// <reference lib="dom" />
-import { expect, test, vi } from 'vitest';
+import { expect, test, vi } from "vitest";
 
-import { createAtlas } from '../src/render/atlas.ts';
-import { enemyPose, PIECES, type Pose } from '../src/render/parts.ts';
-import { HULLS, TRAILS } from '../src/render/ships.ts';
-import { ENEMY_KINDS } from '../src/sim/enemies.ts';
-import { SHIPS } from '../src/sim/meta.ts';
-import type { EnemyKind, EnemyPhase } from '../src/sim/types.ts';
+import { createAtlas } from "../src/render/atlas.ts";
+import { enemyPose, PIECES, type Pose } from "../src/render/parts.ts";
+import { HULLS, TRAILS } from "../src/render/ships.ts";
+import { ENEMY_KINDS } from "../src/sim/enemies.ts";
+import { SHIPS } from "../src/sim/meta.ts";
+import type { EnemyKind, EnemyPhase } from "../src/sim/types.ts";
 
-const PHASES: EnemyPhase[] = ['chase', 'windup', 'lunge', 'recover', 'aim', 'blinkWindup', 'fuse', 'pull', 'march'];
+const PHASES: EnemyPhase[] = ["chase", "windup", "lunge", "recover", "aim", "blinkWindup", "fuse", "pull", "march"];
 
 function pose(kind: EnemyKind, phase: EnemyPhase, t: number, time = 0): Pose {
   const out: Pose = { sx: 0, sy: 0, partAngle: 0, partScale: 0 };
@@ -17,7 +17,7 @@ function pose(kind: EnemyKind, phase: EnemyPhase, t: number, time = 0): Pose {
   return out;
 }
 
-test('no motion draws an enemy smaller than it is', () => {
+test("no motion draws an enemy smaller than it is", () => {
   for (const kind of Object.keys(ENEMY_KINDS) as EnemyKind[])
     for (const phase of PHASES)
       for (let step = 0; step <= 40; step++) {
@@ -26,19 +26,19 @@ test('no motion draws an enemy smaller than it is', () => {
       }
 });
 
-test('a dart stretches into its lunge and a spitter opens its jaws before the shot', () => {
-  expect(pose('dart', 'windup', 1).sx).toBeGreaterThan(pose('dart', 'windup', 0).sx);
-  expect(pose('dart', 'lunge', 0).sx).toBeGreaterThan(pose('dart', 'windup', 1).sx);
-  expect(pose('spitter', 'chase', 0.5).partAngle).toBe(0);
-  expect(pose('spitter', 'aim', 1).partAngle).toBeGreaterThan(pose('spitter', 'aim', 0.3).partAngle);
-  expect(pose('spitter', 'recover', 1).partAngle).toBe(0);
+test("a dart stretches into its lunge and a spitter opens its jaws before the shot", () => {
+  expect(pose("dart", "windup", 1).sx).toBeGreaterThan(pose("dart", "windup", 0).sx);
+  expect(pose("dart", "lunge", 0).sx).toBeGreaterThan(pose("dart", "windup", 1).sx);
+  expect(pose("spitter", "chase", 0.5).partAngle).toBe(0);
+  expect(pose("spitter", "aim", 1).partAngle).toBeGreaterThan(pose("spitter", "aim", 0.3).partAngle);
+  expect(pose("spitter", "recover", 1).partAngle).toBe(0);
 });
 
-test('the pieces cover a texture exactly once', () => {
+test("the pieces cover a texture exactly once", () => {
   expect(PIECES.reduce((area, [, , w, h]) => area + w * h, 0)).toBe(1);
 });
 
-test('every ship has a hull that covers its hit circle, inside its cell, and a trail', () => {
+test("every ship has a hull that covers its hit circle, inside its cell, and a trail", () => {
   for (const id of Object.keys(SHIPS) as (keyof typeof SHIPS)[]) {
     const { outline } = HULLS[id];
     const reach: number[] = [];
@@ -51,7 +51,7 @@ test('every ship has a hull that covers its hit circle, inside its cell, and a t
   }
 });
 
-vi.mock('pixi.js', () => ({
+vi.mock("pixi.js", () => ({
   CanvasSource: class {
     update(): void {}
   },
@@ -75,10 +75,10 @@ vi.mock('pixi.js', () => ({
   },
 }));
 
-test('every texture fits in the atlas', () => {
+test("every texture fits in the atlas", () => {
   // A canvas context that accepts any call and any property.
   const any: unknown = new Proxy(() => any, { get: () => any, set: () => true });
-  vi.stubGlobal('document', { createElement: () => ({ getContext: () => any }) });
+  vi.stubGlobal("document", { createElement: () => ({ getContext: () => any }) });
   expect(() => createAtlas()).not.toThrow();
   vi.unstubAllGlobals();
 });
