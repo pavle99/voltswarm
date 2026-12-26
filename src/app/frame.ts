@@ -18,6 +18,7 @@ function update(game: Game, meter: Meter): void {
 
 function drawScene(game: Game, alpha: number, frameDt: number): void {
   const { world, renderer, beats } = game;
+  renderer.showRun(game.screen !== "start");
   // A hit stop holds the picture: no sim time passed, and effects don't age.
   // A frozen world must not be interpolated, or it jitters between two ticks.
   renderer.draw(world, game.playing ? alpha : 1, beats.hitStop.active ? 0 : frameDt);

@@ -1,4 +1,4 @@
-import { Application } from "pixi.js";
+import { Application, Container } from "pixi.js";
 
 import { Budget, effectOpacity } from "../../feel.ts";
 import {
@@ -44,6 +44,8 @@ export interface Renderer {
   /** Clear transient effects (particles, shake, flashes) for a new run. */
   reset(): void;
   setOptions(options: RenderOptions): void;
+  /** Off, only the arena is drawn: the ship and everything else of a run stay out from behind the menu. */
+  showRun(shown: boolean): void;
   /** The boss dropped below half health. */
   enraged(world: World): void;
   /** The canvas in device pixels, which is what the GPU has to fill. */
@@ -137,6 +139,8 @@ class PixiRenderer implements Renderer {
   private readonly damage = new DamageNumbers();
   private readonly scene: Scene;
   private readonly sites: SiteView;
+  /** All that lies on the arena during a run, so it can be hidden as one. */
+  private readonly field = new Container();
   /** Back to front. */
   private readonly layers: readonly Layer[];
   private readonly moteData: Float32Array;
@@ -187,13 +191,14 @@ class PixiRenderer implements Renderer {
 
   private mount(): void {
     const { camera, floor, overlay } = this.screen;
-    const { arrows } = this.scene;
-    camera.addChild(floor);
+    const { motes, arrows } = this.scene;
+    // The motes are part of the arena, so they stay outside the field.
+    camera.addChild(floor, motes.view, this.field);
     this.screen.showStage("grid");
     for (const layer of this.layers) {
-      if (layer !== arrows) camera.addChild(layer.view);
+      if (layer !== motes && layer !== arrows) this.field.addChild(layer.view);
     }
-    camera.addChild(this.sites.labels);
+    this.field.addChild(this.sites.labels);
     overlay.addChild(arrows.view);
     this.screen.mount();
   }
@@ -217,6 +222,12 @@ class PixiRenderer implements Renderer {
     if (!options.numbers) this.damage.clear();
     this.view.shakeEnabled = options.shake;
     this.view.flashEnabled = options.flash;
+  }
+
+  showRun(shown: boolean): void {
+    this.field.visible = shown;
+    // Holds the off-screen arrows.
+    this.screen.overlay.visible = shown;
   }
 
   reset(): void {
