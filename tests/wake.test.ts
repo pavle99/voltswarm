@@ -55,7 +55,7 @@ test("only moving lays a trail, and it burns out", () => {
 test("the trail burns what stands on it once per interval, and nothing beside it", () => {
   const w = armed(5);
   const on = dummy(w, 60, 0);
-  const beside = dummy(w, 60, 120);
+  const beside = dummy(w, 60, 500);
   trail(w, 30);
   const before = lost(on);
   const seconds = 1.2;
@@ -68,12 +68,62 @@ test("the trail burns what stands on it once per interval, and nothing beside it
   expect(w.damageBy.wake).toBe(lost(on));
 });
 
-test("every level is longer lasting, wider and stronger", () => {
+test("every level is longer lasting, wider and stronger, with more sparks", () => {
   for (let level = 2; level <= 5; level++) {
     const now = wakeStats(level);
     const before = wakeStats(level - 1);
     expect(now.life > before.life && now.width > before.width && now.damage > before.damage).toBe(true);
+    expect(now.sparks).toBeGreaterThan(before.sparks);
   }
+});
+
+/** A trail laid well before any enemy arrives, and one round of sparks from it. */
+function sparked(w: World, place: () => Enemy[]): Enemy[] {
+  trail(w, 40);
+  const enemies = place();
+  const { x, y } = w.player;
+  // Standing still from here on, so the trail stays as it is.
+  run(w, 30);
+  expect([w.player.x, w.player.y]).toStrictEqual([x, y]);
+  return enemies.filter((e) => lost(e) > 0);
+}
+
+test("sparks jump from the trail to enemies near it, for less than standing in it", () => {
+  const w = armed(5);
+  const [near] = sparked(w, () => [dummy(w, 60, 150), dummy(w, 60, 600)]);
+  const { damage, spark, width } = wakeStats(5);
+  expect(150 - near.radius).toBeGreaterThan(width);
+  expect(near.y).toBeCloseTo(150, -1);
+  expect(Math.abs((lost(near) / (damage * spark)) % 1)).toBeLessThan(0.1);
+  expect(lost(near)).toBeLessThan((damage * 0.5) / wakeStats(5).rehit);
+});
+
+test("a round of sparks starts at the trail and hits as many enemies as it has sparks", () => {
+  const w = armed(5);
+  w.stats.extraProjectiles = 1;
+  trail(w, 40);
+  for (let i = 0; i < 30; i++) dummy(w, 20 + i * 4, i % 2 ? 160 : -160);
+  let jumps: { x: number; y: number }[] = [];
+  for (let i = 0; i < 60 && jumps.length === 0; i++) {
+    w.events.clear();
+    step(w, { ...still });
+    jumps = w.events.items.slice(0, w.events.count).filter((e) => e.type === "arc" && e.kind === "wake");
+  }
+  expect(jumps).toHaveLength(wakeStats(5).sparks + 1);
+  const embers = w.embers.items.slice(0, w.embers.count).map((m) => `${m.x},${m.y}`);
+  expect(jumps.every((e) => embers.includes(`${e.x},${e.y}`))).toBe(true);
+});
+
+test("sparks reach the boss", () => {
+  const w = armed(5);
+  trail(w, 40);
+  const boss = dummy(w, 60, 220, "boss");
+  w.boss = boss;
+  w.bossSpawned = true;
+  boss.phaseT = 1e9;
+  w.guard.room = 1e9;
+  for (let i = 0; i < 40; i++) updateWeapons(w);
+  expect(lost(boss)).toBeGreaterThan(0);
 });
 
 test("Splitter widens the trail", () => {
@@ -130,7 +180,7 @@ test("Afterburner crushes the toughest enemy near it and splashes what it touche
   const w = armed(5, "afterburner");
   const tough = dummy(w, 100, 150, "bulwark", 2e6);
   const touched = dummy(w, 100, 0);
-  const near = dummy(w, 100, -150);
+  const near = dummy(w, 100, -500);
   trail(w, 30);
   const strikes = lost(tough) / AFTERBURNER.damage;
   expect(strikes).toBeGreaterThanOrEqual(1);
@@ -151,7 +201,8 @@ test("Afterburner goes for the boss first", () => {
   run(w, 12, right);
   updateWeapons(w);
   expect(lost(boss)).toBeGreaterThan(0);
-  expect(lost(tough)).toBe(0);
+  // Only a spark.
+  expect(lost(tough)).toBeLessThan(AFTERBURNER.damage / 2);
 });
 
 test("a run resumes exactly with a live trail, in every form", () => {

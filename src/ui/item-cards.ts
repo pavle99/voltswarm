@@ -31,6 +31,7 @@ const GAIN: Record<string, (n: number) => string> = {
   damage: (n) => `+${n} dmg`,
   targets: (n) => `+${n} targets`,
   blades: (n) => `+${n} blade`,
+  sparks: (n) => `+${n} spark`,
   radius: (n) => `+${n} reach`,
   width: (n) => `+${n} width`,
   life: (n) => `+${n.toFixed(2)}s burn`,
@@ -41,6 +42,7 @@ const GAIN: Record<string, (n: number) => string> = {
 const TOTAL: Record<string, (n: number) => string> = {
   targets: (n) => `${n} targets`,
   blades: (n) => `${n} blades`,
+  sparks: (n) => `${n} sparks`,
   cooldown: (n) => `every ${n.toFixed(2)}s`,
   life: (n) => `burns ${n.toFixed(1)}s`,
 };

@@ -69,13 +69,13 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     "wake",
     "livewire",
     "Livewire",
-    "A long, wide trail that stays and burns whatever crosses it. Lighter hits.",
+    "A long, wide trail that stays and throws sparks all along it. Lighter hits.",
   ),
   afterburner: path(
     "wake",
     "afterburner",
     "Afterburner",
-    "A short, white-hot trail that scorches the toughest enemy near it. Lighter on the rest.",
+    "Jets leap from a short, white-hot trail to the toughest enemy near it. Lighter on the rest.",
   ),
 };
 
