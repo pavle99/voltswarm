@@ -9,15 +9,22 @@ import type { World } from "./types.ts";
 export const BOSS_GAP = 160;
 
 /** What each minute multiplies enemy health and damage by. Speed and numbers stay as they were at the win. */
-const HP_PER_MINUTE = 1.35;
-const DAMAGE_PER_MINUTE = 1.2;
+const HP_PER_MINUTE = 1.3;
+const DAMAGE_PER_MINUTE = 1.17;
 
 /** How far the mix moves from Drifters to the tougher kinds, and the minutes it takes. */
 const MIX_SHIFT = 0.25;
 const MIX_MINUTES = 8;
 
-/** The share of the normal swarm during a boss fight. */
+/**
+ * What a level costs, as a multiple of the usual XP. By now most level-ups only offer Amplify, and at the
+ * usual price one would stop the game every ten seconds.
+ */
+const LEVEL_COST = 3;
+
+/** The share of the normal swarm during a boss fight, and the seconds it takes to come back in full after one. */
 const FIGHT_SHARE = 0.3;
+const RETURN_SECONDS = 30;
 /** A boss left alive this long loses the thinner swarm over the same time again, so dodging it forever is no way out. */
 const FIGHT_PATIENCE = 60;
 
@@ -38,11 +45,16 @@ export const bossDue = (world: World): number => world.endless?.nextBoss ?? BOSS
 /** The time that sets how many enemies come. It stands still in endless. */
 export const crowdTime = (world: World): number => Math.min(world.time, world.endless?.from ?? Infinity);
 
-/** A boss fight gets a thinner swarm. */
+/** Multiplies the XP a level takes. */
+export const levelCost = (world: World): number => (world.endless ? LEVEL_COST : 1);
+
+/** A boss fight gets a thinner swarm. In endless it thickens again bit by bit once the boss is gone. */
 export function swarmShare(world: World): number {
-  if (!world.bossSpawned) return 1;
-  if (!world.endless) return FIGHT_SHARE;
-  const late = (world.time - world.endless.nextBoss - FIGHT_PATIENCE) / FIGHT_PATIENCE;
+  if (!world.endless) return world.bossSpawned ? FIGHT_SHARE : 1;
+  const { nextBoss } = world.endless;
+  const late = world.bossSpawned
+    ? (world.time - nextBoss - FIGHT_PATIENCE) / FIGHT_PATIENCE
+    : (world.time - nextBoss + BOSS_GAP) / RETURN_SECONDS;
   return FIGHT_SHARE + (1 - FIGHT_SHARE) * Math.min(1, Math.max(0, late));
 }
 

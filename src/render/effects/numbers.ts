@@ -4,8 +4,8 @@ import { shipFade } from "../clarity.ts";
 import { bgr, type Layer } from "../layer.ts";
 import { MAX_NUMBERS, NUMBER_LIFE, NumberPool, type NumberStyle } from "./number-pool.ts";
 
-/** Five digits and the crit mark. */
-const MAX_GLYPHS = 6;
+/** Six digits and the crit mark. */
+const MAX_GLYPHS = 7;
 const MARK = 10;
 const RISE = 46;
 const HEIGHT = 15;

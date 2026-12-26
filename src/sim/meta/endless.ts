@@ -10,8 +10,8 @@ const SAFE_SECONDS = 2;
 const FIRST_ELITE_IN = 25;
 /** Points for each boss destroyed after the first. */
 const BOSS_POINTS = 5000;
-/** Score per Charge: twice what a normal run asks, so starting a new one stays worth it. */
-const ENDLESS_SCORE_PER_CHARGE = 2000;
+/** Score per Charge: three times what a normal run asks, so starting a new one stays the better way to earn. */
+const ENDLESS_SCORE_PER_CHARGE = 3000;
 
 export interface EndlessResult {
   profile: Profile;
