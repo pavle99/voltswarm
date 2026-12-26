@@ -1,2 +1,4 @@
 # Formatting-only commits, skipped by blame.
 bfbcf36f313c128dd19687dee57ae244ceaf1877
+# Reformat with double quotes and sorted package.json scripts
+544e774d0a41a58971f73205ee61ae3e54d9eef1
