@@ -6,6 +6,7 @@ import type { PickupKind, World } from "../../sim/types.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { bossDown, enemyKilled, shipDown } from "./deaths.ts";
 import { DRONE_EVENTS } from "./drones.ts";
+import { FOUNDRY_EVENTS } from "./foundry.ts";
 import { HARPOON_EVENTS } from "./harpoon.ts";
 import { MINE_EVENTS } from "./mines.ts";
 import {
@@ -28,6 +29,7 @@ import {
 } from "./palette.ts";
 import type { Handler, Scene } from "./scene.ts";
 import { GHOST_LIFE } from "./state.ts";
+import { TURBINE_EVENTS } from "./turbine.ts";
 
 const THUNDER_COLOR = bgr(0xffd84a);
 const MYTHIC_COLOR = bgr(0xff4d5e);
@@ -47,6 +49,8 @@ const FIRED: Partial<Record<string, Handler>> = {
 };
 
 const HANDLERS: Partial<Record<EventType, Handler>> = {
+  ...FOUNDRY_EVENTS,
+  ...TURBINE_EVENTS,
   arc: (scene, e) => {
     if (e.kind === "thunderhead") thunder(scene, e.x2, e.y2, e.value);
     else if (e.kind === "wake") wakeSpark(scene, e.x, e.y, e.x2, e.y2);

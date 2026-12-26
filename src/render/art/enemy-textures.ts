@@ -1,14 +1,18 @@
 import { bakeEnemy, bakePart, type Bake, type EnemyTextures, type PartKind } from "./bake.ts";
 import { dot, dotRing, glowShape, polygon, regular, strokePath, type Ctx, type Path } from "./draw.ts";
+import type { FoundryKind } from "./foundry-textures.ts";
 import { BASE } from "./metrics.ts";
 
-/** Every ordinary enemy, with the shells and moving parts of those that have them. */
+/** The Foundry bakes its own. */
+type RiftOrGrid = Exclude<PartKind, FoundryKind>;
+
+/** Every ordinary enemy of the Grid and the Rift, with the shells and moving parts of those that have them. */
 export function bakeEnemies(bake: Bake) {
-  const shells = {} as Record<PartKind, EnemyTextures>;
-  const parts = {} as Record<PartKind, EnemyTextures>;
+  const shells = {} as Record<RiftOrGrid, EnemyTextures>;
+  const parts = {} as Record<RiftOrGrid, EnemyTextures>;
   /** Bakes a kind whose inner detail moves: whole, without the part, and the part alone. */
   function jointed(
-    kind: PartKind,
+    kind: RiftOrGrid,
     path: Path,
     color: string,
     dark: string,

@@ -27,7 +27,7 @@ import { DRONE_PARTICLES, drawDrones } from "./drones.ts";
 import { drawEmbers, EMBER_PARTICLES } from "./embers.ts";
 import { drawEnemies } from "./enemies.ts";
 import { readEvents } from "./events.ts";
-import { drawFloor, FLOOR_PARTICLES } from "./foundry.ts";
+import { createFlares, drawFloor, FLOOR_PARTICLES } from "./foundry.ts";
 import { drawHarpoons, HARPOON_PARTICLES } from "./harpoon.ts";
 import { createMotes, drawChests, drawGems, drawMotes, drawPickups, drawShots, drawSites, MOTES } from "./items.ts";
 import { drawMines, MINE_PARTICLES } from "./mines.ts";
@@ -173,6 +173,7 @@ class PixiRenderer implements Renderer {
       view: this.view,
       wake: new Wake(),
       aftershocks: { left: 0, timer: 0, x: 0, y: 0 },
+      flares: createFlares(),
       effects: this.effects,
       armour: this.armour,
       debris: this.debris,
@@ -251,6 +252,7 @@ class PixiRenderer implements Renderer {
     this.debris.clear();
     this.damage.clear();
     this.scene.wake.reset();
+    this.scene.flares.fill(0);
     this.view.lagX = 0;
     this.view.lagY = 0;
     this.view.trauma = 0;
@@ -299,7 +301,7 @@ class PixiRenderer implements Renderer {
   private drawWorld(world: World, alpha: number, dt: number): void {
     const scene = this.scene;
     drawMotes(scene, world, this.moteData);
-    drawFloor(scene, world);
+    drawFloor(scene, world, dt);
     drawGems(scene, world, alpha);
     drawMines(scene, world, alpha);
     drawEnemies(scene, world, alpha);

@@ -39,7 +39,7 @@ export interface Atlas {
   matriarch: EnemyTextures;
   matriarchCore: Texture;
   ships: Record<ShipId, Texture>;
-  /** Each drifter, bulwark, herald and siphon without its moving part, a spitter without its jaws. */
+  /** Each jointed kind without its moving part, a spitter without its jaws. */
   shells: Record<PartKind, EnemyTextures>;
   /** The moving parts, drawn over the shells; the spitter's is one jaw, mirrored for the other. */
   parts: Record<PartKind, EnemyTextures>;
@@ -89,7 +89,8 @@ export function createAtlas(): Atlas {
   const bosses = bakeBosses(bake);
   const enemies = bakeEnemies(bake);
   const rift = bakeSunderer(bake);
-  const foundry = { ...bakeFoundry(bake), ...bakeTurbine(bake) };
+  const foundry = bakeFoundry(bake);
+  const turbine = bakeTurbine(bake);
   const player = bakeShips(bake);
   const items = bakeItems(bake);
   const effects = bakeEffects(bake, source);
@@ -102,7 +103,10 @@ export function createAtlas(): Atlas {
     ...bosses,
     ...enemies,
     ...rift,
-    ...foundry,
+    ...foundry.kinds,
+    shells: { ...enemies.shells, ...foundry.shells },
+    parts: { ...enemies.parts, ...foundry.parts },
+    ...turbine,
     ...player,
     ...items,
     ...effects,

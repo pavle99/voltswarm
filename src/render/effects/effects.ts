@@ -45,13 +45,13 @@ interface Spark {
   loud: boolean;
 }
 
-export type ArcStyle = "arc" | "web" | "thunder" | "wake";
+export type ArcStyle = "arc" | "web" | "thunder" | "wake" | "floor";
 
 interface Arc {
   /** x, y pairs, jittered once at spawn. */
   points: Float32Array;
   life: number;
-  /** Stormweb bolts are heavier and violet; Thunderhead's are gold; the Wake's are thin. */
+  /** Stormweb bolts are heavier and violet; Thunderhead's are gold; the Wake's are thin; the Foundry's floor jumps violet. */
   style: ArcStyle;
   weight: number;
 }
@@ -83,6 +83,7 @@ const ARC_GLOW = bgr(0x3d8bff);
 const ARC_CORE = bgr(0xe6fbff);
 const WEB_GLOW = bgr(0xb46bff);
 const WAKE_GLOW = bgr(0x1fc4ff);
+const FLOOR_GLOW = bgr(0xa070ff);
 const BEAM_GLOW = bgr(0x35ffb0);
 const THUNDER_GLOW = bgr(0xffc02e);
 
@@ -92,6 +93,7 @@ const BOLTS: Record<ArcStyle, { halo: number; core: number; color: number }> = {
   web: { halo: 9, core: 2.6, color: WEB_GLOW },
   thunder: { halo: 9, core: 3, color: THUNDER_GLOW },
   wake: { halo: 4.5, core: 1.4, color: WAKE_GLOW },
+  floor: { halo: 5, core: 2, color: FLOOR_GLOW },
 };
 
 const isEnd = (i: number): boolean => i === 0 || i === ARC_POINTS - 1;

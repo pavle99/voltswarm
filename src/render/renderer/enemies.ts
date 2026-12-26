@@ -9,17 +9,27 @@ import { SOFT_FLASH_RADIUS } from "../clarity.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { drawArrowHead } from "./arrows.ts";
 import { drawBoss, progress, type Telegraph } from "./boss.ts";
-import { drawStoke, drawVent, drawWire } from "./foundry.ts";
+import { drawCharged, drawHeat, drawStoke, drawVent, drawWire } from "./foundry.ts";
 import { BAR_BACK, ELITE_COLOR, KILL_COLORS, TAU, WARN_HOT } from "./palette.ts";
 import type { Scene } from "./scene.ts";
 import { lerp } from "./view.ts";
 
 const SLOWED_TINT = bgr(0xc59bff);
+/** A dynamo full of current. */
+const CHARGED_TINT = bgr(0xdcc4ff);
 const BAR_FILL = bgr(0xff4f7d);
 /** Kinds whose moving parts are always drawn; a spitter's only while its jaws are open. */
-const JOINTED: ReadonlySet<EnemyKind> = new Set(["drifter", "bulwark", "herald", "siphon"]);
+const JOINTED: ReadonlySet<EnemyKind> = new Set([
+  "drifter",
+  "bulwark",
+  "herald",
+  "siphon",
+  "dynamo",
+  "pylon",
+  "stoker",
+]);
 /** Kinds that show a health bar once hurt. */
-const TOUGH: ReadonlySet<EnemyKind> = new Set(["bulwark", "cluster", "herald", "siphon"]);
+const TOUGH: ReadonlySet<EnemyKind> = new Set(["bulwark", "cluster", "herald", "siphon", "pylon", "stoker"]);
 
 /** Reused for every enemy. */
 const pose: Pose = { sx: 1, sy: 1, partAngle: 0, partScale: 1 };
@@ -139,13 +149,23 @@ const STANCES: Record<Exclude<EnemyKind, "boss">, Stance> = {
   },
   dynamo: (scene, _world, e, x, y) => {
     look.rotation = scene.view.spin * 0.6 + e.id;
-    if (e.phase === "vent") drawVent(scene, e, x, y, progress(e));
+    if (e.phase !== "vent") return;
+    // Its six teeth stop where the six shots will leave.
+    look.rotation = Math.atan2(e.dirY, e.dirX);
+    drawVent(scene, e, x, y, progress(e));
   },
-  pylon: ({ view }, _world, e) => {
-    look.rotation = view.spin * 0.5 + e.id;
+  pylon: (scene, _world, e, x, y) => {
+    // Always upright: it waddles along and stands still to string its wire.
+    if (e.phase === "stringing") drawCharged(scene, e, x, y, progress(e));
+    else if (e.phase === "wire") drawCharged(scene, e, x, y, 1);
+    else look.rotation = 0.16 * Math.sin(scene.view.spin * 5 + e.id);
   },
-  stoker: (_scene, world, e) => {
-    look.rotation = Math.atan2(world.player.y - e.y, world.player.x - e.x);
+  stoker: (scene, world, e, x, y) => {
+    const stoking = e.phase === "stoke";
+    look.rotation = stoking
+      ? Math.atan2(e.dirY - y, e.dirX - x)
+      : Math.atan2(world.player.y - e.y, world.player.x - e.x);
+    if (stoking) drawHeat(scene, e, x, y, progress(e));
   },
 };
 
@@ -242,12 +262,17 @@ function drawEliteAura(scene: Scene, e: Enemy, x: number, y: number): void {
 /** The body, and its moving parts while there is room for them. */
 function drawShape(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
   const kind = e.kind as Exclude<EnemyKind, "boss">;
-  const tint = e.slow > 0 ? SLOWED_TINT : WHITE;
+  const tint = tintOf(e);
   const jointed = isJointed(world, e);
   const set: EnemyTextures = jointed ? scene.atlas.shells[kind as PartKind] : scene.atlas[kind];
   const state = textureState(scene, world, e, x, y);
   scene.enemies.push(set[state], x, y, look.scale * pose.sx, look.scale * pose.sy, look.rotation, tint, 1);
   if (jointed) drawParts(scene, e, x, y, state, tint);
+}
+
+function tintOf(e: Enemy): number {
+  if (e.phase === "vent") return CHARGED_TINT;
+  return e.slow > 0 ? SLOWED_TINT : WHITE;
 }
 
 function isJointed(world: World, e: Enemy): boolean {
@@ -277,7 +302,9 @@ function drawParts(scene: Scene, e: Enemy, x: number, y: number, state: keyof En
     return;
   }
   const size = scale * pose.partScale;
-  scene.enemies.push(part, x, y, size, size, pose.partAngle, tint, 1);
+  // A stoker's fire stays in its mouth.
+  const angle = e.kind === "stoker" ? rotation : pose.partAngle;
+  scene.enemies.push(part, x, y, size, size, angle, tint, 1);
 }
 
 /** Only the tough ones, and only once hurt; elites wear theirs from the start. */
