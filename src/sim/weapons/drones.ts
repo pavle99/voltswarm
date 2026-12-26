@@ -13,7 +13,7 @@ interface Form {
   drones: number;
   /** Seconds it stays out, and seconds it then recharges. */
   flight: number;
-  cooldown: number;
+  recharge: number;
   /** How far from the ship it looks for enemies. */
   reach: number;
   speed: number;
@@ -34,7 +34,7 @@ export function droneStats(level: number) {
     damage: 11 + 10 * (level - 1) + 3 * (level - 1) ** 2,
     drones: 2 + Math.floor((level - 1) / 2),
     flight: 2.4 + 0.3 * (level - 1),
-    cooldown: 1.2 - 0.1 * (level - 1),
+    recharge: 1.2 - 0.1 * (level - 1),
   };
 }
 
@@ -46,7 +46,7 @@ export const HIVE: Form = {
   damage: 56,
   drones: 16,
   flight: 6,
-  cooldown: 0.7,
+  recharge: 0.7,
   reach: 380,
   speed: 560,
   turn: 9,
@@ -66,7 +66,7 @@ export const WOLFPACK: Form & { step: number; most: number; wide: number; graze:
   damage: 80,
   drones: 4,
   flight: 5,
-  cooldown: 0.9,
+  recharge: 0.9,
   reach: 380,
   speed: 540,
   turn: 8,
@@ -192,7 +192,7 @@ function launch(world: World, weapon: WeaponState, stats: Form, pack: Enemy | nu
     d.timer = stats.flight;
     d.coast = 0;
     d.angle = Math.atan2(e.y - d.y, e.x - d.x) + (i % 2 ? 0.8 : -0.8);
-    weapon.timer = ((stats.flight + cooldown(world, stats.cooldown)) / drones.count) * SPREAD;
+    weapon.timer = ((stats.flight + cooldown(world, stats.recharge)) / drones.count) * SPREAD;
     world.events.push("fire", d.x, d.y, 0, "drones", e.x, e.y);
     return;
   }
@@ -269,7 +269,7 @@ function bite(world: World, weapon: WeaponState, d: Drone, stats: Form): boolean
 function dock(world: World, d: Drone, stats: Form): void {
   d.phase = "docked";
   d.target = -1;
-  d.timer = cooldown(world, stats.cooldown) * (1 - Math.max(0, d.timer) / stats.flight);
+  d.timer = cooldown(world, stats.recharge) * (1 - Math.max(0, d.timer) / stats.flight);
 }
 
 /** The enemy the drone is after, or a new one if that is gone. */

@@ -62,7 +62,7 @@ test("every level hits harder, flies longer and recharges faster, with more dron
   for (let level = 2; level <= 5; level++) {
     const now = droneStats(level);
     const before = droneStats(level - 1);
-    expect(now.damage > before.damage && now.flight > before.flight && now.cooldown < before.cooldown).toBe(true);
+    expect(now.damage > before.damage && now.flight > before.flight && now.recharge < before.recharge).toBe(true);
     expect(now.drones).toBeGreaterThanOrEqual(before.drones);
   }
   expect(droneStats(5).drones).toBeGreaterThan(droneStats(1).drones);

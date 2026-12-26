@@ -49,6 +49,7 @@ const GAIN: Record<string, (n: number) => string> = {
   width: (n) => `+${n} width`,
   life: (n) => `+${n.toFixed(2)}s burn`,
   cooldown: () => "faster",
+  recharge: () => "faster",
 };
 
 /** How the numbers read in a weapon's total, after the damage. */
@@ -61,6 +62,7 @@ const TOTAL: Record<string, (n: number) => string> = {
   flight: (n) => `flies ${n.toFixed(1)}s`,
   hold: (n) => `holds ${n.toFixed(1)}s`,
   cooldown: (n) => `every ${n.toFixed(2)}s`,
+  recharge: (n) => `recharges ${n.toFixed(1)}s`,
   life: (n) => `burns ${n.toFixed(1)}s`,
 };
 
