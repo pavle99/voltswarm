@@ -13,7 +13,8 @@ import { ruleNow } from "./meta/threat.ts";
 import type { Rng } from "./rng.ts";
 import { hpScale } from "./scaling.ts";
 import type { MythicId, Site, SiteKind, SiteSchedule, World } from "./types.ts";
-import { MYTHIC_IDS, MYTHIC_INFO } from "./upgrades/mythics.ts";
+import { mythicSlotsFull, mythicToSwap, usefulMythics } from "./upgrades/mythic-offer.ts";
+import { MYTHIC_INFO } from "./upgrades/mythics.ts";
 import { grantMythic } from "./upgrades/upgrades.ts";
 
 /** Seconds into the run, before jitter. All of them are over well ahead of the boss. */
@@ -76,7 +77,8 @@ export function siteLabel(world: World, s: Site): { title: string; detail: strin
     case "shrine": {
       const name = s.mythic ? MYTHIC_INFO[s.mythic].name : "";
       const cost = `${shrineCost(world)} HP`;
-      return { title: `Shrine: ${name}`, detail: canPay(world) ? `Costs ${cost}` : `Needs more than ${cost}` };
+      const swap = s.swap ? ` and ${MYTHIC_INFO[s.swap].name}` : "";
+      return { title: `Shrine: ${name}`, detail: canPay(world) ? `Costs ${cost}${swap}` : `Needs more than ${cost}` };
     }
     case "zone":
       return { title: "Hold for a cache", detail: `${Math.ceil(s.need - s.progress)}s inside` };
@@ -104,14 +106,21 @@ export function addSite(world: World, kind: SiteKind, x: number, y: number): Sit
   s.timer = 0;
   s.budget = 0;
   s.mythic = null;
+  s.swap = null;
   s.dead = false;
   world.events.push("site", s.x, s.y, 0, kind);
   return s;
 }
 
 function freeMythic(world: World): MythicId | null {
-  const left = MYTHIC_IDS.filter((id) => !world.mythics.includes(id) && !world.banished.has(id));
+  const left = usefulMythics(world);
   return left.length > 0 ? left[world.rng.site.int(left.length)] : null;
+}
+
+/** With every slot taken a shrine names the Mythic it takes in return, and sticks to it. */
+function nameSwap(world: World, s: Site): void {
+  if (!mythicSlotsFull(world)) s.swap = null;
+  else if (!s.swap || !world.mythics.includes(s.swap)) s.swap = mythicToSwap(world);
 }
 
 /** Somewhere near the edge of the view, mirrored back inside the arena. */
@@ -130,7 +139,9 @@ export function openShrine(world: World): void {
   const mythic = freeMythic(world);
   if (!mythic) return;
   const s = addSite(world, "shrine", at.x, at.y);
-  if (s) s.mythic = mythic;
+  if (!s) return;
+  s.mythic = mythic;
+  nameSwap(world, s);
 }
 
 export function openZone(world: World): void {
@@ -194,13 +205,7 @@ function grantShrine(world: World, s: Site): void {
   const cost = shrineCost(world);
   p.hp -= cost;
   world.events.push("hurt", p.x, p.y, cost);
-  grantMythic(world, s.mythic!);
-  // A card still locked on the same mythic would hand it out twice: give the lock back.
-  world.offers = world.offers.filter((o) => {
-    if (o.id !== s.mythic) return true;
-    world.locks++;
-    return false;
-  });
+  grantMythic(world, s.mythic!, s.swap);
   s.dead = true;
 }
 
@@ -260,9 +265,9 @@ function runOnslaught(world: World, s: Site): void {
  */
 function restock(world: World, s: Site): boolean {
   if (s.kind !== "shrine") return true;
-  if (!world.mythics.includes(s.mythic!) && !world.banished.has(s.mythic!)) return true;
-  s.mythic = freeMythic(world);
+  if (!usefulMythics(world).includes(s.mythic!)) s.mythic = freeMythic(world);
   if (!s.mythic) s.dead = true;
+  nameSwap(world, s);
   return !s.dead;
 }
 

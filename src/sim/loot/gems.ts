@@ -1,4 +1,5 @@
 import { DT } from "../constants.ts";
+import { loadBolts } from "../mythics/volley.ts";
 import type { Gem, World } from "../types.ts";
 
 const PULL_START = 120;
@@ -79,6 +80,7 @@ export function updateGems(world: World): void {
     if (d <= move + player.radius) {
       world.events.push("pickup", g.x, g.y, g.value);
       gainXp(world, g.value);
+      loadBolts(world, g.value);
       gems.release(i);
       continue;
     }

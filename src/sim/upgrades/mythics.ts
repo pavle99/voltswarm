@@ -1,5 +1,10 @@
 /** Mythic upgrades: one of each per run, and each changes how the run plays. */
 import { damageEnemy } from "../combat.ts";
+import { updateEntangle } from "../mythics/entangle.ts";
+import { updateHalo } from "../mythics/halo.ts";
+import { updateSiege } from "../mythics/siege.ts";
+import { updateRifts } from "../mythics/slipstream.ts";
+import { updateVolley } from "../mythics/volley.ts";
 import type { MythicId, World } from "../types.ts";
 
 export const MYTHIC_INFO: Record<MythicId, { name: string; description: string }> = {
@@ -10,14 +15,36 @@ export const MYTHIC_INFO: Record<MythicId, { name: string; description: string }
     name: "Twin Core",
     description: "Two more Arc jumps, Orbit blades, Pulse rings, Lance beams, Wake sparks, mines, drones and harpoons.",
   },
-  reactor: { name: "Glass Reactor", description: "2.5× damage, but half your max HP." },
+  reactor: { name: "Glass Reactor", description: "Double damage, but half your max HP." },
+  volley: {
+    name: "Gem Volley",
+    description: "Every gem you collect fires a bolt at the nearest enemy. Bigger gems fire more.",
+  },
+  redline: {
+    name: "Redline",
+    description: "Weapons fire 15% faster, and up to 100% faster still the lower your HP is.",
+  },
+  slipstream: {
+    name: "Slipstream",
+    description:
+      "Your ship ability recharges twice as fast and leaves a rift that burns and slows. Move speed makes it stronger.",
+  },
+  horizon: { name: "Event Horizon", description: "+60% damage to enemies close to you, but you move 15% slower." },
+  siege: {
+    name: "Siege Core",
+    description: "Stay inside the circle and your damage climbs to +90% over 5 seconds. Leaving starts a new circle.",
+  },
+  halo: {
+    name: "Shard Halo",
+    description: "Every 6 kills add a shard that circles you. It explodes on the first enemy or shot it touches.",
+  },
+  entangle: {
+    name: "Entangle",
+    description: "Critical hits slow enemies. Slowed or hooked enemies pass 40% of every hit to another one nearby.",
+  },
 };
 
 export const MYTHIC_IDS = Object.keys(MYTHIC_INFO) as MythicId[];
-
-/** Chance per dealt card, and the level from which one can turn up. */
-export const MYTHIC_CHANCE = 0.012;
-export const MYTHIC_MIN_LEVEL = 5;
 
 const SPARK_RANGE = 170;
 const SPARK_TARGETS = 2;
@@ -38,7 +65,7 @@ export function tryRevive(world: World): boolean {
 
 function landBlast(world: World, b: World["blasts"][number]): void {
   const { grid, enemies, boss } = world;
-  world.events.push("blast", b.x, b.y, b.radius);
+  world.events.push("blast", b.x, b.y, b.radius, b.source);
   const n = grid.query(b.x, b.y, b.radius);
   for (let k = 0; k < n; k++) {
     const e = enemies.items[grid.found[k]];
@@ -69,11 +96,16 @@ function arcSpark(world: World, s: World["sparks"][number]): void {
  * while a weapon is still walking the grid's query results, which a new query would overwrite.
  */
 export function updateMythics(world: World): void {
-  const { blasts, sparks } = world;
+  const { blasts, sparks, mythics } = world;
+  if (mythics.includes("siege")) updateSiege(world);
+  if (mythics.includes("halo")) updateHalo(world);
+  updateVolley(world);
+  updateRifts(world);
   // Both lists can grow while being walked; each enemy dies only once, so it ends.
   for (let i = 0; i < blasts.length; i++) landBlast(world, blasts[i]);
   blasts.length = 0;
 
   for (const s of sparks) arcSpark(world, s);
   sparks.length = 0;
+  updateEntangle(world);
 }

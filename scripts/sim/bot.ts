@@ -7,8 +7,19 @@ import { CLEAVE_HALF_WIDTH, cleaveSpokes, COLLAPSE_RADIUS } from "../../src/sim/
 import { ARENA_HALF, DT, WEAPON_SLOTS } from "../../src/sim/constants.ts";
 import { dashCooldown } from "../../src/sim/dash.ts";
 import { burstRadius, FUSE_SECONDS } from "../../src/sim/enemies/rift.ts";
+import { SIEGE } from "../../src/sim/mythics/siege.ts";
 import { canPay } from "../../src/sim/sites.ts";
-import type { Enemy, EvolutionId, Input, Offer, PassiveId, Site, WeaponId, World } from "../../src/sim/types.ts";
+import type {
+  Enemy,
+  EvolutionId,
+  Input,
+  MythicId,
+  Offer,
+  PassiveId,
+  Site,
+  WeaponId,
+  World,
+} from "../../src/sim/types.ts";
 import { amplifyBonus } from "../../src/sim/upgrades/amplify.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../src/sim/upgrades/evolutions.ts";
 
@@ -17,6 +28,8 @@ export interface BotOptions {
   evolve: readonly EvolutionId[];
   /** Whether to go for shrines, zones and the split. */
   events: boolean;
+  /** Mythics to take whenever they come up. Others are picked at random per seed. */
+  mythics?: readonly MythicId[];
 }
 
 /** Ticks between decisions. */
@@ -197,6 +210,19 @@ function pullOf(target: Goal, move: (typeof MOVES)[number], p: World["player"]):
   return (target.pull * (move.x * dx + move.y * dy)) / d;
 }
 
+/** What a move is worth for keeping a Siege Core charged: more the further it has climbed. */
+function siegePull(world: World, move: (typeof MOVES)[number]): number {
+  if (!world.mythics.includes("siege")) return 0;
+  const { player: p, stats, mythicState } = world;
+  const { siege } = mythicState;
+  const ahead = stats.moveSpeed * 0.35;
+  const gap = Math.hypot(p.x + move.x * ahead - siege.x, p.y + move.y * ahead - siege.y);
+  return gap < SIEGE.radius ? 2 + 6 * siege.charge : 0;
+}
+
+/** How much danger is worth an escape. Slipstream makes the ability a weapon, so it goes out more freely. */
+const dashAt = (world: World): number => (world.mythics.includes("slipstream") ? 8 : 30);
+
 export function steer(world: World, options: BotOptions): Input {
   const { player: p } = world;
   lookAround(world);
@@ -208,6 +234,7 @@ export function steer(world: World, options: BotOptions): Input {
     const risk = riskOf(world, move);
     let score = risk;
     if (target) score -= pullOf(target, move, p);
+    score -= siegePull(world, move);
     // Keep going the same way when nothing else matters, so it does not jitter.
     score -= 0.2 * (move.x * p.faceX + move.y * p.faceY);
     if (score < bestScore) {
@@ -216,7 +243,7 @@ export function steer(world: World, options: BotOptions): Input {
       bestDanger = risk;
     }
   }
-  const dash = bestDanger > 30 && world.dash.cooldown <= DT && dashCooldown(world) > 0;
+  const dash = bestDanger > dashAt(world) && world.dash.cooldown <= DT && dashCooldown(world) > 0;
   return { x: best.x, y: best.y, dash };
 }
 
@@ -263,13 +290,21 @@ function passiveRank(offer: Offer, main: WeaponId): number {
 const amplifyRank = (offer: Offer, main: WeaponId): number =>
   1 + 10 * amplifyBonus(offer.rarity) * (offer.id === main ? 2 : 1);
 
+/** Wanted ones first, then in an order the seed decides. */
+function mythicRank(world: World, id: MythicId, options: BotOptions): number {
+  if (options.mythics?.includes(id)) return 600;
+  let hash = 7;
+  for (const c of `${id}${world.seed}${id}`) hash = (hash * 31 + c.charCodeAt(0)) % 1_000_003;
+  return 500 + (hash % 100) / 100;
+}
+
 function rank(world: World, offer: Offer, options: BotOptions): number {
   const main = mainWeapon(world, options);
   switch (offer.kind) {
     case "evolution":
       return formRank(world, offer.id as EvolutionId, options);
     case "mythic":
-      return 500;
+      return mythicRank(world, offer.id as MythicId, options);
     case "weapon":
       return weaponRank(world, offer, main);
     case "passive":

@@ -33,6 +33,14 @@ const ICONS: Record<IconName, string> = {
   phoenix: '<path d="M12 21c-4 0-6-3-6-6 0-4 4-5 4-11 3 2 4 4 4 7 1 0 2-1 2-3 2 2 3 4 3 7 0 3-3 6-7 6z"/>',
   twin: '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
   reactor: '<path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 2l-2 9 4 3-2 8"/>',
+  volley: '<path d="M7 11l4 5-4 6-4-6zM11 11l4-4M14 14l6-4M9 7l1-5"/><path d="M12 6l3 1 .500 3M17 9l3 1-1 3"/>',
+  redline: '<path d="M4 18a9 9 0 1 1 16 0M12 14l5-6"/><circle cx="12" cy="14" r="1.500"/><path d="M4 12h2M12 5v2"/>',
+  slipstream: '<path d="M22 12l-7-4v8zM12 12H9M2 7c3-2 4 2 7 0M2 12h4M2 17c3 2 4-2 7 0"/>',
+  horizon:
+    '<circle cx="12" cy="12" r="4"/><path d="M2 14c2-4 5-4 6-3M22 10c-2 4-5 4-6 3"/><path d="M5 5a10 10 0 0 1 14 0M19 19a10 10 0 0 1-14 0"/>',
+  siege: '<circle cx="12" cy="12" r="10" stroke-dasharray="11.700 4"/><path d="M12 6l5 4v6H7v-6zM12 12v4"/>',
+  halo: '<circle cx="12" cy="12" r="3"/><path d="M12 1l2.500 4L12 7.500 9.500 5zM21.500 17l-4.700-.500-1-3.500 3.700.500zM2.500 17l4.700-.500 1-3.500-3.700.500z"/>',
+  entangle: '<circle cx="6" cy="7" r="3.500"/><circle cx="18" cy="17" r="3.500"/><path d="M9 5c8-2 8 6 3 7s-5 9 3 7"/>',
   splitter: '<path d="M12 21v-8L5 5M12 13l7-8M5 10V5h5M14 5h5v5"/>',
   // Evolutions
   thunderhead: '<path d="M7 11a4 4 0 0 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1 0 6z"/><path d="M13 11l-4 6h4l-2 5"/>',

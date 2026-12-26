@@ -16,6 +16,8 @@ export const MAX_EMBERS = 220;
 /** How many different weapons and passives a run can own. */
 export const WEAPON_SLOTS = 3;
 export const PASSIVE_SLOTS = 5;
+/** And how many Mythics. */
+export const MYTHIC_SLOTS = 3;
 export const MAX_PICKUPS = 16;
 /** Seconds a pickup stays on the ground. */
 export const PICKUP_LIFE = 30;

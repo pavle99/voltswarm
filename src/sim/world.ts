@@ -19,6 +19,7 @@ import { xpForLevel } from "./loot/gems.ts";
 import { defaultLoadout, type Loadout } from "./meta/meta.ts";
 import { rulesFor } from "./meta/modifiers.ts";
 import { applyThreat } from "./meta/threat.ts";
+import { createMythicState } from "./mythics/state.ts";
 import { Pool } from "./pool.ts";
 import { createRng } from "./rng.ts";
 import { createSchedule } from "./sites.ts";
@@ -80,6 +81,7 @@ export function createWorld(
     banished: new Set(),
     mythics: [],
     phoenixSpent: false,
+    mythicState: createMythicState(),
     blasts: [],
     sparks: [],
     cheated: false,
@@ -110,6 +112,7 @@ export function createWorld(
       timer: 0,
       budget: 0,
       mythic: null,
+      swap: null,
       dead: false,
     })),
     siteSchedule: createSchedule(siteRng),
@@ -174,6 +177,7 @@ export function createWorld(
     grid: new SpatialGrid(ARENA_HALF, 40, MAX_ENEMIES),
     events: new EventQueue(),
     offers: [],
+    held: [],
     pendingLevels: 0,
     chests: new Pool(MAX_CHESTS, () => ({ x: 0, y: 0, px: 0, py: 0, rich: false, size: 1, dead: false })),
     pendingChests: 0,

@@ -52,6 +52,8 @@ const FIRE: ByKind = {
   dronebite: SFX.droneBite,
   harpoon: SFX.harpoonThrow,
   harpoonbite: SFX.harpoonBite,
+  volley: SFX.fireLance,
+  siege: SFX.land,
 };
 
 const DASH: ByKind = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap };
@@ -83,6 +85,8 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   eliteDown: SFX.drop,
   chest: SFX.levelup,
   evolve: SFX.levelup,
+  mythicOffer: SFX.levelup,
+  mythic: SFX.collectBomb,
   crit: SFX.crit,
   hurt: SFX.hurt,
   pickup: SFX.pickup,
