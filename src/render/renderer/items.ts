@@ -1,6 +1,6 @@
 /** What lies in the arena: motes, gems, pickups, chests, sites and enemy shots. */
 import type { Gem, Pickup, Shot, World } from "../../sim/types.ts";
-import { BASE } from "../art/atlas.ts";
+import { BASE } from "../art/metrics.ts";
 import { bgr, WHITE } from "../layer.ts";
 import type { SiteView } from "../sites.ts";
 import { drawArrowHead } from "./arrows.ts";

@@ -11,7 +11,8 @@ import type { Enemy, EnemyPhase, World } from "../../sim/types.ts";
 import { drift } from "../effects/debris.ts";
 import type { Effects } from "../effects/effects.ts";
 import { bgr, Layer, WHITE } from "../layer.ts";
-import { BASE, type Atlas } from "./atlas.ts";
+import { type Atlas } from "./atlas.ts";
+import { BASE } from "./metrics.ts";
 import { createShelf } from "./shelf.ts";
 
 const TAU = Math.PI * 2;

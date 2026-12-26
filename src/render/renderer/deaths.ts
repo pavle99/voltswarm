@@ -1,7 +1,7 @@
 /** Enemies, the boss and the ship coming apart. */
 import { ENEMY_KINDS } from "../../sim/enemies/enemy-core.ts";
 import type { World } from "../../sim/types.ts";
-import { BASE } from "../art/atlas.ts";
+import { BASE } from "../art/metrics.ts";
 import { PART_LIMIT } from "../art/parts.ts";
 import { SHIP_SCALE } from "../art/ships.ts";
 import { WHITE } from "../layer.ts";

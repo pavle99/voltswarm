@@ -4,7 +4,8 @@ import { Container, Text, type Texture } from "pixi.js";
 import { MAX_SITES } from "../sim/constants.ts";
 import { siteLabel } from "../sim/sites.ts";
 import type { Site, SiteKind, World } from "../sim/types.ts";
-import { BASE, type Atlas } from "./art/atlas.ts";
+import { type Atlas } from "./art/atlas.ts";
+import { BASE } from "./art/metrics.ts";
 import { bgr, Layer, MAX_CIRCLE_SEGMENTS } from "./layer.ts";
 
 const COLORS: Record<SiteKind, number> = { shrine: 0xff4d5e, zone: 0xffb13d, onslaught: 0xff3355, calm: 0x8dff9e };

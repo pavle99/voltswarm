@@ -1,0 +1,265 @@
+/* Pause: one section at a time. */
+.vs-panel.vs-pause {
+  width: min(1040px, 100%);
+  /* The same height on every tab; a percentage, since large windows zoom this panel. */
+  height: min(780px, 100%);
+}
+
+.vs-pause > * {
+  flex: none;
+}
+
+.vs-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  width: 100%;
+  margin-block: 4px 8px;
+  padding: 4px;
+  background: rgb(3 6 16 / 0.7);
+  border: 1px solid rgb(53 242 255 / 0.2);
+  border-radius: 12px;
+}
+
+/* A segmented control: none of the lift or glow other buttons have. */
+#ui .vs-tabs button,
+#ui .vs-tabs button:hover,
+#ui .vs-tabs button:active {
+  padding: 10px 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--vs-dim);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: none;
+  transform: none;
+}
+
+#ui .vs-tabs button:hover {
+  color: var(--vs-text);
+  background: rgb(53 242 255 / 0.09);
+}
+
+#ui .vs-tabs button[aria-selected="true"] {
+  color: #031018;
+  text-shadow: none;
+  background: var(--vs-cyan);
+}
+
+.vs-tabpanel {
+  width: 100%;
+  font-size: 15px;
+}
+
+/* Only the section under the tabs scrolls. */
+.vs-pause > .vs-tabpanel {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(53 242 255 / 0.4) transparent;
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Too short to leave the section any room: let the whole screen scroll instead. */
+@media (max-height: 560px) {
+  .vs-panel.vs-pause {
+    height: auto;
+  }
+
+  .vs-pause > .vs-tabpanel {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+/* Switching sections is instant. */
+.vs-panel > .vs-tabpanel {
+  animation: none;
+}
+
+.vs-tabpanel[hidden] {
+  display: none;
+}
+
+.vs-build-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+
+/* A weapon takes the full width, so its levels fit side by side. */
+.vs-build-weapons {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vs-build-details li {
+  display: grid;
+}
+
+.vs-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  font-size: 12px;
+  line-height: 1.35;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--vs-accent) 13%, transparent), transparent 70px);
+  border: 1px solid color-mix(in srgb, var(--vs-accent) 55%, transparent);
+  border-top-width: 3px;
+  border-radius: 9px;
+}
+
+.vs-item p,
+.vs-ranks {
+  margin: 0;
+  padding: 0;
+}
+
+.vs-item-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.25em;
+}
+
+.vs-item-head .vs-icon {
+  width: 1.2em;
+  height: 1.2em;
+  color: var(--vs-accent);
+}
+
+.vs-item-tag {
+  margin-left: auto;
+  font-size: 0.8em;
+  font-weight: 800;
+  color: var(--vs-accent);
+}
+
+.vs-item-text {
+  color: var(--vs-dim);
+}
+
+.vs-item-total {
+  font-size: 1.08em;
+  font-weight: 700;
+}
+
+.vs-ranks {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+}
+
+.vs-ranks li {
+  display: grid;
+  grid-template-columns: 0.75em 6em minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 1.75em;
+  padding: 2px 6px;
+  background: color-mix(in srgb, var(--vs-accent, #8a99b5) 13%, transparent);
+  border-radius: 4px;
+}
+
+.vs-ranks .vs-rank-rarity {
+  font-weight: 800;
+  color: var(--vs-accent);
+}
+
+.vs-ranks .vs-rank-plain {
+  --vs-accent: #8a99b5;
+}
+
+.vs-ranks .vs-rank-next {
+  --vs-accent: #8a99b5;
+  background: none;
+  opacity: 0.45;
+}
+
+.vs-ranks .vs-rank-none {
+  background: none;
+}
+
+.vs-gains span + span::before {
+  content: " · ";
+}
+
+/* In the pause screen levels run left to right: every card of a kind is one height. */
+.vs-build-details .vs-ranks {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.vs-build-details .vs-ranks li {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 6px;
+  padding: 4px 7px;
+}
+
+.vs-build-details .vs-gains {
+  grid-column: 1 / -1;
+}
+
+.vs-build-details .vs-gains span {
+  display: block;
+}
+
+.vs-build-details .vs-gains span + span::before {
+  content: none;
+}
+
+/* Two to a row, so a cell is wide enough for "Legendary". */
+.vs-build-rest {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Narrow cells: the position says which level it is. */
+.vs-build-rest .vs-ranks li {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: 4px 1px;
+}
+
+.vs-build-rest .vs-ranks b {
+  display: none;
+}
+
+.vs-build-rest .vs-rank-rarity {
+  min-height: 1.35em;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .vs-build-rest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vs-item-evolve {
+  margin-top: auto !important;
+  color: var(--vs-dim);
+}
+
+.vs-item-evolve.vs-met {
+  color: var(--vs-gold);
+}
+
+/* In the HUD's hover card the card is the whole box. */
+#ui .vs-tip .vs-item {
+  font-size: calc(12 * var(--vs-u));
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+.vs-pause .vs-statlist {
+  font-size: 15px;
+  text-align: left;
+}

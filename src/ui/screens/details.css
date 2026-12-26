@@ -1,0 +1,124 @@
+/* Summary and pause details */
+
+.vs-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 40px;
+  color: var(--vs-text);
+}
+
+.vs-score span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--vs-dim);
+}
+
+.vs-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  padding: 8px 0;
+  border-block: 1px solid var(--vs-line);
+}
+
+.vs-stats dt {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vs-dim);
+}
+
+.vs-stats dd {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.vs-seed-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: var(--vs-dim);
+}
+
+#ui code {
+  font-family: ui-monospace, "JetBrains Mono", monospace;
+  color: var(--vs-text);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+#ui .vs-debug {
+  position: absolute;
+  top: calc(108 * var(--vs-u));
+  left: calc(8 * var(--vs-u));
+  margin: 0;
+  padding: 8px 10px;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  background: rgb(3 5 12 / 0.85);
+  border: 1px solid rgb(53 242 255 / 0.4);
+  border-radius: 6px;
+}
+
+/* Narrow windows */
+
+@media (max-width: 760px) {
+  .vs-mods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vs-columns,
+  .vs-setup .vs-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vs-launch .vs-total-wrap,
+  .vs-launch .vs-seed-row {
+    width: auto;
+  }
+}
+
+@media (max-width: 440px) {
+  .vs-mods,
+  .vs-setup .vs-mods,
+  .vs-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vs-controls {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* Menus grow with large windows. The in-game HUD scales on its own, by --vs-u. */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .vs-start-screen,
+  .vs-menu,
+  .vs-pause {
+    zoom: 1.2;
+  }
+}
+
+@media (min-width: 2500px) and (min-height: 1350px) {
+  .vs-start-screen,
+  .vs-menu,
+  .vs-pause {
+    zoom: 1.6;
+  }
+}
+
+@media (min-width: 3400px) and (min-height: 1900px) {
+  .vs-start-screen,
+  .vs-menu,
+  .vs-pause {
+    zoom: 2.2;
+  }
+}

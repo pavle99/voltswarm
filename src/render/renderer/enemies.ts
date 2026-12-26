@@ -2,7 +2,8 @@
 import { HERALD_RADIUS } from "../../sim/enemies/foes.ts";
 import { burstRadius, PULL_RADIUS } from "../../sim/enemies/rift.ts";
 import type { Enemy, EnemyKind, EnemyPhase, World } from "../../sim/types.ts";
-import { BASE, SOLID_SIZE, type EnemyTextures, type PartKind } from "../art/atlas.ts";
+import { type EnemyTextures, type PartKind } from "../art/bake.ts";
+import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { enemyPose, PART_LIMIT, type Pose } from "../art/parts.ts";
 import { SOFT_FLASH_RADIUS } from "../clarity.ts";
 import { bgr, WHITE } from "../layer.ts";

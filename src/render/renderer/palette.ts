@@ -1,6 +1,6 @@
 /** Colours and angles shared by the renderer's modules. */
 import type { PickupKind } from "../../sim/types.ts";
-import { PICKUP_COLORS } from "../art/atlas.ts";
+import { PICKUP_COLORS } from "../art/metrics.ts";
 import { bgr } from "../layer.ts";
 
 export const TAU = Math.PI * 2;

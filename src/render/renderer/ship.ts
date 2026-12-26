@@ -2,7 +2,7 @@
 import { DT } from "../../sim/constants.ts";
 import { airborne, dashCooldown, DASHES, SLAM_RADIUS } from "../../sim/dash.ts";
 import type { Player, World } from "../../sim/types.ts";
-import { BASE, DIGIT_ADVANCE, SOLID_SIZE } from "../art/atlas.ts";
+import { BASE, DIGIT_ADVANCE, SOLID_SIZE } from "../art/metrics.ts";
 import { SHIP_SCALE, TRAILS } from "../art/ships.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { BAR_BACK, PLAYER_COLOR, SLAM_COLOR, SURGE_COLOR, TAU, WARN_HOT } from "./palette.ts";

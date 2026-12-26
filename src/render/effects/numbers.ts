@@ -1,5 +1,5 @@
 import type { Atlas } from "../art/atlas.ts";
-import { DIGIT_ADVANCE } from "../art/atlas.ts";
+import { DIGIT_ADVANCE } from "../art/metrics.ts";
 import { shipFade } from "../clarity.ts";
 import { bgr, type Layer } from "../layer.ts";
 import { MAX_NUMBERS, NUMBER_LIFE, NumberPool, type NumberStyle } from "./number-pool.ts";

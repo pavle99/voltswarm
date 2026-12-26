@@ -1,0 +1,63 @@
+/* Motion */
+
+@keyframes vs-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes vs-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+
+@keyframes vs-charge {
+  0%,
+  16%,
+  100% {
+    stroke: var(--vs-cyan);
+  }
+  8% {
+    stroke: #e8feff;
+  }
+}
+
+@keyframes vs-shimmer {
+  0%,
+  100% {
+    box-shadow: 0 0 14px rgb(255 211 92 / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 34px rgb(255 211 92 / 0.85);
+  }
+}
+
+@keyframes vs-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ui *,
+  #ui *::before,
+  #ui *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  #ui button:hover,
+  #ui .vs-card:is(:hover, :focus),
+  #ui button:active {
+    transform: none;
+  }
+}

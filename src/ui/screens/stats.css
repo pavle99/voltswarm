@@ -1,0 +1,199 @@
+/* A card kept for later. */
+.vs-lock-mark {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vs-gold);
+}
+
+.vs-lock-mark svg {
+  width: 13px;
+  height: 13px;
+}
+
+.vs-locked .vs-lock-mark {
+  display: inline-flex;
+}
+
+#ui .vs-card.vs-locked {
+  outline: 2px dashed var(--vs-gold);
+  outline-offset: 4px;
+}
+
+.vs-locking .vs-card {
+  cursor: copy;
+}
+
+#ui .vs-toggle:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Stats: the Tab card and the pause screen list. */
+.vs-statlist {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 18px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.vs-statlist dt {
+  color: var(--vs-dim);
+}
+
+.vs-statlist dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#ui .vs-statcard {
+  position: absolute;
+  top: calc(122 * var(--vs-u));
+  right: calc(8 * var(--vs-u));
+  min-width: calc(250 * var(--vs-u));
+  padding: calc(10 * var(--vs-u)) calc(14 * var(--vs-u));
+  background: var(--vs-panel);
+  border: 1px solid rgb(53 242 255 / 0.4);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.vs-statcard .vs-statlist {
+  gap: calc(3 * var(--vs-u)) calc(20 * var(--vs-u));
+  font-size: calc(14 * var(--vs-u));
+}
+
+#ui .vs-statcard h3,
+.vs-statcard p {
+  margin: 0 0 6px;
+  font-size: calc(12 * var(--vs-u));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.vs-statcard p {
+  margin: 8px 0 0;
+}
+
+#ui .vs-statcard[hidden] {
+  display: none;
+}
+
+#ui .vs-card.vs-rarity-mythic {
+  border-width: 3px;
+  border-color: var(--vs-accent);
+  background:
+    linear-gradient(160deg, rgb(255 77 94 / 0.42), rgb(192 123 255 / 0.16) 55%, rgb(255 194 61 / 0.2)), var(--vs-panel);
+  box-shadow: 0 0 44px color-mix(in srgb, var(--vs-accent) 80%, transparent);
+}
+
+.vs-mythic {
+  --vs-accent: #ff4d5e;
+  color: #ff8b96;
+  border-color: #ff4d5e;
+}
+
+/* A replacement card arrives on its own. */
+.vs-cards > .vs-card {
+  animation-delay: calc(var(--n, 0) * 45ms);
+}
+
+/* Summary: damage per source. */
+.vs-damage {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  text-align: left;
+}
+
+.vs-damage li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.vs-damage-bar {
+  height: 6px;
+  background: rgb(143 169 189 / 0.18);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.vs-damage-bar i {
+  display: block;
+  height: 100%;
+  background: var(--vs-cyan);
+  transform-origin: left;
+}
+
+.vs-damage-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Volume sliders, pill-shaped like the toggles beside them. */
+.vs-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 11px;
+  font-size: 12px;
+  background: rgb(53 242 255 / 0.07);
+  border: 1px solid rgb(53 242 255 / 0.45);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.vs-volume span {
+  min-width: 4.2em;
+  text-align: left;
+}
+
+.vs-volume b {
+  min-width: 3em;
+  font-size: 11px;
+  text-align: right;
+  color: var(--vs-cyan);
+}
+
+#ui .vs-volume input {
+  width: 120px;
+  margin: 0;
+  accent-color: var(--vs-cyan);
+  cursor: pointer;
+}
+
+#ui .vs-volume input:focus-visible {
+  outline: 2px solid var(--vs-gold);
+  outline-offset: 3px;
+}
+
+/* A chest: the same cards as a level-up, under a gold title. */
+.vs-chest-wrap {
+  --vs-accent: var(--vs-gold);
+}
+
+.vs-chest-bronze {
+  --vs-accent: #e8894a;
+}
+
+.vs-chest-silver {
+  --vs-accent: #cfe0ff;
+}
+
+.vs-daily-button small {
+  font-size: 11px;
+  color: var(--vs-dim);
+}

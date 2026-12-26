@@ -3,7 +3,7 @@ import type { Ring, WeaponState, World } from "../../sim/types.ts";
 import { DAYBREAK, DAYBREAK_FADE, DAYBREAK_TURN, LENGTH as BEAM_LENGTH, RAILGUN } from "../../sim/weapons/lance.ts";
 import { GRINDER, MAELSTROM } from "../../sim/weapons/orbit.ts";
 import { NOVA, PULSE_CORE } from "../../sim/weapons/pulse.ts";
-import { BASE } from "../art/atlas.ts";
+import { BASE } from "../art/metrics.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { NOVA_COLOR, RAIL_COLOR, TAU, UNDERTOW_BACK } from "./palette.ts";
 import type { Scene } from "./scene.ts";

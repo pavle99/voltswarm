@@ -1,0 +1,138 @@
+:root {
+  --vs-cyan: #35f2ff;
+  --vs-pink: #ff4fa3;
+  --vs-gold: #ffd35c;
+  --vs-lime: #b8e63a;
+  --vs-green: #7dff9b;
+  --vs-text: #e4f6ff;
+  --vs-dim: #8fa9bd;
+  --vs-panel: rgb(8 13 28 / 0.92);
+  --vs-line: rgb(143 169 189 / 0.24);
+  --vs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* One HUD unit: 1px up to 1440×810, then grows with the window, to 2.67px at 3840×2160. */
+  --vs-u: clamp(1px, min(100vw / 1440, 100vh / 810), 2.67px);
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #060913;
+}
+
+#game,
+#ui {
+  position: fixed;
+  inset: 0;
+}
+
+#game canvas {
+  display: block;
+}
+
+#ui {
+  z-index: 1;
+  pointer-events: none;
+  color: var(--vs-text);
+  font:
+    14px/1.45 Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Noto Sans",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+#ui *,
+#ui *::before,
+#ui *::after {
+  box-sizing: border-box;
+}
+
+#ui [hidden] {
+  display: none !important;
+}
+
+#ui :is(h1, h2, h3, p, dl, dd, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+#ui ul {
+  list-style: none;
+}
+
+#ui h3 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vs-dim);
+}
+
+#ui kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  font:
+    600 11px/18px ui-monospace,
+    "JetBrains Mono",
+    monospace;
+  text-align: center;
+  color: var(--vs-text);
+  background: rgb(143 169 189 / 0.12);
+  border: 1px solid var(--vs-line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+/* Lettering and icons */
+
+.vs-lettering {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 1em;
+  max-width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 65%, transparent));
+}
+
+.vs-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Pickup colours */
+.vs-pickup-heal {
+  --vs-accent: #f4fff8;
+}
+.vs-pickup-magnet {
+  --vs-accent: #5aa8ff;
+}
+.vs-pickup-surge {
+  --vs-accent: var(--vs-gold);
+}
+.vs-pickup-bomb {
+  --vs-accent: #ff6a3d;
+}
+.vs-pickup-stasis {
+  --vs-accent: #a8f0ff;
+}

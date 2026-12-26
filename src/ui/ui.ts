@@ -1,4 +1,15 @@
-import "./ui.css";
+import "./base.css";
+import "./hud/hud.css";
+import "./screens/menus.css";
+import "./screens/buttons.css";
+import "./screens/choice.css";
+import "./screens/details.css";
+import "./hud/tooltips.css";
+import "./screens/pause.css";
+import "./motion.css";
+import "./hud/speed.css";
+import "./screens/workshop.css";
+import "./screens/stats.css";
 import type { RunResult } from "../sim/meta/meta.ts";
 import type { World } from "../sim/types.ts";
 import { el } from "./dom.ts";

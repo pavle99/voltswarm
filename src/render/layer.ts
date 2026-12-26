@@ -1,6 +1,6 @@
 import { Particle, ParticleContainer, type BLEND_MODES, type Texture } from "pixi.js";
 
-import { LINE_CORE, LINE_LENGTH } from "./art/atlas.ts";
+import { LINE_CORE, LINE_LENGTH } from "./art/metrics.ts";
 
 /** 0xRRGGBB to the 0xBBGGRR order Particle.color stores. */
 export function bgr(rgb: number): number {

@@ -8,7 +8,7 @@ import {
   collapseProgress,
 } from "../../sim/bosses/sunderer.ts";
 import type { Enemy, EnemyPhase, World } from "../../sim/types.ts";
-import { BASE, SOLID_SIZE } from "../art/atlas.ts";
+import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { WHITE } from "../layer.ts";
 import { RIFT_COLOR, SHIELD_COLOR, TAU, WARN_COLOR, WARN_HOT } from "./palette.ts";
 import type { Scene } from "./scene.ts";

@@ -1,6 +1,7 @@
 import type { Texture } from "pixi.js";
 
-import { BASE, LINE_LENGTH, type Atlas } from "../art/atlas.ts";
+import { type Atlas } from "../art/atlas.ts";
+import { BASE, LINE_LENGTH } from "../art/metrics.ts";
 import { shipFade } from "../clarity.ts";
 import { bgr, MAX_CIRCLE_SEGMENTS, type Layer } from "../layer.ts";
 

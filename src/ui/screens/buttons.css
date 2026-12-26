@@ -1,0 +1,94 @@
+/* Buttons */
+
+#ui button {
+  font: inherit;
+  color: var(--vs-text);
+  background: rgb(53 242 255 / 0.07);
+  border: 1px solid rgb(53 242 255 / 0.45);
+  border-radius: 9px;
+  cursor: pointer;
+  transition:
+    transform 0.15s var(--vs-ease),
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+#ui button:hover {
+  /* An image layer only, so panels keep their solid colour underneath. */
+  background-image: linear-gradient(rgb(53 242 255 / 0.12), rgb(53 242 255 / 0.12));
+  border-color: var(--vs-cyan);
+  box-shadow: 0 0 14px rgb(53 242 255 / 0.4);
+  transform: translateY(-1px);
+}
+
+#ui button:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+#ui button:focus-visible,
+.vs-seed:focus-visible {
+  outline: 2px solid var(--vs-gold);
+  outline-offset: 2px;
+}
+
+#ui .vs-button {
+  min-width: 136px;
+  padding: 9px 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+#ui .vs-primary {
+  color: #031018;
+  text-shadow: none;
+  background: var(--vs-cyan);
+  border-color: var(--vs-cyan);
+  box-shadow: 0 0 16px rgb(53 242 255 / 0.5);
+}
+
+#ui .vs-primary:hover {
+  background: #a3faff;
+  background-image: none;
+  box-shadow: 0 0 26px rgb(53 242 255 / 0.8);
+}
+
+#ui .vs-start {
+  min-width: 200px;
+  padding: 11px 28px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+#ui .vs-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 4px 11px;
+  font-size: 12px;
+}
+
+.vs-toggle[aria-pressed] b {
+  min-width: 2.2em;
+  color: var(--vs-cyan);
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.vs-toggle[aria-pressed="false"] b {
+  color: var(--vs-dim);
+}
+
+#ui .vs-toggle .vs-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.vs-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}

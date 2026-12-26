@@ -1,0 +1,223 @@
+/* Meta-progression: loadout, Workshop, payout */
+.vs-loadout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vs-choices {
+  display: grid;
+  grid-template-columns: 62px repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+
+.vs-choices-title {
+  align-self: center;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vs-dim);
+}
+
+#ui .vs-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  text-align: left;
+  line-height: 1.3;
+  border-color: var(--vs-line);
+  background: rgb(8 13 28 / 0.85);
+}
+
+.vs-choice small {
+  font-size: 11px;
+  color: var(--vs-dim);
+}
+
+.vs-levels {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#ui .vs-levels .vs-choice {
+  align-items: center;
+  text-align: center;
+}
+
+.vs-threat-detail {
+  grid-column: 2 / -1;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.vs-threat-detail p {
+  margin: 0;
+}
+
+.vs-threat-list {
+  margin: 0;
+  padding-left: 18px;
+  text-align: left;
+}
+
+#ui .vs-choice[aria-pressed="true"] {
+  border-color: var(--vs-cyan);
+  box-shadow:
+    inset 0 0 0 1px var(--vs-cyan),
+    0 0 12px rgb(53 242 255 / 0.3);
+}
+
+#ui button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+.vs-charge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  color: var(--vs-gold);
+}
+
+.vs-workshop {
+  width: min(960px, 100%);
+}
+
+#ui .vs-workshop,
+#ui .vs-setup {
+  gap: 10px;
+}
+
+.vs-upgrades {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.vs-upgrade {
+  --vs-accent: var(--vs-cyan);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px;
+  font-size: 12px;
+  border: 1px solid var(--vs-line);
+  border-radius: 9px;
+}
+
+.vs-upgrade > span:not(.vs-pips) {
+  flex: 1;
+  color: var(--vs-dim);
+}
+
+.vs-upgrade small {
+  display: block;
+  color: var(--vs-text);
+}
+
+.vs-trade {
+  display: flex;
+  gap: 5px;
+  width: 100%;
+}
+
+#ui .vs-upgrade .vs-buy {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+
+/* Selling back is the rarer choice: a small square beside Buy. */
+#ui .vs-upgrade .vs-sell {
+  flex: none;
+  min-width: 0;
+  width: 32px;
+  padding: 0;
+  font-size: 17px;
+  color: var(--vs-dim);
+}
+
+#ui .vs-upgrade .vs-sell:not(:disabled):hover {
+  color: var(--vs-text);
+}
+
+.vs-unlocks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--vs-dim);
+  text-align: left;
+}
+
+.vs-unlocks b {
+  color: var(--vs-text);
+}
+
+.vs-unlocks .vs-done b {
+  color: var(--vs-green);
+}
+
+.vs-payout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.vs-payout > b {
+  font-size: 20px;
+  color: var(--vs-gold);
+}
+
+.vs-news {
+  color: var(--vs-green);
+  font-weight: 700;
+}
+
+#ui .vs-banishing .vs-card {
+  border-color: var(--vs-pink);
+  border-style: dashed;
+}
+
+@media (max-width: 520px) {
+  .vs-choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vs-choices-title {
+    text-align: center;
+  }
+
+  .vs-levels,
+  .vs-threat-detail {
+    grid-column: 1;
+  }
+}
+
+/* Redrawn in place: don't replay the entrance. */
+#ui .vs-still *,
+#ui .vs-still .vs-logo path {
+  animation: none;
+}
+
+/* Label and Charge (or today's daily) on one centre line. */
+#ui .vs-workshop-button,
+#ui .vs-daily-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}

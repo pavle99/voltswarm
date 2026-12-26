@@ -1,0 +1,47 @@
+/* Fast-forward, under the kill counter. */
+#ui .vs-speed {
+  position: absolute;
+  top: calc(76 * var(--vs-u));
+  right: calc(8 * var(--vs-u));
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--vs-u));
+  padding: calc(5 * var(--vs-u)) calc(9 * var(--vs-u)) calc(5 * var(--vs-u)) calc(14 * var(--vs-u));
+  font-size: calc(17 * var(--vs-u));
+  pointer-events: auto;
+}
+
+#ui .vs-speed.vs-fast {
+  color: var(--vs-gold);
+  border-color: var(--vs-gold);
+}
+
+.vs-rarity {
+  padding: 2px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vs-accent);
+  border: 1px solid color-mix(in srgb, var(--vs-accent) 55%, transparent);
+  border-radius: 99px;
+}
+
+#ui .vs-card.vs-rarity-epic {
+  border-width: 3px 2px 2px;
+  border-color: var(--vs-accent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--vs-accent) 40%, transparent);
+}
+
+#ui .vs-card.vs-rarity-legendary {
+  border-width: 3px 2px 2px;
+  border-color: var(--vs-accent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--vs-accent) 34%, transparent),
+      color-mix(in srgb, var(--vs-accent) 8%, transparent)
+    ),
+    var(--vs-panel);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--vs-accent) 70%, transparent);
+}
