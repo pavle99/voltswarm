@@ -12,7 +12,7 @@ const HIT_FLASH = 0.09;
 function give(e: Enemy): number {
   if (e.elite) return 0.15;
   if (e.kind === "bulwark") return 0.25;
-  return e.kind === "cluster" || e.kind === "herald" || e.kind === "siphon" ? 0.5 : 1;
+  return e.kind === "cluster" || e.kind === "herald" || e.kind === "siphon" || e.kind === "stoker" ? 0.5 : 1;
 }
 
 function knockBack(e: Enemy, knockX: number, knockY: number): void {
@@ -51,8 +51,8 @@ export function damageEnemy(
   if (e.dead) return;
   // Its own stream, one roll per hit, so crits never shift spawns or offers.
   const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
-  // Chain blasts are a share of the dead enemy's health. Boosted, one death would clear everything like it nearby.
-  const bonus = source === "chain" ? 1 : world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1);
+  // Chain blasts and the floor take a share of an enemy's health. Boosted, one death would clear everything like it nearby.
+  const bonus = source === "chain" || source === "floor" ? 1 : world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1);
   let amount = baseDamage * bonus * (crit ? world.stats.critMul : 1);
   if (e.kind === "boss") {
     amount = guardHit(world, e, amount, source);

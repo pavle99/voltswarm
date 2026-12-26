@@ -30,6 +30,8 @@ export interface Scene {
   readonly deaths: Budget;
   readonly enemyPieces: ReadonlyMap<KillKind, Piece[]>;
   readonly shipPieces: Record<ShipId, Piece[]>;
+  /** The Foundry's live plates. */
+  readonly floor: Layer;
   readonly motes: Layer;
   readonly gems: Layer;
   readonly enemies: Layer;

@@ -37,7 +37,7 @@ export type EvolutionId =
   | "dragnet"
   | "impaler";
 /** What dealt a hit, for the damage breakdown on the summary. */
-export type DamageSource = WeaponId | MythicId | "bomb" | "dash";
+export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor";
 export type EnemyKind =
   | "drifter"
   | "dart"
@@ -49,14 +49,17 @@ export type EnemyKind =
   | "herald"
   | "blinker"
   | "burster"
-  | "siphon";
+  | "siphon"
+  | "dynamo"
+  | "pylon"
+  | "stoker";
 /**
  * heal: restores HP. magnet: pulls every gem. surge: double damage for a while.
  * bomb: heavy damage to everything nearby, at once. stasis: enemies and shots freeze for a while.
  */
 export type PickupKind = "heal" | "magnet" | "surge" | "bomb" | "stasis";
-/** grid: the first arena. rift: the second, with its own enemies and boss. */
-export type StageId = "grid" | "rift";
+/** grid: the first arena. rift and foundry: the second and third, each with its own enemies and boss. */
+export type StageId = "grid" | "rift" | "foundry";
 /** Optional difficulty switches, chosen before a run. */
 export type ModifierId = "overclock" | "hardened" | "swarm" | "frenzy" | "fragile" | "famine";
 
@@ -71,6 +74,11 @@ export type ModifierId = "overclock" | "hardened" | "swarm" | "frenzy" | "fragil
  * fuse: a burster is about to explode. pullWindup / pull: a siphon drags the player in.
  * cleaveWindup / cleaveEcho: the Rift boss is about to strike along spokes from (dirX, dirY).
  * collapse: the Rift boss is collapsing circles, the current one at (dirX, dirY).
+ * vent: a dynamo is about to let go of a discharge, the first shot along (dirX, dirY).
+ * stringing / wire: a pylon's wire to (dirX, dirY), a spot in world units, first shown and then live.
+ * stoke: a stoker is about to charge the plate around (dirX, dirY).
+ * board: the Foundry boss is discharging the floor as a checkerboard.
+ * armsWindup / arms: its live arms, the first shown along (dirX, dirY) and then turning.
  * march: holding a straight course along (dirX, dirY) as part of a swarm event.
  */
 export type EnemyPhase =
@@ -92,6 +100,13 @@ export type EnemyPhase =
   | "cleaveWindup"
   | "cleaveEcho"
   | "collapse"
+  | "vent"
+  | "stringing"
+  | "wire"
+  | "stoke"
+  | "board"
+  | "armsWindup"
+  | "arms"
   | "march";
 
 /** x/y are the current tick, px/py the previous one (for render interpolation). */
@@ -359,6 +374,16 @@ export interface SwarmState {
   dirY: number;
 }
 
+/** The Foundry's plates; see floor/plates.ts. */
+export interface Floor {
+  /** Seconds until each plate discharges, 0 while it is idle, and how long it was charged for. */
+  left: number[];
+  full: number[];
+  /** Seconds until the next circuit starts charging, and which one that is. */
+  next: number;
+  circuit: number;
+}
+
 /** The boss's defences; see guard.ts. */
 export interface BossGuard {
   /** Damage it will still take in full right now. */
@@ -455,6 +480,8 @@ export interface World {
   damageBy: Partial<Record<DamageSource, number>>;
   boss: Enemy | null;
   guard: BossGuard;
+  /** Only the Foundry has one. */
+  floor: Floor | null;
   bossSpawned: boolean;
   /** The boss alternates attacks: true when a ring of shots is due. */
   bossNova: boolean;

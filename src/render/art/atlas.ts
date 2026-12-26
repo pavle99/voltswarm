@@ -7,10 +7,12 @@ import { bakeBosses } from "./boss-textures.ts";
 import { bakeDrones } from "./drone-textures.ts";
 import { bakeEffects } from "./effect-textures.ts";
 import { bakeEnemies, bakeSunderer } from "./enemy-textures.ts";
+import { bakeFoundry } from "./foundry-textures.ts";
 import { bakeHarpoons } from "./harpoon-textures.ts";
 import { bakeChests, bakeItems } from "./item-textures.ts";
 import { bakeMines } from "./mine-textures.ts";
 import { bakeShips } from "./ship-textures.ts";
+import { bakeTurbine } from "./turbine-textures.ts";
 
 export interface Atlas {
   base: Texture;
@@ -27,6 +29,11 @@ export interface Atlas {
   siphon: EnemyTextures;
   sunderer: EnemyTextures;
   sundererCore: Texture;
+  dynamo: EnemyTextures;
+  pylon: EnemyTextures;
+  stoker: EnemyTextures;
+  turbine: EnemyTextures;
+  turbineCore: Texture;
   /** Turns against the boss hull. */
   bossCore: Texture;
   matriarch: EnemyTextures;
@@ -82,6 +89,7 @@ export function createAtlas(): Atlas {
   const bosses = bakeBosses(bake);
   const enemies = bakeEnemies(bake);
   const rift = bakeSunderer(bake);
+  const foundry = { ...bakeFoundry(bake), ...bakeTurbine(bake) };
   const player = bakeShips(bake);
   const items = bakeItems(bake);
   const effects = bakeEffects(bake, source);
@@ -94,6 +102,7 @@ export function createAtlas(): Atlas {
     ...bosses,
     ...enemies,
     ...rift,
+    ...foundry,
     ...player,
     ...items,
     ...effects,

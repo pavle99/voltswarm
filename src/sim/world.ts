@@ -14,6 +14,7 @@ import {
 } from "./constants.ts";
 import { createSwarm } from "./enemies/swarms.ts";
 import { EventQueue } from "./events.ts";
+import { createFloor } from "./floor/plates.ts";
 import { SpatialGrid } from "./grid.ts";
 import { xpForLevel } from "./loot/gems.ts";
 import { defaultLoadout, type Loadout } from "./meta/meta.ts";
@@ -186,6 +187,7 @@ export function createWorld(
     damageBy: {},
     boss: null,
     guard: createGuard(),
+    floor: createFloor(loadout.stage),
     bossSpawned: false,
     bossNova: false,
     spawnBudget: 0,

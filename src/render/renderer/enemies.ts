@@ -8,7 +8,8 @@ import { enemyPose, PART_LIMIT, type Pose } from "../art/parts.ts";
 import { SOFT_FLASH_RADIUS } from "../clarity.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { drawArrowHead } from "./arrows.ts";
-import { drawBoss, progress } from "./boss.ts";
+import { drawBoss, progress, type Telegraph } from "./boss.ts";
+import { drawStoke, drawVent, drawWire } from "./foundry.ts";
 import { BAR_BACK, ELITE_COLOR, KILL_COLORS, TAU, WARN_HOT } from "./palette.ts";
 import type { Scene } from "./scene.ts";
 import { lerp } from "./view.ts";
@@ -39,17 +40,25 @@ export function drawEnemies(scene: Scene, world: World, alpha: number): void {
 
 function drawEnemy(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
   markEliteOffscreen(scene, e, x, y);
-  // Before culling: the landing spot can be on screen when the blinker is not.
-  if (e.phase === "blinkWindup") drawLanding(scene, e, x, y);
+  // Before culling: a landing spot, a wire or a plate can be on screen when its enemy is not.
+  FAR_WARNINGS[e.phase]?.(scene, e, x, y, progress(e));
   if (!scene.view.visible(x, y, cullMargin(e))) return;
   drawBody(scene, world, e, x, y);
 }
+
+const FAR_WARNINGS: Partial<Record<EnemyPhase, Telegraph>> = {
+  blinkWindup: drawLanding,
+  stringing: drawWire,
+  wire: drawWire,
+  stoke: drawStoke,
+};
 
 /** Wide margin: an off-screen dart's aim line can reach the view. */
 const PHASE_MARGINS: Partial<Record<EnemyPhase, (e: Enemy) => number>> = {
   windup: () => 260,
   aim: () => 260,
   fuse: (e) => burstRadius(e),
+  vent: () => 260,
   pullWindup: () => PULL_RADIUS,
   pull: () => PULL_RADIUS,
 };
@@ -127,6 +136,16 @@ const STANCES: Record<Exclude<EnemyKind, "boss">, Stance> = {
   siphon: (scene, _world, e, x, y) => {
     look.rotation = -scene.view.spin * 1.5 - e.id;
     if (e.phase === "pullWindup" || e.phase === "pull") drawPull(scene, e, x, y);
+  },
+  dynamo: (scene, _world, e, x, y) => {
+    look.rotation = scene.view.spin * 0.6 + e.id;
+    if (e.phase === "vent") drawVent(scene, e, x, y, progress(e));
+  },
+  pylon: ({ view }, _world, e) => {
+    look.rotation = view.spin * 0.5 + e.id;
+  },
+  stoker: (_scene, world, e) => {
+    look.rotation = Math.atan2(world.player.y - e.y, world.player.x - e.x);
   },
 };
 

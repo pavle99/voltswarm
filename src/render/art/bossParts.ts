@@ -22,7 +22,7 @@ const MARGIN = 14;
 const MAX_DEBRIS = 32;
 const DEBRIS_LIFE = 1.1;
 
-type BossId = "core" | "matriarch" | "sunderer";
+type BossId = "core" | "matriarch" | "sunderer" | "turbine";
 
 /**
  * A part facing +x, as pairs of (distance from the boss's centre in boss radii, degrees).
@@ -74,6 +74,16 @@ const DESIGNS: Record<BossId, Design> = {
     // Cleaving blade, one along each spoke.
     weapon: [0.55, -10, 1.05, -5, 1.32, 0, 1.05, 5, 0.55, 10, 0.75, 0],
   },
+  turbine: {
+    color: "#c08bff",
+    dark: "#2a1546",
+    plate: [0.8, -20, 1.06, -22, 1.2, -2, 1.08, 14, 0.82, 16],
+    plates: 8,
+    casing: [0.16, -40, 0.62, -34, 0.68, 0, 0.5, 34, 0.16, 40],
+    casings: 4,
+    // Coupling, one at the root of each arm.
+    weapon: [0.6, -14, 1.2, -8, 1.32, 0, 1.2, 8, 0.6, 14],
+  },
 };
 
 interface Part {
@@ -103,8 +113,11 @@ interface Debris {
   life: number;
 }
 
-const bossId = (world: World): BossId =>
-  world.loadout.stage === "rift" ? "sunderer" : world.loadout.boss === "matriarch" ? "matriarch" : "core";
+function bossId({ loadout }: World): BossId {
+  if (loadout.stage === "rift") return "sunderer";
+  if (loadout.stage === "foundry") return "turbine";
+  return loadout.boss === "matriarch" ? "matriarch" : "core";
+}
 
 /** A part's outline in boss radii, facing +x. */
 function outline(shape: Shape): [number, number][] {
@@ -173,6 +186,7 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
     core: build(DESIGNS.core),
     matriarch: build(DESIGNS.matriarch),
     sunderer: build(DESIGNS.sunderer),
+    turbine: build(DESIGNS.turbine),
   };
   source.update();
   return { base: new Texture({ source }), parts };

@@ -1,5 +1,5 @@
 /** Colours and angles shared by the renderer's modules. */
-import type { PickupKind } from "../../sim/types.ts";
+import type { PickupKind, StageId } from "../../sim/types.ts";
 import { PICKUP_COLORS } from "../art/metrics.ts";
 import { bgr } from "../layer.ts";
 
@@ -17,16 +17,27 @@ export const KILL_COLORS = {
   blinker: bgr(0x8f7bff),
   burster: bgr(0xff4fa0),
   siphon: bgr(0x4d7dff),
+  dynamo: bgr(0x9fb4d8),
+  pylon: bgr(0xb07bff),
+  stoker: bgr(0xff4fd8),
 };
 
 export type KillKind = keyof typeof KILL_COLORS;
 
 export const RIFT_COLOR = bgr(0x2affc8);
+/** Whatever is live on the Foundry's floor. */
+export const FOUNDRY_COLOR = bgr(0xb58cff);
 export const HURT_COLOR = bgr(0xff4a4a);
 export const BAR_BACK = bgr(0x05070f);
 export const ELITE_COLOR = bgr(0xffd86b);
 export const PLAYER_COLOR = bgr(0x6af0ff);
 export const WARN_COLOR = bgr(0xff3355);
+/** The wave when a stage's boss drops below half health. */
+export const ENRAGED_COLORS: Record<StageId, number> = {
+  grid: WARN_COLOR,
+  rift: RIFT_COLOR,
+  foundry: FOUNDRY_COLOR,
+};
 export const WARN_HOT = bgr(0xffb13d);
 export const SHIELD_COLOR = bgr(0x9fdcff);
 export const SLAM_COLOR = bgr(0xffb13d);

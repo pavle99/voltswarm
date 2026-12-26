@@ -109,6 +109,7 @@ function squares(g: Graphics): void {
 export const BACKDROPS: Record<StageId, { clear: number; outside: number; border: number }> = {
   grid: { clear: 0x070a17, outside: 0x020308, border: 0x8a6bff },
   rift: { clear: 0x04100f, outside: 0x010605, border: 0x2affc8 },
+  foundry: { clear: 0x120a08, outside: 0x070302, border: 0xd9763a },
 };
 
 /** Arena floor and border, in world coordinates. Built once; only the camera moves it. */

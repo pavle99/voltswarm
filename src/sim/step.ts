@@ -6,6 +6,7 @@ import { updateElites } from "./enemies/elites.ts";
 import { damagePlayerOnContact, updateEnemies } from "./enemies/enemies.ts";
 import { updateSpawner } from "./enemies/spawner.ts";
 import { updateSwarms } from "./enemies/swarms.ts";
+import { updateFloor } from "./floor/discharge.ts";
 import { updateChests } from "./loot/chests.ts";
 import { updateGems } from "./loot/gems.ts";
 import { tickBuffs, updatePickups } from "./loot/pickups.ts";
@@ -30,6 +31,7 @@ export function step(world: World, input: Input): void {
   updateSites(world);
   updateEnemies(world);
   updateBoss(world);
+  updateFloor(world);
   updateWeapons(world);
   updateDash(world);
   damagePlayerOnContact(world);

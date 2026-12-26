@@ -12,6 +12,7 @@ import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { WHITE } from "../layer.ts";
 import { RIFT_COLOR, SHIELD_COLOR, TAU, WARN_COLOR, WARN_HOT } from "./palette.ts";
 import type { Scene } from "./scene.ts";
+import { drawArms } from "./turbine.ts";
 
 const LANE_LENGTH = 700;
 const NOVA_REACH = 220;
@@ -22,7 +23,7 @@ export function progress(e: Enemy): number {
   return Math.min(1, Math.max(0, 1 - e.phaseT / e.phaseDur));
 }
 
-type Telegraph = (scene: Scene, e: Enemy, x: number, y: number, t: number) => void;
+export type Telegraph = (scene: Scene, e: Enemy, x: number, y: number, t: number) => void;
 
 const cleave: Telegraph = (scene, e, x, y, t) => {
   const spokes = cleaveSpokes(e);
@@ -55,16 +56,24 @@ const TELEGRAPHS: Partial<Record<EnemyPhase, Telegraph>> = {
   chargeWindup: (scene, e, x, y, t) => {
     drawLane(scene, x, y, e.dirX, e.dirY, e.radius, t);
   },
+  armsWindup: drawArms,
+  arms: drawArms,
   novaWindup: ringOfShots,
   broodWindup: ringOfShots,
   spiralWindup: ringOfShots,
 };
 
 /** Atlas names of each boss's body and core. */
-const CORES = { boss: "bossCore", matriarch: "matriarchCore", sunderer: "sundererCore" } as const;
+const CORES = {
+  boss: "bossCore",
+  matriarch: "matriarchCore",
+  sunderer: "sundererCore",
+  turbine: "turbineCore",
+} as const;
 
 function bossShape(world: World): keyof typeof CORES {
   if (world.loadout.stage === "rift") return "sunderer";
+  if (world.loadout.stage === "foundry") return "turbine";
   return world.loadout.boss === "matriarch" ? "matriarch" : "boss";
 }
 

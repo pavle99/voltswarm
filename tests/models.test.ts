@@ -9,7 +9,21 @@ import { ENEMY_KINDS } from "../src/sim/enemies/enemy-core.ts";
 import { SHIPS } from "../src/sim/meta/meta.ts";
 import type { EnemyKind, EnemyPhase } from "../src/sim/types.ts";
 
-const PHASES: EnemyPhase[] = ["chase", "windup", "lunge", "recover", "aim", "blinkWindup", "fuse", "pull", "march"];
+const PHASES: EnemyPhase[] = [
+  "chase",
+  "windup",
+  "lunge",
+  "recover",
+  "aim",
+  "blinkWindup",
+  "fuse",
+  "pull",
+  "vent",
+  "stringing",
+  "wire",
+  "stoke",
+  "march",
+];
 
 function pose(kind: EnemyKind, phase: EnemyPhase, t: number, time = 0): Pose {
   const out: Pose = { sx: 0, sy: 0, partAngle: 0, partScale: 0 };

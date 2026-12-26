@@ -25,6 +25,9 @@ export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
   blinker: { radius: 13, hp: 20, speed: 62, damage: 10, xp: 3 },
   burster: { radius: 16, hp: 30, speed: 88, damage: 14, xp: 3 },
   siphon: { radius: 20, hp: 70, speed: 52, damage: 10, xp: 6 },
+  dynamo: { radius: 17, hp: 38, speed: 72, damage: 10, xp: 3 },
+  pylon: { radius: 15, hp: 34, speed: 66, damage: 10, xp: 4 },
+  stoker: { radius: 18, hp: 60, speed: 56, damage: 10, xp: 6 },
 };
 
 /** Elites: size and damage are multiples of the kind's, health has a floor so small kinds are tough too. */
