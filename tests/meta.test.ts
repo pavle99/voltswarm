@@ -11,6 +11,7 @@ import {
   refund,
   sell,
   settleRun,
+  START_WEAPONS,
   UPGRADE_IDS,
   UPGRADES,
 } from "../src/sim/meta/meta.ts";
@@ -160,4 +161,37 @@ test("a locked third card is still third at the next level-up", () => {
   expect(w.offers.map((o) => o.id).indexOf(id)).toBe(2);
   chooseUpgrade(w, 1);
   expect(w.offers.map((o) => o.id).indexOf(id)).toBe(2);
+});
+
+test("every other weapon is unlocked as a start by taking it to level 5", () => {
+  for (const id of START_WEAPONS) {
+    if (id === "arc") continue;
+    const w = createWorld(`unlock-${id}`);
+    w.weapons.push({ id, level: 4, boost: 1, timer: 0 });
+    expect(settleRun(emptyProfile(), w).unlocked).toStrictEqual([]);
+    w.weapons[1].level = 5;
+    const { profile, unlocked } = settleRun(emptyProfile(), w);
+    expect(unlocked).toStrictEqual([id]);
+    const picked = parseProfile({ ...profile, weapon: id });
+    expect(picked.weapon).toBe(id);
+    expect(createWorld("go", [], loadoutFor(picked)).weapons[0].id).toBe(id);
+  }
+});
+
+test("a start weapon that is locked or not one falls back to Arc", () => {
+  for (const weapon of [...START_WEAPONS, "lance", "bogus"])
+    expect(parseProfile({ weapon, unlocked: ["lance"] }).weapon).toBe("arc");
+});
+
+test("a profile from before the new starts keeps everything", () => {
+  const old = {
+    ...emptyProfile(),
+    charge: 321,
+    ranks: { ...emptyProfile().ranks, hull: 3 },
+    unlocked: ["orbit", "pulse", "wisp", "rift"],
+    records: { runs: 9, wins: 2, bestScore: 4000, fastestBoss: 31, topMultiplier: 1.25 },
+    weapon: "pulse",
+    threats: { grid: 2, rift: 0 },
+  };
+  expect(parseProfile(JSON.parse(JSON.stringify(old)))).toStrictEqual(old);
 });

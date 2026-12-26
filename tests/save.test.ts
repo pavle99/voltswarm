@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
 import { spawnStress } from "../src/sim/enemies/spawner.ts";
+import { defaultLoadout, START_WEAPONS } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
 import type { World } from "../src/sim/types.ts";
@@ -28,6 +29,18 @@ test("a restored run carries on exactly like the original", () => {
   play(original, 900);
   play(copy, 900);
   expect(original.kills).toBeGreaterThan(0);
+  expect(serializeRun(copy)).toBe(serializeRun(original));
+});
+
+test.each(START_WEAPONS)("a run started with %s resumes exactly", (weapon) => {
+  const original = createWorld(`start-${weapon}`, [], { ...defaultLoadout(), weapon });
+  original.godMode = true;
+  play(original, 900);
+  const copy = restoreRun(serializeRun(original))!;
+  expect(copy.weapons[0].id).toBe(weapon);
+  play(original, 600);
+  play(copy, 600);
+  expect(original.damageBy[weapon]).toBeGreaterThan(0);
   expect(serializeRun(copy)).toBe(serializeRun(original));
 });
 

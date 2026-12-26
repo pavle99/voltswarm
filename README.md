@@ -86,7 +86,7 @@ A card for a new weapon or passive says which slot it would take. On level-up, â
 
 ## The game
 
-- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. Wake, Mines, Drones and Harpoon are in the card pool from the first run, but you can't start with them.
+- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. A run starts with Arc. Orbit, Pulse, Wake, Mines, Drones and Harpoon can each be a starting weapon once you have taken that weapon to level 5 in a run; Lance can't.
 - **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions and Mythics take no slot. Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
 - **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)).
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
@@ -219,7 +219,7 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements
 
 | Unlock                                   | How                              |
 | ---------------------------------------- | -------------------------------- |
-| Start with Orbit / Pulse                 | take that weapon to level 5      |
+| Start with any weapon but Arc and Lance  | take that weapon to level 5      |
 | Wisp (faster, less HP)                   | survive 5 minutes                |
 | Bastion (more HP, slower)                | destroy 3,000 enemies in one run |
 | Lance (one more weapon, a piercing beam) | win with a modifier on           |
