@@ -4,7 +4,7 @@
  * The little that leaks through can't bring the fight ahead of a set pace, however strong the build.
  * The single-target weapon forms push far more of their excess through, and have a faster pace.
  */
-import { BOSS_SECONDS, DT } from "../constants.ts";
+import { DT } from "../constants.ts";
 import type { BossGuard, DamageSource, Enemy, EvolutionId, World } from "../types.ts";
 
 /** A boss takes full damage for at most this share of its health per second. */
@@ -34,12 +34,12 @@ const FOCUS_FORMS: ReadonlySet<EvolutionId> = new Set([
 export const GATES: readonly number[] = [2 / 3, 1 / 3];
 export const SHIELD_SECONDS = 3;
 
-export const createGuard = (): BossGuard => ({ room: 0, shield: 0, gates: 0, broke: false });
+export const createGuard = (): BossGuard => ({ arrived: 0, room: 0, shield: 0, gates: 0, broke: false });
 
 const rate = (boss: Enemy): number => boss.maxHp / SECONDS_TO_KILL;
 
 export function armGuard(world: World, boss: Enemy): void {
-  world.guard = { ...createGuard(), room: rate(boss) * BANK_SECONDS };
+  world.guard = { ...createGuard(), arrived: world.time, room: rate(boss) * BANK_SECONDS };
 }
 
 export function tickGuard(world: World, boss: Enemy): void {
@@ -54,7 +54,7 @@ export function tickGuard(world: World, boss: Enemy): void {
 
 /** Health the boss must still have for excess damage to count: what is left at that pace. */
 function paceHp(world: World, boss: Enemy, seconds: number): number {
-  const fought = world.time - BOSS_SECONDS - world.guard.gates * SHIELD_SECONDS;
+  const fought = world.time - world.guard.arrived - world.guard.gates * SHIELD_SECONDS;
   return boss.maxHp * (1 - fought / seconds);
 }
 

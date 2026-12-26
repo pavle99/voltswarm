@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { EXCESS_SHARE, GATES, SHIELD_SECONDS } from "../src/sim/bosses/guard.ts";
+import { armGuard, EXCESS_SHARE, GATES, SHIELD_SECONDS } from "../src/sim/bosses/guard.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { BOSS_SECONDS, DT, RUN_SECONDS } from "../src/sim/constants.ts";
 import { defaultLoadout } from "../src/sim/meta/meta.ts";
@@ -115,6 +115,20 @@ test("however strong the build, a boss lasts about 30 seconds, or 19 against a s
       expect(focus).toBeGreaterThan(18);
       expect(focus).toBeLessThan(21);
     }
+});
+
+test("a boss that arrives later keeps the same pace", () => {
+  const w = beforeBoss();
+  const boss = w.boss!;
+  w.stats.critChance = 0;
+  w.time = BOSS_SECONDS + 300;
+  armGuard(w, boss);
+  w.guard.room = 0;
+  damageEnemy(w, boss, 1000, "arc");
+  expect(boss.hp).toBe(boss.maxHp);
+  w.time += 10;
+  damageEnemy(w, boss, 1000, "arc");
+  expect(boss.maxHp - boss.hp).toBeCloseTo(1000 * EXCESS_SHARE);
 });
 
 test("a build below the boss rate deals all its damage", () => {
