@@ -12,7 +12,7 @@ import { chargePlate, CIRCUITS, circuitOf, floorTaken, plateAt, plateX, plateY }
 /** Seconds from one circuit starting to charge to the next one, and how long each charges. */
 export const BEAT_SECONDS = 4.2;
 export const CHARGE_SECONDS = 1.8;
-const FLOOR_DAMAGE = 10;
+const FLOOR_DAMAGE = 12;
 /** Shares of an enemy's full health a discharge takes. The boss runs on the same current: none. */
 const SWARM_SHARE = 0.3;
 const ELITE_SHARE = 0.04;

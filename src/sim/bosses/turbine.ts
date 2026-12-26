@@ -30,8 +30,8 @@ const ARMS_SECONDS_ENRAGED = 5;
 const ARMS = 3;
 const ARMS_ENRAGED = 4;
 /** Radians a second, and how far the enraged arms swing out before they come back. */
-const ARM_SPIN = 0.45;
-const ARM_SWING = 0.95;
+const ARM_SPIN = 0.6;
+const ARM_SWING = 1.2;
 const ARM_DAMAGE = 20;
 
 const enraged = (boss: Enemy): boolean => boss.hp < boss.maxHp / 2;

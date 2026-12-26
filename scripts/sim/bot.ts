@@ -11,6 +11,7 @@ import { canPay } from "../../src/sim/sites.ts";
 import type { Enemy, EvolutionId, Input, Offer, PassiveId, Site, WeaponId, World } from "../../src/sim/types.ts";
 import { amplifyBonus } from "../../src/sim/upgrades/amplify.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../src/sim/upgrades/evolutions.ts";
+import { foundryDanger, lookAtFoundry } from "./foundry-bot.ts";
 
 export interface BotOptions {
   /** Forms to aim for, one per weapon at most. Others get one of the two at random per seed. */
@@ -104,6 +105,7 @@ function danger(world: World, x: number, y: number, t: number): number {
   for (const e of near) total = addEnemy(total, e, x, y, t, r);
   total = addShots(total, world, x, y, t);
   total = addBoss(total, world, x, y);
+  if (world.floor) total += foundryDanger(world, x, y, t);
   const wall = ARENA_HALF - 130 - Math.max(Math.abs(x), Math.abs(y));
   if (wall < 0) total += -wall / 6;
   return total;
@@ -176,6 +178,7 @@ function lookAround(world: World): void {
     const e = enemies.items[i];
     if (e.kind !== "boss" && !e.dead && Math.abs(e.x - p.x) < SIGHT && Math.abs(e.y - p.y) < SIGHT) near.push(e);
   }
+  lookAtFoundry(world);
 }
 
 /** Danger of holding a move, summed over the horizons. */
