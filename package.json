@@ -11,17 +11,19 @@
     "build": "pnpm typecheck && vite build",
     "start": "vite preview",
     "sim": "node scripts/sim/cli.ts",
-    "lint": "oxlint",
+    "lint:check": "oxlint",
     "lint:fix": "oxlint --fix",
-    "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+    "format:fix": "oxfmt",
+    "fallow": "fallow --fail-on-issues",
+    "check": "pnpm typecheck && pnpm lint:check && pnpm format:check && pnpm fallow && pnpm test"
   },
   "dependencies": {
     "pixi.js": "8.24.0"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "fallow": "3.35.0",
     "oxfmt": "0.74.0",
     "oxlint": "1.89.0",
     "oxlint-tsgolint": "7.0.2005",
@@ -30,7 +32,8 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=24.11.1"
+    "node": ">=24.11.1",
+    "pnpm": "11.x"
   },
   "packageManager": "pnpm@11.1.3"
 }

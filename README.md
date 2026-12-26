@@ -18,17 +18,20 @@ Then open http://localhost:5173.
 
 For the optimized build, run `pnpm build`, then `pnpm start`. `dist/` is static and uses relative paths, so any web server can host it from any folder. It has to be served over HTTP: opening `index.html` as a file won't work.
 
-| Script                   | What it does                                  |
-| ------------------------ | --------------------------------------------- |
-| `pnpm dev`               | dev server                                    |
-| `pnpm typecheck`         | typecheck the game and the tests              |
-| `pnpm test`              | tests with Vitest                             |
-| `pnpm test:watch`        | rerun tests as files change                   |
-| `pnpm lint` / `lint:fix` | oxlint, type-aware                            |
-| `pnpm format`            | format with oxfmt                             |
-| `pnpm check`             | typecheck, lint, format check and tests       |
-| `pnpm build`             | typecheck, then production build into `dist/` |
-| `pnpm start`             | serve the production build                    |
+| Script              | What it does                                  |
+| ------------------- | --------------------------------------------- |
+| `pnpm dev`          | dev server                                    |
+| `pnpm typecheck`    | typecheck the game and the tests              |
+| `pnpm test`         | tests with Vitest                             |
+| `pnpm test:watch`   | rerun tests as files change                   |
+| `pnpm lint:check`   | lint with oxlint, type-aware                  |
+| `pnpm lint:fix`     | apply safe lint fixes                         |
+| `pnpm format:check` | check formatting with oxfmt                   |
+| `pnpm format:fix`   | format with oxfmt                             |
+| `pnpm fallow`       | dead code, duplication and complexity         |
+| `pnpm check`        | typecheck, lint, format, fallow and tests     |
+| `pnpm build`        | typecheck, then production build into `dist/` |
+| `pnpm start`        | serve the production build                    |
 
 ## Controls
 
