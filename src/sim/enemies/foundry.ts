@@ -45,10 +45,22 @@ const VENT_SIGHT = 720;
 const VENT_SPEED = 170;
 const VENT_DAMAGE = 7;
 
+/** One this close to another that is about to vent only drinks: a clump would hide the ways out between the shots. */
+const VENT_SPACE = 150;
+
+function crowded(world: World, e: Enemy): boolean {
+  const { enemies } = world;
+  for (let i = 0; i < enemies.count; i++) {
+    const o = enemies.items[i];
+    if (o.phase === "vent" && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < VENT_SPACE) return true;
+  }
+  return false;
+}
+
 /** A discharge caught it: it stops and glows, then lets go in fixed directions, shown first. */
 export function soak(world: World, e: Enemy): void {
   if (e.phase !== "chase") return;
-  if (Math.hypot(world.player.x - e.x, world.player.y - e.y) > VENT_SIGHT) return;
+  if (Math.hypot(world.player.x - e.x, world.player.y - e.y) > VENT_SIGHT || crowded(world, e)) return;
   // Turned by id, so a group does not fire as one. (dirX, dirY) is the first shot's direction.
   e.dirX = Math.cos(e.id);
   e.dirY = Math.sin(e.id);
