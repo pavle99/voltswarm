@@ -83,6 +83,14 @@
   border-radius: calc(5 * var(--vs-u));
 }
 
+/* The kill counter needs that side in a narrow window. */
+@media (max-width: 600px) {
+  .vs-endless {
+    right: calc(100% + 12 * var(--vs-u));
+    left: auto;
+  }
+}
+
 .vs-kills {
   position: absolute;
   top: calc(36 * var(--vs-u));
