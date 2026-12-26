@@ -3,6 +3,7 @@ import { Container, Graphics, Texture, TilingSprite } from "pixi.js";
 import { ARENA_HALF } from "../sim/constants.ts";
 import { createRng } from "../sim/rng.ts";
 import type { StageId } from "../sim/types.ts";
+import { foundryFloor } from "./foundry-backdrop.ts";
 
 const GRID = 100;
 const MAJOR = GRID * 4;
@@ -109,6 +110,16 @@ function squares(g: Graphics): void {
 export const BACKDROPS: Record<StageId, { clear: number; outside: number; border: number }> = {
   grid: { clear: 0x070a17, outside: 0x020308, border: 0x8a6bff },
   rift: { clear: 0x04100f, outside: 0x010605, border: 0x2affc8 },
+  foundry: { clear: 0x120a08, outside: 0x070302, border: 0xd9763a },
+};
+
+const FLOORS: Record<StageId, (g: Graphics) => void> = {
+  grid: squares,
+  rift: (g) => {
+    lattice(g);
+    fissures(g);
+  },
+  foundry: foundryFloor,
 };
 
 /** Arena floor and border, in world coordinates. Built once; only the camera moves it. */
@@ -126,10 +137,7 @@ export function createArena(stage: StageId): Graphics {
   // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type
   g.fill({ color: BACKDROPS[stage].outside, alpha: 0.85 });
 
-  if (stage === "rift") {
-    lattice(g);
-    fissures(g);
-  } else squares(g);
+  FLOORS[stage](g);
 
   const border = [
     [44, 0.05],
@@ -184,6 +192,26 @@ function scatter(count: number, minR: number, maxR: number, colors: readonly str
   }));
 }
 
+/** Colours of the parallax: soft clouds, far specks and near ones. */
+const SKIES: Record<StageId, { clouds: string[]; dim: string[]; bright: string[] }> = {
+  grid: {
+    clouds: ["rgba(70,40,170,0.16)", "rgba(20,90,150,0.13)", "rgba(130,30,110,0.09)"],
+    dim: ["rgba(150,170,255,0.45)", "rgba(200,200,255,0.3)"],
+    bright: ["rgba(120,220,255,0.55)", "rgba(190,150,255,0.5)"],
+  },
+  rift: {
+    clouds: ["rgba(10,130,100,0.16)", "rgba(20,80,80,0.15)", "rgba(150,90,20,0.08)"],
+    dim: ["rgba(130,255,215,0.4)", "rgba(200,255,235,0.25)"],
+    bright: ["rgba(90,255,200,0.55)", "rgba(255,200,110,0.45)"],
+  },
+  // Furnace glow and embers.
+  foundry: {
+    clouds: ["rgba(190,70,20,0.2)", "rgba(120,40,20,0.18)", "rgba(200,120,30,0.1)"],
+    dim: ["rgba(255,150,80,0.4)", "rgba(255,200,140,0.25)"],
+    bright: ["rgba(255,130,50,0.55)", "rgba(255,190,90,0.45)"],
+  },
+};
+
 /** Two screen-space layers that scroll slower than the world, behind the grid. */
 export class Parallax {
   readonly view = new Container();
@@ -191,27 +219,10 @@ export class Parallax {
   private readonly near: TilingSprite;
 
   constructor(stage: StageId) {
-    const rift = stage === "rift";
-    const clouds = scatter(
-      9,
-      70,
-      190,
-      rift
-        ? ["rgba(10,130,100,0.16)", "rgba(20,80,80,0.15)", "rgba(150,90,20,0.08)"]
-        : ["rgba(70,40,170,0.16)", "rgba(20,90,150,0.13)", "rgba(130,30,110,0.09)"],
-    );
-    const dim = scatter(
-      90,
-      0.6,
-      1.3,
-      rift ? ["rgba(130,255,215,0.4)", "rgba(200,255,235,0.25)"] : ["rgba(150,170,255,0.45)", "rgba(200,200,255,0.3)"],
-    );
-    const bright = scatter(
-      26,
-      1,
-      2.2,
-      rift ? ["rgba(90,255,200,0.55)", "rgba(255,200,110,0.45)"] : ["rgba(120,220,255,0.55)", "rgba(190,150,255,0.5)"],
-    );
+    const sky = SKIES[stage];
+    const clouds = scatter(9, 70, 190, sky.clouds);
+    const dim = scatter(90, 0.6, 1.3, sky.dim);
+    const bright = scatter(26, 1, 2.2, sky.bright);
     const dots = (ctx: CanvasRenderingContext2D, list: readonly Dot[]): void => {
       for (const d of list) {
         ctx.fillStyle = d.color;

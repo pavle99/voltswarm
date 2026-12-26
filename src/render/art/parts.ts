@@ -19,6 +19,34 @@ export interface Pose {
 /** 0 to 1 and back, `speed` radians a second. */
 const beat = (time: number, speed: number, id: number): number => 0.5 + 0.5 * Math.sin(time * speed + id);
 
+/** The rotor turns against the drum, and races while it holds a discharge. */
+function dynamoPose(out: Pose, phase: EnemyPhase, t: number, time: number, id: number): void {
+  const charged = phase === "vent";
+  out.partAngle = -time * (charged ? 16 : 4) - id;
+  if (charged) out.sx = out.sy = 1 + 0.12 * t;
+}
+
+/** Its electrode swells as the wire is strung and buzzes while it is live. */
+function pylonPose(out: Pose, phase: EnemyPhase, t: number, time: number, id: number): void {
+  const live = phase === "wire";
+  out.sy = 1 + 0.06 * beat(time, 10, id);
+  out.partAngle = time * (live ? 7 : 1.5) + id;
+  if (live) out.partScale = 1.35 + 0.2 * beat(time, 22, id);
+  else if (phase === "stringing") out.partScale = 1 + 0.35 * t;
+}
+
+/** Its fire flickers, and licks out of the mouth as it stokes. */
+function stokerPose(out: Pose, phase: EnemyPhase, t: number, time: number, id: number): void {
+  out.sx = 1 + 0.05 * beat(time, 4, id);
+  out.partScale = phase === "stoke" ? 1 + 0.4 * t : 1 + 0.1 * beat(time, 13, id);
+}
+
+function foundryPose(out: Pose, kind: EnemyKind, phase: EnemyPhase, t: number, time: number, id: number): void {
+  if (kind === "dynamo") dynamoPose(out, phase, t, time, id);
+  else if (kind === "pylon") pylonPose(out, phase, t, time, id);
+  else if (kind === "stoker") stokerPose(out, phase, t, time, id);
+}
+
 /**
  * Writes into `out`. `t` is how far through its phase the enemy is, `time` stands still during stasis.
  * Body multipliers never go below 1, so motion can't shrink an enemy inside its hitbox.
@@ -77,7 +105,7 @@ export function enemyPose(out: Pose, kind: EnemyKind, phase: EnemyPhase, t: numb
       out.partAngle = time * (phase === "pull" ? 9 : 3) + id;
       break;
     default:
-      break;
+      foundryPose(out, kind, phase, t, time, id);
   }
 }
 

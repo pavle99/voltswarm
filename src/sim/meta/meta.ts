@@ -24,7 +24,7 @@ export type BossId = "core" | "matriarch";
 /** The weapons a run can start with, in the order Run setup shows them. All but Arc have to be unlocked. */
 export const START_WEAPONS = ["arc", "orbit", "pulse", "wake", "mines", "drones", "harpoon"] as const;
 export type StartWeapon = (typeof START_WEAPONS)[number];
-export type UnlockId = Exclude<StartWeapon, "arc"> | "wisp" | "bastion" | "lance" | "matriarch" | "rift";
+export type UnlockId = Exclude<StartWeapon, "arc"> | "wisp" | "bastion" | "lance" | "matriarch" | "rift" | "foundry";
 
 export type Ranks = Record<UpgradeId, number>;
 
@@ -113,6 +113,7 @@ export const BOSSES: Record<BossId, { name: string; description: string }> = {
 export const STAGES: Record<StageId, { name: string; description: string }> = {
   grid: { name: "The Grid", description: "The first arena." },
   rift: { name: "The Rift", description: "New enemies and a new boss." },
+  foundry: { name: "The Foundry", description: "The floor is live. Lead the swarm onto it." },
 };
 export const STAGE_IDS = Object.keys(STAGES) as StageId[];
 
@@ -138,6 +139,11 @@ export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: 
   lance: { name: "Lance", how: "Win with a modifier on.", done: (w) => wonWith(w, 1) },
   matriarch: { name: "Matriarch", how: "Win with two modifiers on.", done: (w) => wonWith(w, 2) },
   rift: { name: "The Rift", how: "Win a run.", done: (w) => wonWith(w, 0) },
+  foundry: {
+    name: "The Foundry",
+    how: "Win a run on The Rift.",
+    done: (w) => w.loadout.stage === "rift" && wonWith(w, 0),
+  },
 };
 export const UNLOCK_IDS = Object.keys(UNLOCKS) as UnlockId[];
 
@@ -176,7 +182,7 @@ export const emptyProfile = (): Profile => ({
   achievements: [],
   stage: "grid",
   threat: 0,
-  threats: { grid: 0, rift: 0 },
+  threats: { grid: 0, rift: 0, foundry: 0 },
   daily: { day: "", score: 0 },
 });
 
@@ -217,14 +223,21 @@ function readChoices(out: Profile, s: Saved): void {
   if (s.boss === "matriarch" && canUseBoss(out, s.boss)) out.boss = s.boss;
 }
 
+/** Opens stages won before they existed: any win gives the second, and one there the third. */
+function openStages(out: Profile): void {
+  if (out.records.wins > 0 && !out.unlocked.includes("rift")) out.unlocked.push("rift");
+  // Only a win on a stage opens a threat level there.
+  if (out.threats.rift > 0 && !out.unlocked.includes("foundry")) out.unlocked.push("foundry");
+}
+
 function readStages(out: Profile, s: Saved): void {
-  // Profiles from before stages: a past win counts for the first stage.
-  const won = out.records.wins > 0;
-  if (won && !out.unlocked.includes("rift")) out.unlocked.push("rift");
   const threats = (s.threats ?? {}) as Partial<Profile["threats"]>;
   for (const id of STAGE_IDS) out.threats[id] = Math.floor(count(threats[id], MAX_THREAT));
-  if (won) out.threats.grid = Math.max(out.threats.grid, 1);
-  if (s.stage === "rift" && canUseStage(out, s.stage)) out.stage = s.stage;
+  // Profiles from before stages: a past win counts for the first stage.
+  if (out.records.wins > 0) out.threats.grid = Math.max(out.threats.grid, 1);
+  openStages(out);
+  const stage = STAGE_IDS.find((id) => id === s.stage);
+  if (stage && canUseStage(out, stage)) out.stage = stage;
   out.threat = Math.floor(count(s.threat, out.threats[out.stage]));
 }
 

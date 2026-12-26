@@ -1,7 +1,9 @@
 /**
  * The looping track: 8 bars of section A, 8 of section B, scheduled ahead on the
- * AudioContext clock. Every other pass varies the arpeggio so long runs stay fresh.
+ * AudioContext clock. Every other pass varies the arpeggio so long runs stay fresh. The Foundry
+ * plays it darker, with its own B arpeggio and a struck-metal off-beat.
  */
+import type { StageId } from "../sim/types.ts";
 import { noise, tone } from "./synth.ts";
 
 const BPM = 112;
@@ -43,11 +45,17 @@ const SECTION_B = [
 const ARP_A = [0, 2, 1, 3, 2, 4, 3, 1, 0, 2, 1, 3, 4, 3, 2, 1];
 const ARP_B = [4, -1, 2, 3, -1, 1, 2, -1, 3, -1, 0, 2, -1, 4, 3, -1];
 
+const ARP_FOUNDRY = [0, -1, 0, 3, -1, 2, -1, 1, 0, -1, 0, 4, -1, 3, 2, -1];
+
 const BASS_A = [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0];
 const BASS_B = [1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0];
 
 const PART_A = { chords: SECTION_A, arp: ARP_A, bass: BASS_A };
 const PART_B = { chords: SECTION_B, arp: ARP_B, bass: BASS_B };
+
+/** What a stage changes: section B, the pad and arpeggio filters (below 1 is darker) and the anvil. */
+const PLAIN = { partB: PART_B, shade: 1, anvil: false };
+const FOUNDRY: typeof PLAIN = { partB: { ...PART_B, arp: ARP_FOUNDRY }, shade: 0.65, anvil: true };
 
 // Sparse high line for the most intense moments: chord-tone index per half beat.
 const LEAD = [3, -1, -1, 2, -1, 4, -1, -1, 1, -1, 2, -1, -1, -1, 0, -1];
@@ -59,6 +67,7 @@ interface Beat {
   buffer: AudioBuffer;
   t: number;
   level: number;
+  style: typeof PLAIN;
   /** Sixteenth within the bar. */
   s: number;
   barInSection: number;
@@ -71,25 +80,33 @@ interface Beat {
   fill: boolean;
 }
 
-function beatAt(ctx: AudioContext, bus: AudioNode, buffer: AudioBuffer, step: number, t: number, level: number): Beat {
+function beatAt(
+  ctx: AudioContext,
+  bus: AudioNode,
+  buffer: AudioBuffer,
+  step: number,
+  t: number,
+  level: number,
+  style: typeof PLAIN,
+): Beat {
   const s = step % BAR_STEPS;
   const bar = Math.floor(step / BAR_STEPS);
   const section = Math.floor(bar / SECTION_BARS);
   const isB = section % 2 === 1;
   const alt = Math.floor(section / 2) % 2 === 1;
   const barInSection = bar % SECTION_BARS;
-  const part = isB ? PART_B : PART_A;
+  const part = isB ? style.partB : PART_A;
   const harmony = part.chords[barInSection >> 1];
   const fill = barInSection === SECTION_BARS - 1 && s >= 12;
-  return { ctx, bus, buffer, t, level, s, barInSection, alt, isB, part, harmony, fill };
+  return { ctx, bus, buffer, t, level, style, s, barInSection, alt, isB, part, harmony, fill };
 }
 
-function pad({ ctx, bus, t, level, s, barInSection, harmony }: Beat): void {
+function pad({ ctx, bus, t, level, style, s, barInSection, harmony }: Beat): void {
   if (s === 0 && barInSection % 2 === 0) {
     for (let i = 0; i < harmony.pad.length; i++) {
       const f = harmony.pad[i];
       const length = STEP * BAR_STEPS * 2;
-      tone(ctx, bus, "sawtooth", f, f, t, length, 0.022, 0.4, 600 + 1400 * level);
+      tone(ctx, bus, "sawtooth", f, f, t, length, 0.022, 0.4, (600 + 1400 * level) * style.shade);
     }
   }
 }
@@ -102,10 +119,10 @@ function bass({ ctx, bus, t, level, s, part, harmony }: Beat): void {
   }
 }
 
-function arpNote({ ctx, bus, t, level, alt, isB }: Beat, f: number): void {
+function arpNote({ ctx, bus, t, level, style, alt, isB }: Beat, f: number): void {
   const wave = isB === alt ? "square" : "triangle";
   const peak = (wave === "square" ? 0.022 : 0.05) * (0.7 + 0.5 * level);
-  tone(ctx, bus, wave, f, f, t, STEP * 1.5, peak, 0.004, 1800 + 3000 * level);
+  tone(ctx, bus, wave, f, f, t, STEP * 1.5, peak, 0.004, (1800 + 3000 * level) * style.shade);
 }
 
 /** Eighths when calm, sixteenths once things heat up. */
@@ -158,6 +175,13 @@ function lead(beat: Beat): void {
   }
 }
 
+/** The Foundry's anvil, on the last off-beat of each half bar. */
+function anvil({ ctx, bus, t, level, style, s }: Beat): void {
+  if (!style.anvil || level < 0.2 || s % 8 !== 6) return;
+  tone(ctx, bus, "triangle", 587, 587, t, 0.14, 0.04, 0.002);
+  tone(ctx, bus, "sine", 1620, 1620, t, 0.09, 0.025, 0.002);
+}
+
 export class Music {
   private readonly ctx: AudioContext;
   private readonly out: AudioNode;
@@ -166,6 +190,7 @@ export class Music {
   private timer: ReturnType<typeof setInterval> | null = null;
   private step = 0;
   private nextTime = 0;
+  private style = PLAIN;
   intensity = 0;
 
   constructor(ctx: AudioContext, out: AudioNode, buffer: AudioBuffer) {
@@ -174,8 +199,9 @@ export class Music {
     this.buffer = buffer;
   }
 
-  start(): void {
+  start(stage: StageId): void {
     this.stop();
+    this.style = stage === "foundry" ? FOUNDRY : PLAIN;
     this.bus = this.ctx.createGain();
     this.bus.gain.value = 0.55;
     this.bus.connect(this.out);
@@ -208,7 +234,7 @@ export class Music {
 
   private scheduleStep(step: number, t: number): void {
     if (!this.bus) return;
-    const beat = beatAt(this.ctx, this.bus, this.buffer, step, t, this.intensity);
+    const beat = beatAt(this.ctx, this.bus, this.buffer, step, t, this.intensity, this.style);
     pad(beat);
     bass(beat);
     arp(beat);
@@ -216,5 +242,6 @@ export class Music {
     snare(beat);
     hat(beat);
     lead(beat);
+    anvil(beat);
   }
 }

@@ -1,6 +1,5 @@
 import { STASIS_SECONDS, SURGE_SECONDS } from "../../sim/constants.ts";
 import { PICKUP_INFO } from "../../sim/loot/pickup-info.ts";
-import { BOSSES } from "../../sim/meta/meta.ts";
 import type { World } from "../../sim/types.ts";
 import { passivesKey, weaponsKey } from "../build-key.ts";
 import { modifierList } from "../build.ts";
@@ -10,6 +9,7 @@ import { refreshMythics } from "../item-cards.ts";
 import { lettering, setLettering } from "../lettering.ts";
 import { threatList } from "../meta.ts";
 import { runLabel } from "../threat.ts";
+import { bossCard } from "./announce.ts";
 import { hudBuild } from "./hud-build.ts";
 
 function bar(className: string) {
@@ -120,10 +120,7 @@ function runChips({ modifiers, loadout: { stage, threat } }: World): HTMLElement
   return chips;
 }
 
-// Only the first stage lets the boss be picked.
-function bossName({ loadout }: World): string {
-  return (loadout.stage === "grid" ? BOSSES[loadout.boss].name : "The Sunderer").toUpperCase();
-}
+const bossName = (world: World): string => bossCard(world).name.toUpperCase();
 
 /** How often a second the Mythics' numbers are refreshed on an open hover card. */
 const LIVE_RATE = 4;

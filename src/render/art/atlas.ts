@@ -7,11 +7,13 @@ import { bakeBosses } from "./boss-textures.ts";
 import { bakeDrones } from "./drone-textures.ts";
 import { bakeEffects } from "./effect-textures.ts";
 import { bakeEnemies, bakeSunderer } from "./enemy-textures.ts";
+import { bakeFoundry } from "./foundry-textures.ts";
 import { bakeHarpoons } from "./harpoon-textures.ts";
 import { bakeChests, bakeItems } from "./item-textures.ts";
 import { bakeMines } from "./mine-textures.ts";
 import { bakeMythics } from "./mythic-textures.ts";
 import { bakeShips } from "./ship-textures.ts";
+import { bakeTurbine } from "./turbine-textures.ts";
 
 export interface Atlas {
   base: Texture;
@@ -28,12 +30,17 @@ export interface Atlas {
   siphon: EnemyTextures;
   sunderer: EnemyTextures;
   sundererCore: Texture;
+  dynamo: EnemyTextures;
+  pylon: EnemyTextures;
+  stoker: EnemyTextures;
+  turbine: EnemyTextures;
+  turbineCore: Texture;
   /** Turns against the boss hull. */
   bossCore: Texture;
   matriarch: EnemyTextures;
   matriarchCore: Texture;
   ships: Record<ShipId, Texture>;
-  /** Each drifter, bulwark, herald and siphon without its moving part, a spitter without its jaws. */
+  /** Each jointed kind without its moving part, a spitter without its jaws. */
   shells: Record<PartKind, EnemyTextures>;
   /** The moving parts, drawn over the shells; the spitter's is one jaw, mirrored for the other. */
   parts: Record<PartKind, EnemyTextures>;
@@ -84,6 +91,8 @@ export function createAtlas(): Atlas {
   const bosses = bakeBosses(bake);
   const enemies = bakeEnemies(bake);
   const rift = bakeSunderer(bake);
+  const foundry = bakeFoundry(bake);
+  const turbine = bakeTurbine(bake);
   const player = bakeShips(bake);
   const items = bakeItems(bake);
   const effects = bakeEffects(bake, source);
@@ -98,6 +107,10 @@ export function createAtlas(): Atlas {
     ...bosses,
     ...enemies,
     ...rift,
+    ...foundry.kinds,
+    shells: { ...enemies.shells, ...foundry.shells },
+    parts: { ...enemies.parts, ...foundry.parts },
+    ...turbine,
     ...player,
     ...items,
     ...effects,

@@ -19,6 +19,7 @@ const TITLES: Record<BossId, string> = { core: "Heart of the Grid", matriarch: "
 
 export function bossCard(world: World): BossCard {
   if (world.loadout.stage === "rift") return { name: "The Sunderer", title: "Breaker of the Rift" };
+  if (world.loadout.stage === "foundry") return { name: "The Turbine", title: "Engine of the Foundry" };
   return { name: BOSSES[world.loadout.boss].name, title: TITLES[world.loadout.boss] };
 }
 

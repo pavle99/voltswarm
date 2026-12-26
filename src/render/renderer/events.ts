@@ -6,6 +6,7 @@ import type { PickupKind, World } from "../../sim/types.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { bossDown, enemyKilled, shipDown } from "./deaths.ts";
 import { DRONE_EVENTS } from "./drones.ts";
+import { FOUNDRY_EVENTS } from "./foundry.ts";
 import { HARPOON_EVENTS } from "./harpoon.ts";
 import { MINE_EVENTS } from "./mines.ts";
 import { MYTHIC_EVENTS, mythicBlast, mythicTaken } from "./mythics.ts";
@@ -30,6 +31,7 @@ import {
 } from "./palette.ts";
 import type { Handler, Scene } from "./scene.ts";
 import { GHOST_LIFE } from "./state.ts";
+import { TURBINE_EVENTS } from "./turbine.ts";
 
 const THUNDER_COLOR = bgr(0xffd84a);
 const CRIT_COLOR = bgr(0xff5ce1);
@@ -61,6 +63,8 @@ const ARCS: Partial<Record<string, Handler>> = {
 };
 
 const HANDLERS: Partial<Record<EventType, Handler>> = {
+  ...FOUNDRY_EVENTS,
+  ...TURBINE_EVENTS,
   arc: (scene, e, world) => {
     (ARCS[e.kind] ?? lightning)(scene, e, world);
   },

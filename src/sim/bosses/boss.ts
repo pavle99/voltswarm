@@ -10,6 +10,7 @@ import { radialShot } from "./boss-shots.ts";
 import { armGuard, chaseSeconds, tickGuard } from "./guard.ts";
 import { updateMatriarch } from "./matriarch.ts";
 import { updateSunderer } from "./sunderer.ts";
+import { updateTurbine } from "./turbine.ts";
 
 const SPAWN_DISTANCE = 700;
 const CHARGE_SPEED = 720;
@@ -31,7 +32,7 @@ export function spawnBoss(world: World): void {
     world.enemies.release(0);
     boss = addEnemy(world, "boss", sx, y)!;
   }
-  if (world.loadout.stage === "rift") {
+  if (world.loadout.stage !== "grid") {
     // Late builds melt a boss in seconds: enough health that both attacks and the second phase show.
     boss.hp = boss.maxHp = boss.maxHp * 2.5;
     boss.speed = 60;
@@ -135,6 +136,7 @@ export function updateBoss(world: World): void {
   tickGuard(world, boss);
   if (world.guard.broke) reinforce(world, boss);
   if (world.loadout.stage === "rift") return updateSunderer(world, boss);
+  if (world.loadout.stage === "foundry") return updateTurbine(world, boss);
   if (world.loadout.boss === "matriarch") return updateMatriarch(world, boss);
   updateCore(world, boss);
 }

@@ -56,6 +56,12 @@ export const SFX = {
   thread: 51,
   mythicOffer: 52,
   mythic: 53,
+  charge: 54,
+  discharge: 55,
+  vent: 56,
+  wire: 57,
+  stoke: 58,
+  arms: 59,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -119,6 +125,13 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.3, duration: 0.14, priority: 0 }, // thread
   { interval: 0.5, duration: 1.9, priority: 2 }, // mythicOffer
   { interval: 0.5, duration: 2.2, priority: 2 }, // mythic
+  { interval: 1, duration: 1.9, priority: 1 }, // charge
+  // One event for every plate, up to 50 in a tick: the interval lets one through.
+  { interval: 0.1, duration: 0.3, priority: 1 }, // discharge
+  { interval: 0.15, duration: 0.25, priority: 0 }, // vent
+  { interval: 0.2, duration: 0.45, priority: 1 }, // wire
+  { interval: 0.2, duration: 0.6, priority: 2 }, // stoke
+  { interval: 1, duration: 1.4, priority: 2 }, // arms
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

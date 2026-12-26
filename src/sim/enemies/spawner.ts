@@ -5,6 +5,7 @@ import { createRng } from "../rng.ts";
 import { hpScale, lateShare } from "../scaling.ts";
 import type { EnemyKind, StageId, World } from "../types.ts";
 import { addEnemy, mirrorInside } from "./enemy-core.ts";
+import { pickFoundryKind } from "./foundry.ts";
 import { pickRiftKind } from "./rift.ts";
 
 /** Past the corner of the view up to roughly 21:9, so nothing pops into sight. */
@@ -40,11 +41,15 @@ const KIND_CAPS: Partial<Record<EnemyKind, readonly [number, number]>> = {
   blinker: [6, 8],
   burster: [16, 48],
   siphon: [3, 7],
+  dynamo: [12, 30],
+  pylon: [4, 8],
+  stoker: [2, 4],
 };
 
 /** Darts join after one minute, bulwarks after two and a half, then spitters (3:00), clusters (4:00) and heralds (5:00). From 4:00 on drifters steadily give way to them. */
 export function pickKind(time: number, roll: number, stage: StageId = "grid"): EnemyKind {
   if (stage === "rift") return pickRiftKind(time, roll);
+  if (stage === "foundry") return pickFoundryKind(time, roll);
   const late = lateShare(time);
   const dart = time < 60 ? 0 : Math.min(0.3, 0.1 + (time - 60) / 1200) + 0.1 * late;
   const bulwark = time < 150 ? 0 : Math.min(0.12, 0.02 + (time - 150) / 3000) + 0.06 * late;
@@ -134,7 +139,8 @@ const STRESS_MIX: readonly (readonly [number, EnemyKind])[] = [
 ];
 
 function stressKind(world: World, roll: number): EnemyKind {
-  if (world.loadout.stage === "rift") return pickRiftKind(world.time + 300, roll);
+  const { stage } = world.loadout;
+  if (stage !== "grid") return pickKind(world.time + 300, roll, stage);
   return STRESS_MIX.find(([below]) => roll < below)?.[1] ?? "drifter";
 }
 

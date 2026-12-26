@@ -6,6 +6,7 @@ import { speedScale } from "../scaling.ts";
 import type { Enemy, World } from "../types.ts";
 import { ENEMY_KINDS, MAX_ENEMY_RADIUS, moveAlong, setPhase, touches } from "./enemy-core.ts";
 import { HASTE_SPEED, spreadHaste, updateHerald, updateSpitter } from "./foes.ts";
+import { FOUNDRY_MOVES } from "./foundry.ts";
 import { updateBlinker, updateBurster, updateSiphon } from "./rift.ts";
 
 /** Share of its walking speed a slowed enemy keeps. Lunges and teleports are unaffected. */
@@ -74,6 +75,8 @@ function drive(world: World, e: Enemy): void {
 }
 
 function behave(world: World, e: Enemy, dx: number, dy: number, dist: number, speed: number): void {
+  const foundry = FOUNDRY_MOVES[e.kind];
+  if (foundry) return foundry(world, e, dx, dy, dist, speed);
   switch (e.kind) {
     case "dart":
       updateDart(e, dx, dy, dist, speed);

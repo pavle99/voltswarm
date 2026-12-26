@@ -22,6 +22,8 @@ export interface Scene {
   readonly view: View;
   readonly wake: Wake;
   readonly aftershocks: Aftershocks;
+  /** What is left of each plate's flash after its discharge, 1 to 0. */
+  readonly flares: Float32Array;
   readonly effects: Effects;
   readonly strands: Strands;
   readonly armour: BossArmour;
@@ -32,6 +34,8 @@ export interface Scene {
   readonly deaths: Budget;
   readonly enemyPieces: ReadonlyMap<KillKind, Piece[]>;
   readonly shipPieces: Record<ShipId, Piece[]>;
+  /** The Foundry's live plates. */
+  readonly floor: Layer;
   readonly motes: Layer;
   readonly gems: Layer;
   readonly enemies: Layer;

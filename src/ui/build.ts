@@ -86,6 +86,7 @@ const SOURCE_NAMES: Partial<Record<string, string>> = {
   ...Object.fromEntries(Object.entries({ ...MYTHIC_INFO, ...WEAPON_INFO }).map(([id, { name }]) => [id, name])),
   bomb: "Overload",
   dash: "Dash",
+  floor: "The floor",
 };
 
 function sourceName(world: World, id: DamageSource): string {

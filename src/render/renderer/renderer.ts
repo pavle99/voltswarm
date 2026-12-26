@@ -28,12 +28,13 @@ import { DRONE_PARTICLES, drawDrones } from "./drones.ts";
 import { drawEmbers, EMBER_PARTICLES } from "./embers.ts";
 import { drawEnemies } from "./enemies.ts";
 import { readEvents } from "./events.ts";
+import { createFlares, drawFloor, FLOOR_PARTICLES } from "./foundry.ts";
 import { drawHarpoons, HARPOON_PARTICLES } from "./harpoon.ts";
 import { createMotes, drawChests, drawGems, drawMotes, drawPickups, drawShots, drawSites, MOTES } from "./items.ts";
 import { drawMines, MINE_PARTICLES } from "./mines.ts";
 import { drawMythicGround, MYTHIC_GROUND_PARTICLES } from "./mythic-ground.ts";
 import { drawMythics, MYTHIC_PARTICLES } from "./mythics.ts";
-import { KILL_COLORS, RIFT_COLOR, WARN_COLOR, type KillKind } from "./palette.ts";
+import { ENRAGED_COLORS, KILL_COLORS, type KillKind } from "./palette.ts";
 import type { Scene } from "./scene.ts";
 import { Screen } from "./screen.ts";
 import { AURA_SPOKES, drawAura, drawGhosts, drawPlayer, drawTrail } from "./ship.ts";
@@ -91,13 +92,26 @@ const FX_EXTRA =
 
 type Layers = Pick<
   Scene,
-  "motes" | "gems" | "enemies" | "warnings" | "boss" | "fx" | "pickups" | "top" | "arrows" | "bars" | "numbers"
+  | "floor"
+  | "motes"
+  | "gems"
+  | "enemies"
+  | "warnings"
+  | "boss"
+  | "fx"
+  | "pickups"
+  | "top"
+  | "arrows"
+  | "bars"
+  | "numbers"
 >;
 
 function createLayers(atlas: Atlas): Layers & { sites: SiteView } {
   const base = atlas.base;
   return {
     motes: new Layer(MOTES, base, "add"),
+    // The boss charges half the plates at once.
+    floor: new Layer(FLOOR_PARTICLES, base),
     sites: new SiteView(atlas),
     // Mines and what the Mythics leave lie on the ground among the gems.
     gems: new Layer(MAX_GEMS + MINE_PARTICLES.ground + MYTHIC_GROUND_PARTICLES.ground, base),
@@ -172,6 +186,7 @@ class PixiRenderer implements Renderer {
       view: this.view,
       wake: new Wake(),
       aftershocks: { left: 0, timer: 0, x: 0, y: 0 },
+      flares: createFlares(),
       effects: this.effects,
       strands: this.strands,
       armour: this.armour,
@@ -183,6 +198,7 @@ class PixiRenderer implements Renderer {
       shipPieces,
     };
     this.layers = [
+      layers.floor,
       layers.motes,
       sites.ground,
       layers.gems,
@@ -251,6 +267,7 @@ class PixiRenderer implements Renderer {
     this.debris.clear();
     this.damage.clear();
     this.scene.wake.reset();
+    this.scene.flares.fill(0);
     this.view.lagX = 0;
     this.view.lagY = 0;
     this.view.trauma = 0;
@@ -299,6 +316,7 @@ class PixiRenderer implements Renderer {
   private drawWorld(world: World, alpha: number, dt: number): void {
     const scene = this.scene;
     drawMotes(scene, world, this.moteData);
+    drawFloor(scene, world, dt);
     drawMythicGround(scene, world, alpha);
     drawGems(scene, world, alpha);
     drawMines(scene, world, alpha);
@@ -331,7 +349,7 @@ class PixiRenderer implements Renderer {
   enraged(world: World): void {
     const boss = world.boss;
     if (!boss) return;
-    const color = world.loadout.stage === "rift" ? RIFT_COLOR : WARN_COLOR;
+    const color = ENRAGED_COLORS[world.loadout.stage];
     this.effects.wave(boss.x, boss.y, boss.radius, 440, 0.6, 12, color);
     this.effects.wave(boss.x, boss.y, boss.radius, 300, 0.45, 5, WHITE);
     this.effects.burst(boss.x, boss.y, 90, 560, 0.7, 5.5, color, true);

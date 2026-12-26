@@ -85,7 +85,7 @@ test("winning opens the next level of that stage", () => {
   const world = createWorld("threat", [], loadoutFor(emptyProfile()));
   world.status = "won";
   const { profile, unlocked } = settleRun(emptyProfile(), world);
-  expect(profile.threats).toStrictEqual({ grid: 1, rift: 0 });
+  expect(profile.threats).toStrictEqual({ grid: 1, rift: 0, foundry: 0 });
   expect(unlocked).toContain("rift");
 });
 
@@ -96,14 +96,14 @@ test("a level that is not open is not used", () => {
 });
 
 test("the screens hold the pick to what the stage has open", () => {
-  const profile = { ...emptyProfile(), threat: 3, threats: { grid: 4, rift: 1 } };
+  const profile = { ...emptyProfile(), threat: 3, threats: { grid: 4, rift: 1, foundry: 0 } };
   expect(pickedThreat(profile)).toBe(3);
   expect(pickedThreat({ ...profile, stage: "rift" })).toBe(1);
 });
 
 test("only a level opened by this run is announced", () => {
-  const before = { grid: 2, rift: 0 };
-  expect(openedThreat(before, { grid: 3, rift: 0 }, "grid")).toBe(3);
+  const before = { grid: 2, rift: 0, foundry: 0 };
+  expect(openedThreat(before, { grid: 3, rift: 0, foundry: 0 }, "grid")).toBe(3);
   expect(openedThreat(before, before, "grid")).toBe(0);
 });
 

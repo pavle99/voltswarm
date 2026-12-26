@@ -24,7 +24,8 @@ const hooked = ({ hooks }: World, e: Enemy): boolean => {
 };
 
 function entangle(world: World, e: Enemy, damage: number, source: DamageSource, crit: boolean): void {
-  if (source === "entangle" || source === "chain") return;
+  // Chain blasts and the floor take a share of an enemy's health. Passed on, damage bonuses would multiply that.
+  if (source === "entangle" || source === "chain" || source === "floor") return;
   if (crit) e.slow = Math.max(e.slow, ENTANGLE.slow);
   const { passes } = world.mythicState;
   if (passes.length >= ENTANGLE.most || !(e.slow > 0 || hooked(world, e))) return;

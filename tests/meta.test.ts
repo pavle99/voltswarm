@@ -97,6 +97,31 @@ test("a finished run pays Charge and unlocks; a debugged one pays nothing", () =
   expect(settleRun(emptyProfile(), w).earned).toBe(0);
 });
 
+test("the Foundry opens by winning on the Rift, also for profiles from before it", () => {
+  const win = (stage: "grid" | "rift") => {
+    const w = createWorld("open", [], { ...defaultLoadout(), stage });
+    w.time = 560;
+    w.status = "won";
+    return settleRun(emptyProfile(), w).unlocked;
+  };
+  expect(win("grid")).not.toContain("foundry");
+  expect(win("rift")).toContain("foundry");
+
+  // A profile saved before the Foundry existed.
+  const { foundry: _, ...threats } = { ...emptyProfile().threats, grid: 2, rift: 1 };
+  const old = { ...emptyProfile(), charge: 321, unlocked: ["rift"], stage: "rift", threats };
+  old.records = { ...old.records, wins: 3 };
+  const p = parseProfile(old);
+  expect(p.unlocked).toStrictEqual(["rift", "foundry"]);
+  expect(p.charge).toBe(321);
+  expect(p.threats).toStrictEqual({ grid: 2, rift: 1, foundry: 0 });
+  expect(parseProfile({ ...old, stage: "foundry" }).stage).toBe("foundry");
+  // Never won there: still closed, and it cannot be picked.
+  const shut = parseProfile({ ...old, stage: "foundry", threats: { grid: 2, rift: 0 } });
+  expect(shut.unlocked).toStrictEqual(["rift"]);
+  expect(shut.stage).toBe("grid");
+});
+
 test("the Lance pierces a whole line", () => {
   const w = createWorld("lance");
   w.weapons = [{ id: "lance", level: 5, boost: 1, timer: 0 }];
@@ -193,5 +218,9 @@ test("a profile from before the new starts keeps everything", () => {
     weapon: "pulse",
     threats: { grid: 2, rift: 0 },
   };
-  expect(parseProfile(JSON.parse(JSON.stringify(old)))).toStrictEqual(old);
+  expect(parseProfile(JSON.parse(JSON.stringify(old)))).toStrictEqual({
+    ...old,
+    records: { ...old.records, longestEndless: 0 },
+    threats: { ...old.threats, foundry: 0 },
+  });
 });

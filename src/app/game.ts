@@ -103,7 +103,7 @@ export class Game {
     this.ui.hide();
     this.audio.unlock();
     this.audio.setPaused(false);
-    this.audio.startMusic();
+    this.audio.startMusic(this.world.loadout.stage);
   }
 
   /** On from a won run, which has been paid out: only what comes after is paid at the end. */

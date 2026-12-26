@@ -89,3 +89,15 @@ test("a long pickup streak ripples below the top note", () => {
   expect(long.every((n) => n >= 0 && n < 10)).toBeTruthy();
   expect(new Set(long).size).toBeGreaterThan(2);
 });
+
+test("a tick of plate discharges is heard once", () => {
+  const l = new VoiceLimiter(SFX_RULES, 24, 8, 3);
+  let played = 0;
+  for (let i = 0; i < 50; i++) if (l.tryPlay(SFX.discharge, 1)) played++;
+  expect(played).toBe(1);
+  expect(l.tryPlay(SFX.discharge, 2)).toBe(true);
+});
+
+test("every sound has a rule", () => {
+  expect(SFX_RULES).toHaveLength(Object.keys(SFX).length);
+});

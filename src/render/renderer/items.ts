@@ -10,6 +10,8 @@ import { lerp } from "./view.ts";
 
 export const MOTES = 140;
 const MOTE_COLOR = bgr(0x7f9cff);
+/** Embers over the Foundry, where anything violet or blue would look live. */
+const EMBER_MOTE = bgr(0xff8a3c);
 const CHEST_COLORS = [bgr(0xe8894a), bgr(0xcfe0ff), bgr(0xffc23d)];
 /** World radius of a pickup badge. */
 const PICKUP_RADIUS = 19;
@@ -34,12 +36,17 @@ function wrap(value: number, span: number): number {
   return rest < 0 ? rest + span : rest;
 }
 
+function moteColor(world: World): number {
+  if (world.buffs.stasis > 0) return ICE_COLOR;
+  return world.floor ? EMBER_MOTE : MOTE_COLOR;
+}
+
 export function drawMotes(scene: Scene, world: World, m: Float32Array): void {
   const { view } = scene;
   const spanX = view.halfW * 2 + 120;
   const spanY = view.halfH * 2 + 120;
   const frozen = world.buffs.stasis > 0;
-  const color = frozen ? ICE_COLOR : MOTE_COLOR;
+  const color = moteColor(world);
   const opacity = frozen ? 0.6 : 0.35;
   for (let i = 0; i < MOTES * 5; i += 5) {
     // Scrolls slightly faster than the floor, wrapped around the view.

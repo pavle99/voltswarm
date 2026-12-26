@@ -38,6 +38,12 @@ export type EventType =
   | "pull" // a siphon started dragging from (x, y)
   | "cleave" // one spoke of the Rift boss's strike from (x, y) to (x2, y2); value = half width
   | "collapse" // one of its circles went off at (x, y); value = radius
+  | "charge" // a circuit started charging, heard at (x, y); value = 1 for the boss's checkerboard
+  | "discharge" // the plate around (x, y) went off
+  | "vent" // a dynamo let go of its shots at (x, y)
+  | "wire" // a pylon's wire from (x, y) to (x2, y2) went live
+  | "stoke" // a stoker at (x, y) charged the plate around (x2, y2)
+  | "arms" // the Foundry boss's arms went live around (x, y)
   | "site" // a map event appeared at (x, y); kind = site kind
   | "siteStart" // the player began holding it
   | "siteDone" // it was taken, or an onslaught survived
