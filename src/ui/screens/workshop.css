@@ -193,6 +193,14 @@
   border-style: dashed;
 }
 
+/* The tool does nothing to these. */
+#ui .vs-banishing .vs-card:is(.vs-card-evolution, .vs-card-amplify),
+#ui .vs-locking .vs-card-evolution {
+  border-style: solid;
+  opacity: 0.45;
+  cursor: default;
+}
+
 @media (max-width: 520px) {
   .vs-choices {
     grid-template-columns: minmax(0, 1fr);

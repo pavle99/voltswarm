@@ -2,12 +2,14 @@ import { STASIS_SECONDS, SURGE_SECONDS } from "../../sim/constants.ts";
 import { PICKUP_INFO } from "../../sim/loot/pickup-info.ts";
 import { BOSSES } from "../../sim/meta/meta.ts";
 import type { World } from "../../sim/types.ts";
-import { buildKey, hudBuild, modifierList } from "../build.ts";
+import { buildKey } from "../build-key.ts";
+import { modifierList } from "../build.ts";
 import { button, el, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
 import { lettering, setLettering } from "../lettering.ts";
 import { threatList } from "../meta.ts";
 import { runLabel } from "../threat.ts";
+import { hudBuild } from "./hud-build.ts";
 
 function bar(className: string) {
   const fill = el("div", "vs-fill");

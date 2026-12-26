@@ -212,7 +212,7 @@
 }
 
 .vs-hud-weapons {
-  grid-template-columns: repeat(4, calc(48 * var(--vs-u)));
+  grid-template-columns: repeat(3, calc(48 * var(--vs-u)));
 }
 
 .vs-hud-items {
@@ -231,6 +231,14 @@
   background: rgb(8 13 28 / 0.78);
   border: 1px solid color-mix(in srgb, var(--vs-accent) 50%, transparent);
   border-radius: calc(6 * var(--vs-u));
+}
+
+/* A free slot. */
+.vs-hud-weapon.vs-empty,
+.vs-hud-item.vs-empty {
+  --vs-accent: var(--vs-dim);
+  background: rgb(8 13 28 / 0.35);
+  border: 1px dashed rgb(143 169 189 / 0.5);
 }
 
 .vs-hud-weapon .vs-icon {

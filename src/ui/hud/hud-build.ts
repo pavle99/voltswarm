@@ -1,0 +1,74 @@
+/** The build in the corner of the HUD: weapons, passives and mythics as icons with hover cards. */
+import type { MythicId, PassiveId, WeaponId, WeaponState, World } from "../../sim/types.ts";
+import { MYTHIC_INFO } from "../../sim/upgrades/mythics.ts";
+import { SLOTS, slotsUsed, type SlotKind } from "../../sim/upgrades/slots.ts";
+import { PASSIVE_INFO } from "../../sim/upgrades/upgrades.ts";
+import { pips } from "../build.ts";
+import { el } from "../dom.ts";
+import { icon } from "../icons.ts";
+import { ownedPassives } from "../ids.ts";
+import { itemCard } from "../item-cards.ts";
+import { weaponProgress, type EvolveState } from "../progress.ts";
+
+const tip = (world: World, id: WeaponId | PassiveId | MythicId): HTMLElement =>
+  el("div", "vs-tip", itemCard(world, id));
+
+/** One icon in the HUD; its name and the rest are in the hover card. */
+function hudTile(world: World, id: WeaponId | PassiveId | MythicId, className: string, label: string): HTMLElement {
+  const tile = el("li", className, tip(world, id));
+  tile.setAttribute("aria-label", label);
+  return tile;
+}
+
+function weaponMarks(state: EvolveState, level: number, max: number): Node[] {
+  if (state === "evolved") return [el("b", "", "★")];
+  return [pips(level, max), ...(state === "ready" ? [el("b", "", "●")] : [])];
+}
+
+function hudWeapon(world: World, w: WeaponState): HTMLElement {
+  const { state, name, level, max, note } = weaponProgress(world, w);
+  const tile = hudTile(world, w.id, `vs-hud-weapon vs-weapon vs-state-${state}`, `${name}, level ${level}. ${note}`);
+  tile.prepend(icon(w.evolved ?? w.id), ...weaponMarks(state, level, max));
+  return tile;
+}
+
+function hudPassive(world: World, id: PassiveId): HTMLElement {
+  const level = world.passives[id]!;
+  const { name, maxLevel } = PASSIVE_INFO[id];
+  const tile = hudTile(world, id, "vs-hud-item vs-passive", `${name}, level ${level} of ${maxLevel}`);
+  tile.prepend(icon(id), el("b", "", level < maxLevel ? String(level) : "✓"));
+  return tile;
+}
+
+function hudMythic(world: World, id: MythicId): HTMLElement {
+  const tile = hudTile(world, id, "vs-hud-item vs-mythic", MYTHIC_INFO[id].name);
+  tile.prepend(icon(id));
+  return tile;
+}
+
+/** Faint outlines for the slots still free. */
+function emptySlots(world: World, kind: SlotKind, className: string): HTMLElement[] {
+  return Array.from({ length: Math.max(0, SLOTS[kind] - slotsUsed(world, kind)) }, () => {
+    const slot = el("li", `${className} vs-empty`);
+    slot.setAttribute("aria-label", `Empty ${kind} slot`);
+    return slot;
+  });
+}
+
+/** The HUD's build as icons: weapons, then passives, each with their free slots, then mythics. */
+export function hudBuild(world: World): HTMLElement[] {
+  const weapons = el(
+    "ul",
+    "vs-hud-weapons",
+    ...world.weapons.map((w) => hudWeapon(world, w)),
+    ...emptySlots(world, "weapon", "vs-hud-weapon"),
+  );
+  const items = el(
+    "ul",
+    "vs-hud-items",
+    ...ownedPassives(world).map((id) => hudPassive(world, id)),
+    ...emptySlots(world, "passive", "vs-hud-item"),
+    ...world.mythics.map((id) => hudMythic(world, id)),
+  );
+  return [weapons, items];
+}

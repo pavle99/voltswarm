@@ -1,0 +1,221 @@
+/** The cards that explain an owned weapon, passive or mythic, on the pause screen and on hover in the HUD. */
+import { hpMultiplier } from "../sim/stats.ts";
+import type { EvolutionId, MythicId, PassiveId, Rarity, WeaponId, WeaponState, World } from "../sim/types.ts";
+import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../sim/upgrades/evolutions.ts";
+import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
+import { RARITIES } from "../sim/upgrades/rarity.ts";
+import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
+import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
+import { arcStats } from "../sim/weapons/arc.ts";
+import { lanceStats } from "../sim/weapons/lance.ts";
+import { orbitStats } from "../sim/weapons/orbit.ts";
+import { pulseStats } from "../sim/weapons/pulse.ts";
+import { wakeStats } from "../sim/weapons/wake.ts";
+import { el } from "./dom.ts";
+import { icon } from "./icons.ts";
+import { ownedPassives } from "./ids.ts";
+import { evolutionBlock } from "./progress.ts";
+
+type Numbers = Record<string, number>;
+
+const WEAPON_NUMBERS: Record<WeaponId, (level: number) => Numbers> = {
+  arc: arcStats,
+  orbit: orbitStats,
+  lance: lanceStats,
+  pulse: pulseStats,
+  wake: wakeStats,
+};
+
+/** How each weapon number reads, as a gain over the level before. */
+const GAIN: Record<string, (n: number) => string> = {
+  damage: (n) => `+${n} dmg`,
+  targets: (n) => `+${n} targets`,
+  blades: (n) => `+${n} blade`,
+  radius: (n) => `+${n} reach`,
+  width: (n) => `+${n} width`,
+  life: (n) => `+${n.toFixed(2)}s burn`,
+  cooldown: () => "faster",
+};
+
+/** How the numbers read in a weapon's total, after the damage. */
+const TOTAL: Record<string, (n: number) => string> = {
+  targets: (n) => `${n} targets`,
+  blades: (n) => `${n} blades`,
+  cooldown: (n) => `every ${n.toFixed(2)}s`,
+  life: (n) => `burns ${n.toFixed(1)}s`,
+};
+
+function weaponGain(id: WeaponId, level: number, rarity: Rarity | null): string {
+  const now = WEAPON_NUMBERS[id](level);
+  const before = WEAPON_NUMBERS[id](level - 1);
+  const gains = Object.keys(now)
+    .filter((key) => GAIN[key] && Math.abs(now[key] - before[key]) > 0.001)
+    .map((key) => GAIN[key](now[key] - before[key]));
+  const bonus = rarity ? RARITIES[rarity].weapon : 0;
+  if (bonus) gains.push(`+${Math.round(bonus * 100)}% bonus`);
+  return gains.join(" · ");
+}
+
+/** What a passive is worth at a summed rarity multiplier. */
+function passiveGain(world: World, id: PassiveId, power: number, levels: number): string {
+  const percent = (n: number) => `+${Math.round(n)}%`;
+  const text: Record<PassiveId, () => string> = {
+    thrusters: () => `${percent(8 * power)} move speed`,
+    plating: () => `+${Math.round(20 * power * hpMultiplier(world.loadout, world.rules))} max HP`,
+    magnet: () => `${percent(40 * power)} pickup radius`,
+    capacitor: () => `${percent(100 * (1 - 0.92 ** power))} faster recharge`,
+    overcharge: () => `${percent(12 * power)} damage`,
+    targeting: () => `${percent(8 * power)} crit chance`,
+    breaker: () => `${percent(30 * power)} crit damage`,
+    splitter: () => `+${levels} projectiles`,
+  };
+  return text[id]();
+}
+
+type Rank = [Rarity | null, string, string];
+
+function rankRow(at: number, level: number, [rarity, label, gain]: Rank): HTMLElement {
+  const taken = rarity ? `vs-r-${rarity}` : "vs-rank-plain";
+  // One span a gain, so a column can stack them.
+  const gains = el("span", "vs-gains", ...gain.split(" · ").map((part) => el("span", "", part)));
+  return el(
+    "li",
+    at > level ? "vs-rank-next" : taken,
+    el("b", "", String(at)),
+    el("span", "vs-rank-rarity", label),
+    gains,
+  );
+}
+
+/** One line per possible level, so every card has the same shape. */
+function levelRows(maxLevel: number, level: number, rows: (at: number) => Rank): Node {
+  const list = el("ol", "vs-ranks");
+  for (let at = 1; at <= 5; at++) {
+    list.append(at > maxLevel ? el("li", "vs-rank-none") : rankRow(at, level, rows(at)));
+  }
+  return list;
+}
+
+const rarityName = (rarity: Rarity | null): string => (rarity ? RARITIES[rarity].name : "");
+
+function cardHead(iconId: Parameters<typeof icon>[0], name: string, tag: string): Node {
+  return el("div", "vs-item-head", icon(iconId), el("b", "", name), el("span", "vs-item-tag", tag));
+}
+
+const historyOf = (world: World, id: WeaponId | PassiveId): (Rarity | null)[] => world.history[id] ?? [];
+
+function mythicCard(id: MythicId): HTMLElement {
+  const { name, description } = MYTHIC_INFO[id];
+  return el("div", "vs-item vs-r-mythic", cardHead(id, name, "Mythic"), el("p", "vs-item-text", description));
+}
+
+/** What rarities and Amplify cards have added, or nothing. */
+function boostText(weapon: WeaponState): string[] {
+  const percent = Math.round((weapon.boost - 1) * 100);
+  return percent > 0 ? [`+${percent}% bonus damage`] : [];
+}
+
+function weaponTotal(weapon: WeaponState): HTMLElement {
+  const now = WEAPON_NUMBERS[weapon.id](weapon.level);
+  const stats = [`${Math.round(now.damage * weapon.boost)} dmg`];
+  for (const [key, text] of Object.entries(TOTAL)) if (now[key]) stats.push(text(now[key]));
+  stats.push(...boostText(weapon));
+  return el("p", "vs-item-total", stats.join(" · "));
+}
+
+function weaponRank(id: WeaponId, at: number, rarity: Rarity | null): Rank {
+  if (at === 1) return [rarity, rarityName(rarity) || "Start", "New weapon"];
+  return [rarity, rarityName(rarity), weaponGain(id, at, rarity)];
+}
+
+function weaponRows(world: World, weapon: WeaponState): Node {
+  const history = historyOf(world, weapon.id);
+  return levelRows(WEAPON_INFO[weapon.id].maxLevel, weapon.level, (at) =>
+    weaponRank(weapon.id, at, history[at - 1] ?? null),
+  );
+}
+
+/** What the weapon still needs before it can evolve. */
+function evolveLine(world: World, id: WeaponId): HTMLElement {
+  const blocked = evolutionBlock(world, id);
+  if (blocked) return el("p", "vs-item-evolve", `✕ Can't evolve: ${blocked}`);
+  const partner = EVOLUTION_PASSIVE[id];
+  const owned = !!world.passives[partner];
+  const paths = PATHS[id].map((path) => EVOLUTIONS[path].name).join(" or ");
+  return el(
+    "p",
+    owned ? "vs-item-evolve vs-met" : "vs-item-evolve",
+    `${owned ? "✓" : "○"} Lv ${WEAPON_INFO[id].maxLevel} + ${PASSIVE_INFO[partner].name} → choose ${paths}`,
+  );
+}
+
+function evolvedCard(world: World, weapon: WeaponState, evolved: EvolutionId): HTMLElement {
+  const form = EVOLUTIONS[evolved];
+  return el(
+    "div",
+    "vs-item vs-item-weapon vs-evolved",
+    cardHead(evolved, form.name, "Evolved"),
+    el("p", "vs-item-text", form.description),
+    ...boostText(weapon).map((text) => el("p", "vs-item-total", text)),
+    weaponRows(world, weapon),
+  );
+}
+
+function plainCard(world: World, weapon: WeaponState): HTMLElement {
+  const info = WEAPON_INFO[weapon.id];
+  return el(
+    "div",
+    "vs-item vs-item-weapon vs-weapon",
+    cardHead(weapon.id, info.name, `Lv ${weapon.level}/${info.maxLevel}`),
+    el("p", "vs-item-text", info.describe(1, 1)),
+    weaponTotal(weapon),
+    weaponRows(world, weapon),
+    evolveLine(world, weapon.id),
+  );
+}
+
+const weaponCard = (world: World, weapon: WeaponState): HTMLElement =>
+  weapon.evolved ? evolvedCard(world, weapon, weapon.evolved) : plainCard(world, weapon);
+
+function passiveCard(world: World, passive: PassiveId): HTMLElement {
+  const history = historyOf(world, passive);
+  const info = PASSIVE_INFO[passive];
+  const level = world.passives[passive] ?? 0;
+  return el(
+    "div",
+    "vs-item vs-passive",
+    cardHead(passive, info.name, `Lv ${level}/${info.maxLevel}`),
+    el("p", "vs-item-total", passiveGain(world, passive, world.power[passive] ?? level, level)),
+    levelRows(info.maxLevel, level, (at) => {
+      const rarity = history[at - 1] ?? null;
+      const mult = rarity ? RARITIES[rarity].passive : 1;
+      // The card's total names the stat, so a row only needs the number.
+      return [rarity, rarityName(rarity), passiveGain(world, passive, mult, 1).split(" ", 1)[0]];
+    }),
+  );
+}
+
+/** An owned weapon, passive or mythic: what it does, and what each level gave. */
+export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTMLElement {
+  if (id in MYTHIC_INFO) return mythicCard(id as MythicId);
+  const weapon = world.weapons.find((w) => w.id === id);
+  return weapon ? weaponCard(world, weapon) : passiveCard(world, id as PassiveId);
+}
+
+const cardGrid = (world: World, kind: string, ids: (WeaponId | PassiveId | MythicId)[]) =>
+  el("ul", `vs-build-details ${kind}`, ...ids.map((id) => el("li", "", itemCard(world, id))));
+
+/** A full-width card for each weapon. */
+export function weaponDetails(world: World): HTMLElement {
+  return cardGrid(
+    world,
+    "vs-build-weapons",
+    world.weapons.map((w) => w.id),
+  );
+}
+
+/** Passives and Mythics, side by side. */
+export function upgradeDetails(world: World): HTMLElement {
+  const ids = [...ownedPassives(world), ...world.mythics];
+  return ids.length ? cardGrid(world, "vs-build-rest", ids) : el("p", "vs-muted", "No upgrades yet.");
+}

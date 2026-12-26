@@ -1,12 +1,14 @@
 import type { EvolutionId, Offer, PassiveId, WeaponId, World } from "../../sim/types.ts";
 /** One upgrade on offer, as drawn on the level-up and chest screens. */
-import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../sim/upgrades/evolutions.ts";
+import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../sim/upgrades/evolutions.ts";
 import { RARITIES } from "../../sim/upgrades/rarity.ts";
+import { SLOTS, slotsUsed, type SlotKind } from "../../sim/upgrades/slots.ts";
 import { PASSIVE_INFO } from "../../sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
-import { pips, reachable } from "../build.ts";
+import { pips } from "../build.ts";
 import { button, el } from "../dom.ts";
 import { icon, type IconName } from "../icons.ts";
+import { WEAPON_IDS } from "../ids.ts";
 
 /** Name plus one to six diamonds, so rarity doesn't rest on colour alone. */
 function rarityBadge(rarity: Offer["rarity"]): HTMLElement {
@@ -21,16 +23,16 @@ function halfOf(offer: Offer, id: WeaponId): boolean {
 
 const hasRecipe = (offer: Offer): boolean => offer.kind === "weapon" || offer.kind === "passive";
 
-/** Not yet evolved, and unlocked. */
-function open(world: World, weapon: WeaponId): boolean {
-  return reachable(world, weapon) && !world.weapons.find((w) => w.id === weapon)?.evolved;
+/** Not yet evolved, and still able to with the cards `together` in the build. */
+function open(world: World, weapon: WeaponId, together: readonly Offer[]): boolean {
+  return canReach(world, weapon, together) && !world.weapons.find((w) => w.id === weapon)?.evolved;
 }
 
 /** The weapon whose evolution this card leads to, if the run can still reach one. */
-function leadsTo(world: World, offer: Offer): WeaponId | undefined {
+function leadsTo(world: World, offer: Offer, together: readonly Offer[]): WeaponId | undefined {
   if (!hasRecipe(offer)) return undefined;
-  const weapon = (Object.keys(PATHS) as WeaponId[]).find((id) => halfOf(offer, id));
-  return weapon && open(world, weapon) ? weapon : undefined;
+  const taken = together.length ? together : [offer];
+  return WEAPON_IDS.find((id) => halfOf(offer, id) && open(world, id, taken));
 }
 
 function levelHalf(world: World, weapon: WeaponId): [string, boolean] {
@@ -49,9 +51,9 @@ const otherHalf = (world: World, offer: Offer, weapon: WeaponId): [string, boole
   offer.kind === "weapon" ? passiveHalf(world, weapon) : levelHalf(world, weapon);
 
 /** The evolution a weapon or passive card leads to, lit once the other half is owned. */
-function recipeLine(world: World | null, offer: Offer): HTMLElement | null {
+function recipeLine(world: World | null, offer: Offer, together: readonly Offer[]): HTMLElement | null {
   if (!world) return null;
-  const weapon = leadsTo(world, offer);
+  const weapon = leadsTo(world, offer, together);
   if (!weapon) return null;
   const names = PATHS[weapon].map((id) => EVOLUTIONS[id].name).join(" or ");
   const [partner, ready] = otherHalf(world, offer, weapon);
@@ -97,12 +99,26 @@ function rarityFace(offer: Offer, level: string, row: Node[]): Face {
 
 const mythicFace = (offer: Offer): Face => rarityFace(offer, "One of a kind", []);
 
-function levelledFace(offer: Offer): Face {
-  const level = offer.isNew ? `New ${offer.kind}` : `Level ${offer.level} of ${offer.maxLevel}`;
+/** An Amplify card is about a weapon the run owns, in the form it has now. */
+function amplifyFace(offer: Offer, world: World | null): Face {
+  const weapon = world?.weapons.find((w) => w.id === offer.id);
+  return { ...rarityFace(offer, "Repeatable", []), art: weapon?.evolved ?? offer.id };
+}
+
+/** Which slot a new weapon or passive would take, after the cards `before` it in the same chest. */
+function slotText(world: World, kind: SlotKind, before: readonly Offer[]): string {
+  const taken = slotsUsed(world, kind) + before.filter((o) => o.isNew && o.kind === kind).length;
+  return `New · Slot ${taken + 1} of ${SLOTS[kind]}`;
+}
+
+function levelledFace(offer: Offer, world: World | null, before: readonly Offer[]): Face {
+  const fresh = world ? slotText(world, offer.kind as SlotKind, before) : `New ${offer.kind}`;
+  const level = offer.isNew ? fresh : `Level ${offer.level} of ${offer.maxLevel}`;
   return rarityFace(offer, level, [pips(offer.level, offer.maxLevel, true)]);
 }
 
-const FACES: Partial<Record<Offer["kind"], (offer: Offer) => Face>> = {
+const FACES: Partial<Record<Offer["kind"], (offer: Offer, world: World | null) => Face>> = {
+  amplify: amplifyFace,
   evolution: evolutionFace,
   heal: healFace,
   mythic: mythicFace,
@@ -111,14 +127,16 @@ const FACES: Partial<Record<Offer["kind"], (offer: Offer) => Face>> = {
 const cardClass = (offer: Offer, face: Face): string =>
   `vs-card vs-card-${offer.kind}${face.rarityClass}${offer.locked ? " vs-locked" : ""}`;
 
+/** `together` is everything in the chest, whose cards are all taken at once. */
 export function offerCard(
   world: World | null,
   offer: Offer,
   index: number,
   onPick: (index: number) => void,
+  together: readonly Offer[] = [],
 ): HTMLButtonElement {
-  const recipe = recipeLine(world, offer);
-  const face = (FACES[offer.kind] ?? levelledFace)(offer);
+  const recipe = recipeLine(world, offer, together);
+  const face = (FACES[offer.kind] ?? levelledFace)(offer, world, together.slice(0, index));
   const card = button(
     cardClass(offer, face),
     () => onPick(index),

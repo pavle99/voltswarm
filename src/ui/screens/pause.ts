@@ -1,9 +1,11 @@
 /** The pause screen. */
 import type { World } from "../../sim/types.ts";
-import { damageList, modifierList, recipeList, upgradeDetails, weaponDetails } from "../build.ts";
+import { damageList, modifierList } from "../build.ts";
 import { button, el } from "../dom.ts";
+import { upgradeDetails, weaponDetails } from "../item-cards.ts";
 import { threatList } from "../meta.ts";
 import { heading, section } from "../pieces.ts";
+import { recipeList } from "../recipes.ts";
 import { statList, statRows } from "../stats.ts";
 import { runLabel } from "../threat.ts";
 import type { UiCallbacks } from "../types.ts";

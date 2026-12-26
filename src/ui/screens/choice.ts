@@ -1,5 +1,6 @@
 /** The level-up and chest screens: picking a card, rerolling, banishing and locking. */
 import type { Offer, World } from "../../sim/types.ts";
+import { canBanish, canLock } from "../../sim/upgrades/upgrades.ts";
 import { arrowStep, button, el } from "../dom.ts";
 import { heading } from "../pieces.ts";
 import type { Screen } from "../screen.ts";
@@ -49,7 +50,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
 
   const usable = {
     reroll: (): boolean => charges.rerolls > 0 && !offered.every(stays),
-    banish: (): boolean => charges.banishes > 0,
+    banish: (): boolean => charges.banishes > 0 && offered.some(canBanish),
     lock: (): boolean => charges.locks > 0 || anyLocked(),
   };
 
@@ -72,14 +73,14 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
       picked = true;
       callbacks.onChoose(index);
     },
-    // An evolution can't be banished or locked.
+    // A card the tool would be wasted on does nothing.
     banish(index: number): void {
-      if (isEvolution(index)) return;
+      if (!canBanish(offered[index])) return;
       picked = true;
       callbacks.onBanish(index);
     },
     lock(index: number): void {
-      if (isEvolution(index)) return;
+      if (!canLock(offered[index])) return;
       callbacks.onLock(index);
       setTool(null);
     },
@@ -201,7 +202,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
 
   function showChest(reward: Offer[]): void {
     picked = false;
-    const cards = el("div", "vs-cards", ...reward.map(cardFor));
+    const cards = el("div", "vs-cards", ...reward.map((offer, i) => offerCard(latest(), offer, i, pick, reward)));
     // No number keys on these: there is nothing to choose between.
     cards.querySelectorAll(".vs-key").forEach((key) => key.remove());
     const text = chestText(reward.length);
