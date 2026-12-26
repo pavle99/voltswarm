@@ -17,6 +17,7 @@ import { wakeStats } from "../sim/weapons/wake.ts";
 import { el } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { ownedPassives } from "./ids.ts";
+import { mythicStatus } from "./mythic-status.ts";
 import { evolutionBlock } from "./progress.ts";
 
 type Numbers = Record<string, number>;
@@ -125,9 +126,18 @@ function cardHead(iconId: Parameters<typeof icon>[0], name: string, tag: string)
 
 const historyOf = (world: World, id: WeaponId | PassiveId): (Rarity | null)[] => world.history[id] ?? [];
 
-function mythicCard(id: MythicId): HTMLElement {
+function mythicCard(world: World, id: MythicId): HTMLElement {
   const { name, description } = MYTHIC_INFO[id];
-  return el("div", "vs-item vs-r-mythic", cardHead(id, name, "Mythic"), el("p", "vs-item-text", description));
+  const status = el("p", "vs-item-total", mythicStatus(world, id));
+  status.dataset.mythic = id;
+  return el("div", "vs-item vs-r-mythic", cardHead(id, name, "Mythic"), el("p", "vs-item-text", description), status);
+}
+
+/** Brings the numbers on the Mythic cards inside `root` up to date. */
+export function refreshMythics(root: HTMLElement, world: World): void {
+  for (const status of root.querySelectorAll<HTMLElement>("[data-mythic]")) {
+    status.textContent = mythicStatus(world, status.dataset.mythic as MythicId);
+  }
 }
 
 /** What rarities and Amplify cards have added, or nothing. */
@@ -218,7 +228,7 @@ function passiveCard(world: World, passive: PassiveId): HTMLElement {
 
 /** An owned weapon, passive or mythic: what it does, and what each level gave. */
 export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTMLElement {
-  if (id in MYTHIC_INFO) return mythicCard(id as MythicId);
+  if (id in MYTHIC_INFO) return mythicCard(world, id as MythicId);
   const weapon = world.weapons.find((w) => w.id === id);
   return weapon ? weaponCard(world, weapon) : passiveCard(world, id as PassiveId);
 }

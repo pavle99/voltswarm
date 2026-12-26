@@ -2,7 +2,7 @@ import type { EvolutionId, Offer, PassiveId, WeaponId, World } from "../../sim/t
 /** One upgrade on offer, as drawn on the level-up and chest screens. */
 import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../sim/upgrades/evolutions.ts";
 import { RARITIES } from "../../sim/upgrades/rarity.ts";
-import { SLOTS, slotsUsed, type SlotKind } from "../../sim/upgrades/slots.ts";
+import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
 import { PASSIVE_INFO } from "../../sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { pips } from "../build.ts";
@@ -97,27 +97,28 @@ function rarityFace(offer: Offer, level: string, row: Node[]): Face {
   };
 }
 
-const mythicFace = (offer: Offer): Face => rarityFace(offer, "One of a kind", []);
-
 /** An Amplify card is about a weapon the run owns, in the form it has now. */
 function amplifyFace(offer: Offer, world: World | null): Face {
   const weapon = world?.weapons.find((w) => w.id === offer.id);
   return { ...rarityFace(offer, "Repeatable", []), art: weapon?.evolved ?? offer.id };
 }
 
-/** Which slot a new weapon or passive would take, after the cards `before` it in the same chest. */
-function slotText(world: World, kind: SlotKind, before: readonly Offer[]): string {
+/** Which slot a new card would take, after the cards `before` it in the same chest. */
+function slotText(world: World, kind: keyof typeof SLOTS, before: readonly Offer[]): string {
   const taken = slotsUsed(world, kind) + before.filter((o) => o.isNew && o.kind === kind).length;
   return `New · Slot ${taken + 1} of ${SLOTS[kind]}`;
 }
 
+const mythicFace = (offer: Offer, world: World | null, before: readonly Offer[]): Face =>
+  rarityFace(offer, world ? slotText(world, "mythic", before) : "New mythic", []);
+
 function levelledFace(offer: Offer, world: World | null, before: readonly Offer[]): Face {
-  const fresh = world ? slotText(world, offer.kind as SlotKind, before) : `New ${offer.kind}`;
+  const fresh = world ? slotText(world, offer.kind as "weapon" | "passive", before) : `New ${offer.kind}`;
   const level = offer.isNew ? fresh : `Level ${offer.level} of ${offer.maxLevel}`;
   return rarityFace(offer, level, [pips(offer.level, offer.maxLevel, true)]);
 }
 
-const FACES: Partial<Record<Offer["kind"], (offer: Offer, world: World | null) => Face>> = {
+const FACES: Partial<Record<Offer["kind"], (offer: Offer, world: World | null, before: readonly Offer[]) => Face>> = {
   amplify: amplifyFace,
   evolution: evolutionFace,
   heal: healFace,

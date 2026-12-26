@@ -94,6 +94,39 @@
   box-shadow: 0 0 44px color-mix(in srgb, var(--vs-accent) 80%, transparent);
 }
 
+/* A choice of Mythics: a darker, redder arena behind cards that take their time. */
+.vs-mythic-choice {
+  --vs-accent: #ff4d5e;
+}
+
+.vs-overlay:has(> .vs-mythic-choice) {
+  background: radial-gradient(ellipse 75% 65% at 50% 45%, rgb(255 77 94 / 0.2), transparent 75%), rgb(12 2 7 / 0.86);
+  animation-duration: 0.5s;
+}
+
+.vs-mythic-choice > h2 {
+  animation-duration: 0.6s;
+}
+
+.vs-mythic-slot {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ff8b96;
+  animation: vs-rise 0.6s var(--vs-ease) 0.08s backwards;
+}
+
+/* The last card is on its way before a press can pick it. */
+#ui .vs-mythic-choice .vs-card {
+  animation: vs-loom 0.6s var(--vs-ease) backwards;
+  animation-delay: calc(var(--n) * 90ms);
+}
+
+/* Every card glows here, so the selected one has to stand out. */
+#ui .vs-mythic-choice .vs-card:not(:hover, :focus) {
+  border-color: color-mix(in srgb, var(--vs-accent) 60%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--vs-accent) 30%, transparent);
+}
+
 .vs-mythic {
   --vs-accent: #ff4d5e;
   color: #ff8b96;

@@ -1,5 +1,6 @@
 /** The level-up and chest screens: picking a card, rerolling, banishing and locking. */
 import type { Offer, World } from "../../sim/types.ts";
+import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
 import { canBanish, canLock } from "../../sim/upgrades/upgrades.ts";
 import { arrowStep, button, el } from "../dom.ts";
 import { heading } from "../pieces.ts";
@@ -17,6 +18,20 @@ const HINTS = {
   banish: "Pick the upgrade to remove from this run",
   lock: "Pick a card to keep for later, or a locked one to release it",
 };
+
+/** A choice of Mythics never holds other cards. */
+const mythics = (offers: readonly Offer[]): boolean => offers[0]?.kind === "mythic";
+
+function mythicHint(world: World | null): string {
+  const slot = world ? slotsUsed(world, "mythic") + 1 : 1;
+  return `Mythic ${slot} of ${SLOTS.mythic} for this run`;
+}
+
+/** What stands above the cards. */
+const levelUpHead = (offers: readonly Offer[], world: World | null): HTMLElement[] =>
+  mythics(offers)
+    ? [heading("h2", "Choose a Mythic"), el("p", "vs-mythic-slot", mythicHint(world))]
+    : [heading("h2", "Level up")];
 
 type Tool = "banish" | "lock";
 
@@ -51,7 +66,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
   const usable = {
     reroll: (): boolean => charges.rerolls > 0 && !offered.every(stays),
     banish: (): boolean => charges.banishes > 0 && offered.some(canBanish),
-    lock: (): boolean => charges.locks > 0 || anyLocked(),
+    lock: (): boolean => offered.some(canLock) && (charges.locks > 0 || anyLocked()),
   };
 
   /** `index` says which evolution path was taken, when the chest offers two. */
@@ -146,7 +161,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
       "vs-row",
       make("reroll", "Reroll", "R", reroll),
       make("banish", "Banish", "B", () => toggleTool("banish")),
-      make("lock", "Lock", "C", () => toggleTool("lock")),
+      ...(mythics(offered) ? [] : [make("lock", "Lock", "C", () => toggleTool("lock"))]),
     );
   }
 
@@ -158,7 +173,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
   /** The cards on screen, so that only the ones that change are redrawn. */
   function swapCards(offers: Offer[]): boolean {
     const cards = screen.overlay.querySelectorAll(".vs-card");
-    if (!canSwap(cards.length, offers.length)) return false;
+    if (!canSwap(cards.length, offers.length) || mythics(offers) !== mythics(offered)) return false;
     offers.forEach((offer, i) => {
       if (offer !== offered[i]) cards[i].replaceWith(cardFor(offer, i));
     });
@@ -177,8 +192,8 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
       "levelup",
       el(
         "div",
-        "vs-levelup-wrap",
-        heading("h2", "Level up"),
+        mythics(offers) ? "vs-levelup-wrap vs-mythic-choice" : "vs-levelup-wrap",
+        ...levelUpHead(offers, latest()),
         cards,
         el("p", "vs-hint", HINTS.take),
         ...(healOnly(offers) ? [] : [tools()]),

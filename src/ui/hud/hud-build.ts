@@ -1,7 +1,7 @@
 /** The build in the corner of the HUD: weapons, passives and mythics as icons with hover cards. */
 import type { MythicId, PassiveId, WeaponId, WeaponState, World } from "../../sim/types.ts";
 import { MYTHIC_INFO } from "../../sim/upgrades/mythics.ts";
-import { SLOTS, slotsUsed, type SlotKind } from "../../sim/upgrades/slots.ts";
+import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
 import { PASSIVE_INFO } from "../../sim/upgrades/upgrades.ts";
 import { pips } from "../build.ts";
 import { el } from "../dom.ts";
@@ -47,7 +47,7 @@ function hudMythic(world: World, id: MythicId): HTMLElement {
 }
 
 /** Faint outlines for the slots still free. */
-function emptySlots(world: World, kind: SlotKind, className: string): HTMLElement[] {
+function emptySlots(world: World, kind: keyof typeof SLOTS, className: string): HTMLElement[] {
   return Array.from({ length: Math.max(0, SLOTS[kind] - slotsUsed(world, kind)) }, () => {
     const slot = el("li", `${className} vs-empty`);
     slot.setAttribute("aria-label", `Empty ${kind} slot`);
@@ -55,7 +55,7 @@ function emptySlots(world: World, kind: SlotKind, className: string): HTMLElemen
   });
 }
 
-/** The HUD's build as icons: weapons, then passives, each with their free slots, then mythics. */
+/** The HUD's build as icons: weapons, passives and mythics, a row each, with their free slots. */
 export function hudBuild(world: World): HTMLElement[] {
   const weapons = el(
     "ul",
@@ -68,7 +68,12 @@ export function hudBuild(world: World): HTMLElement[] {
     "vs-hud-items",
     ...ownedPassives(world).map((id) => hudPassive(world, id)),
     ...emptySlots(world, "passive", "vs-hud-item"),
-    ...world.mythics.map((id) => hudMythic(world, id)),
   );
-  return [weapons, items];
+  const mythics = el(
+    "ul",
+    "vs-hud-mythics",
+    ...world.mythics.map((id) => hudMythic(world, id)),
+    ...emptySlots(world, "mythic", "vs-hud-item"),
+  );
+  return [weapons, items, mythics];
 }
