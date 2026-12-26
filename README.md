@@ -189,18 +189,18 @@ Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of thr
 
 | Mythic         | What it does                                                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chain Reaction | destroyed enemies explode for 25% of their max health, whatever your damage bonuses, and those kills explode too                            |
+| Chain Reaction | destroyed enemies explode for 18% of their max health, whatever your damage bonuses, and those kills explode too                            |
 | Conductor      | critical hits arc lightning to two more enemies                                                                                             |
 | Phoenix Core   | once, come back at full HP and blast the swarm                                                                                              |
 | Twin Core      | two more jumps, blades, rings, beams, sparks, mines, drones and harpoons, a 20% wider Wake and 20% more damage                              |
-| Glass Reactor  | double damage, half max HP                                                                                                                  |
+| Glass Reactor  | 2.25× damage, half max HP                                                                                                                   |
 | Gem Volley     | every gem you collect fires a bolt at the nearest enemy, bigger gems more. Goes well with Magnet                                            |
-| Redline        | weapons fire 20% faster, and up to 80% more the lower your HP is                                                                            |
+| Redline        | weapons fire 30% faster, and up to 90% more the lower your HP is                                                                            |
 | Slipstream     | the ship ability recharges twice as fast and leaves a rift that burns and slows for 3 seconds. Goes well with Thrusters                     |
 | Event Horizon  | 60% more damage to enemies inside a ring around the ship, but you move 8% slower                                                            |
 | Siege Core     | damage climbs to double over 4 seconds while you stay inside a circle; leaving it starts a new one around you                               |
 | Shard Halo     | every 10 kills add a shard that circles you, up to 8 (more with Splitter and Twin Core), and explodes on the first enemy or shot it touches |
-| Entangle       | critical hits slow enemies, and slowed or hooked enemies pass 25% of every hit to another one nearby                                        |
+| Entangle       | critical hits slow enemies, and slowed or hooked enemies pass 30% of every hit to another one nearby                                        |
 
 The bonuses of Event Horizon and Siege Core don't apply to Chain Reaction either.
 
@@ -247,8 +247,8 @@ Most of the difficulty comes in the second half: what a level adds is small at f
 | 1     | Armored | enemies have 10% more health, growing to about 50% at 9:00                                |
 | 2     | Crowded | 10% more enemies, 5% faster, growing to a third more and 10% faster                       |
 | 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about 55% harder         |
-| 4     | Hunted  | elites arrive much more often; late enemies grow to 20% more health and damage, 3% faster |
-| 5     | Overrun | 10% more health; late, 25% more enemies with 20% more health and 15% more damage          |
+| 4     | Hunted  | elites arrive much more often; late enemies grow to 15% more health and damage, 3% faster |
+| 5     | Overrun | 10% more health; late, 20% more enemies with 15% more health and damage                   |
 
 ## Modifiers
 

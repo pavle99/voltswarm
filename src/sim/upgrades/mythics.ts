@@ -1,10 +1,10 @@
 /** Mythic upgrades: one of each per run, and each changes how the run plays. */
 import { damageEnemy } from "../combat.ts";
+import { CHAIN_SHARE } from "../constants.ts";
 import { updateEntangle } from "../mythics/entangle.ts";
 import { updateHalo } from "../mythics/halo.ts";
 import { updateSiege } from "../mythics/siege.ts";
 import { updateRifts } from "../mythics/slipstream.ts";
-import { CHAIN_SHARE } from "../constants.ts";
 import { ENTANGLE, HALO, HORIZON, REACTOR, REDLINE, SIEGE, TWIN } from "../mythics/tuning.ts";
 import { updateVolley } from "../mythics/volley.ts";
 import type { MythicId, World } from "../types.ts";
@@ -12,7 +12,10 @@ import type { MythicId, World } from "../types.ts";
 const percent = (share: number): string => `${Math.round(100 * share)}%`;
 
 export const MYTHIC_INFO: Record<MythicId, { name: string; description: string }> = {
-  chain: { name: "Chain Reaction", description: `Destroyed enemies explode for ${percent(CHAIN_SHARE)} of their max HP, and those kills explode too.` },
+  chain: {
+    name: "Chain Reaction",
+    description: `Destroyed enemies explode for ${percent(CHAIN_SHARE)} of their max HP, and those kills explode too.`,
+  },
   conductor: { name: "Conductor", description: "Critical hits arc lightning to two more enemies." },
   phoenix: { name: "Phoenix Core", description: "Once, rise from destruction at full HP and blast the swarm." },
   twin: {

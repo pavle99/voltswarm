@@ -50,16 +50,16 @@ test("every level makes the end of a run harder than the one below, in some way 
     const here = at(level, BOSS_SECONDS);
     const steps = GROWING.map((rule) => ruleNow(here, rule) / ruleNow(below, rule));
     expect(Math.min(...steps)).toBeGreaterThanOrEqual(1);
-    expect(Math.max(...steps)).toBeGreaterThan(1.15);
+    expect(Math.max(...steps)).toBeGreaterThan(1.1);
   }
 });
 
 test("Overrun makes the late swarm bigger and harder-hitting, with little more late health and no more speed", () => {
   const added = (rule: (typeof GROWING)[number]) =>
     lateThreat(rule, 5, BOSS_SECONDS) / lateThreat(rule, 4, BOSS_SECONDS);
-  expect(added("spawnRate")).toBeCloseTo(1.25);
+  expect(added("spawnRate")).toBeCloseTo(1.2);
   expect(added("enemyDamage")).toBeCloseTo(1.15);
-  expect(added("enemyHp")).toBeCloseTo(1.1);
+  expect(added("enemyHp")).toBeCloseTo(1.05);
   expect(added("enemySpeed")).toBe(1);
 });
 

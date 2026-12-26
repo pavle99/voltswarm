@@ -44,18 +44,18 @@ export const THREATS: readonly ThreatInfo[] = [
   {
     name: "Hunted",
     description:
-      "Elites arrive much more often. From 4:00 enemies keep growing, to 20% more health and damage and 3% more speed at 9:00.",
+      "Elites arrive much more often. From 4:00 enemies keep growing, to 15% more health and damage and 3% more speed at 9:00.",
     apply: (r) => void (r.eliteGap *= 0.7),
-    late: { enemyHp: 1.2, enemyDamage: 1.2, enemySpeed: 1.03 },
+    late: { enemyHp: 1.15, enemyDamage: 1.15, enemySpeed: 1.03 },
   },
   {
     name: "Overrun",
     description:
-      "Enemies have 10% more health. From 4:00 the swarm swells, to 25% more enemies with 20% more health and 15% more damage at 9:00.",
+      "Enemies have 10% more health. From 4:00 the swarm swells, to 20% more enemies with 15% more health and damage at 9:00.",
     apply: (r) => void (r.enemyHp *= 1.1),
     // Little late health: with much more than level 4 has, only builds with Chain Reaction keep up.
     // With more damage, a late Dart would destroy even a Spark with a maxed Workshop in one hit.
-    late: { enemyHp: 1.1, spawnRate: 1.25, enemyDamage: 1.15 },
+    late: { enemyHp: 1.05, spawnRate: 1.2, enemyDamage: 1.15 },
   },
 ];
 
