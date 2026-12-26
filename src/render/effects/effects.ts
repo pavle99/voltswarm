@@ -45,13 +45,13 @@ interface Spark {
   loud: boolean;
 }
 
-type ArcStyle = "arc" | "web" | "thunder";
+export type ArcStyle = "arc" | "web" | "thunder" | "wake";
 
 interface Arc {
   /** x, y pairs, jittered once at spawn. */
   points: Float32Array;
   life: number;
-  /** Stormweb bolts are heavier and violet; Thunderhead's are gold and grow with `weight`. */
+  /** Stormweb bolts are heavier and violet; Thunderhead's are gold; the Wake's are thin. */
   style: ArcStyle;
   weight: number;
 }
@@ -82,14 +82,16 @@ interface Wave {
 const ARC_GLOW = bgr(0x3d8bff);
 const ARC_CORE = bgr(0xe6fbff);
 const WEB_GLOW = bgr(0xb46bff);
+const WAKE_GLOW = bgr(0x1fc4ff);
 const BEAM_GLOW = bgr(0x35ffb0);
 const THUNDER_GLOW = bgr(0xffc02e);
 
-/** Widths and halo colour per style; thunder's widths also grow with the bolt's weight. */
+/** Widths and halo colour per style, for a bolt of weight 1. */
 const BOLTS: Record<ArcStyle, { halo: number; core: number; color: number }> = {
   arc: { halo: 4.5, core: 1.6, color: ARC_GLOW },
   web: { halo: 9, core: 2.6, color: WEB_GLOW },
   thunder: { halo: 9, core: 3, color: THUNDER_GLOW },
+  wake: { halo: 4.5, core: 1.4, color: WAKE_GLOW },
 };
 
 const isEnd = (i: number): boolean => i === 0 || i === ARC_POINTS - 1;
@@ -372,9 +374,8 @@ export class Effects {
   private drawBolt({ points: p, life, style, weight }: Arc, layer: Layer, line: Texture): void {
     const fade = Math.min(1, (life / ARC_LIFE) * 1.6);
     const bolt = BOLTS[style];
-    const grow = style === "thunder" ? weight : 1;
-    const halo = bolt.halo * grow;
-    const core = bolt.core * grow;
+    const halo = bolt.halo * weight;
+    const core = bolt.core * weight;
     for (let i = 0; i + 3 < p.length; i += 2) {
       layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], halo, bolt.color, fade * 0.8);
       layer.segment(line, p[i], p[i + 1], p[i + 2], p[i + 3], core, ARC_CORE, fade);

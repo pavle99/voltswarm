@@ -10,10 +10,12 @@ export const EMBER_PARTICLES = 2;
 
 /** The glow texture is too faint near its rim to be seen. */
 const GLOW_SPREAD = 1.3;
+/** Neighbouring patches overlap and add up, more so the wider they are, so wider ones are fainter. */
+const USUAL_WIDTH = 40;
 
 interface Look {
   color: number;
-  /** Opacity of one patch of burning ground, about as wide as it hurts. Neighbours overlap and add up. */
+  /** Opacity of one patch of burning ground of USUAL_WIDTH, about as wide as it hurts. */
   ground: number;
   /** Width and opacity of the bright thread down the middle. */
   thread: number;
@@ -23,19 +25,19 @@ interface Look {
   jitter: number;
 }
 
-const PLAIN: Look = { color: WAKE_COLOR, ground: 0.17, thread: 5, glow: 0.45, threadColor: WAKE_COLOR, jitter: 0 };
+const PLAIN: Look = { color: WAKE_COLOR, ground: 0.23, thread: 5, glow: 0.45, threadColor: WAKE_COLOR, jitter: 0 };
 const WIRE_CORE = bgr(0xb8f4ff);
 /** A live cable: a wide faint bed with a crackling thread. */
 const WIRE: Look = {
   color: LIVEWIRE_COLOR,
-  ground: 0.09,
+  ground: 0.14,
   thread: 3,
   glow: 0.6,
   threadColor: WIRE_CORE,
   jitter: 13,
 };
 /** A jet: short, hot, white in the middle. */
-const JET: Look = { color: BURNER_COLOR, ground: 0.28, thread: 6, glow: 0.6, threadColor: WHITE, jitter: 0 };
+const JET: Look = { color: BURNER_COLOR, ground: 0.2, thread: 6, glow: 0.6, threadColor: WHITE, jitter: 0 };
 
 function lookOf(world: World): Look {
   const form = world.weapons.find((w) => w.id === "wake")?.evolved;
@@ -66,7 +68,7 @@ function drawStretch(
   const fade = Math.min(1, k * 2.5);
   // Discs, like the area that burns, so corners stay round. The glow fades out towards its edge.
   const size = (width * GLOW_SPREAD * (0.7 + 0.3 * fade)) / BASE.glow;
-  scene.fx.push(glow, bx, by, size, size, 0, look.color, look.ground * fade);
+  scene.fx.push(glow, bx, by, size, size, 0, look.color, (look.ground * fade * USUAL_WIDTH) / width);
   if (!look.jitter) {
     scene.fx.segment(line, ax, ay, bx, by, look.thread * k, look.threadColor, look.glow * fade);
     return;

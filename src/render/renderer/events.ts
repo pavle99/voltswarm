@@ -18,6 +18,7 @@ import {
   SHIELD_COLOR,
   SLAM_COLOR,
   UNDERTOW_BACK,
+  WAKE_COLOR,
   WARN_COLOR,
   WARN_HOT,
   type KillKind,
@@ -37,6 +38,7 @@ type Handler = (scene: Scene, e: GameEvent, world: World) => void;
 const HANDLERS: Partial<Record<EventType, Handler>> = {
   arc: (scene, e) => {
     if (e.kind === "thunderhead") thunder(scene, e.x2, e.y2, e.value);
+    else if (e.kind === "wake") wakeSpark(scene, e.x, e.y, e.x2, e.y2);
     else scene.effects.arc(e.x, e.y, e.x2, e.y2, e.kind === "stormweb" ? "web" : "arc");
   },
   block: ({ effects: fx }, e) => {
@@ -45,7 +47,7 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
   fire: (scene, e) => {
     if (e.kind === "nova") novaBlast(scene, e.x, e.y, e.value);
     else if (e.kind === "railgun") railShot(scene, e.x, e.y, e.x2, e.y2, e.value);
-    else if (e.kind === "afterburner") scorch(scene, e.x2, e.y2);
+    else if (e.kind === "afterburner") scorch(scene, e.x, e.y, e.x2, e.y2);
   },
   evolve: ({ effects: fx }, e) => {
     fx.burst(e.x, e.y, 90, 520, 0.9, 5, UNDERTOW_BACK, true);
@@ -278,9 +280,18 @@ function novaBlast(scene: Scene, x: number, y: number, radius: number): void {
   scene.view.jolt(0.4);
 }
 
-/** The Afterburner flares up on its target. */
-function scorch(scene: Scene, x: number, y: number): void {
+/** A spark from the Wake's trail, with a small glow where it lands. Thinner with flashing off. */
+function wakeSpark(scene: Scene, x: number, y: number, tx: number, ty: number): void {
+  if (!scene.view.visible(tx, ty, 200)) return;
+  scene.effects.arc(x, y, tx, ty, "wake", scene.view.flashed(1, 0.6));
+  scene.effects.pop(tx, ty, 24, 0.16, WAKE_COLOR, scene.view.flashed(0.6, 0.2));
+}
+
+/** A jet leaps from the Afterburner's trail and flares up on its target. */
+function scorch(scene: Scene, fromX: number, fromY: number, x: number, y: number): void {
   const fx = scene.effects;
+  fx.beam(fromX, fromY, x, y, scene.view.flashed(9, 5), BURNER_COLOR);
+  fx.wave(x, y, 46, 12, 0.22, 4, BURNER_COLOR);
   fx.pop(x, y, 46, 0.2, BURNER_COLOR, scene.view.flashed(0.7, 0.25));
   fx.burst(x, y, 6, 240, 0.3, 3, BURNER_COLOR, true);
 }
