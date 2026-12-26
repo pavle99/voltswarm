@@ -1,6 +1,7 @@
 import { DT } from "../constants.ts";
 import { airborne } from "../dash.ts";
 import { setPhase } from "../enemies/enemy-core.ts";
+import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
 import type { Enemy, World } from "../types.ts";
 /**
@@ -75,7 +76,7 @@ function cleave(world: World, boss: Enemy): void {
       boss.y + uy * CLEAVE_LENGTH,
     );
   }
-  if (hit && !airborne(world)) hurtPlayer(world, CLEAVE_DAMAGE * world.rules.enemyDamage);
+  if (hit && !airborne(world)) hurtPlayer(world, CLEAVE_DAMAGE * ruleNow(world, "enemyDamage"));
 }
 
 /** (dirX, dirY) holds the circle's centre, in world units. */
@@ -91,7 +92,7 @@ function collapse(world: World, boss: Enemy): void {
   world.events.push("collapse", x, y, COLLAPSE_RADIUS, "boss");
   const reach = COLLAPSE_RADIUS + p.radius;
   if (!airborne(world) && (p.x - x) ** 2 + (p.y - y) ** 2 < reach * reach)
-    hurtPlayer(world, COLLAPSE_DAMAGE * world.rules.enemyDamage);
+    hurtPlayer(world, COLLAPSE_DAMAGE * ruleNow(world, "enemyDamage"));
   if (stepTicks(boss) !== STEP_TICKS_ENRAGED) return;
   const offset = world.rng.boss.range(0, Math.PI * 2);
   for (let i = 0; i < SHARDS; i++) {

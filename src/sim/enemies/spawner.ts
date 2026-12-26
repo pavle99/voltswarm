@@ -1,6 +1,7 @@
 import { ARENA_HALF, DT } from "../constants.ts";
+import { ruleNow } from "../meta/threat.ts";
 import { createRng } from "../rng.ts";
-import { hpScale } from "../scaling.ts";
+import { hpScale, lateShare } from "../scaling.ts";
 import type { EnemyKind, StageId, World } from "../types.ts";
 import { addEnemy, mirrorInside } from "./enemy-core.ts";
 import { pickRiftKind } from "./rift.ts";
@@ -13,10 +14,14 @@ const OPENING_SECONDS = 12;
 const OPENING_SCALE = 0.55;
 /** Spawning pauses above this so a weak build is not buried forever. */
 export const MAX_ALIVE = 1100;
-/** From this time on, a ring of drifters closes in every SURGE_EVERY seconds. */
-const FIRST_SURGE = 120;
-const SURGE_EVERY = 45;
+/** From this time on, a ring closes in every SURGE_EVERY seconds: drifters at first, with darts and bulwarks late. */
+export const FIRST_SURGE = 120;
+export const SURGE_EVERY = 45;
 const SURGE_RADIUS = 1000;
+/** How much denser the ring is by the time the boss arrives, and what share of it is then not drifters. */
+const SURGE_LATE = 0.5;
+const SURGE_DARTS = 0.3;
+const SURGE_BULWARKS = 0.1;
 
 /** Enemies per second at a given time. */
 export function spawnRate(time: number): number {
@@ -24,24 +29,28 @@ export function spawnRate(time: number): number {
   return 1.6 + minutes * 1.8 + minutes * minutes * 0.32;
 }
 
-/** At most this many of these alive at once; a spawn past the cap is a drifter. */
-const KIND_CAPS: Partial<Record<EnemyKind, number>> = {
-  spitter: 6,
-  herald: 3,
-  blinker: 12,
-  burster: 16,
-  siphon: 3,
+/**
+ * At most this many of these alive at once; a spawn past the cap is a drifter.
+ * The first number holds until the late run, the second once the boss is due.
+ */
+const KIND_CAPS: Partial<Record<EnemyKind, readonly [number, number]>> = {
+  spitter: [6, 16],
+  herald: [3, 6],
+  blinker: [6, 8],
+  burster: [16, 48],
+  siphon: [3, 7],
 };
 
-/** Darts join after one minute, bulwarks after two and a half, then spitters (3:00), clusters (4:00) and heralds (5:00). */
+/** Darts join after one minute, bulwarks after two and a half, then spitters (3:00), clusters (4:00) and heralds (5:00). From 4:00 on drifters steadily give way to them. */
 export function pickKind(time: number, roll: number, stage: StageId = "grid"): EnemyKind {
   if (stage === "rift") return pickRiftKind(time, roll);
-  const dart = time < 60 ? 0 : Math.min(0.3, 0.1 + (time - 60) / 1200);
-  const bulwark = time < 150 ? 0 : Math.min(0.12, 0.02 + (time - 150) / 3000);
+  const late = lateShare(time);
+  const dart = time < 60 ? 0 : Math.min(0.3, 0.1 + (time - 60) / 1200) + 0.1 * late;
+  const bulwark = time < 150 ? 0 : Math.min(0.12, 0.02 + (time - 150) / 3000) + 0.06 * late;
   if (roll < bulwark) return "bulwark";
   if (roll < bulwark + dart) return "dart";
-  const spitter = time < 180 ? 0 : Math.min(0.018, 0.008 + (time - 180) / 30000);
-  const cluster = time < 240 ? 0 : Math.min(0.03, 0.015 + (time - 240) / 20000);
+  const spitter = time < 180 ? 0 : Math.min(0.018, 0.008 + (time - 180) / 30000) + 0.05 * late;
+  const cluster = time < 240 ? 0 : Math.min(0.03, 0.015 + (time - 240) / 20000) + 0.04 * late;
   const herald = time < 300 ? 0 : 0.005;
   let edge = bulwark + dart;
   if (roll < (edge += spitter)) return "spitter";
@@ -52,7 +61,7 @@ export function pickKind(time: number, roll: number, stage: StageId = "grid"): E
 
 export function updateSpawner(world: World): void {
   // The boss fight gets a thinner swarm.
-  world.spawnBudget += spawnRate(world.time) * (world.bossSpawned ? 0.3 : 1) * world.rules.spawnRate * DT;
+  world.spawnBudget += spawnRate(world.time) * (world.bossSpawned ? 0.3 : 1) * ruleNow(world, "spawnRate") * DT;
   while (world.spawnBudget >= 1) {
     world.spawnBudget -= 1;
     spawnOne(world);
@@ -65,9 +74,17 @@ function isSurgeTick(tick: number): boolean {
   return since >= 0 && since % (SURGE_EVERY / DT) === 0;
 }
 
+/** The kind of the ring's enemy `i`. The golden ratio spreads the tough ones evenly around it. */
+function surgeKind(late: number, i: number): EnemyKind {
+  const roll = (i * 0.618034) % 1;
+  if (roll < SURGE_BULWARKS * late) return "bulwark";
+  return roll < (SURGE_BULWARKS + SURGE_DARTS) * late ? "dart" : "drifter";
+}
+
 /** Encircles the player, so kiting in one direction is not enough. */
 function surge(world: World): void {
-  const count = Math.round((40 + world.time / 6) * world.rules.spawnRate);
+  const late = lateShare(world.time);
+  const count = Math.round((40 + world.time / 6) * (1 + SURGE_LATE * late) * ruleNow(world, "spawnRate"));
   const offset = world.rng.spawn.range(0, Math.PI * 2);
   const { x, y } = world.player;
   for (let i = 0; i < count; i++) {
@@ -76,7 +93,7 @@ function surge(world: World): void {
     const ey = y + Math.sin(a) * SURGE_RADIUS;
     // Points outside the arena are skipped, which leaves the wall side open.
     if (Math.abs(ex) > ARENA_HALF || Math.abs(ey) > ARENA_HALF) continue;
-    addEnemy(world, "drifter", ex, ey, hpScale(world.time));
+    addEnemy(world, surgeKind(late, i), ex, ey, hpScale(world.time));
   }
 }
 
@@ -97,10 +114,10 @@ function spawnOne(world: World): void {
 
 export function atCap(world: World, kind: EnemyKind): boolean {
   const cap = KIND_CAPS[kind];
-  if (cap === undefined) return false;
+  if (!cap) return false;
   let alive = 0;
   for (let i = 0; i < world.enemies.count; i++) if (world.enemies.items[i].kind === kind) alive++;
-  return alive >= cap;
+  return alive >= cap[0] + (cap[1] - cap[0]) * lateShare(world.time);
 }
 
 /** Upper bounds on the roll for the debug swarm's tough mix; anything above is a drifter. */

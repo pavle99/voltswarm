@@ -1,5 +1,6 @@
 /** Timed swarm events: each is announced, then strikes a moment later. */
 import { ARENA_HALF, DT } from "../constants.ts";
+import { ruleNow } from "../meta/threat.ts";
 import type { Rng } from "../rng.ts";
 import { hpScale } from "../scaling.ts";
 import type { Enemy, EnemyKind, SwarmKind, SwarmState, World } from "../types.ts";
@@ -74,7 +75,7 @@ function strike(world: World): void {
   const { kind, dirX, dirY } = world.swarm;
   const { x, y } = world.player;
   const distance = dirX !== 0 ? FROM_SIDE : FROM_ABOVE;
-  const rate = world.rules.spawnRate;
+  const rate = ruleNow(world, "spawnRate");
   if (kind === "ring") {
     const count = Math.round((30 + world.time / 20) * rate);
     const gap = Math.atan2(dirY, dirX);
@@ -144,5 +145,5 @@ function march(
   setPhase(e, "march", seconds);
   e.dirX = dirX;
   e.dirY = dirY;
-  e.speed = speed * world.rules.enemySpeed;
+  e.speed = speed * ruleNow(world, "enemySpeed");
 }

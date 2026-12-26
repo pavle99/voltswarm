@@ -5,15 +5,17 @@ import type { Enemy, World, WeaponState } from "../types.ts";
 
 const BLADE_RADIUS = 14;
 const SPIN = 3.2;
+/** How far a plain blade throws what it cuts outwards. */
+const PUSH = 20;
 
 export function orbitStats(level: number) {
-  return { damage: 9 + 3 * (level - 1), blades: 2 + Math.floor(level / 2), radius: 92 + 9 * level, rehit: 0.45 };
+  return { damage: 28 + 12 * (level - 1), blades: 3 + Math.floor(level / 2), radius: 100 + 14 * level, rehit: 0.4 };
 }
 
 /** Maelstrom: the blades' radius swings by `swing` around `radius`, neighbours in opposite directions. */
-export const MAELSTROM = { damage: 32, blades: 6, radius: 145, swing: 85, breathe: 2.6, rehit: 0.35, size: 20 };
+export const MAELSTROM = { damage: 62, blades: 6, radius: 160, swing: 95, breathe: 2.6, rehit: 0.35, size: 28 };
 /** Grinder: small, very fast blades hugging the ship. They hit hard and often, and destroy enemy shots. */
-export const GRINDER = { damage: 34, blades: 7, radius: 68, rehit: 0.15, size: 26, spin: 9 };
+export const GRINDER = { damage: 80, blades: 7, radius: 72, rehit: 0.15, size: 32, spin: 9 };
 /** How far Maelstrom drags what it cuts along its spin. */
 const SWEEP = 16;
 
@@ -25,7 +27,7 @@ function hit(world: World, e: Enemy, damage: number, rehit: number, form: Weapon
   // Plain blades push outwards, Maelstrom carries enemies round with it, Grinder holds them in the teeth.
   if (form === "maelstrom") damageEnemy(world, e, damage, "orbit", (-dy / d) * SWEEP, (dx / d) * SWEEP);
   else if (form === "grinder") damageEnemy(world, e, damage, "orbit");
-  else damageEnemy(world, e, damage, "orbit", (dx / d) * 10, (dy / d) * 10);
+  else damageEnemy(world, e, damage, "orbit", (dx / d) * PUSH, (dy / d) * PUSH);
 }
 
 /** Destroys enemy shots that reach the Grinder's outer edge. */

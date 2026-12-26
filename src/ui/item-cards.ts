@@ -37,7 +37,7 @@ const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "
 /** How each weapon number reads, as a gain over the level before. */
 const GAIN: Record<string, (n: number) => string> = {
   damage: (n) => `+${n} dmg`,
-  targets: (n) => `+${n} targets`,
+  targets: (n) => `+${n} target`,
   blades: (n) => `+${n} blade`,
   sparks: (n) => `+${n} spark`,
   mines: (n) => `+${count(n, "mine")}`,

@@ -12,7 +12,7 @@ test("orbit blades hit enemies on their circle", () => {
   w.godMode = true;
   addEnemy(w, "bulwark", 101, 0);
   for (let i = 0; i < 180; i++) step(w, still);
-  expect(w.blades.count).toBe(2);
+  expect(w.blades.count).toBe(3);
   const e = w.enemies.items[0];
   expect(e.hp).toBeLessThan(e.maxHp);
 });

@@ -5,8 +5,7 @@ const RANGE = 340;
 const JUMP = 185;
 
 export function arcStats(level: number) {
-  const targets = 3 + Math.floor((level - 1) * 5.75);
-  return { damage: 14 + 8.5 * (level - 1), targets, cooldown: 1.15 - 0.08 * (level - 1) };
+  return { damage: 14 + 18 * (level - 1), targets: 2 + level, cooldown: 1.15 - 0.08 * (level - 1) };
 }
 
 /** The boss, unless there is none, it is dead or this bolt has hit it. */
@@ -41,7 +40,7 @@ function nearest(world: World, x: number, y: number, range: number, hit: Set<num
 const hit = new Set<number>();
 
 /** Stormweb: very many enemies, each hit lightly and slowed. */
-const WEB = { damage: 32, targets: 64, forks: 3, cooldown: 0.56, slow: 0.3 };
+const WEB = { damage: 20, targets: 56, forks: 3, cooldown: 0.56, slow: 0.3 };
 /** Struck enemies still waiting to fork. */
 const web: Enemy[] = [];
 
@@ -85,8 +84,8 @@ export const STORM = {
   range: 420,
   ramp: 0.1,
   maxRamp: 10,
-  splash: 32,
-  splashDamage: 95,
+  splash: 20,
+  splashDamage: 80,
 };
 
 /** The boss, if it is alive and its edge is within Thunderhead's range. */

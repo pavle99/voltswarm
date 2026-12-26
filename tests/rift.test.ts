@@ -44,6 +44,15 @@ test("the new enemies join over the run, on the rift only", () => {
   for (const kind of NEW_KINDS) expect(kinds(530, (t, r) => pickKind(t, r)).has(kind)).toBe(false);
 });
 
+test("the rift's own enemies take more of the late mix", () => {
+  const count = (time: number, kind: EnemyKind) =>
+    Array.from({ length: 1000 }, (_, i) => pickRiftKind(time, i / 1000)).filter((k) => k === kind).length;
+  // Per thousand, what their steady growth stops at.
+  const before = { burster: 81, siphon: 7, dart: 201, bulwark: 101 };
+  for (const kind of ["burster", "siphon", "dart", "bulwark"] as const)
+    expect(count(BOSS_SECONDS, kind), kind).toBeGreaterThan(before[kind]);
+});
+
 test("a blinker shows its landing spot, then jumps there", () => {
   const w = quiet();
   const e = addEnemy(w, "blinker", 400, 0)!;

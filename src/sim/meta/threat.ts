@@ -1,50 +1,62 @@
 /** Threat levels: each adds to the ones below it. Winning at a level unlocks the next, per stage. */
-import type { Rules } from "../types.ts";
+import { lateShare } from "../scaling.ts";
+import type { Rules, World } from "../types.ts";
+
+/** The rules a level can also raise bit by bit in the second half. */
+type GrowingRule = "enemyHp" | "enemySpeed" | "enemyDamage" | "spawnRate";
 
 interface ThreatInfo {
   name: string;
   description: string;
+  /** In force from the first second. */
   apply(rules: Rules): void;
+  /** Extra factors that grow from 1 at 4:00 to these at 9:00. */
+  late: Partial<Record<GrowingRule, number>>;
 }
 
 /** Index 0 is threat level 1. Level 0 is the unchanged game. */
 export const THREATS: readonly ThreatInfo[] = [
   {
     name: "Armored",
-    description: "Enemies have 25% more health.",
-    apply: (r) => void (r.enemyHp *= 1.25),
+    description: "Enemies have 10% more health. From 4:00 it keeps growing, to about double at 9:00.",
+    apply: (r) => void (r.enemyHp *= 1.1),
+    late: { enemyHp: 1.8 },
   },
   {
     name: "Crowded",
-    description: "20% more enemies, and they are 15% faster.",
+    description:
+      "10% more enemies, and they are 5% faster. From 4:00 both keep growing, to 60% more and 15% faster at 9:00.",
     apply: (r) => {
-      r.spawnRate *= 1.2;
-      r.enemySpeed *= 1.15;
+      r.spawnRate *= 1.1;
+      r.enemySpeed *= 1.05;
     },
+    late: { spawnRate: 1.45, enemySpeed: 1.1 },
   },
   {
     name: "Apex",
-    description: "The boss has 60% more health. Enemies hit 35% harder.",
+    description:
+      "The boss has 60% more health. Enemies hit 15% harder, growing from 4:00 to about twice as hard at 9:00.",
     apply: (r) => {
       r.bossHp *= 1.6;
-      r.enemyDamage *= 1.35;
+      r.enemyDamage *= 1.15;
     },
+    late: { enemyDamage: 1.8 },
   },
   {
     name: "Hunted",
-    description: "Elites arrive much more often. Enemies hit 15% harder.",
-    apply: (r) => {
-      r.eliteGap *= 0.7;
-      r.enemyDamage *= 1.15;
-    },
+    description:
+      "Elites arrive much more often. From 4:00 enemies keep growing, to 40% more health and damage and 5% more speed at 9:00.",
+    apply: (r) => void (r.eliteGap *= 0.7),
+    late: { enemyHp: 1.4, enemyDamage: 1.4, enemySpeed: 1.05 },
   },
   {
     name: "Overrun",
-    description: "Enemies have 25% more health and move 5% faster.",
-    apply: (r) => {
-      r.enemyHp *= 1.25;
-      r.enemySpeed *= 1.05;
-    },
+    description:
+      "Enemies have 10% more health. From 4:00 the swarm swells, to 50% more enemies with 30% more health and damage at 9:00.",
+    apply: (r) => void (r.enemyHp *= 1.1),
+    // Little late health: with much more than level 4 has, only builds with Chain Reaction keep up.
+    // With more damage, a late Dart would destroy even a Spark with a maxed Workshop in one hit.
+    late: { enemyHp: 1.2, spawnRate: 1.5, enemyDamage: 1.3 },
   },
 ];
 
@@ -55,4 +67,17 @@ export const THREAT_BONUS = 0.25;
 
 export function applyThreat(rules: Rules, level: number): void {
   for (const threat of THREATS.slice(0, level)) threat.apply(rules);
+}
+
+/** What the levels up to `level` add to a rule at `time`, on top of the flat part in `Rules`. */
+export function lateThreat(rule: GrowingRule, level: number, time: number): number {
+  const grown = lateShare(time);
+  let factor = 1;
+  for (let i = 0; i < level; i++) factor *= 1 + ((THREATS[i].late[rule] ?? 1) - 1) * grown;
+  return factor;
+}
+
+/** A rule as it stands right now, with the threat level's late part. */
+export function ruleNow(world: World, rule: GrowingRule): number {
+  return world.rules[rule] * lateThreat(rule, world.loadout.threat, world.time);
 }

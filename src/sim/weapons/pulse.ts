@@ -11,7 +11,7 @@ const ECHO_GAP = 90;
 const KNOCKBACK = 16;
 
 export function pulseStats(level: number) {
-  return { damage: 30 + 23 * (level - 1), radius: 230 + 18 * (level - 1), cooldown: 3.2 };
+  return { damage: 40 + 23 * (level - 1), radius: 230 + 18 * (level - 1), cooldown: 2.8 };
 }
 
 /** A plain ring hits hardest up close: full damage out to CORE of its radius, EDGE of it from FAR on. */
@@ -31,7 +31,7 @@ export const UNDERTOW = { damage: 42, radius: 340, cooldown: 2.4, pullOut: 40, p
  * Nova, the focus path: after a long charge, one blast. The toughest enemy, the boss and elites
  * take all of it, everyone else in reach only `splash` of it. Each Splitter ring adds `echo`.
  */
-export const NOVA = { damage: 780, radius: 360, cooldown: 4, splash: 0.12, echo: 0.2 };
+export const NOVA = { damage: 780, radius: 360, cooldown: 4, splash: 0.16, echo: 0.2 };
 /** Share of the gap to the player a returning ring closes each tick. */
 const HOMING = 0.12;
 

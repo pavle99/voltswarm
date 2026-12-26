@@ -51,7 +51,9 @@ export function damageEnemy(
   if (e.dead) return;
   // Its own stream, one roll per hit, so crits never shift spawns or offers.
   const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
-  let amount = baseDamage * world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * (crit ? world.stats.critMul : 1);
+  // Chain blasts are a share of the dead enemy's health. Boosted, one death would clear everything like it nearby.
+  const bonus = source === "chain" ? 1 : world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1);
+  let amount = baseDamage * bonus * (crit ? world.stats.critMul : 1);
   if (e.kind === "boss") {
     amount = guardHit(world, e, amount, source);
     if (amount <= 0) return;

@@ -7,6 +7,7 @@ import { damageEnemy } from "./combat.ts";
 import { DT } from "./constants.ts";
 import { MAX_ENEMY_RADIUS } from "./enemies/enemy-core.ts";
 import type { ShipId } from "./meta/meta.ts";
+import { ruleNow } from "./meta/threat.ts";
 import { hpScale } from "./scaling.ts";
 import type { Enemy, World } from "./types.ts";
 
@@ -93,7 +94,7 @@ export function updateDash(world: World): void {
   world.dash.landed = false;
   const { grid, enemies, boss, player } = world;
   world.events.push("land", player.x, player.y, SLAM_RADIUS);
-  const damage = SLAM_DAMAGE * hpScale(world.time) * world.rules.enemyHp;
+  const damage = SLAM_DAMAGE * hpScale(world.time) * ruleNow(world, "enemyHp");
   const n = grid.query(player.x, player.y, SLAM_RADIUS + MAX_ENEMY_RADIUS);
   for (let i = 0; i < n; i++) {
     const e = enemies.items[grid.found[i]];

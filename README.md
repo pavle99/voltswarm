@@ -98,10 +98,11 @@ A card for a new weapon or passive says which slot it would take. On level-up, â
 - **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
   - Repair: 30% of max HP back.
   - Magnet: pulls in every gem.
-  - Surge: double damage for 10 seconds.
+  - Surge: double damage for 10 seconds (not for Chain Reaction).
   - Overload: blasts everything nearby.
   - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
+- **The second half.** From 4:00 until the boss, the swarm steps up beyond that steady growth: health, speed and damage climb faster, tougher kinds take the place of Drifters, more Spitters and Heralds can be alive at once, and the closing rings get denser, with Darts and Bulwarks in them.
 
 ## Map events
 
@@ -184,7 +185,7 @@ There are 13 achievements, listed under **Achievements** on the start screen. Ea
 
 ## Mythic upgrades
 
-From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run.
+From level 5, a card can rarely come up Mythic (Luck raises the odds). Each can be taken once per run. Chain Reaction's explosions deal 40% of the destroyed enemy's max health, whatever your damage bonuses.
 
 | Mythic         | What it does                                                                                   |
 | -------------- | ---------------------------------------------------------------------------------------------- |
@@ -230,13 +231,15 @@ Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a
 
 Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one, separately for each stage. Each level adds +0.25 to the score multiplier, and so to Charge. The daily run is always The Grid at Threat 0.
 
-| Level | Name    | Adds                                                  |
-| ----- | ------- | ----------------------------------------------------- |
-| 1     | Armored | enemies have 25% more health                          |
-| 2     | Crowded | 20% more enemies, 15% faster                          |
-| 3     | Apex    | the boss has 60% more health, enemies hit 35% harder  |
-| 4     | Hunted  | elites arrive much more often, enemies hit 15% harder |
-| 5     | Overrun | enemies have 25% more health and move 5% faster       |
+Most of the difficulty comes in the second half: what a level adds is small at first and grows from 4:00 until the boss arrives at 9:00. Levels multiply with each other. The boss hits as hard as the level says, but takes only half of the starting health bonus and none of the growth; Apex is what makes it tougher.
+
+| Level | Name    | Adds                                                                                      |
+| ----- | ------- | ----------------------------------------------------------------------------------------- |
+| 1     | Armored | enemies have 10% more health, growing to about double at 9:00                             |
+| 2     | Crowded | 10% more enemies, 5% faster, growing to 60% more and 15% faster                           |
+| 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about twice as hard      |
+| 4     | Hunted  | elites arrive much more often; late enemies grow to 40% more health and damage, 5% faster |
+| 5     | Overrun | 10% more health; late, 50% more enemies with 30% more health and damage                   |
 
 ## Modifiers
 
@@ -270,7 +273,7 @@ Type a seed in **Run setup**, or retry one from the run summary. A seed fixes th
 
 ## The Rift
 
-The second stage, opened by winning a run. It has a teal floor of hexagons and cracks, its own enemies and its own boss. Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over.
+The second stage, opened by winning a run. It has a teal floor of hexagons and cracks, its own enemies and its own boss. Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over. From 4:00 Bursters, Siphons, Darts and Bulwarks steadily replace Drifters, while Blinkers stay rare.
 
 - **Bursters** (from 0:45) root themselves near you and explode after a fuse. The circle shows the reach: step out, or destroy them first. One that explodes leaves no gem.
 - **Blinkers** (from 1:30) mark a spot ahead of you, then teleport to it. Change course when the ring appears.

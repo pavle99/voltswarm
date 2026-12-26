@@ -1,5 +1,6 @@
 import { damageEnemy } from "../combat.ts";
 import { ARENA_HALF, BOMB_RADIUS, DT, STASIS_SECONDS, SURGE_SECONDS } from "../constants.ts";
+import { ruleNow } from "../meta/threat.ts";
 import { hpScale } from "../scaling.ts";
 import type { PickupKind, World } from "../types.ts";
 import { addPickup, PICKUP_KINDS, pickPickupKind } from "./drops.ts";
@@ -32,7 +33,7 @@ function supply(world: World): void {
 function bomb(world: World): void {
   const { x, y } = world.player;
   const inBlast = (tx: number, ty: number) => (tx - x) ** 2 + (ty - y) ** 2 < BOMB_RADIUS * BOMB_RADIUS;
-  const damage = BOMB_DAMAGE * hpScale(world.time) * world.rules.enemyHp;
+  const damage = BOMB_DAMAGE * hpScale(world.time) * ruleNow(world, "enemyHp");
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
     if (inBlast(e.x, e.y)) damageEnemy(world, e, e.kind === "boss" ? BOMB_BOSS_DAMAGE : damage, "bomb", 0, 0, false);

@@ -9,6 +9,7 @@ import { addEnemy, mirrorInside } from "./enemies/enemy-core.ts";
 import { atCap, MAX_ALIVE, pickKind, spawnRate } from "./enemies/spawner.ts";
 import { dropChest } from "./loot/chests.ts";
 import { applyPickup } from "./loot/pickups.ts";
+import { ruleNow } from "./meta/threat.ts";
 import type { Rng } from "./rng.ts";
 import { hpScale } from "./scaling.ts";
 import type { MythicId, Site, SiteKind, SiteSchedule, World } from "./types.ts";
@@ -157,7 +158,7 @@ export function openSplit(world: World): void {
 /** Extra enemies closing on (cx, cy). Always draws three numbers per spawn, whatever the pool holds. */
 function pressure(world: World, s: Site, cx: number, cy: number, times: number): void {
   const rng = world.rng.site;
-  s.budget += spawnRate(world.time) * times * world.rules.spawnRate * DT;
+  s.budget += spawnRate(world.time) * times * ruleNow(world, "spawnRate") * DT;
   while (s.budget >= 1) {
     s.budget -= 1;
     const angle = rng.range(0, Math.PI * 2);
