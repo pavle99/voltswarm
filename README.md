@@ -102,6 +102,7 @@ A card for a new weapon or passive says which slot it would take. On level-up, â
   - Overload: blasts everything nearby.
   - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
+- **The second half.** From 4:00 until the boss, the swarm steps up beyond that steady growth: health, speed and damage climb faster, tougher kinds take the place of Drifters, more Spitters and Heralds can be alive at once, and the closing rings get denser, with Darts and Bulwarks in them.
 
 ## Map events
 
