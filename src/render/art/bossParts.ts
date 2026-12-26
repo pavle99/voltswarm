@@ -6,6 +6,7 @@
 import { CanvasSource, Rectangle, Texture } from "pixi.js";
 
 import { cleaveSpokes, collapseProgress } from "../../sim/bosses/sunderer.ts";
+import { armAngle, armCount } from "../../sim/bosses/turbine.ts";
 import { DT } from "../../sim/constants.ts";
 import type { Enemy, EnemyPhase, World } from "../../sim/types.ts";
 import { drift } from "../effects/debris.ts";
@@ -30,8 +31,22 @@ type BossId = "core" | "matriarch" | "sunderer" | "turbine";
  */
 type Shape = readonly number[];
 
-interface Design {
+interface Edge {
   color: string;
+  width: number;
+  glow: number;
+}
+
+/** Lines drawn on a part, each an open run of points like a Shape's. */
+interface Marks {
+  color: string;
+  lines: readonly Shape[];
+}
+
+interface Design {
+  /** The core's glow and the burst when a layer breaks, and the outline of its parts unless `metal` is set. */
+  color: string;
+  metal?: Edge;
   dark: string;
   /** Lost at the first shield. */
   plate: Shape;
@@ -41,6 +56,7 @@ interface Design {
   casings: number;
   /** What shows during an attack. */
   weapon: Shape;
+  marks?: Partial<Record<keyof Parts, Marks>>;
 }
 
 const DESIGNS: Record<BossId, Design> = {
@@ -75,14 +91,33 @@ const DESIGNS: Record<BossId, Design> = {
     weapon: [0.55, -10, 1.05, -5, 1.32, 0, 1.05, 5, 0.55, 10, 0.75, 0],
   },
   turbine: {
-    color: "#c08bff",
-    dark: "#2a1546",
-    plate: [0.8, -20, 1.06, -22, 1.2, -2, 1.08, 14, 0.82, 16],
+    color: "#b58cff",
+    metal: { color: "#e08a4a", width: 4, glow: 5 },
+    dark: "#3a2115",
+    // A swept blade, wide enough to lie over the next one.
+    plate: [
+      0.74, 21, 0.86, 28, 0.98, 30, 1.09, 26, 1.17, 16, 1.2, 4, 1.19, -10, 1.15, -24, 1.08, -40, 1.02, -26, 0.93, -12,
+      0.83, 2, 0.76, 12,
+    ],
     plates: 8,
-    casing: [0.16, -40, 0.62, -34, 0.68, 0, 0.5, 34, 0.16, 40],
+    casing: [
+      0.2, 28, 0.42, 45, 0.53, 42, 0.62, 31, 0.66, 16, 0.65, -2, 0.61, -20, 0.52, -40, 0.44, -32, 0.35, -26, 0.2, -30,
+    ],
     casings: 4,
     // Coupling, one at the root of each arm.
-    weapon: [0.6, -14, 1.2, -8, 1.32, 0, 1.2, 8, 0.6, 14],
+    weapon: [0.7, -15, 0.98, -15, 1.04, -10, 1.32, -9, 1.32, 9, 1.04, 10, 0.98, 15, 0.7, 15],
+    marks: {
+      plate: { color: "#7a4526", lines: [[0.87, 18, 0.98, 18, 1.06, 10, 1.09, -3, 1.08, -18]] },
+      casing: { color: "#7a4526", lines: [[0.42, 28, 0.51, 18, 0.54, 4, 0.51, -12]] },
+      weapon: {
+        color: "#b58cff",
+        lines: [
+          [0.84, 0, 1.28, 0],
+          [1.1, -5, 1.1, 5],
+          [1.2, -5, 1.2, 5],
+        ],
+      },
+    },
   },
 };
 
@@ -129,6 +164,18 @@ function outline(shape: Shape): [number, number][] {
   return points;
 }
 
+function drawMarks(c: CanvasRenderingContext2D, lines: readonly Shape[], color: string): void {
+  c.lineCap = "round";
+  c.shadowBlur = 0;
+  c.lineWidth = 4;
+  c.strokeStyle = color;
+  for (const line of lines) {
+    c.beginPath();
+    for (const [x, y] of outline(line)) c.lineTo(x * BASE.boss, y * BASE.boss);
+    c.stroke();
+  }
+}
+
 function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
   const canvas = document.createElement("canvas");
   canvas.width = SIZE;
@@ -138,7 +185,7 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
   const source = new CanvasSource({ resource: canvas, scaleMode: "linear" });
   const shelf = createShelf(SIZE, SIZE, "boss atlas full");
 
-  function bake(shape: Shape, color: string, dark: string): Part {
+  function bake(shape: Shape, edge: Edge, dark: string, marks?: Marks): Part {
     const points = outline(shape).map(([x, y]) => [x * BASE.boss, y * BASE.boss]);
     const xs = points.map((p) => p[0]);
     const ys = points.map((p) => p[1]);
@@ -147,7 +194,7 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
     const w = Math.ceil(Math.max(...xs) - Math.min(...xs)) + MARGIN * 2;
     const h = Math.ceil(Math.max(...ys) - Math.min(...ys)) + MARGIN * 2;
 
-    const make = (stroke: string, fill: string): Texture => {
+    const make = (stroke: string, fill: string, mark = stroke): Texture => {
       const [x, y] = shelf(w, h);
       const c = ctx!;
       c.save();
@@ -158,18 +205,19 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
       c.fillStyle = fill;
       c.fill();
       c.lineJoin = "round";
-      c.lineWidth = 5;
+      c.lineWidth = edge.width;
       c.strokeStyle = stroke;
       c.shadowColor = stroke;
-      c.shadowBlur = 10;
+      c.shadowBlur = edge.glow;
       c.stroke();
       c.stroke();
+      if (marks) drawMarks(c, marks.lines, mark);
       c.restore();
       return new Texture({ source, frame: new Rectangle(x, y, w, h) });
     };
 
     return {
-      normal: make(color, dark),
+      normal: make(edge.color, dark, marks?.color),
       flash: make("#ffffff", "#ffe9d6"),
       soft: make("#ffd9bd", dark),
       cx,
@@ -177,10 +225,18 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
     };
   }
 
-  const build = ({ color, dark, plate, casing, weapon }: Design): Parts => ({
-    plate: bake(plate, color, dark),
-    casing: bake(casing, color, dark),
-    weapon: bake(weapon, color, dark),
+  const build = ({
+    color,
+    metal = { color, width: 5, glow: 10 },
+    dark,
+    plate,
+    casing,
+    weapon,
+    marks,
+  }: Design): Parts => ({
+    plate: bake(plate, metal, dark, marks?.plate),
+    casing: bake(casing, metal, dark, marks?.casing),
+    weapon: bake(weapon, metal, dark, marks?.weapon),
   });
   const parts = {
     core: build(DESIGNS.core),
@@ -192,16 +248,26 @@ function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
   return { base: new Texture({ source }), parts };
 }
 
+/** How far the half of the floor that is charging has got, 0 to 1. */
+export function boardCharge({ floor }: World): number {
+  if (!floor) return 0;
+  // Neighbouring plates are on opposite halves, so one of these two is always in it.
+  const charge = (i: number): number => (floor.left[i] > 0 ? 1 - floor.left[i] / floor.full[i] : 0);
+  return Math.max(charge(0), charge(1));
+}
+
 /** Phases during which the plates open. */
 const OPENING: ReadonlySet<EnemyPhase> = new Set(["novaWindup", "broodWindup", "cleaveWindup"]);
 
 /** How far the plates stand out, in boss radii. */
-function spreadOf(e: Enemy, t: number): number {
+function spreadOf(world: World, e: Enemy, t: number): number {
+  // They open while a half of the floor charges and slam shut as it discharges.
+  if (e.phase === "board") return 0.18 * boardCharge(world);
   if (OPENING.has(e.phase)) return 0.12 * t;
   return e.phase === "collapse" ? 0.12 * collapseProgress(e) : 0;
 }
 
-type Weapon = "prongs" | "nozzles" | "blades";
+type Weapon = "prongs" | "nozzles" | "blades" | "couplings";
 
 /** What each attack brings out, and whose attack it is if only one boss shows it. */
 const WEAPONS: Partial<Record<EnemyPhase, { show: Weapon; owner?: BossId }>> = {
@@ -211,6 +277,8 @@ const WEAPONS: Partial<Record<EnemyPhase, { show: Weapon; owner?: BossId }>> = {
   spiral: { show: "nozzles", owner: "matriarch" },
   cleaveWindup: { show: "blades" },
   cleaveEcho: { show: "blades" },
+  armsWindup: { show: "couplings" },
+  arms: { show: "couplings" },
 };
 
 function weaponOut(id: BossId, phase: EnemyPhase): Weapon | null {
@@ -237,6 +305,13 @@ export class BossArmour {
     life: 0,
   }));
   private nextDebris = 0;
+  /** `turn` is where the Turbine's first arm points. */
+  private readonly weapons: Record<Weapon, (part: Part, e: Enemy, t: number, turn: number) => void> = {
+    prongs: (part, e, t) => this.prongs(part, e, t),
+    nozzles: (part, e, t) => this.nozzles(part, e, t),
+    blades: (part, e, t) => this.ring(part, cleaveSpokes(e), Math.atan2(e.dirY, e.dirX), -0.3 * (1 - t)),
+    couplings: (part, e, t, turn) => this.couplings(part, e, t, turn),
+  };
   /** The boss being drawn, set by draw() for put(). */
   private readonly pose = { x: 0, y: 0, scale: 0, hit: 0, flash: false };
 
@@ -285,8 +360,9 @@ export class BossArmour {
     pose.scale = scale;
     pose.hit = e.flash > 0 ? (flash ? 0.45 : 0.25) : 0;
     pose.flash = flash;
-    this.armour(parts, DESIGNS[id], world.guard.gates, time, spreadOf(e, t));
-    this.weapon(parts.weapon, weaponOut(id, e.phase), e, t);
+    this.armour(parts, DESIGNS[id], world.guard.gates, time, spreadOf(world, e, t));
+    const show = weaponOut(id, e.phase);
+    if (show) this.weapons[show](parts.weapon, e, t, armAngle(e, time - world.time - DT));
   }
 
   /** One part of the armour, turned to `angle` and `out` boss radii further from the centre. */
@@ -311,10 +387,9 @@ export class BossArmour {
     if (gates < 2) this.ring(parts.casing, design.casings, casingAngle(time), spread * 0.5);
   }
 
-  private weapon(part: Part, show: Weapon | null, e: Enemy, t: number): void {
-    if (show === "prongs") this.prongs(part, e, t);
-    else if (show === "nozzles") this.nozzles(part, e, t);
-    else if (show === "blades") this.ring(part, cleaveSpokes(e), Math.atan2(e.dirY, e.dirX), -0.3 * (1 - t));
+  /** Couplings push out through the plates, at the root of each arm. */
+  private couplings(part: Part, e: Enemy, t: number, turn: number): void {
+    this.ring(part, armCount(e), turn, e.phase === "arms" ? 0 : -0.35 * (1 - t) ** 3);
   }
 
   /** Prongs slide out ahead of the dash. */

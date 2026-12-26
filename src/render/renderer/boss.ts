@@ -12,7 +12,7 @@ import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { WHITE } from "../layer.ts";
 import { RIFT_COLOR, SHIELD_COLOR, TAU, WARN_COLOR, WARN_HOT } from "./palette.ts";
 import type { Scene } from "./scene.ts";
-import { drawArms } from "./turbine.ts";
+import { drawArms, drawBoard } from "./turbine.ts";
 
 const LANE_LENGTH = 700;
 const NOVA_REACH = 220;
@@ -44,7 +44,9 @@ const ringOfShots: Telegraph = (scene, e, x, y, t) => {
   warnings.circle(atlas.line, x, y, radius, 4, WARN_HOT, 0.95);
 };
 
-const TELEGRAPHS: Partial<Record<EnemyPhase, Telegraph>> = {
+type BossTelegraph = (scene: Scene, e: Enemy, x: number, y: number, t: number, world: World) => void;
+
+const TELEGRAPHS: Partial<Record<EnemyPhase, BossTelegraph>> = {
   cleaveWindup: cleave,
   cleaveEcho: cleave,
   collapse: ({ atlas, warnings }, e) => {
@@ -58,6 +60,7 @@ const TELEGRAPHS: Partial<Record<EnemyPhase, Telegraph>> = {
   },
   armsWindup: drawArms,
   arms: drawArms,
+  board: drawBoard,
   novaWindup: ringOfShots,
   broodWindup: ringOfShots,
   spiralWindup: ringOfShots,
@@ -81,7 +84,7 @@ function bossShape(world: World): keyof typeof CORES {
 export function drawBoss(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
   const shape = bossShape(world);
   const t = progress(e);
-  TELEGRAPHS[e.phase]?.(scene, e, x, y, t);
+  TELEGRAPHS[e.phase]?.(scene, e, x, y, t, world);
   if (!scene.view.visible(x, y, e.radius * 2)) return;
   if (world.guard.shield > 0) drawShield(scene, e, x, y);
   drawHull(scene, world, e, x, y, t, shape);
