@@ -9,6 +9,7 @@ import {
   SHIPS,
   STAGE_IDS,
   STAGES,
+  START_WEAPONS,
   UNLOCK_IDS,
   UNLOCKS,
   UPGRADE_IDS,
@@ -50,6 +51,8 @@ function choices<T extends string>(
   onPick: (id: T) => void,
 ): HTMLElement {
   const row = el("div", "vs-choices", el("span", "vs-choices-title", title));
+  // More than one line's worth wraps in its own grid, beside the title.
+  const cards = ids.length > 3 ? row.appendChild(el("div", "vs-choices-wrapped")) : row;
   for (const id of ids) {
     const info = text(id);
     const open = usable(id);
@@ -62,7 +65,7 @@ function choices<T extends string>(
     b.disabled = !open;
     b.dataset.choice = `${title}-${id}`;
     b.setAttribute("aria-pressed", String(id === selected));
-    row.append(b);
+    cards.append(b);
   }
   return row;
 }
@@ -131,7 +134,7 @@ export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void)
     ),
     choices(
       "Weapon",
-      ["arc", "orbit", "pulse"] as const,
+      START_WEAPONS,
       profile.weapon,
       (id) => canUseWeapon(profile, id),
       (id) => ({

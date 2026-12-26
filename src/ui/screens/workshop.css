@@ -38,6 +38,13 @@
   color: var(--vs-dim);
 }
 
+.vs-choices-wrapped {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+
 .vs-levels {
   grid-column: 2 / -1;
   display: grid;
@@ -210,6 +217,7 @@
     text-align: center;
   }
 
+  .vs-choices-wrapped,
   .vs-levels,
   .vs-threat-detail {
     grid-column: 1;

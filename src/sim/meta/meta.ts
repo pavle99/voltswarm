@@ -21,8 +21,10 @@ export type UpgradeId =
   | "reflex";
 export type ShipId = "spark" | "wisp" | "bastion";
 export type BossId = "core" | "matriarch";
-export type StartWeapon = "arc" | "orbit" | "pulse";
-export type UnlockId = "orbit" | "pulse" | "wisp" | "bastion" | "lance" | "matriarch" | "rift";
+/** The weapons a run can start with, in the order Run setup shows them. All but Arc have to be unlocked. */
+export const START_WEAPONS = ["arc", "orbit", "pulse", "wake", "mines", "drones", "harpoon"] as const;
+export type StartWeapon = (typeof START_WEAPONS)[number];
+export type UnlockId = Exclude<StartWeapon, "arc"> | "wisp" | "bastion" | "lance" | "matriarch" | "rift";
 
 export type Ranks = Record<UpgradeId, number>;
 
@@ -110,10 +112,20 @@ export const STAGE_IDS = Object.keys(STAGES) as StageId[];
 const level = (world: World, id: WeaponId): number => world.weapons.find((w) => w.id === id)?.level ?? 0;
 const wonWith = (world: World, modifiers: number): boolean =>
   world.status === "won" && world.modifiers.length >= modifiers;
+/** Starting with a weapon opens once a run has taken it to level 5. */
+const startWith = (id: WeaponId, name: string) => ({
+  name: `Start with ${name}`,
+  how: `Take ${name} to level 5.`,
+  done: (world: World) => level(world, id) >= 5,
+});
 
 export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: World): boolean }> = {
-  orbit: { name: "Start with Orbit", how: "Take Orbit to level 5.", done: (w) => level(w, "orbit") >= 5 },
-  pulse: { name: "Start with Pulse", how: "Take Pulse to level 5.", done: (w) => level(w, "pulse") >= 5 },
+  orbit: startWith("orbit", "Orbit"),
+  pulse: startWith("pulse", "Pulse"),
+  wake: startWith("wake", "Wake"),
+  mines: startWith("mines", "Mines"),
+  drones: startWith("drones", "Drones"),
+  harpoon: startWith("harpoon", "Harpoon"),
   wisp: { name: "Wisp", how: "Survive for 5 minutes.", done: (w) => w.time >= 300 },
   bastion: { name: "Bastion", how: "Destroy 3,000 enemies in one run.", done: (w) => w.kills >= 3000 },
   lance: { name: "Lance", how: "Win with a modifier on.", done: (w) => wonWith(w, 1) },
@@ -193,7 +205,8 @@ function readProgress(out: Profile, s: Saved): void {
 /** What was picked on the start screen, if it is still unlocked. */
 function readChoices(out: Profile, s: Saved): void {
   if (typeof s.ship === "string" && s.ship in SHIPS && canUseShip(out, s.ship as ShipId)) out.ship = s.ship as ShipId;
-  if (s.weapon === "orbit" || s.weapon === "pulse") out.weapon = canUseWeapon(out, s.weapon) ? s.weapon : "arc";
+  const weapon = START_WEAPONS.find((id) => id === s.weapon);
+  if (weapon && canUseWeapon(out, weapon)) out.weapon = weapon;
   if (s.boss === "matriarch" && canUseBoss(out, s.boss)) out.boss = s.boss;
 }
 

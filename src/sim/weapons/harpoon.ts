@@ -31,12 +31,19 @@ const HEAVY = 40;
 /** Seconds until it looks again when there is nothing to throw at. */
 const RETRY = 0.1;
 
+/** Levels 1 and 2 hit harder and throw sooner than the growth below would: a run can start with only this. */
+const EARLY = [
+  { damage: 17, cooldown: 2.35 },
+  { damage: 20, cooldown: 2.32 },
+];
+
 /** `hold` is how long a catch is swung, `pace` the seconds between two charges down the cable. */
 export function harpoonStats(level: number) {
+  const early = EARLY[level - 1];
   return {
-    damage: 9 + 7 * (level - 1),
+    damage: early?.damage ?? 9 + 7 * (level - 1),
     hold: 1.5 + 0.2 * (level - 1),
-    cooldown: 2.6 - 0.15 * (level - 1),
+    cooldown: early?.cooldown ?? 2.6 - 0.15 * (level - 1),
     hooks: 1,
     reach: 340 + 15 * (level - 1),
     length: 165 + 7 * (level - 1),
