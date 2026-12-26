@@ -11,3 +11,15 @@ export function heading(level: "h1" | "h2", text: string, className = ""): HTMLE
 export function section(title: string, ...children: Node[]): HTMLElement {
   return el("section", "vs-section", el("h3", "", title), ...children);
 }
+
+/** Numbers side by side, each under its name. */
+export function statGrid(entries: readonly (readonly [name: string, value: string])[]): HTMLElement {
+  const stats = el("dl", "vs-stats");
+  for (const [name, value] of entries) stats.append(el("div", "", el("dt", "", name), el("dd", "", value)));
+  return stats;
+}
+
+/** The big number at the top of a summary. */
+export function headline(label: string, value: string): HTMLElement {
+  return el("div", "vs-score", el("span", "", label), lettering(value));
+}

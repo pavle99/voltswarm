@@ -29,6 +29,7 @@ import { pips } from "./build.ts";
 import { button, el, formatMultiplier, formatTime } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { lettering } from "./lettering.ts";
+import { statGrid } from "./pieces.ts";
 import { pickedThreat } from "./threat.ts";
 
 export interface Equip {
@@ -209,16 +210,13 @@ const orDash = (value: number | null | undefined, format: (n: number) => string)
   value ? format(value) : "-";
 
 function recordList({ records }: Profile): HTMLElement {
-  const stats = el("dl", "vs-stats");
-  for (const [name, value] of [
+  return statGrid([
     ["Runs / wins", `${number(records.runs)} / ${number(records.wins)}`],
     ["Best score", orDash(records.bestScore, number)],
     ["Fastest boss", orDash(records.fastestBoss, formatTime)],
     ["Top multiplier", orDash(records.topMultiplier, formatMultiplier)],
-  ] as const) {
-    stats.append(el("div", "", el("dt", "", name), el("dd", "", value)));
-  }
-  return stats;
+    ["Longest endless", orDash(records.longestEndless, formatTime)],
+  ]);
 }
 
 function unlockList(profile: Profile): HTMLElement {
@@ -249,7 +247,7 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
     "vs-panel vs-menu vs-workshop",
     title,
     chargeLabel(profile.charge),
-    el("p", "vs-muted", "Each run pays 1 Charge per 1,000 score."),
+    el("p", "vs-muted", "Each run pays 1 Charge per 1,000 score. Score made in endless pays less."),
     grid,
     el(
       "div",
@@ -289,15 +287,21 @@ export function achievementsPanel(profile: Profile, onBack: () => void): HTMLEle
   );
 }
 
-/** Charge earned, unlocks, achievements and records, for the run summary. */
-export function payout(result: RunResult, cheated: boolean, threatOpened: number): HTMLElement {
-  if (cheated) return el("p", "vs-muted", "Debug tools used: this run earns no Charge or records.");
+/** Charge earned, what there is to spend, and lines of good news. */
+export function payoutBox(earned: number, charge: number, news: string[]): HTMLElement {
   const box = el(
     "div",
     "vs-payout",
-    el("b", "", `+${number(result.earned)} Charge`),
-    el("span", "vs-muted", `${number(result.profile.charge)} to spend`),
+    el("b", "", `+${number(earned)} Charge`),
+    el("span", "vs-muted", `${number(charge)} to spend`),
   );
+  if (news.length) box.append(el("ul", "vs-news", ...news.map((text) => el("li", "", text))));
+  return box;
+}
+
+/** Charge earned, unlocks, achievements and records, for the run summary. */
+export function payout(result: RunResult, cheated: boolean, threatOpened: number): HTMLElement {
+  if (cheated) return el("p", "vs-muted", "Debug tools used: this run earns no Charge or records.");
   const news = [
     ...(threatOpened ? [`Threat ${threatOpened} unlocked`] : []),
     ...result.unlocked.map((id) => `Unlocked: ${UNLOCKS[id].name}`),
@@ -312,6 +316,5 @@ export function payout(result: RunResult, cheated: boolean, threatOpened: number
         })[key],
     ),
   ];
-  if (news.length) box.append(el("ul", "vs-news", ...news.map((text) => el("li", "", text))));
-  return box;
+  return payoutBox(result.earned, result.profile.charge, news);
 }

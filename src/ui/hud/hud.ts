@@ -136,8 +136,9 @@ export function createHud(onCycleSpeed: () => void) {
   const swarm = swarmBanner();
   const onslaught = onslaughtBanner();
   const clock = lettering("00:00");
-  const timer = el("div", "vs-timer");
-  timer.append(clock);
+  const endless = el("span", "vs-endless", "Endless");
+  endless.hidden = true;
+  const timer = el("div", "vs-timer", clock, endless);
   const killValue = el("b");
   const kills = el("div", "vs-kills", el("span", "", "Kills"), killValue);
   const speed = button("vs-speed", () => {
@@ -172,6 +173,8 @@ export function createHud(onCycleSpeed: () => void) {
   const xpChanged = latch(-1);
   const secondsChanged = latch(-1);
   const killsChanged = latch(-1);
+  const endlessChanged = latch(false);
+  const bossNameChanged = latch("");
   const bossChanged = latch(-1);
   const shieldChanged = latch(false);
   const weaponsChanged = latch(-1);
@@ -180,7 +183,6 @@ export function createHud(onCycleSpeed: () => void) {
   function updateRun(world: World): void {
     if (!worldChanged(world)) return;
     mods.replaceChildren(runChips(world));
-    boss.label.textContent = bossName(world);
   }
 
   function updateXp({ level, xp: gained, xpToNext }: World["player"]): void {
@@ -192,10 +194,15 @@ export function createHud(onCycleSpeed: () => void) {
   function updateCounters(world: World): void {
     const seconds = Math.floor(world.time);
     if (secondsChanged(seconds)) setLettering(clock, formatTime(seconds));
+    const inEndless = world.endless !== null;
+    if (endlessChanged(inEndless)) endless.hidden = !inEndless;
     if (killsChanged(world.kills)) killValue.textContent = String(world.kills);
   }
 
   function updateBoss(world: World): void {
+    // In endless the bosses take turns.
+    const name = bossName(world);
+    if (bossNameChanged(name)) boss.label.textContent = name;
     const nextBoss = bossFillOf(world);
     if (bossChanged(nextBoss)) showFill(boss.root, boss.fill, nextBoss);
     const shielded = world.guard.shield > 0;
