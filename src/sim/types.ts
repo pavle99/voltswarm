@@ -1,3 +1,4 @@
+import type { BossGuard } from "./bosses/guard.ts";
 import type { MiniBoss } from "./bosses/reaver-state.ts";
 import type { SwarmState } from "./enemies/swarm-state.ts";
 import type { EventQueue } from "./events.ts";
@@ -6,6 +7,7 @@ import type { Loadout } from "./meta/meta.ts";
 import type { ModId } from "./mods/info.ts";
 import type { ModState } from "./mods/state.ts";
 import type { MythicState } from "./mythics/state.ts";
+import type { PassiveState } from "./passives/state.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
 import type { Near, TraitState } from "./traits/state.ts";
@@ -56,7 +58,7 @@ export type EvolutionId =
   | "dragnet"
   | "impaler";
 /** What dealt a hit, for the damage breakdown on the summary. */
-export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "trait";
+export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "trait" | "magnet";
 export type EnemyKind =
   | "drifter"
   | "dart"
@@ -169,6 +171,8 @@ export interface Enemy extends Body {
   haste: number;
   /** Seconds left crawling after a Stormweb strike. */
   slow: number;
+  /** The tick Breaker's crack wears off. */
+  crackedUntil: number;
   /** Mods: hits counted towards a Fracture, the tick Repulsor can push again, and the Echo still to land. */
   modHits: number;
   shoveAt: number;
@@ -407,20 +411,6 @@ export interface Floor {
   circuit: number;
 }
 
-/** The boss's defences; see guard.ts. */
-export interface BossGuard {
-  /** World time when this boss arrived. */
-  arrived: number;
-  /** Damage it will still take in full right now. */
-  room: number;
-  /** Seconds left of the current shield. */
-  shield: number;
-  /** How many shields have gone up. */
-  gates: number;
-  /** A shield just went up, and its reinforcements are due. */
-  broke: boolean;
-}
-
 /** The part of a run after its win, once the player chose to keep going; see endless.ts. */
 export interface EndlessState {
   /** When it began, in seconds into the run. */
@@ -488,6 +478,7 @@ export interface World {
   player: Player;
   dash: DashState;
   trait: TraitState;
+  passiveState: PassiveState;
   stats: Stats;
   weapons: WeaponState[];
   passives: Partial<Record<PassiveId, number>>;

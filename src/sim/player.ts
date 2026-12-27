@@ -1,6 +1,7 @@
 import { clampToArena } from "./arena.ts";
 import { DT } from "./constants.ts";
 import { dashMove } from "./dash.ts";
+import { updateMomentum } from "./passives/bonus.ts";
 import { veilTakes } from "./traits/traits.ts";
 import type { Input, World } from "./types.ts";
 import { damageTaken } from "./upgrades/boon-info.ts";
@@ -18,9 +19,13 @@ export function movePlayer(world: World, input: Input): void {
     p.faceX = nx;
     p.faceY = ny;
   }
-  if (dashMove(world, input.dash === true) || len === 0) return;
-  p.x = clampToArena(p.x + nx * world.stats.moveSpeed * DT, p.radius);
-  p.y = clampToArena(p.y + ny * world.stats.moveSpeed * DT, p.radius);
+  const dashed = dashMove(world, input.dash === true);
+  if (!dashed && len > 0) {
+    p.x = clampToArena(p.x + nx * world.stats.moveSpeed * DT, p.radius);
+    p.y = clampToArena(p.y + ny * world.stats.moveSpeed * DT, p.radius);
+  }
+  // A blink leaves no distance between px and x, and pushing into a wall gets nowhere.
+  updateMomentum(world, dashed || p.x !== p.px || p.y !== p.py);
 }
 
 /** `source` only names what hit, for whoever reads the event. */

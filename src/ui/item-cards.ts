@@ -1,4 +1,5 @@
 /** The cards that explain an owned weapon, passive or mythic, on the pause screen and on hover in the HUD. */
+import { CRACK, MOMENTUM, SHOCKWAVE } from "../sim/passives/tuning.ts";
 import { hpMultiplier } from "../sim/stats.ts";
 import type { EvolutionId, MythicId, PassiveId, Rarity, WeaponId, WeaponState, World } from "../sim/types.ts";
 import { BOON_INFO, type BoonId, BULKHEAD_HP } from "../sim/upgrades/boon-info.ts";
@@ -88,13 +89,13 @@ const hullGain = (world: World, hp: number): string =>
 function passiveGain(world: World, id: PassiveId, power: number, levels: number): string {
   const percent = (n: number) => `+${Math.round(n)}%`;
   const text: Record<PassiveId, () => string> = {
-    thrusters: () => `${percent(8 * power)} move speed`,
+    thrusters: () => `${percent(8 * power)} move speed · ${percent(100 * MOMENTUM.damage * power)} momentum damage`,
     plating: () => hullGain(world, 20 * power),
-    magnet: () => `${percent(40 * power)} pickup radius`,
+    magnet: () => `${percent(40 * power)} pickup radius · ${Math.round(SHOCKWAVE.damage * power)} shockwave`,
     capacitor: () => `${percent(100 * (1 - 0.92 ** power))} faster recharge`,
     overcharge: () => `${percent(12 * power)} damage`,
     targeting: () => `${percent(8 * power)} crit chance`,
-    breaker: () => `${percent(30 * power)} crit damage`,
+    breaker: () => `${percent(30 * power)} crit damage · ${percent(100 * CRACK.damage * power)} on cracked`,
     splitter: () => `+${levels} projectiles`,
   };
   return text[id]();
@@ -229,7 +230,8 @@ function passiveCard(world: World, passive: PassiveId): HTMLElement {
       const rarity = history[at - 1] ?? null;
       const mult = rarity ? RARITIES[rarity].passive : 1;
       // The card's total names the stat, so a row only needs the number.
-      return [rarity, rarityName(rarity), passiveGain(world, passive, mult, 1).split(" ", 1)[0]];
+      const numbers = passiveGain(world, passive, mult, 1).split(" · ");
+      return [rarity, rarityName(rarity), numbers.map((part) => part.split(" ", 1)[0]).join(" · ")];
     }),
   );
 }

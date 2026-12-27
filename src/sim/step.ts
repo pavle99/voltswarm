@@ -12,6 +12,7 @@ import { updateChests } from "./loot/chests.ts";
 import { updateGems } from "./loot/gems.ts";
 import { tickBuffs, updatePickups } from "./loot/pickups.ts";
 import { updateMods } from "./mods/update.ts";
+import { updateShockwave } from "./passives/shockwave.ts";
 import { movePlayer } from "./player.ts";
 import { updateShots } from "./shots.ts";
 import { updateSites } from "./sites.ts";
@@ -39,6 +40,7 @@ export function step(world: World, input: Input): void {
   updateWeapons(world);
   updateDash(world);
   updateTrait(world);
+  updateShockwave(world);
   damagePlayerOnContact(world);
   updateShots(world);
   updatePickups(world);

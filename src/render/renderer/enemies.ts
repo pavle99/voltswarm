@@ -1,6 +1,7 @@
 /** Enemies, their telegraphs and their health bars. */
 import { FIRE_RANGE, HERALD_RADIUS } from "../../sim/enemies/foes.ts";
 import { burstRadius, PULL_RADIUS } from "../../sim/enemies/rift.ts";
+import { isCracked } from "../../sim/passives/bonus.ts";
 import type { Enemy, EnemyKind, EnemyPhase, World } from "../../sim/types.ts";
 import { type EnemyTextures, type PartKind } from "../art/bake.ts";
 import { BASE, SOLID_SIZE } from "../art/metrics.ts";
@@ -44,10 +45,18 @@ export function drawEnemies(scene: Scene, world: World, alpha: number): void {
     if (e.dead) continue;
     const x = lerp(e.px, e.x, alpha);
     const y = lerp(e.py, e.y, alpha);
+    drawCrack(scene, world, e, x, y);
     const special = SPECIAL[e.kind];
     if (special) special(scene, world, e, x, y, alpha);
     else drawEnemy(scene, world, e, x, y);
   }
+}
+
+/** Over the body and the player's effects, under every warning. */
+function drawCrack(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
+  if (!isCracked(world, e) || !scene.view.visible(x, y, e.radius)) return;
+  const scale = e.radius / BASE.enemy;
+  scene.bars.push(scene.atlas.crack, x, y, scale, scale, e.id, WHITE, 0.85);
 }
 
 /** Those with a module of their own. */

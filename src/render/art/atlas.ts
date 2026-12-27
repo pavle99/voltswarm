@@ -4,12 +4,14 @@ import type { ShipId } from "../../sim/meta/meta.ts";
 import type { PickupKind } from "../../sim/types.ts";
 import { createBaker, type EnemyTextures, type PartKind } from "./bake.ts";
 import { bakeBosses } from "./boss-textures.ts";
+import { bakeCrack } from "./crack-texture.ts";
 import { bakeDrones } from "./drone-textures.ts";
 import { bakeEffects } from "./effect-textures.ts";
 import { bakeEnemies, bakeSunderer } from "./enemy-textures.ts";
 import { bakeFoundry } from "./foundry-textures.ts";
 import { bakeHarpoons } from "./harpoon-textures.ts";
 import { bakeChests, bakeItems } from "./item-textures.ts";
+import { BASE } from "./metrics.ts";
 import { bakeMines } from "./mine-textures.ts";
 import { bakeMythics } from "./mythic-textures.ts";
 import { bakeReaver } from "./reaver-textures.ts";
@@ -67,6 +69,7 @@ export interface Atlas {
   drones: ReturnType<typeof bakeDrones>;
   harpoons: ReturnType<typeof bakeHarpoons>;
   mythics: ReturnType<typeof bakeMythics>;
+  crack: Texture;
   spark: Texture;
   line: Texture;
   solid: Texture;
@@ -105,6 +108,7 @@ export function createAtlas(): Atlas {
 
   const mythics = bakeMythics(bake);
   const reaver = bakeReaver(bake);
+  const crack = bakeCrack(bake, BASE.enemy);
 
   source.update();
   return {
@@ -123,5 +127,6 @@ export function createAtlas(): Atlas {
     ...weapons,
     ...reaver,
     mythics,
+    crack,
   };
 }
