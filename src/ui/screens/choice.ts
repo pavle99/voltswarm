@@ -277,7 +277,9 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     const step = arrowStep(e.code);
     if (step) {
       e.preventDefault();
-      selectCard(cards.at(at < 0 ? 0 : (at + step) % cards.length));
+      const next = cards.at(at < 0 ? 0 : (at + step) % cards.length);
+      selectCard(next);
+      next?.scrollIntoView({ block: "nearest" });
       return true;
     }
     return confirmKey(e, cards, at);

@@ -9,7 +9,7 @@ import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
 import { chargeLabel, loadoutPicker, threatPicker, workshopPanel, type Equip } from "../meta.ts";
-import { heading, section } from "../pieces.ts";
+import { heading, scroller, section } from "../pieces.ts";
 import type { Screen } from "../screen.ts";
 import { pickedThreat, runLabel } from "../threat.ts";
 import type { SavedRun, UiCallbacks } from "../types.ts";
@@ -264,13 +264,15 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
       "div",
       "vs-panel vs-menu vs-setup",
       heading("h2", "Run setup"),
-      el(
-        "div",
-        "vs-columns",
-        section("Loadout", loadoutPicker(state.profile!, onEquip)),
-        section("Threat: tougher enemies, higher score", threatPicker(state.profile!, onEquip)),
+      scroller(
+        el(
+          "div",
+          "vs-columns",
+          section("Loadout", loadoutPicker(state.profile!, onEquip)),
+          section("Threat: tougher enemies, higher score", threatPicker(state.profile!, onEquip)),
+        ),
+        section("Modifiers: harder run, higher score", modifierCards(total.refresh)),
       ),
-      section("Modifiers: harder run, higher score", modifierCards(total.refresh)),
       el(
         "div",
         "vs-row vs-launch",

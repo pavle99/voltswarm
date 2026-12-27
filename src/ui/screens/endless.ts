@@ -3,10 +3,10 @@ import type { EndlessResult } from "../../sim/meta/endless.ts";
 import type { World } from "../../sim/types.ts";
 import { el, formatTime } from "../dom.ts";
 import { achievementNews, payoutBox } from "../meta.ts";
-import { heading, headline, statGrid } from "../pieces.ts";
+import { heading, headline, scroller, statGrid } from "../pieces.ts";
 import { runLabel } from "../threat.ts";
 import type { UiCallbacks } from "../types.ts";
-import { runDetails } from "./summary.ts";
+import { runActions, runDetails } from "./summary.ts";
 
 /** What the endless part paid. The win before it was settled on its own. */
 function endlessPayout({ earned, record, achieved, profile }: EndlessResult, cheated: boolean): HTMLElement[] {
@@ -30,14 +30,17 @@ export function endlessPanel(world: World, result: EndlessResult, callbacks: UiC
     "vs-panel vs-summary vs-won",
     heading("h2", "Endless over"),
     el("p", "vs-muted", `The swarm got you in the end · ${runLabel(stage, threat)}`),
-    headline("Survived past the boss", formatTime(result.seconds)),
-    ...endlessPayout(result, world.cheated),
-    statGrid([
-      ["Extra score", result.score.toLocaleString("en-US")],
-      ["More bosses", String(result.bosses)],
-      ["Level", String(world.player.level)],
-      ["Longest", formatTime(result.profile.records.longestEndless)],
-    ]),
-    ...runDetails(world, callbacks),
+    scroller(
+      headline("Survived past the boss", formatTime(result.seconds)),
+      ...endlessPayout(result, world.cheated),
+      statGrid([
+        ["Extra score", result.score.toLocaleString("en-US")],
+        ["More bosses", String(result.bosses)],
+        ["Level", String(world.player.level)],
+        ["Longest", formatTime(result.profile.records.longestEndless)],
+      ]),
+      ...runDetails(world),
+    ),
+    runActions(world, callbacks),
   );
 }

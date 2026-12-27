@@ -32,7 +32,7 @@ import { pips } from "./build.ts";
 import { button, el, formatMultiplier, formatTime } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { lettering } from "./lettering.ts";
-import { statGrid } from "./pieces.ts";
+import { scroller, statGrid } from "./pieces.ts";
 import { pickedThreat } from "./threat.ts";
 
 export interface Equip {
@@ -291,12 +291,14 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
     title,
     chargeLabel(profile.charge),
     el("p", "vs-muted", "Each run pays 1 Charge per 1,000 score. Score made in endless pays less."),
-    grid,
-    el(
-      "div",
-      "vs-columns",
-      el("section", "vs-section", el("h3", "", "Records"), stats),
-      el("section", "vs-section", el("h3", "", "Unlocks"), unlocks),
+    scroller(
+      grid,
+      el(
+        "div",
+        "vs-columns",
+        el("section", "vs-section", el("h3", "", "Records"), stats),
+        el("section", "vs-section", el("h3", "", "Unlocks"), unlocks),
+      ),
     ),
     el("div", "vs-row", back, refund),
   );

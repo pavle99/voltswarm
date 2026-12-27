@@ -7,7 +7,7 @@ import { buildList, damageList, modifierList } from "../build.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
 import { payout } from "../meta.ts";
-import { heading, headline, section, statGrid } from "../pieces.ts";
+import { heading, headline, scroller, section, statGrid } from "../pieces.ts";
 import { runLabel } from "../threat.ts";
 import type { UiCallbacks } from "../types.ts";
 
@@ -43,7 +43,8 @@ function seedLine(seed: string): HTMLElement {
   return el("div", "vs-seed-line", "Seed ", code, copy);
 }
 
-function actions(world: World, callbacks: UiCallbacks): HTMLElement {
+/** The buttons that leave the run. */
+export function runActions(world: World, callbacks: UiCallbacks): HTMLElement {
   const daily = world.daily !== null;
   return el(
     "div",
@@ -69,14 +70,13 @@ function origin(world: World): HTMLElement {
   return world.daily === null ? seedLine(world.seed) : el("div", "vs-seed-line", `Daily run · ${world.daily} (UTC)`);
 }
 
-/** The build, where its damage came from, the seed, and the buttons that leave the run. */
-export function runDetails(world: World, callbacks: UiCallbacks): HTMLElement[] {
+/** The build, where its damage came from and the seed. */
+export function runDetails(world: World): HTMLElement[] {
   return [
     section("Build", buildList(world)),
     section("Damage dealt", damageList(world)),
     ...(world.modifiers.length ? [section("Modifiers", modifierList(world.modifiers))] : []),
     origin(world),
-    actions(world, callbacks),
   ];
 }
 
@@ -94,10 +94,13 @@ export function summaryPanel(world: World, result: RunResult, opened: number, ca
     outcome.className,
     heading("h2", outcome.title),
     el("p", "vs-muted", `${outcome.verdict} the run · ${runLabel(stage, threat)}`),
-    headline("Score", runScore(world).toLocaleString("en-US")),
-    payout(result, world.cheated, opened),
-    runStats(world),
-    ...(canKeepGoing(world) ? [keepGoing(callbacks)] : []),
-    ...runDetails(world, callbacks),
+    scroller(
+      headline("Score", runScore(world).toLocaleString("en-US")),
+      payout(result, world.cheated, opened),
+      runStats(world),
+      ...(canKeepGoing(world) ? [keepGoing(callbacks)] : []),
+      ...runDetails(world),
+    ),
+    runActions(world, callbacks),
   );
 }

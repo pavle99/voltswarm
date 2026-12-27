@@ -15,6 +15,46 @@
   gap: 16px;
 }
 
+/* The cards scroll between the title and the buttons, in a box with room for their glow and lift. */
+.vs-levelup-wrap {
+  overflow: visible;
+}
+
+.vs-levelup-wrap > .vs-cards {
+  --vs-up: 18px;
+  --vs-out: min(44px, (100vw - 100%) / 2);
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: calc(-1 * var(--vs-up)) calc(-1 * var(--vs-out));
+  padding: var(--vs-up) var(--vs-out);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(53 242 255 / 0.4) transparent;
+}
+
+/* Every choice fits here, so no card can slide under the title. */
+@media (min-width: 1010px) and (min-height: 620px) {
+  .vs-levelup-wrap > .vs-cards {
+    --vs-up: 44px;
+  }
+}
+
+/* Too short for that: the title and the buttons scroll with the cards. */
+@media (max-height: 480px) {
+  .vs-levelup-wrap {
+    padding-inline: 30px;
+    overflow: hidden auto;
+  }
+
+  .vs-levelup-wrap > .vs-cards {
+    flex: none;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
 .vs-card-weapon {
   --vs-accent: var(--vs-cyan);
 }

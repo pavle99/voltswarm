@@ -6,6 +6,9 @@ const SUBMENUS = ["setup", "help", "workshop", "achievements"] as const;
 type Submenu = (typeof SUBMENUS)[number];
 export type Mode = "none" | "start" | Submenu | "pause" | "levelup" | "chest" | "summary";
 
+/** Whatever can scroll. The overlay itself never does: only the screen on it, or a part of that. */
+const SCROLLERS = ".vs-start-screen, .vs-panel, .vs-scroll";
+
 /** Screens with the arena still showing through. */
 const OVER_ARENA: readonly Mode[] = ["none", "levelup", "chest"];
 
@@ -34,7 +37,6 @@ export function createScreen(hudRoot: HTMLElement, onChange: () => void) {
       Array.from(panel.children).forEach((child, i) => (child as HTMLElement).style.setProperty("--n", String(i)));
       overlay.replaceChildren(panel);
       overlay.hidden = false;
-      overlay.scrollTop = 0;
       hudRoot.hidden = next === "start" || closable();
       onChange();
     },
@@ -47,11 +49,11 @@ export function createScreen(hudRoot: HTMLElement, onChange: () => void) {
     },
     /** Re-renders in place, keeping scroll position and keyboard focus. */
     redraw(panel: HTMLElement): void {
-      const top = overlay.scrollTop;
+      const tops = Array.from(overlay.querySelectorAll(SCROLLERS), (e) => e.scrollTop);
       const focused = (document.activeElement as HTMLElement | null)?.dataset.choice;
       overlay.classList.add("vs-still");
       overlay.replaceChildren(panel);
-      overlay.scrollTop = top;
+      overlay.querySelectorAll(SCROLLERS).forEach((e, i) => (e.scrollTop = tops[i] ?? 0));
       if (focused) panel.querySelector<HTMLElement>(`[data-choice="${focused}"]`)?.focus({ preventScroll: true });
     },
     focusChoice(...choices: string[]): void {

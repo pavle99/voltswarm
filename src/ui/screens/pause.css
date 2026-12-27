@@ -5,14 +5,9 @@
   height: min(780px, 100%);
 }
 
-.vs-pause > * {
-  flex: none;
-}
-
 .vs-tabs {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   width: 100%;
   margin-block: 4px 8px;
@@ -26,6 +21,9 @@
 #ui .vs-tabs button,
 #ui .vs-tabs button:hover,
 #ui .vs-tabs button:active {
+  /* As wide as each other, on a second row once the names no longer fit on one. */
+  flex: 1 0 0;
+  min-width: max-content;
   padding: 10px 8px;
   font-size: 15px;
   font-weight: 700;
@@ -49,30 +47,25 @@
 }
 
 .vs-tabpanel {
-  width: 100%;
   font-size: 15px;
 }
 
-/* Only the section under the tabs scrolls. */
-.vs-pause > .vs-tabpanel {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(53 242 255 / 0.4) transparent;
-  scrollbar-gutter: stable both-edges;
+.vs-tabpanel > * {
+  width: 100%;
 }
 
-/* Too short to leave the section any room: let the whole screen scroll instead. */
-@media (max-height: 560px) {
+/* The section under the tabs takes what height is left. */
+.vs-pause > .vs-tabpanel {
+  flex: 1;
+}
+
+@media (max-height: 480px) {
   .vs-panel.vs-pause {
     height: auto;
   }
 
   .vs-pause > .vs-tabpanel {
     flex: none;
-    overflow: visible;
   }
 }
 

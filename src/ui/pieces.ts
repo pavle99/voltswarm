@@ -12,6 +12,9 @@ export function section(title: string, ...children: Node[]): HTMLElement {
   return el("section", "vs-section", el("h3", "", title), ...children);
 }
 
+/** The part of a panel that scrolls when it doesn't all fit. What stands beside it stays put. */
+export const scroller = (...children: Node[]): HTMLElement => el("div", "vs-scroll", ...children);
+
 /** Numbers side by side, each under its name. */
 export function statGrid(entries: readonly (readonly [name: string, value: string])[]): HTMLElement {
   const stats = el("dl", "vs-stats");

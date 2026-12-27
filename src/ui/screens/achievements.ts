@@ -15,7 +15,7 @@ import { MOD_INFO } from "../../sim/mods/info.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { button, el, formatTime } from "../dom.ts";
 import { number } from "../meta.ts";
-import { heading } from "../pieces.ts";
+import { heading, scroller } from "../pieces.ts";
 
 const PROGRESS_TEXT: Record<Progress["unit"], (value: number, goal: number) => string> = {
   seconds: (value, goal) => `Best ${formatTime(value)} of ${formatTime(goal)}`,
@@ -97,8 +97,8 @@ export function achievementsPanel(profile: Profile, onBack: () => void): HTMLEle
     "vs-panel vs-menu vs-achievements",
     heading("h2", "Achievements"),
     el("p", "vs-muted", `${count} · ${charge}`),
-    ...groups.map((group) => groupSection(profile, group)),
-    el("div", "vs-row vs-goal-foot", back),
+    scroller(...groups.map((group) => groupSection(profile, group))),
+    back,
   );
 }
 

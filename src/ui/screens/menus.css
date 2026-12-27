@@ -4,7 +4,8 @@
   position: absolute;
   inset: 0;
   display: flex;
-  overflow: auto;
+  /* Never scrolls: a screen that doesn't fit scrolls inside its own frame. */
+  overflow: clip;
   padding: 16px;
   pointer-events: auto;
   background: rgb(3 5 12 / 0.68);
@@ -24,13 +25,53 @@
 .vs-start-screen,
 .vs-panel,
 .vs-levelup-wrap {
-  /* Centres, and still scrolls from the top when taller than the window. */
+  /* No taller than the window. Whatever has no .vs-scroll part scrolls as a whole. */
   margin: auto;
+  max-height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(53 242 255 / 0.4) transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
   text-align: center;
+}
+
+/* Squeezing a part to make the rest fit would cut it off. */
+.vs-start-screen > *,
+.vs-panel > *,
+.vs-levelup-wrap > *,
+.vs-scroll > * {
+  flex: none;
+}
+
+/* The part of a panel that scrolls, so that its title and buttons stay in reach. */
+.vs-scroll {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+  min-height: 0;
+  /* Out over the panel's own padding, which leaves room for the scrollbar and for focus rings. */
+  width: calc(100% + 40px);
+  margin: -5px -20px;
+  padding: 5px 8px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(53 242 255 / 0.4) transparent;
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Too short to leave that part any room: the whole panel scrolls instead. */
+@media (max-height: 480px) {
+  .vs-scroll {
+    flex: none;
+    overflow: visible;
+  }
 }
 
 .vs-start-screen > *,
@@ -41,6 +82,8 @@
 
 .vs-start-screen {
   width: min(990px, 100%);
+  /* Room for the glow of what is at the edges. */
+  padding-block: 12px;
   gap: 12px;
 }
 

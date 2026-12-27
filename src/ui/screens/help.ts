@@ -3,7 +3,7 @@ import { PICKUP_INFO } from "../../sim/loot/pickup-info.ts";
 import type { PickupKind } from "../../sim/types.ts";
 import { el } from "../dom.ts";
 import { icon } from "../icons.ts";
-import { heading, section } from "../pieces.ts";
+import { heading, scroller, section } from "../pieces.ts";
 
 const CONTROLS = [
   [["WASD", "Arrows"], "Move"],
@@ -51,7 +51,7 @@ export function helpPanel(back: HTMLElement): HTMLElement {
       "vs-muted",
       "Move and let your weapons fire. Take gems to level up and pick upgrades. A level 5 weapon with its matching passive can evolve.",
     ),
-    el("div", "vs-columns vs-info", section("Controls", controlsList()), section("Pickups", pickupLegend())),
+    scroller(el("div", "vs-columns vs-info", section("Controls", controlsList()), section("Pickups", pickupLegend()))),
     back,
   );
 }

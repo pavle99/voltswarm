@@ -8,7 +8,7 @@ let openTab = 0;
 export function tabbed(panel: HTMLElement, tabs: [string, HTMLElement][]): HTMLElement {
   const strip = el("div", "vs-tabs");
   strip.setAttribute("role", "tablist");
-  const pages = tabs.map(([, content]) => el("div", "vs-tabpanel", content));
+  const pages = tabs.map(([, content]) => el("div", "vs-scroll vs-tabpanel", content));
   const select = (index: number) => {
     openTab = (index + tabs.length) % tabs.length;
     buttons.forEach((b, i) => {
