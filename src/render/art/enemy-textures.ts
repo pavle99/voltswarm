@@ -1,10 +1,11 @@
 import { bakeEnemy, bakePart, type Bake, type EnemyTextures, type PartKind } from "./bake.ts";
 import { dot, dotRing, glowShape, polygon, regular, strokePath, type Ctx, type Path } from "./draw.ts";
 import type { FoundryKind } from "./foundry-textures.ts";
+import type { KinPartKind } from "./kin-textures.ts";
 import { BASE } from "./metrics.ts";
 
-/** The Foundry bakes its own. */
-type RiftOrGrid = Exclude<PartKind, FoundryKind>;
+/** The Foundry and the stages' own breeds bake theirs. */
+type RiftOrGrid = Exclude<PartKind, FoundryKind | KinPartKind>;
 
 /** Every ordinary enemy of the Grid and the Rift, with the shells and moving parts of those that have them. */
 export function bakeEnemies(bake: Bake) {

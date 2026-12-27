@@ -1,8 +1,10 @@
 import { guardHit } from "./bosses/guard.ts";
 import { reaverHit } from "./bosses/reaver-state.ts";
 import { DT } from "./constants.ts";
+import { breedOf } from "./enemies/breeds.ts";
 import { anchored } from "./enemies/enemy-core.ts";
 import { splitCluster } from "./enemies/foes.ts";
+import { plateShare } from "./enemies/kin.ts";
 import { dropChest } from "./loot/chests.ts";
 import { maybeDrop } from "./loot/drops.ts";
 import { dropGem } from "./loot/gems.ts";
@@ -17,7 +19,7 @@ const HIT_FLASH = 0.09;
 /** The share of a knockback that moves this enemy: heavy ones barely budge. */
 function give(e: Enemy): number {
   if (e.elite) return 0.15;
-  if (e.kind === "bulwark") return 0.25;
+  if (breedOf(e.kind) === "bulwark") return 0.25;
   return e.kind === "cluster" || e.kind === "herald" || e.kind === "siphon" || e.kind === "stoker" ? 0.5 : 1;
 }
 
@@ -94,7 +96,7 @@ export function damageEnemy(
   const weapon = modded(world, source);
   const base = weapon ? baseDamage * modPower(weapon, e) : baseDamage;
   let amount = base * bonus * (crit ? world.stats.critMul : 1);
-  amount = through(world, e, amount, source);
+  amount = through(world, e, amount, source) * plateShare(world, e, source, knockX, knockY);
   if (amount <= 0) return;
   wound(world, e, amount, source);
   mythicHit(world, e, base, source, crit);

@@ -13,7 +13,19 @@ export interface EnemyTextures {
   ice: Texture;
 }
 
-export type PartKind = "drifter" | "bulwark" | "spitter" | "herald" | "siphon" | "dynamo" | "pylon" | "stoker";
+export type PartKind =
+  | "drifter"
+  | "bulwark"
+  | "spitter"
+  | "herald"
+  | "siphon"
+  | "dynamo"
+  | "pylon"
+  | "stoker"
+  | "writher"
+  | "burrower"
+  | "roller"
+  | "anvil";
 
 /** draw() gets the origin at the centre of the cell. */
 export type Bake = (w: number, h: number, draw: (ctx: Ctx) => void) => Texture;

@@ -1,4 +1,5 @@
 /** Enemies, their telegraphs and their health bars. */
+import { breedOf } from "../../sim/enemies/breeds.ts";
 import { FIRE_RANGE, HERALD_RADIUS } from "../../sim/enemies/foes.ts";
 import { burstRadius, PULL_RADIUS } from "../../sim/enemies/rift.ts";
 import type { Enemy, EnemyKind, EnemyPhase, World } from "../../sim/types.ts";
@@ -10,7 +11,8 @@ import { bgr, WHITE } from "../layer.ts";
 import { drawArrowHead } from "./arrows.ts";
 import { drawBoss, progress, type Telegraph } from "./boss.ts";
 import { drawCharged, drawHeat, drawStoke, drawVent, drawWire } from "./foundry.ts";
-import { BAR_BACK, ELITE_COLOR, KILL_COLORS, TAU, WARN_HOT } from "./palette.ts";
+import { dartHeading, drawDartWindup, KIN_STANCES, TURNS_WITH_BODY, type Look } from "./kin.ts";
+import { BAR_BACK, ELITE_COLOR, KILL_COLORS, WARN_HOT } from "./palette.ts";
 import { drawReaver } from "./reaver.ts";
 import type { Scene } from "./scene.ts";
 import { lerp } from "./view.ts";
@@ -28,6 +30,10 @@ const JOINTED: ReadonlySet<EnemyKind> = new Set([
   "dynamo",
   "pylon",
   "stoker",
+  "writher",
+  "burrower",
+  "roller",
+  "anvil",
 ]);
 /** Kinds that show a health bar once hurt. */
 const TOUGH: ReadonlySet<EnemyKind> = new Set(["bulwark", "cluster", "herald", "siphon", "pylon", "stoker"]);
@@ -35,7 +41,7 @@ const TOUGH: ReadonlySet<EnemyKind> = new Set(["bulwark", "cluster", "herald", "
 /** Reused for every enemy. */
 const pose: Pose = { sx: 1, sy: 1, partAngle: 0, partScale: 1 };
 /** How the enemy being drawn turns and how big it is. Reused for every enemy. */
-const look = { rotation: 0, scale: 1 };
+const look: Look = { rotation: 0, scale: 1 };
 
 export function drawEnemies(scene: Scene, world: World, alpha: number): void {
   const { items, count } = world.enemies;
@@ -99,7 +105,7 @@ function drawBody(scene: Scene, world: World, e: Enemy, x: number, y: number): v
   const kind = e.kind as Exclude<EnemyKind, "boss" | "reaver">;
   look.rotation = 0;
   look.scale = e.radius / BASE.enemy;
-  STANCES[kind](scene, world, e, x, y);
+  STANCES[kind](scene, world, e, x, y, look);
   if (e.elite) drawEliteAura(scene, e, x, y);
   enemyPose(pose, e.kind, e.phase, progress(e), scene.view.spin, e.id);
   drawShape(scene, world, e, x, y);
@@ -107,7 +113,7 @@ function drawBody(scene: Scene, world: World, e: Enemy, x: number, y: number): v
 }
 
 /** Sets the look of one kind and draws whatever warns of its attack. */
-type Stance = (scene: Scene, world: World, e: Enemy, x: number, y: number) => void;
+type Stance = (scene: Scene, world: World, e: Enemy, x: number, y: number, look: Look) => void;
 
 const STANCES: Record<Exclude<EnemyKind, "boss" | "reaver">, Stance> = {
   drifter: ({ view }, _world, e) => {
@@ -115,7 +121,7 @@ const STANCES: Record<Exclude<EnemyKind, "boss" | "reaver">, Stance> = {
   },
   dart: (scene, world, e, x, y) => {
     look.rotation = dartHeading(world, e);
-    if (e.phase === "windup") drawDartWindup(scene, e, x, y);
+    if (e.phase === "windup") drawDartWindup(scene, e, x, y, look);
   },
   bulwark: ({ view }, _world, e) => {
     look.rotation = view.spin * 0.4 + e.id;
@@ -172,34 +178,8 @@ const STANCES: Record<Exclude<EnemyKind, "boss" | "reaver">, Stance> = {
       : Math.atan2(world.player.y - e.y, world.player.x - e.x);
     if (stoking) drawHeat(scene, e, x, y, progress(e));
   },
+  ...KIN_STANCES,
 };
-
-/** Where it is heading: along its aim, its last step, or towards the player when standing. */
-function dartHeading(world: World, e: Enemy): number {
-  if (e.phase === "windup") return Math.atan2(e.dirY, e.dirX);
-  const dx = e.x - e.px;
-  const dy = e.y - e.py;
-  if (dx * dx + dy * dy < 1e-4) return Math.atan2(world.player.y - e.y, world.player.x - e.x);
-  return Math.atan2(dy, dx);
-}
-
-function drawDartWindup(scene: Scene, e: Enemy, x: number, y: number): void {
-  const { atlas, view } = scene;
-  const t = progress(e);
-  const pulse = view.flashed(0.5 + 0.5 * Math.sin(view.clock * TAU * 4), 1);
-  look.scale *= 1.15 + 0.25 * t;
-  scene.warnings.segment(
-    atlas.line,
-    x,
-    y,
-    x + e.dirX * (60 + 140 * t),
-    y + e.dirY * (60 + 140 * t),
-    2.5,
-    WARN_HOT,
-    0.45 + 0.4 * t * (0.6 + 0.4 * pulse),
-  );
-  scene.enemies.push(atlas.halo, x, y, e.radius / 30, e.radius / 30, 0, bgr(0xff9030), 0.5 + 0.3 * pulse);
-}
 
 /** Spitter telegraph: a line along the shot's path that grows until it fires. */
 function drawAim(scene: Scene, e: Enemy, x: number, y: number): void {
@@ -308,8 +288,9 @@ function drawParts(scene: Scene, e: Enemy, x: number, y: number, state: keyof En
     return;
   }
   const size = scale * pose.partScale;
-  // A stoker's fire stays in its mouth.
-  const angle = e.kind === "stoker" ? rotation : pose.partAngle;
+  // A stoker's fire stays in its mouth, and some breeds' parts are fixed to the body.
+  const turn = TURNS_WITH_BODY.has(e.kind) ? rotation + pose.partAngle : pose.partAngle;
+  const angle = e.kind === "stoker" ? rotation : turn;
   scene.enemies.push(part, x, y, size, size, angle, tint, 1);
 }
 
@@ -321,7 +302,7 @@ function drawHealthBar(scene: Scene, e: Enemy, x: number, y: number): void {
 }
 
 function hurtTough(e: Enemy): boolean {
-  return TOUGH.has(e.kind) && e.hp < e.maxHp;
+  return TOUGH.has(breedOf(e.kind)) && e.hp < e.maxHp;
 }
 
 function drawBar(scene: Scene, x: number, y: number, width: number, left: number): void {

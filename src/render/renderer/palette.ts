@@ -21,6 +21,12 @@ export const KILL_COLORS = {
   pylon: bgr(0xb07bff),
   stoker: bgr(0xff4fd8),
   reaver: bgr(0xf2f6ff),
+  writher: bgr(0xb45cff),
+  skitter: bgr(0xeaffff),
+  burrower: bgr(0x22d9b4),
+  roller: bgr(0xff8a3d),
+  piston: bgr(0xff4438),
+  anvil: bgr(0xe9d5ae),
 };
 
 export type KillKind = keyof typeof KILL_COLORS;

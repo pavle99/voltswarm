@@ -10,6 +10,7 @@ import { bakeEnemies, bakeSunderer } from "./enemy-textures.ts";
 import { bakeFoundry } from "./foundry-textures.ts";
 import { bakeHarpoons } from "./harpoon-textures.ts";
 import { bakeChests, bakeItems } from "./item-textures.ts";
+import { bakeKin } from "./kin-textures.ts";
 import { bakeMines } from "./mine-textures.ts";
 import { bakeMythics } from "./mythic-textures.ts";
 import { bakeReaver } from "./reaver-textures.ts";
@@ -34,6 +35,12 @@ export interface Atlas {
   dynamo: EnemyTextures;
   pylon: EnemyTextures;
   stoker: EnemyTextures;
+  writher: EnemyTextures;
+  skitter: EnemyTextures;
+  burrower: EnemyTextures;
+  roller: EnemyTextures;
+  piston: EnemyTextures;
+  anvil: EnemyTextures;
   turbine: EnemyTextures;
   turbineCore: Texture;
   /** White over dark, tinted per stage; and the saw it throws. */
@@ -79,7 +86,7 @@ export interface Atlas {
 }
 
 const WIDTH = 2048;
-const HEIGHT = 3072;
+const HEIGHT = 3584;
 
 export function createAtlas(): Atlas {
   const canvas = document.createElement("canvas");
@@ -105,6 +112,7 @@ export function createAtlas(): Atlas {
 
   const mythics = bakeMythics(bake);
   const reaver = bakeReaver(bake);
+  const kin = bakeKin(bake);
 
   source.update();
   return {
@@ -113,8 +121,9 @@ export function createAtlas(): Atlas {
     ...enemies,
     ...rift,
     ...foundry.kinds,
-    shells: { ...enemies.shells, ...foundry.shells },
-    parts: { ...enemies.parts, ...foundry.parts },
+    ...kin.kinds,
+    shells: { ...enemies.shells, ...foundry.shells, ...kin.shells },
+    parts: { ...enemies.parts, ...foundry.parts, ...kin.parts },
     ...turbine,
     ...player,
     ...items,

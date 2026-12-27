@@ -1,7 +1,8 @@
 /** All game audio, synthesized with the Web Audio API. */
 import type { Settings, VolumeKind } from "../settings.ts";
+import { breedOf } from "../sim/enemies/breeds.ts";
 import type { EventQueue, EventType, GameEvent } from "../sim/events.ts";
-import type { StageId } from "../sim/types.ts";
+import type { EnemyKind, StageId } from "../sim/types.ts";
 import { Combo, VoiceLimiter } from "./limiter.ts";
 import { Music } from "./music.ts";
 import { SFX, SFX_RULES, type SfxId } from "./sfx-rules.ts";
@@ -153,7 +154,10 @@ function soundFor(e: GameEvent): SfxId | -1 {
 }
 
 /** A big enemy, whose death sounds heavier. */
-const isHeavy = (kind: string): boolean => kind === "bulwark" || kind === "boss" || kind === "reaver";
+const isHeavy = (kind: string): boolean => {
+  const breed = breedOf(kind as EnemyKind);
+  return breed === "bulwark" || breed === "boss" || breed === "reaver";
+};
 
 /** The Web Audio nodes, which all come into being together. */
 interface Graph {
