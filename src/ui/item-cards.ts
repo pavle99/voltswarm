@@ -91,7 +91,7 @@ function passiveGain(world: World, id: PassiveId, power: number, levels: number)
   const text: Record<PassiveId, () => string> = {
     thrusters: () => `${percent(8 * power)} move speed · ${percent(100 * MOMENTUM.damage * power)} momentum damage`,
     plating: () => hullGain(world, 20 * power),
-    magnet: () => `${percent(40 * power)} pickup radius · ${Math.round(SHOCKWAVE.damage * power)} shockwave`,
+    magnet: () => `${percent(40 * power)} pickup radius · ${Math.round(SHOCKWAVE.damage * power)} shockwave damage`,
     capacitor: () => `${percent(100 * (1 - 0.92 ** power))} faster recharge`,
     overcharge: () => `${percent(12 * power)} damage`,
     targeting: () => `${percent(8 * power)} crit chance`,

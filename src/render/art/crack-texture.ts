@@ -15,8 +15,8 @@ export function bakeCrack(bake: Bake, r: number) {
     c.lineJoin = "round";
     c.lineCap = "round";
     for (const [width, color] of [
-      [7, "#12040f"],
-      [3, "#ffd6f6"],
+      [5, "#12040f"],
+      [2, "#ffd6f6"],
     ] as const) {
       c.lineWidth = width;
       c.strokeStyle = color;

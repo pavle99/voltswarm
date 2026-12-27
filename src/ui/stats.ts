@@ -24,7 +24,7 @@ function passiveRows(world: World): [string, string][] {
     ]);
   if (power.magnet)
     rows.push(["Shockwave charge", percent(Math.min(1, world.passiveState.charge / chargeNeeded(world)))]);
-  if (power.breaker) rows.push(["Cracked take", `+${percent(CRACK.damage * power.breaker)}`]);
+  if (power.breaker) rows.push(["Cracked enemies take", `+${percent(CRACK.damage * power.breaker)}`]);
   return rows;
 }
 

@@ -16,10 +16,10 @@ export const CRACK = {
 export const SHOCKWAVE = {
   radius: 190,
   /** Before time and difficulty scaling. */
-  damage: 5,
+  damage: 14,
   knockback: 60,
   /** Share of a level's XP that fills one charge, and the least it takes. */
-  share: 1 / 3,
+  share: 1 / 4,
   least: 6,
   /** Seconds between two pulses, and how many charges can wait, so a Magnet pickup gives only a few. */
   gap: 1,

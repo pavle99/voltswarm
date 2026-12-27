@@ -20,6 +20,8 @@ const SLOWED_TINT = bgr(0xc59bff);
 /** A dynamo full of current. */
 const CHARGED_TINT = bgr(0xdcc4ff);
 const BAR_FILL = bgr(0xff4f7d);
+/** From a bulwark up. */
+const BIG_RADIUS = 24;
 /** Kinds whose moving parts are always drawn; a spitter's only while its jaws are open. */
 const JOINTED: ReadonlySet<EnemyKind> = new Set([
   "drifter",
@@ -56,7 +58,14 @@ export function drawEnemies(scene: Scene, world: World, alpha: number): void {
 function drawCrack(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
   if (!isCracked(world, e) || !scene.view.visible(x, y, e.radius)) return;
   const scale = e.radius / BASE.enemy;
-  scene.bars.push(scene.atlas.crack, x, y, scale, scale, e.id, WHITE, 0.85);
+  scene.bars.push(scene.atlas.crack, x, y, scale, scale, e.id, WHITE, crackOpacity(world, e));
+}
+
+/** A big one wears it plainly; the small ones of a swarm only faintly, or it would turn to noise. */
+function crackOpacity(world: World, e: Enemy): number {
+  if (e.elite) return 0.85;
+  const [big, small] = world.enemies.count > PART_LIMIT ? [0.45, 0.2] : [0.8, 0.55];
+  return e.radius >= BIG_RADIUS ? big : small;
 }
 
 /** Those with a module of their own. */
