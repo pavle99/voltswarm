@@ -57,7 +57,7 @@ export function runRecorder(): Plugin {
       const dir = runsDir(root);
       server.middlewares.use(ENDPOINT, (request: IncomingMessage, response: ServerResponse) => {
         if (request.method === "GET") {
-          const dirty = git(root, "status", "--porcelain") ? "+changes" : "";
+          const dirty = git(root, "status", "--porcelain", "--untracked-files=no") ? "+changes" : "";
           response.setHeader("content-type", "application/json");
           response.end(JSON.stringify({ commit: `${git(root, "rev-parse", "--short", "HEAD")}${dirty}`, dir }));
           return;
