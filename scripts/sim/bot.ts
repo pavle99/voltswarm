@@ -304,16 +304,16 @@ function mythicRank(world: World, id: MythicId, options: BotOptions): number {
 
 /** What the bot thinks each mod is worth. */
 const MOD_WORTH: Record<ModId, number> = {
-  overload: 1,
-  echo: 1,
-  splinter: 0.95,
-  fracture: 0.95,
-  opener: 0.9,
-  cinders: 0.9,
-  cull: 0.85,
-  chill: 0.8,
+  fracture: 1,
+  cinders: 1,
+  cull: 0.95,
+  chill: 0.9,
+  leech: 0.9,
+  echo: 0.9,
+  overload: 0.85,
+  opener: 0.8,
+  splinter: 0.8,
   repulsor: 0.75,
-  leech: 0.7,
 };
 
 /** A good mod on the weapon doing the most work. */

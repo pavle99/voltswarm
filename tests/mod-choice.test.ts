@@ -135,15 +135,15 @@ test("a locked card waits through the choice", () => {
   expect(w.held).toStrictEqual([]);
 });
 
-test("levels owe five mods by level 49, and more after until the weapons are full", () => {
-  expect(Array.from({ length: 50 }, (_, i) => i).filter(isModLevel)).toStrictEqual([29, 34, 39, 44, 49]);
+test("levels owe five mods by level 53, and more after until the weapons are full", () => {
+  expect(Array.from({ length: 65 }, (_, i) => i).filter(isModLevel)).toStrictEqual([32, 37, 42, 47, 53, 59]);
   const w = owed();
   w.pendingMods = 0;
-  w.player.level = 28;
+  w.player.level = 31;
   gainXp(w, w.player.xpToNext);
   expect(w.pendingMods).toBe(1);
   for (const weapon of w.weapons) weapon.mods = ["echo", "chill"];
-  w.player.level = 33;
+  w.player.level = 36;
   gainXp(w, w.player.xpToNext);
   expect(w.pendingMods).toBe(1);
 });

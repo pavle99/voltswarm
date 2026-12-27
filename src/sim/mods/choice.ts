@@ -2,12 +2,14 @@
 import type { Offer, WeaponState, World } from "../types.ts";
 import { MOD_IDS, MOD_INFO, type ModId, MODS_PER_WEAPON, takes } from "./info.ts";
 
-/** The level of the first choice, and how many levels lie between them: five by level 49. */
-const MOD_FIRST = 29;
-const MOD_EVERY = 5;
+/** The levels that owe a choice, five of them by the end of a won run, and how often more follow. */
+const MOD_LEVELS = [32, 37, 42, 47, 53];
+const MOD_EVERY = 6;
+const LAST = MOD_LEVELS[MOD_LEVELS.length - 1];
 const CARDS = 3;
 
-export const isModLevel = (level: number): boolean => level >= MOD_FIRST && (level - MOD_FIRST) % MOD_EVERY === 0;
+export const isModLevel = (level: number): boolean =>
+  MOD_LEVELS.includes(level) || (level > LAST && (level - LAST) % MOD_EVERY === 0);
 
 interface Pair {
   weapon: WeaponState;

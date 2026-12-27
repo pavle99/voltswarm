@@ -18,6 +18,8 @@ export function modPower(weapon: WeaponState, e: Enemy): number {
 /** How far Repulsor pushes this enemy now, on top of the weapon's own knockback. */
 export function shove(world: World, weapon: WeaponState, e: Enemy): number {
   if (!weapon.mods!.includes("repulsor") || world.tick < e.shoveAt) return 0;
+  // Only what is closing in: pushing the far side of the crowd would keep it, and its XP, out of reach.
+  if (Math.hypot(e.x - world.player.x, e.y - world.player.y) > REPULSOR.within) return 0;
   e.shoveAt = world.tick + REPULSOR.everyTicks;
   return REPULSOR.push;
 }
