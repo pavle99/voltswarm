@@ -1,7 +1,9 @@
 import type { MiniBoss } from "./bosses/reaver-state.ts";
+import type { DashState } from "./dash.ts";
 import type { SwarmState } from "./enemies/swarm-state.ts";
 import type { EventQueue } from "./events.ts";
 import type { SpatialGrid } from "./grid.ts";
+import type { EndlessState } from "./meta/endless.ts";
 import type { Loadout } from "./meta/meta.ts";
 import type { ModId } from "./mods/info.ts";
 import type { ModState } from "./mods/state.ts";
@@ -13,6 +15,7 @@ import type { BoonId, BoonState } from "./upgrades/boon-info.ts";
 import type { Drone } from "./weapons/drone-state.ts";
 import type { Hook } from "./weapons/hook-state.ts";
 import type { Mine } from "./weapons/mine-state.ts";
+import type { Rigs } from "./weapons/rigs.ts";
 
 export type WeaponId = "arc" | "orbit" | "pulse" | "lance" | "wake" | "mines" | "drones" | "harpoon";
 export type PassiveId =
@@ -54,7 +57,15 @@ export type EvolutionId =
   | "hive"
   | "wolfpack"
   | "dragnet"
-  | "impaler";
+  | "impaler"
+  | "faraday"
+  | "boomerang"
+  | "aftershock"
+  | "prism"
+  | "snare"
+  | "tripwire"
+  | "aegis"
+  | "wrecker";
 /** What dealt a hit, for the damage breakdown on the summary. */
 export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "trait";
 export type EnemyKind =
@@ -385,18 +396,6 @@ export interface Input {
   dash?: boolean;
 }
 
-/** The ship's Space ability. */
-export interface DashState {
-  /** Seconds until it can be used again. */
-  cooldown: number;
-  /** Ticks of movement left, and its velocity. */
-  ticks: number;
-  vx: number;
-  vy: number;
-  /** A leap came down this tick and its shockwave is due. */
-  landed: boolean;
-}
-
 /** The Foundry's plates; see floor/plates.ts. */
 export interface Floor {
   /** Seconds until each plate discharges, 0 while it is idle, and how long it was charged for. */
@@ -419,18 +418,6 @@ export interface BossGuard {
   gates: number;
   /** A shield just went up, and its reinforcements are due. */
   broke: boolean;
-}
-
-/** The part of a run after its win, once the player chose to keep going; see endless.ts. */
-export interface EndlessState {
-  /** When it began, in seconds into the run. */
-  from: number;
-  /** The run's points at that moment, all of them paid already. */
-  points: number;
-  /** Bosses destroyed since. */
-  bosses: number;
-  /** When the next boss arrives, or the current one did, in seconds into the run. */
-  nextBoss: number;
 }
 
 export interface World {
@@ -515,6 +502,10 @@ export interface World {
   pendingLevels: number;
   /** Mod choices owed. */
   pendingMods: number;
+  /** Weapons owed one of those for having just evolved, which mastery gives. */
+  readyMods: WeaponId[];
+  /** What weapon forms and signature mods have in flight. */
+  rigs: Rigs;
   modState: ModState;
   /** What each weapon has been given without asking so far. The HUD tells the player when one grows. */
   amplified: Partial<Record<WeaponId, number>>;

@@ -1,14 +1,15 @@
 import { FASTEST_KILL_SECONDS } from "../bosses/guard.ts";
 import { BOSS_SECONDS } from "../constants.ts";
-import { MOD_IDS, type ModId } from "../mods/info.ts";
+import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
 import type { StageId, WeaponId, World } from "../types.ts";
+import { ACHIEVEMENT_IDS, type AchievementId, newlyDone, openMods, rewardFor } from "./achievements.ts";
 /**
  * Progress kept between runs: currency, permanent upgrades, unlocks and records.
  * Pure data and rules; saving it is the caller's job (see src/profile.ts).
  */
-import { ACHIEVEMENT_IDS, type AchievementId, newlyDone, openMods, rewardFor } from "./achievements.ts";
+import { creditMastery, emptyMastery, type Mastery, type MasteryRanks, parseMastery } from "./mastery.ts";
 import { runScore, scoreMultiplier } from "./modifiers.ts";
-import { START_WEAPONS, type StartWeapon } from "./start-weapons.ts";
+import { START_WEAPONS, startUnlock, type StartUnlockId, type StartWeapon } from "./start-weapons.ts";
 import { MAX_THREAT } from "./threat.ts";
 
 export type UpgradeId =
@@ -24,13 +25,7 @@ export type UpgradeId =
   | "reflex";
 export type ShipId = "spark" | "wisp" | "bastion";
 export type BossId = "core" | "matriarch";
-type LockedStart = Exclude<StartWeapon, "arc">;
-/** Lance's start has an id of its own: the unlock "lance" is the one that puts it in the cards. */
-type StartUnlockId = Exclude<LockedStart, "lance"> | "lance-start";
 export type UnlockId = StartUnlockId | "wisp" | "bastion" | "lance" | "matriarch" | "rift" | "foundry";
-
-/** The unlock that opens a weapon as a start. */
-export const startUnlock = (weapon: LockedStart): StartUnlockId => (weapon === "lance" ? "lance-start" : weapon);
 
 export type Ranks = Record<UpgradeId, number>;
 
@@ -47,6 +42,8 @@ export interface Loadout {
   threat: number;
   /** The weapon mods the run may be offered. */
   mods: ModId[];
+  /** Each weapon's mastery rank. Runs saved before mastery have none. */
+  mastery?: MasteryRanks;
 }
 
 export interface Records {
@@ -82,6 +79,7 @@ export interface Profile {
   threats: Record<StageId, number>;
   /** Best score of the latest daily run played; day is '' before the first. */
   daily: { day: string; score: number };
+  mastery: Mastery;
 }
 
 interface UpgradeInfo {
@@ -187,7 +185,8 @@ export const defaultLoadout = (): Loadout => ({
   lance: false,
   stage: "grid",
   threat: 0,
-  mods: [...MOD_IDS],
+  mods: [...SHARED_MOD_IDS],
+  mastery: {},
 });
 
 export const emptyProfile = (): Profile => ({
@@ -206,6 +205,7 @@ export const emptyProfile = (): Profile => ({
   threat: 0,
   threats: { grid: 0, rift: 0, foundry: 0 },
   daily: { day: "", score: 0 },
+  mastery: emptyMastery(),
 });
 
 export function canUseShip(p: Profile, ship: ShipId): boolean {
@@ -271,6 +271,7 @@ function readHistory(out: Profile, s: Saved): void {
   out.achievements = known(ACHIEVEMENT_IDS, s.achievements);
   out.credited = known(out.achievements, s.credited);
   out.weaponWins = known(START_WEAPONS, s.weaponWins);
+  out.mastery = parseMastery(s.mastery);
   const daily = (s.daily ?? {}) as Partial<Profile["daily"]>;
   if (typeof daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(daily.day))
     out.daily = { day: daily.day, score: count(daily.score) };
@@ -338,6 +339,7 @@ export function loadoutFor(p: Profile): Loadout {
     stage: p.stage,
     threat: Math.min(p.threat, p.threats[p.stage]),
     mods: openMods(p),
+    mastery: { ...p.mastery.ranks },
   };
 }
 
@@ -400,6 +402,7 @@ export function settleRun(p: Profile, world: World): RunResult {
     daily,
     records,
     threats,
+    mastery: creditMastery(p.mastery, world),
   };
   return { profile, earned, unlocked, records: beaten, achieved };
 }

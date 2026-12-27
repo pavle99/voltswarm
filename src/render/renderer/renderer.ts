@@ -31,6 +31,7 @@ import { readEvents } from "./events.ts";
 import { createFlares, drawFloor, FLOOR_PARTICLES } from "./foundry.ts";
 import { drawHarpoons, HARPOON_PARTICLES } from "./harpoon.ts";
 import { createMotes, drawChests, drawGems, drawMotes, drawPickups, drawShots, drawSites, MOTES } from "./items.ts";
+import { drawMastery, MASTERY_PARTICLES } from "./mastery.ts";
 import { drawMines, MINE_PARTICLES } from "./mines.ts";
 import { drawMythicGround, MYTHIC_GROUND_PARTICLES } from "./mythic-ground.ts";
 import { drawMythics, MYTHIC_PARTICLES } from "./mythics.ts";
@@ -90,6 +91,7 @@ const FX_EXTRA =
   HARPOON_PARTICLES.fx +
   MYTHIC_GROUND_PARTICLES.fx +
   MYTHIC_PARTICLES.fx +
+  MASTERY_PARTICLES.fx +
   STRAND_PARTICLES;
 
 type Layers = Pick<
@@ -131,6 +133,7 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView } {
         DRONE_PARTICLES.top +
         HARPOON_PARTICLES.top +
         MYTHIC_PARTICLES.top +
+        MASTERY_PARTICLES.top +
         32,
       base,
     ),
@@ -346,6 +349,7 @@ class PixiRenderer implements Renderer {
     drawBlades(scene, world, alpha);
     drawHarpoons(scene, world, alpha);
     drawDrones(scene, world, alpha);
+    drawMastery(scene, world, alpha);
     drawMythics(scene, world, alpha);
     drawPlayer(scene, world, alpha);
     // Last, so nothing of the player's covers an enemy shot.

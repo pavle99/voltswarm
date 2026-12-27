@@ -3,7 +3,7 @@ import type { Settings, VolumeKind } from "../settings.ts";
 import type { Credit } from "../sim/meta/credit.ts";
 import type { EndlessResult } from "../sim/meta/endless.ts";
 import type { Profile, RunResult, UpgradeId } from "../sim/meta/meta.ts";
-import type { ModifierId, Offer, StageId, World } from "../sim/types.ts";
+import type { ModifierId, Offer, StageId, WeaponId, World } from "../sim/types.ts";
 import type { Equip } from "./meta.ts";
 
 export interface UiCallbacks {
@@ -29,6 +29,7 @@ export interface UiCallbacks {
   onBuy(id: UpgradeId): void;
   onSell(id: UpgradeId): void;
   onRefund(): void;
+  onMaster(weapon: WeaponId): void;
   onEquip(equip: Equip): void;
   onCycleSpeed(): void;
   onToggleShake(): void;

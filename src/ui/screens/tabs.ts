@@ -1,19 +1,20 @@
-/** The pause screen's tab strip. */
+/** A tab strip, for the pause screen and the Workshop. */
 import { arrowStep, button, el } from "../dom.ts";
 
-/** Which pause section was last looked at. */
-let openTab = 0;
+/** Which section of each screen was last looked at. */
+const openTabs = new Map<string, number>();
 
 /** Adds tabs to a panel, one section shown at a time. Number keys and left/right switch. */
-export function tabbed(panel: HTMLElement, tabs: [string, HTMLElement][]): HTMLElement {
+export function tabbed(panel: HTMLElement, tabs: [string, HTMLElement][], screen = "pause"): HTMLElement {
   const strip = el("div", "vs-tabs");
   strip.setAttribute("role", "tablist");
   const pages = tabs.map(([, content]) => el("div", "vs-scroll vs-tabpanel", content));
+  const openTab = (): number => openTabs.get(screen) ?? 0;
   const select = (index: number) => {
-    openTab = (index + tabs.length) % tabs.length;
+    openTabs.set(screen, (index + tabs.length) % tabs.length);
     buttons.forEach((b, i) => {
-      b.setAttribute("aria-selected", String(i === openTab));
-      pages[i].hidden = i !== openTab;
+      b.setAttribute("aria-selected", String(i === openTab()));
+      pages[i].hidden = i !== openTab();
     });
   };
   const buttons = tabs.map(([name], i) => {
@@ -29,11 +30,11 @@ export function tabbed(panel: HTMLElement, tabs: [string, HTMLElement][]): HTMLE
     if (tabs[digit]) return select(digit);
     const step = arrowStep(e.key);
     if (step && buttons.includes(e.target as HTMLButtonElement)) {
-      select(openTab + step);
-      buttons[openTab].focus();
+      select(openTab() + step);
+      buttons[openTab()].focus();
     }
   });
   panel.append(strip, ...pages);
-  select(openTab);
+  select(openTab());
   return panel;
 }

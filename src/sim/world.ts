@@ -32,6 +32,7 @@ import { createBoonState } from "./upgrades/boon-info.ts";
 import { createDrone, MAX_DRONES } from "./weapons/drone-state.ts";
 import { createHook, MAX_HOOKS } from "./weapons/hook-state.ts";
 import { createMine, MAX_MINES } from "./weapons/mine-state.ts";
+import { createRigs } from "./weapons/rigs.ts";
 
 function createEnemy(): Enemy {
   return {
@@ -202,6 +203,8 @@ export function createWorld(
     held: [],
     pendingLevels: 0,
     pendingMods: 0,
+    readyMods: [],
+    rigs: createRigs(),
     chests: new Pool(MAX_CHESTS, () => ({ x: 0, y: 0, px: 0, py: 0, rich: false, size: 1, dead: false })),
     pendingChests: 0,
     chestSizes: [],

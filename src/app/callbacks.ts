@@ -1,5 +1,6 @@
 /** What each button and choice in the UI does. */
 import { saveSettings } from "../profile.ts";
+import { buyMastery } from "../sim/meta/mastery.ts";
 import { buy, refund, sell, type Profile } from "../sim/meta/meta.ts";
 import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from "../sim/upgrades/upgrades.ts";
 import { nextSpeed } from "../speed.ts";
@@ -11,7 +12,7 @@ type RunCallbacks = Pick<
   "onStart" | "onDaily" | "onContinue" | "onMenu" | "onRestart" | "onResume" | "onKeepGoing"
 >;
 type ChoiceCallbacks = Pick<UiCallbacks, "onChoose" | "onClaim" | "onReroll" | "onBanish" | "onLock">;
-type ProfileCallbacks = Pick<UiCallbacks, "onBuy" | "onSell" | "onRefund" | "onEquip">;
+type ProfileCallbacks = Pick<UiCallbacks, "onBuy" | "onSell" | "onRefund" | "onMaster" | "onEquip">;
 type SettingCallbacks = Omit<UiCallbacks, keyof (RunCallbacks & ChoiceCallbacks & ProfileCallbacks)>;
 
 const runCallbacks = (game: Game): RunCallbacks => ({
@@ -65,6 +66,7 @@ const profileCallbacks = (game: Game): ProfileCallbacks => ({
   onBuy: (id) => accept(game, buy(game.profile, id)),
   onSell: (id) => accept(game, sell(game.profile, id)),
   onRefund: () => game.updateProfile(refund(game.profile)),
+  onMaster: (weapon) => accept(game, buyMastery(game.profile, weapon)),
   onEquip: (equip) => game.updateProfile({ ...game.profile, ...equip }),
 });
 

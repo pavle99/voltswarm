@@ -2,7 +2,7 @@
 import { hpMultiplier } from "../sim/stats.ts";
 import type { EvolutionId, MythicId, PassiveId, Rarity, WeaponId, WeaponState, World } from "../sim/types.ts";
 import { BOON_INFO, type BoonId, BULKHEAD_HP } from "../sim/upgrades/boon-info.ts";
-import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../sim/upgrades/evolutions.ts";
+import { EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../sim/upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
 import { RARITIES } from "../sim/upgrades/rarity.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
@@ -178,7 +178,9 @@ function evolveLine(world: World, id: WeaponId): HTMLElement {
   if (blocked) return el("p", "vs-item-evolve", `✕ Can't evolve: ${blocked}`);
   const partner = EVOLUTION_PASSIVE[id];
   const owned = !!world.passives[partner];
-  const paths = PATHS[id].map((path) => EVOLUTIONS[path].name).join(" or ");
+  const paths = formsOf(world.loadout, id)
+    .map((path) => EVOLUTIONS[path].name)
+    .join(" or ");
   return el(
     "p",
     owned ? "vs-item-evolve vs-met" : "vs-item-evolve",

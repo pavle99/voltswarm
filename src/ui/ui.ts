@@ -9,6 +9,7 @@ import "./screens/pause.css";
 import "./motion.css";
 import "./hud/speed.css";
 import "./screens/workshop.css";
+import "./screens/mastery.css";
 import "./screens/stats.css";
 import "./screens/achievements.css";
 import type { RunResult } from "../sim/meta/meta.ts";

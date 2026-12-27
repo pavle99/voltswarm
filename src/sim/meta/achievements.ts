@@ -1,6 +1,6 @@
 /** One-time goals. Each is checked when a run, or its endless part, is settled and pays its Charge once. */
 import { BOSS_SECONDS, MYTHIC_SLOTS } from "../constants.ts";
-import { MOD_IDS, type ModId } from "../mods/info.ts";
+import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
 import type { StageId, World } from "../types.ts";
 import type { Profile } from "./meta.ts";
 import { MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "./modifiers.ts";
@@ -317,5 +317,5 @@ export const rewardFor = (ids: readonly AchievementId[]): number =>
 /** The mods a run may offer: all but those whose goal is still to be reached. */
 export function openMods(profile: Profile): ModId[] {
   const closed = ACHIEVEMENT_IDS.filter((id) => !profile.achievements.includes(id)).map((id) => ACHIEVEMENTS[id].opens);
-  return MOD_IDS.filter((mod) => !closed.includes(mod));
+  return SHARED_MOD_IDS.filter((mod) => !closed.includes(mod));
 }

@@ -118,6 +118,17 @@
   box-shadow: none;
 }
 
+.vs-workshop-upgrades {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The tab's section takes what height is left, so the title and the buttons stay in reach. */
+.vs-workshop > .vs-tabpanel {
+  flex: 1;
+}
+
 .vs-charge {
   display: inline-flex;
   align-items: center;

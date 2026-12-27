@@ -9,7 +9,6 @@ import {
   SHIPS,
   STAGE_IDS,
   STAGES,
-  startUnlock,
   UNLOCK_IDS,
   UNLOCKS,
   UPGRADE_IDS,
@@ -21,11 +20,11 @@ import {
   type ShipId,
   type UpgradeId,
 } from "../sim/meta/meta.ts";
-import { START_WEAPONS, type StartWeapon } from "../sim/meta/start-weapons.ts";
+import { START_WEAPONS, startUnlock, type StartWeapon } from "../sim/meta/start-weapons.ts";
 import { MAX_THREAT, THREAT_BONUS, THREATS } from "../sim/meta/threat.ts";
 import { MOD_INFO } from "../sim/mods/info.ts";
 import { TRAITS } from "../sim/traits/traits.ts";
-import type { StageId } from "../sim/types.ts";
+import type { StageId, WeaponId } from "../sim/types.ts";
 import { LUCK_FOURTH } from "../sim/upgrades/mythic-offer.ts";
 import { aboveCommon } from "../sim/upgrades/rarity.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
@@ -33,7 +32,9 @@ import { pips } from "./build.ts";
 import { button, el, formatMultiplier, formatTime } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { lettering } from "./lettering.ts";
-import { scroller, statGrid } from "./pieces.ts";
+import { statGrid } from "./pieces.ts";
+import { masteryTab } from "./screens/mastery.ts";
+import { tabbed } from "./screens/tabs.ts";
 import { pickedThreat } from "./threat.ts";
 
 export interface Equip {
@@ -206,6 +207,7 @@ interface WorkshopCallbacks {
   onBuy(id: UpgradeId): void;
   onSell(id: UpgradeId): void;
   onRefund(): void;
+  onMaster(weapon: WeaponId): void;
   onBack(): void;
 }
 
@@ -311,27 +313,34 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
   const title = el("h2", "");
   title.append(lettering("Workshop"));
   const spent = UPGRADE_IDS.some((id) => profile.ranks[id] > 0);
-  const refund = button("vs-button", () => callbacks.onRefund(), "Refund all");
+  const refund = button("vs-button", () => callbacks.onRefund(), "Refund upgrades");
   refund.disabled = !spent;
   const back = button("vs-button vs-primary", () => callbacks.onBack(), "Back");
   back.dataset.choice = "back";
-  return el(
+  const upgrades = el(
     "div",
-    "vs-panel vs-menu vs-workshop",
-    title,
-    chargeLabel(profile.charge),
+    "vs-workshop-upgrades",
     el("p", "vs-muted", "Each run pays 1 Charge per 1,000 score. Score made in endless pays less."),
-    scroller(
-      grid,
-      el(
-        "div",
-        "vs-columns",
-        el("section", "vs-section", el("h3", "", "Records"), stats),
-        el("section", "vs-section", el("h3", "", "Unlocks"), unlocks),
-      ),
+    grid,
+    el(
+      "div",
+      "vs-columns",
+      el("section", "vs-section", el("h3", "", "Records"), stats),
+      el("section", "vs-section", el("h3", "", "Unlocks"), unlocks),
     ),
-    el("div", "vs-row", back, refund),
   );
+  const panel = el("div", "vs-panel vs-menu vs-workshop", title, chargeLabel(profile.charge));
+  const mastery = masteryTab(profile, (weapon) => callbacks.onMaster(weapon));
+  tabbed(
+    panel,
+    [
+      ["Upgrades", upgrades],
+      ["Mastery", mastery],
+    ],
+    "workshop",
+  );
+  panel.append(el("div", "vs-row", back, refund));
+  return panel;
 }
 
 /** Charge earned, what there is to spend, and lines of good news. */

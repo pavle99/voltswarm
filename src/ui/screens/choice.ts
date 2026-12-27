@@ -96,7 +96,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     lock: (): boolean => offered.some(canLock) && (charges.locks > 0 || anyLocked()),
   };
 
-  /** `index` says which evolution path was taken, when the chest offers two. */
+  /** `index` says which evolution path was taken, when the chest offers more than one. */
   function claim(index = 0): void {
     if (screen.mode() === "chest" && !picked && settled()) {
       picked = true;
@@ -249,9 +249,10 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     cards.querySelectorAll(".vs-key").forEach((key) => key.remove());
     const text = chestText(reward.length);
     const collect = button("vs-button vs-primary", claim, text.button);
-    const evolution = reward[0]?.kind === "evolution";
-    // The two evolution paths count as one upgrade.
-    const size = Math.min(3, reward.length - (evolution ? 1 : 0));
+    const paths = reward.filter((o) => o.kind === "evolution").length;
+    const evolution = paths > 0;
+    // The evolution paths count as one upgrade.
+    const size = Math.min(3, reward.length - Math.max(paths - 1, 0));
     const metal = ["bronze", "silver", "gold"][Math.max(size, 1) - 1];
     screen.open(
       "chest",

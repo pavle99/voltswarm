@@ -14,6 +14,18 @@ import { hpScale } from "./scaling.ts";
 import { slamCharge } from "./traits/slam.ts";
 import type { Enemy, World } from "./types.ts";
 
+/** The ship's Space ability. */
+export interface DashState {
+  /** Seconds until it can be used again. */
+  cooldown: number;
+  /** Ticks of movement left, and its velocity. */
+  ticks: number;
+  vx: number;
+  vy: number;
+  /** A leap came down this tick and its shockwave is due. */
+  landed: boolean;
+}
+
 interface DashInfo {
   name: string;
   /** Seconds, counted from the press. */
