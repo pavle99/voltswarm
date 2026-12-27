@@ -39,6 +39,8 @@ export function amplifyNote() {
     /** `dt` is real seconds, 0 while the run stands still. */
     update(world: World, dt: number, ship: Point): void {
       if (tally.update(world, dt)) redraw(world);
+      // It would show through behind the cards. The clock stands still meanwhile, so no time is lost.
+      root.classList.toggle("vs-behind-cards", world.status === "levelup" || world.status === "chest");
       // The camera leans away from the ship as a boss arrives.
       if (!root.hidden) root.style.translate = `calc(-50% + ${Math.round(ship.x)}px) ${Math.round(ship.y)}px`;
     },
