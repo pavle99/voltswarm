@@ -16,6 +16,7 @@ import {
 } from "../src/sim/meta/meta.ts";
 import { START_WEAPONS } from "../src/sim/meta/start-weapons.ts";
 import { step } from "../src/sim/step.ts";
+import { unlocked as inCards } from "../src/sim/upgrades/slots.ts";
 import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
@@ -190,7 +191,8 @@ test("a locked third card is still third at the next level-up", () => {
 
 test("every other weapon is unlocked as a start by taking it to level 5", () => {
   for (const id of START_WEAPONS) {
-    if (id === "arc") continue;
+    // Lance has an unlock id of its own, tested below.
+    if (id === "arc" || id === "lance") continue;
     const w = createWorld(`unlock-${id}`);
     w.weapons.push({ id, level: 4, boost: 1, timer: 0 });
     expect(settleRun(emptyProfile(), w).unlocked).toStrictEqual([]);
@@ -204,8 +206,30 @@ test("every other weapon is unlocked as a start by taking it to level 5", () => 
 });
 
 test("a start weapon that is locked or not one falls back to Arc", () => {
-  for (const weapon of [...START_WEAPONS, "lance", "bogus"])
+  for (const weapon of [...START_WEAPONS, "bogus"])
     expect(parseProfile({ weapon, unlocked: ["lance"] }).weapon).toBe("arc");
+});
+
+test("Lance is unlocked as a start by taking it to level 5", () => {
+  const profile = { ...emptyProfile(), unlocked: ["lance" as const] };
+  const w = createWorld("unlock-lance", [], loadoutFor(profile));
+  w.weapons.push({ id: "lance", level: 4, boost: 1, timer: 0 });
+  expect(settleRun(profile, w).unlocked).toStrictEqual([]);
+  w.weapons[1].level = 5;
+  const result = settleRun(profile, w);
+  expect(result.unlocked).toStrictEqual(["lance-start"]);
+  const picked = parseProfile({ ...result.profile, weapon: "lance" });
+  expect(picked.weapon).toBe("lance");
+  expect(createWorld("go", [], loadoutFor(picked)).weapons[0].id).toBe("lance");
+});
+
+test("the start unlock alone lets a Lance run level its Lance, and leaves other runs without it", () => {
+  const profile = parseProfile({ unlocked: ["lance-start"], weapon: "lance" });
+  const w = createWorld("start-only", [], loadoutFor(profile));
+  expect(w.weapons[0].id).toBe("lance");
+  expect(inCards(w, "lance")).toBe(true);
+  const other = createWorld("start-only", [], loadoutFor({ ...profile, weapon: "arc" }));
+  expect(inCards(other, "lance")).toBe(false);
 });
 
 test("a profile from before the new starts keeps everything", () => {

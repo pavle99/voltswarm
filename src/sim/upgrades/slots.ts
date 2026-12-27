@@ -31,8 +31,9 @@ export function fits(
   return slotsUsed(world, kind) + coming.filter((o) => o.isNew && o.kind === kind).length < SLOTS[kind];
 }
 
-/** Every weapon is in the card pool from the start, except the Lance. */
-export const unlocked = (world: World, id: WeaponId | PassiveId): boolean => id !== "lance" || world.loadout.lance;
+/** Every weapon is in the card pool from the start, except the Lance, unless the run started with it. */
+export const unlocked = (world: World, id: WeaponId | PassiveId): boolean =>
+  id !== "lance" || world.loadout.lance || world.loadout.weapon === "lance";
 
 /** Owned, among the cards `coming`, or something later cards can still bring once those have taken their slots. */
 export function obtainable(

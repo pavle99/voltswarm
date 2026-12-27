@@ -96,7 +96,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 
 ## The game
 
-- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. A run starts with Arc. Orbit, Pulse, Wake, Mines, Drones and Harpoon can each be a starting weapon once you have taken that weapon to level 5 in a run; Lance can't.
+- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. A run starts with Arc. Orbit, Pulse, Lance, Wake, Mines, Drones and Harpoon can each be a starting weapon once you have taken that weapon to level 5 in a run. Lance only comes up in cards after a win with a modifier on, so that comes first.
 - **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions take no slot. Mythics have three slots of their own (see [Mythic upgrades](#mythic-upgrades)). Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
 - **Passives**: Thrusters (speed), Plating (max HP), Magnet (pickup radius), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)).
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
@@ -260,7 +260,7 @@ Goals are checked when a run finishes and appear on its summary. The two endless
 |                    | Immovable           | win with Bastion                                    | 50     |
 |                    | Against the Current | win with three modifiers on                         | 80     |
 |                    | Second Nature       | win a run that started with a weapon other than Arc | 30     |
-|                    | Whole Armory        | win with each of the seven starting weapons         | 100    |
+|                    | Whole Armory        | win with each of the eight starting weapons         | 100    |
 | Stages and threat  | Across the Rift     | win on The Rift                                     | 50     |
 |                    | Cold Shutdown       | win on The Foundry                                  | 70     |
 |                    | Turned Up           | win at Threat 1 or higher                           | 30     |
@@ -320,7 +320,7 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements
 
 | Unlock                                   | How                              |
 | ---------------------------------------- | -------------------------------- |
-| Start with any weapon but Arc and Lance  | take that weapon to level 5      |
+| Start with any weapon but Arc            | take that weapon to level 5      |
 | Wisp (faster, less HP)                   | survive 5 minutes                |
 | Bastion (more HP, slower)                | destroy 3,000 enemies in one run |
 | Lance (one more weapon, a piercing beam) | win with a modifier on           |
