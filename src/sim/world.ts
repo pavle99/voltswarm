@@ -24,6 +24,7 @@ import { rulesFor } from "./meta/modifiers.ts";
 import { applyThreat } from "./meta/threat.ts";
 import { createModState } from "./mods/state.ts";
 import { createMythicState } from "./mythics/state.ts";
+import { createPassiveState } from "./passives/state.ts";
 import { Pool } from "./pool.ts";
 import { createRng } from "./rng.ts";
 import { createSchedule } from "./sites.ts";
@@ -58,6 +59,7 @@ function createEnemy(): Enemy {
     elite: false,
     haste: 0,
     slow: 0,
+    crackedUntil: 0,
     modHits: 0,
     shoveAt: 0,
     echo: 0,
@@ -160,6 +162,7 @@ export function createWorld(
     },
     dash: { cooldown: 0, ticks: 0, vx: 0, vy: 0, landed: false },
     trait: { charge: 0, sweeping: false, zapped: [], bossRearm: 0 },
+    passiveState: createPassiveState(),
     stats,
     weapons: [{ id: loadout.weapon, level: 1, boost: 1, timer: 0.5 }],
     passives: {},

@@ -19,6 +19,8 @@ const VITAL_TEXT = 18;
 const VITAL_HP = bgr(0x5dff9e);
 const VITAL_READY = bgr(0x35e6ff);
 const VITAL_CHARGING = bgr(0x6b7a99);
+/** How much wider the trail is at full momentum. */
+const MOMENTUM_WIDTH = 0.7;
 
 type Trail = (typeof TRAILS)[keyof typeof TRAILS];
 
@@ -31,7 +33,8 @@ export function drawTrail(scene: Scene, world: World, alpha: number, dt: number)
   const y = lerp(p.py, p.y, alpha) - p.faceY * p.radius * trail.back;
   restartTrail(scene, x, y);
   recordTrail(scene, world, x, y, color, dt);
-  drawRibbon(scene, trail, x, y, color);
+  const momentum = world.power.thrusters ? world.passiveState.momentum : 0;
+  drawRibbon(scene, trail, x, y, color, momentum);
 }
 
 /** After a jump the whole trail starts over at the ship. */
@@ -62,7 +65,7 @@ function moved(p: Player): boolean {
   return p.x !== p.px || p.y !== p.py;
 }
 
-function drawRibbon(scene: Scene, trail: Trail, x: number, y: number, color: number): void {
+function drawRibbon(scene: Scene, trail: Trail, x: number, y: number, color: number, momentum: number): void {
   const { trail: t, trailHead } = scene.wake;
   let ax = x;
   let ay = y;
@@ -70,7 +73,7 @@ function drawRibbon(scene: Scene, trail: Trail, x: number, y: number, color: num
     const j = (trailHead - i + TRAIL_POINTS) % TRAIL_POINTS;
     const bx = t[j * 2];
     const by = t[j * 2 + 1];
-    drawStrands(scene, trail, i, ax, ay, bx, by, color);
+    drawStrands(scene, trail, i, ax, ay, bx, by, color, momentum);
     ax = bx;
     ay = by;
   }
@@ -85,6 +88,7 @@ function drawStrands(
   bx: number,
   by: number,
   color: number,
+  momentum: number,
 ): void {
   const length = Math.hypot(bx - ax, by - ay);
   if (!(length > 0)) return;
@@ -97,8 +101,11 @@ function drawStrands(
     const off = strand.offset + Math.sign(strand.offset) * sway;
     const ox = nx * off;
     const oy = ny * off;
-    scene.fx.segment(scene.atlas.line, ax + ox, ay + oy, bx + ox, by + oy, strand.width * k, color, trail.alpha * k);
+    const width = strand.width * k * (1 + MOMENTUM_WIDTH * momentum);
+    scene.fx.segment(scene.atlas.line, ax + ox, ay + oy, bx + ox, by + oy, width, color, trail.alpha * k);
   }
+  // A white-hot core down the middle, which grows with the speed built up.
+  if (momentum > 0) scene.fx.segment(scene.atlas.line, ax, ay, bx, by, 7 * k * momentum, WHITE, momentum * k);
 }
 
 export function drawGhosts(scene: Scene, world: World, alpha: number, dt: number): void {

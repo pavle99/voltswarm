@@ -41,6 +41,7 @@ const CRIT_COLOR = bgr(0xff5ce1);
 const HIT_COLOR = bgr(0xfff1d0);
 const PICKUP_COLOR = bgr(0x9dff5c);
 const BLINK_COLOR = bgr(0xb98bff);
+const MAGNET_COLOR = PICKUP_BGR.magnet;
 
 /** Weapons whose "fire" events are drawn, by the event's `kind`. */
 const FIRED: Partial<Record<string, Handler>> = {
@@ -99,6 +100,7 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
     fx.pop(e.x, e.y, e.value, 0.3, SLAM_COLOR, view.flashed(0.8, 0.25));
     view.jolt(0.5);
   },
+  shockwave: magnetPulse,
   warp: ({ effects: fx }, e) => {
     fx.wave(e.x, e.y, 30, 4, 0.25, 3, KILL_COLORS.blinker);
     fx.wave(e.x2, e.y2, 4, 40, 0.3, 3, KILL_COLORS.blinker);
@@ -342,6 +344,21 @@ function novaBlast(scene: Scene, x: number, y: number, radius: number): void {
   fx.wave(x, y, 10, radius * 0.7, 0.5, 7, WHITE);
   fx.burst(x, y, 60, 700, 0.45, 5, NOVA_COLOR, true);
   scene.view.jolt(0.4);
+}
+
+/** Magnet's pulse: a thin double ring with field lines, pulling back in behind itself. */
+function magnetPulse({ effects: fx, view }: Scene, e: GameEvent): void {
+  const reach = e.value;
+  fx.wave(e.x, e.y, 20, reach, 0.3, 6, MAGNET_COLOR);
+  fx.wave(e.x, e.y, 10, reach * 0.8, 0.36, 2.5, WHITE);
+  fx.wave(e.x, e.y, reach, reach * 0.55, 0.42, 3, MAGNET_COLOR);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const x = Math.cos(a) * reach;
+    const y = Math.sin(a) * reach;
+    fx.beam(e.x + x * 0.72, e.y + y * 0.72, e.x + x, e.y + y, view.flashed(3, 2), MAGNET_COLOR);
+  }
+  view.jolt(0.12);
 }
 
 /** A hit passed on by Entangle. */

@@ -1,5 +1,6 @@
 import { choosingMod, drawMods, spareMod } from "../mods/choice.ts";
 import type { ModId } from "../mods/info.ts";
+import { breakerText, magnetText, thrustersText } from "../passives/text.ts";
 import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
 import { amplifiable, amplifyOffer } from "./amplify.ts";
 import { applyHeal, applyOffer, HEAL } from "./apply.ts";
@@ -13,9 +14,9 @@ import { fits, type SlotKind, unlocked } from "./slots.ts";
 import { type Info, WEAPON_INFO } from "./weapon-info.ts";
 
 export const PASSIVE_INFO: Record<PassiveId, Info> = {
-  thrusters: { name: "Thrusters", maxLevel: 5, describe: (_, m) => `+${Math.round(8 * m)}% move speed.` },
+  thrusters: { name: "Thrusters", maxLevel: 5, describe: (_, m) => thrustersText(m) },
   plating: { name: "Plating", maxLevel: 5, describe: (_, m) => `+${20 * m} max HP and repair ${20 * m}.` },
-  magnet: { name: "Magnet", maxLevel: 5, describe: (_, m) => `+${Math.round(40 * m)}% pickup radius.` },
+  magnet: { name: "Magnet", maxLevel: 5, describe: (_, m) => magnetText(m) },
   capacitor: {
     name: "Capacitor",
     maxLevel: 5,
@@ -23,7 +24,7 @@ export const PASSIVE_INFO: Record<PassiveId, Info> = {
   },
   overcharge: { name: "Overcharge", maxLevel: 5, describe: (_, m) => `+${Math.round(12 * m)}% damage.` },
   targeting: { name: "Targeting", maxLevel: 5, describe: (_, m) => `+${Math.round(8 * m)}% critical hit chance.` },
-  breaker: { name: "Breaker", maxLevel: 5, describe: (_, m) => `+${Math.round(30 * m)}% critical hit damage.` },
+  breaker: { name: "Breaker", maxLevel: 5, describe: (_, m) => breakerText(m) },
   splitter: {
     name: "Splitter",
     maxLevel: 3,

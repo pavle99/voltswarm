@@ -2,6 +2,7 @@ import { DT } from "../constants.ts";
 import { levelCost } from "../endless.ts";
 import { isModLevel, modPairs } from "../mods/choice.ts";
 import { mythicGem } from "../mythics/triggers.ts";
+import { chargeGem } from "../passives/charge.ts";
 import type { Gem, World } from "../types.ts";
 
 const PULL_START = 120;
@@ -85,6 +86,7 @@ export function updateGems(world: World): void {
       world.events.push("pickup", g.x, g.y, g.value);
       gainXp(world, g.value);
       mythicGem(world, g.value);
+      chargeGem(world, g.value);
       gems.release(i);
       continue;
     }

@@ -3,6 +3,7 @@ import { WARD } from "../../sim/enemies/affix-info.ts";
 import { breedOf } from "../../sim/enemies/breeds.ts";
 import { FIRE_RANGE, HERALD_RADIUS } from "../../sim/enemies/foes.ts";
 import { burstRadius, PULL_RADIUS } from "../../sim/enemies/rift.ts";
+import { isCracked } from "../../sim/passives/bonus.ts";
 import type { Enemy, EnemyKind, EnemyPhase, World } from "../../sim/types.ts";
 import { type EnemyTextures, type PartKind } from "../art/bake.ts";
 import { BASE, SOLID_SIZE } from "../art/metrics.ts";
@@ -29,6 +30,8 @@ const SLOWED_TINT = bgr(0xc59bff);
 /** A dynamo full of current. */
 const CHARGED_TINT = bgr(0xdcc4ff);
 const BAR_FILL = bgr(0xff4f7d);
+/** From a bulwark up. */
+const BIG_RADIUS = 24;
 /** Kinds whose moving parts are always drawn; a spitter's only while its jaws are open. */
 const JOINTED: ReadonlySet<EnemyKind> = new Set([
   "drifter",
@@ -58,11 +61,26 @@ export function drawEnemies(scene: Scene, world: World, alpha: number): void {
     if (e.dead) continue;
     const x = lerp(e.px, e.x, alpha);
     const y = lerp(e.py, e.y, alpha);
+    drawCrack(scene, world, e, x, y);
     const special = SPECIAL[e.kind];
     if (special) special(scene, world, e, x, y, alpha);
     else drawEnemy(scene, world, e, x, y);
   }
   drawEliteBlasts(scene, world);
+}
+
+/** Over the body and the player's effects, under every warning. */
+function drawCrack(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
+  if (!isCracked(world, e) || !scene.view.visible(x, y, e.radius)) return;
+  const scale = e.radius / BASE.enemy;
+  scene.bars.push(scene.atlas.crack, x, y, scale, scale, e.id, WHITE, crackOpacity(world, e));
+}
+
+/** A big one wears it plainly; the small ones of a swarm only faintly, or it would turn to noise. */
+function crackOpacity(world: World, e: Enemy): number {
+  if (e.elite) return 0.85;
+  const [big, small] = world.enemies.count > PART_LIMIT ? [0.45, 0.2] : [0.8, 0.55];
+  return e.radius >= BIG_RADIUS ? big : small;
 }
 
 /** Those with a module of their own. */

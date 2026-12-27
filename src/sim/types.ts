@@ -10,6 +10,7 @@ import type { Loadout } from "./meta/meta.ts";
 import type { ModId } from "./mods/info.ts";
 import type { ModState } from "./mods/state.ts";
 import type { MythicState } from "./mythics/state.ts";
+import type { PassiveState } from "./passives/state.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
 import type { Near, TraitState } from "./traits/state.ts";
@@ -60,7 +61,7 @@ export type EvolutionId =
   | "dragnet"
   | "impaler";
 /** What dealt a hit, for the damage breakdown on the summary. */
-export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "trait";
+export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "trait" | "magnet";
 export type EnemyKind =
   | "drifter"
   | "dart"
@@ -174,6 +175,8 @@ export interface Enemy extends Body, Affixed {
   haste: number;
   /** Seconds left crawling after a Stormweb strike. */
   slow: number;
+  /** The tick Breaker's crack wears off. */
+  crackedUntil: number;
   /** Mods: hits counted towards a Fracture, the tick Repulsor can push again, and the Echo still to land. */
   modHits: number;
   shoveAt: number;
@@ -480,6 +483,7 @@ export interface World {
   player: Player;
   dash: DashState;
   trait: TraitState;
+  passiveState: PassiveState;
   stats: Stats;
   weapons: WeaponState[];
   passives: Partial<Record<PassiveId, number>>;

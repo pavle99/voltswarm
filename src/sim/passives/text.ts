@@ -1,0 +1,11 @@
+/** What a card says about the passives that do more than change a stat, at a rarity worth `m` levels. */
+import { CRACK, MOMENTUM } from "./tuning.ts";
+
+export const thrustersText = (m: number): string =>
+  `+${Math.round(8 * m)}% move speed. Keep moving to build up +${Math.round(100 * MOMENTUM.damage * m)}% damage.`;
+
+export const magnetText = (m: number): string =>
+  `+${Math.round(40 * m)}% pickup radius. Gems charge a shockwave around the ship.`;
+
+export const breakerText = (m: number): string =>
+  `+${Math.round(30 * m)}% critical damage. Crits crack enemies: they take +${Math.round(100 * CRACK.damage * m)}% damage.`;

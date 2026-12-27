@@ -281,10 +281,10 @@ const PASSIVES: Record<PassiveId, number> = {
   capacitor: 45,
   splitter: 44,
   plating: 40,
+  thrusters: 36,
+  breaker: 34,
+  magnet: 32,
   targeting: 30,
-  thrusters: 28,
-  breaker: 22,
-  magnet: 20,
 };
 
 /** Both of a weapon's forms come up together: take the wanted one, else let the seed pick. */

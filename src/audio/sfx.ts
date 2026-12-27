@@ -217,6 +217,11 @@ const SOUNDS: Record<SfxId, (voice: Voice) => void> = {
     tone(ctx, out, "sine", 110 * jitter, 38, t, 0.45, 0.26, 0.004);
     noise(ctx, out, buf, "lowpass", 1400, 90, t, 0.35, 0.14);
   },
+  // a hollow hum that swells and drops
+  [SFX.magnetPulse]: ({ ctx, out, t, jitter }) => {
+    tone(ctx, out, "triangle", 130 * jitter, 520, t, 0.16, 0.12, 0.05, 1800);
+    tone(ctx, out, "sine", 520 * jitter, 65, t + 0.12, 0.32, 0.18, 0.01);
+  },
   // a small pane breaking
   [SFX.shardBreak]: ({ ctx, out, buf, t, jitter }) => {
     noise(ctx, out, buf, "highpass", 6500 * jitter, 3800, t, 0.09, 0.07);

@@ -14,6 +14,7 @@ import { modded, modHit, modPower, shove } from "./mods/hits.ts";
 import { CULL } from "./mods/tuning.ts";
 import { damageAgainst, fireRate } from "./mythics/bonus.ts";
 import { mythicHit, mythicKill } from "./mythics/triggers.ts";
+import { crack, passiveBonus } from "./passives/bonus.ts";
 import type { DamageSource, Enemy, WeaponState, World } from "./types.ts";
 
 const HIT_FLASH = 0.09;
@@ -49,7 +50,7 @@ function kill(world: World, e: Enemy): void {
 
 /** Everything that multiplies the player's damage to this enemy, apart from critical hits. */
 const bonusAgainst = (world: World, e: Enemy): number =>
-  world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * damageAgainst(world, e);
+  world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * damageAgainst(world, e) * passiveBonus(world, e);
 
 /** What a boss or the Reaver lets through of a hit. Anything else takes all of it. */
 function through(world: World, e: Enemy, amount: number, source: DamageSource): number {
@@ -102,6 +103,7 @@ export function damageEnemy(
   amount = through(world, e, amount, source) * plateShare(world, e, source, knockX, knockY);
   if (amount <= 0) return;
   wound(world, e, amount, source);
+  if (crit) crack(world, e);
   mythicHit(world, e, base, source, crit);
   world.events.push(crit ? "crit" : "hit", e.x, e.y, amount, e.kind);
   knockBack(e, knockX, knockY);

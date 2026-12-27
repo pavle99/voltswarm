@@ -83,6 +83,8 @@ const FX_EXTRA =
   MAX_DEBRIS +
   // The second ribbon of a two-engined trail.
   TRAIL_POINTS +
+  // Its bright core at full momentum.
+  TRAIL_POINTS +
   // Wake's trail.
   MAX_EMBERS * EMBER_PARTICLES +
   MINE_PARTICLES.fx +
@@ -135,8 +137,8 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView } {
       base,
     ),
     arrows: new Layer(MAX_PICKUPS * 2 + MAX_CHESTS * 2 + 32, base),
-    // Background, fill per enemy.
-    bars: new Layer(MAX_ENEMIES * 2, base),
+    // Background, fill and Breaker's crack per enemy.
+    bars: new Layer(MAX_ENEMIES * 3, base),
     numbers: new Layer(NUMBER_PARTICLES, base),
   };
 }

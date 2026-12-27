@@ -28,6 +28,7 @@ export type EventType =
   | "revive" // the Phoenix Core went off
   | "dash" // the Space ability, from (x, y) towards (x2, y2); kind = ship id
   | "land" // a leap came down at (x, y); value = radius
+  | "shockwave" // Magnet's pulse around (x, y); value = radius
   | "elite" // an elite arrived; kind = enemy kind, value = its type (affixCode)
   | "eliteDown" // a chest dropped at (x, y); value = the fallen elite's type, 0 for other chests
   | "chest" // the chest at (x, y) was opened
