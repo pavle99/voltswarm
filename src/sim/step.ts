@@ -13,6 +13,7 @@ import { tickBuffs, updatePickups } from "./loot/pickups.ts";
 import { movePlayer } from "./player.ts";
 import { updateShots } from "./shots.ts";
 import { updateSites } from "./sites.ts";
+import { updateTrait } from "./traits/traits.ts";
 import type { Input, World } from "./types.ts";
 import { updateMythics } from "./upgrades/mythics.ts";
 import { openPending } from "./upgrades/upgrades.ts";
@@ -34,6 +35,7 @@ export function step(world: World, input: Input): void {
   updateFloor(world);
   updateWeapons(world);
   updateDash(world);
+  updateTrait(world);
   damagePlayerOnContact(world);
   updateShots(world);
   updatePickups(world);

@@ -11,6 +11,7 @@ import { ruleNow } from "./meta/threat.ts";
 import { tearRift } from "./mythics/slipstream.ts";
 import { RIFT } from "./mythics/tuning.ts";
 import { hpScale } from "./scaling.ts";
+import { slamCharge } from "./traits/slam.ts";
 import type { Enemy, World } from "./types.ts";
 
 interface DashInfo {
@@ -29,7 +30,7 @@ export const DASHES: Record<ShipId, DashInfo> = {
   spark: { name: "Dash", cooldown: 3.5, distance: 190, ticks: 10, invuln: 0.3 },
   wisp: { name: "Blink", cooldown: 4, distance: 230, ticks: 0, invuln: 0.35 },
   // Safe for the whole flight and a moment after, so the landing isn't a trap.
-  bastion: { name: "Leap", cooldown: 5, distance: 210, ticks: 33, invuln: 0.8 },
+  bastion: { name: "Leap", cooldown: 6, distance: 210, ticks: 33, invuln: 0.8 },
 };
 
 /** Cooldown taken off per Workshop rank. */
@@ -59,6 +60,7 @@ export function dashMove(world: World, pressed: boolean): boolean {
     const { ship } = world.loadout;
     const info = DASHES[ship];
     d.cooldown = dashCooldown(world);
+    world.trait.zapped.length = 0;
     p.invuln = Math.max(p.invuln, info.invuln);
     const tx = clampToArena(p.x + p.faceX * info.distance, p.radius);
     const ty = clampToArena(p.y + p.faceY * info.distance, p.radius);
@@ -76,20 +78,23 @@ export function dashMove(world: World, pressed: boolean): boolean {
   }
   if (d.ticks <= 0) return false;
   d.ticks--;
+  world.trait.sweeping = world.loadout.ship === "spark";
   p.x = clampToArena(p.x + d.vx * DT, p.radius);
   p.y = clampToArena(p.y + d.vy * DT, p.radius);
   if (d.ticks === 0 && world.loadout.ship === "bastion") d.landed = true;
   return true;
 }
 
-function slam(world: World, e: Enemy, damage: number): void {
+/** True if the slam reached it. */
+function slam(world: World, e: Enemy, damage: number): boolean {
   const { x, y } = world.player;
   const dx = e.x - x;
   const dy = e.y - y;
   const dist = Math.hypot(dx, dy);
-  if (e.dead || dist > SLAM_RADIUS + e.radius) return;
+  if (e.dead || dist > SLAM_RADIUS + e.radius) return false;
   const push = dist > 0 ? SLAM_KNOCKBACK / dist : 0;
   damageEnemy(world, e, damage, "dash", dx * push, dy * push);
+  return true;
 }
 
 /** Lands the leap's shockwave. Needs this tick's enemy grid. */
@@ -100,10 +105,12 @@ export function updateDash(world: World): void {
   world.events.push("land", player.x, player.y, SLAM_RADIUS);
   const damage = SLAM_DAMAGE * hpScale(world.time) * ruleNow(world, "enemyHp");
   const n = grid.query(player.x, player.y, SLAM_RADIUS + MAX_ENEMY_RADIUS);
+  let hits = 0;
   for (let i = 0; i < n; i++) {
     const e = enemies.items[grid.found[i]];
-    if (e.kind !== "boss") slam(world, e, damage);
+    if (e.kind !== "boss" && slam(world, e, damage)) hits++;
   }
   // Too big for the grid query's margin.
-  if (boss) slam(world, boss, damage);
+  if (boss && slam(world, boss, damage)) hits++;
+  slamCharge(world, hits);
 }

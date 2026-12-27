@@ -1,6 +1,7 @@
 import { clampToArena } from "./arena.ts";
 import { DT } from "./constants.ts";
 import { dashMove } from "./dash.ts";
+import { veilTakes } from "./traits/traits.ts";
 import type { Input, World } from "./types.ts";
 import { tryRevive } from "./upgrades/mythics.ts";
 
@@ -24,6 +25,7 @@ export function movePlayer(world: World, input: Input): void {
 export function hurtPlayer(world: World, damage: number): void {
   const p = world.player;
   if (world.godMode || p.invuln > 0 || world.status !== "playing") return;
+  if (veilTakes(world)) return;
   // Whole numbers keep the HUD honest.
   damage = Math.round(damage);
   p.hp -= damage;

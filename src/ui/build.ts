@@ -1,5 +1,6 @@
 /** The build, damage and modifier lists shared by the HUD, pause and summary screens. */
 import { MODIFIERS } from "../sim/meta/modifiers.ts";
+import { TRAITS } from "../sim/traits/traits.ts";
 import type {
   DamageSource,
   EvolutionId,
@@ -91,6 +92,7 @@ const SOURCE_NAMES: Partial<Record<string, string>> = {
 
 function sourceName(world: World, id: DamageSource): string {
   const form = world.weapons.find((w) => w.id === id && w.evolved)?.evolved;
+  if (id === "trait") return TRAITS[world.loadout.ship].name;
   return form ? EVOLUTIONS[form].name : SOURCE_NAMES[id]!;
 }
 

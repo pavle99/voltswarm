@@ -67,6 +67,7 @@ function spit(world: World, e: Enemy): void {
   s.radius = 7;
   s.damage = SPIT_DAMAGE * damageScale(world.time) * ruleNow(world, "enemyDamage");
   s.life = 2.6;
+  s.near = 0;
   s.dead = false;
   world.events.push("spit", s.x, s.y);
 }

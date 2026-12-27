@@ -106,6 +106,12 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   death: SFX.death,
   drop: SFX.drop,
   land: SFX.land,
+  zap: SFX.zap,
+  // Seen, not heard: they come too often.
+  nearMiss: -1,
+  veilUp: SFX.veilUp,
+  veil: SFX.veilBreak,
+  quake: SFX.quake,
   spit: SFX.spit,
   swarm: SFX.swarm,
   warp: SFX.warp,

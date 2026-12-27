@@ -54,6 +54,7 @@ function createEnemy(): Enemy {
     elite: false,
     haste: 0,
     slow: 0,
+    near: 0,
     dead: false,
   };
 }
@@ -139,6 +140,7 @@ export function createWorld(
       faceY: 0,
     },
     dash: { cooldown: 0, ticks: 0, vx: 0, vy: 0, landed: false },
+    trait: { charge: 0, sweeping: false, zapped: [], bossRearm: 0 },
     stats,
     weapons: [{ id: loadout.weapon, level: 1, boost: 1, timer: 0.5 }],
     passives: {},
@@ -155,6 +157,7 @@ export function createWorld(
       radius: 0,
       damage: 0,
       life: 0,
+      near: 0 as const,
       dead: false,
     })),
     gems: new Pool(MAX_GEMS, () => ({ x: 0, y: 0, px: 0, py: 0, value: 0, pulled: false, speed: 0, dead: false })),

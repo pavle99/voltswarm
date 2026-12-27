@@ -62,6 +62,10 @@ export const SFX = {
   wire: 57,
   stoke: 58,
   arms: 59,
+  zap: 60,
+  veilUp: 61,
+  veilBreak: 62,
+  quake: 63,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -132,6 +136,10 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.2, duration: 0.45, priority: 1 }, // wire
   { interval: 0.2, duration: 0.6, priority: 2 }, // stoke
   { interval: 1, duration: 1.4, priority: 2 }, // arms
+  { interval: 0.06, duration: 0.12, priority: 0 }, // zap
+  { interval: 0.5, duration: 0.5, priority: 1 }, // veilUp
+  { interval: 0.2, duration: 0.5, priority: 2 }, // veilBreak
+  { interval: 0.3, duration: 0.6, priority: 1 }, // quake
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

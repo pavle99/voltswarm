@@ -31,6 +31,7 @@ import {
 } from "./palette.ts";
 import type { Handler, Scene } from "./scene.ts";
 import { GHOST_LIFE } from "./state.ts";
+import { TRAIT_EVENTS } from "./traits.ts";
 import { TURBINE_EVENTS } from "./turbine.ts";
 
 const THUNDER_COLOR = bgr(0xffd84a);
@@ -65,6 +66,7 @@ const ARCS: Partial<Record<string, Handler>> = {
 const HANDLERS: Partial<Record<EventType, Handler>> = {
   ...FOUNDRY_EVENTS,
   ...TURBINE_EVENTS,
+  ...TRAIT_EVENTS,
   arc: (scene, e, world) => {
     (ARCS[e.kind] ?? lightning)(scene, e, world);
   },

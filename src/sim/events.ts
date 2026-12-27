@@ -49,6 +49,11 @@ export type EventType =
   | "siteDone" // it was taken, or an onslaught survived
   | "siteGone" // it faded unused
   | "muster" // a site called in an enemy at (x, y)
+  | "zap" // Spark dashed through an enemy: from (x, y) to it at (x2, y2)
+  | "nearMiss" // something passed Wisp close by at (x, y)
+  | "veilUp" // Wisp's veil is ready
+  | "veil" // it took a hit
+  | "quake" // Bastion's quake around (x, y); value = radius
   | "win";
 
 export interface GameEvent {

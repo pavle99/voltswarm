@@ -205,6 +205,27 @@ const SOUNDS: Record<SfxId, (voice: Voice) => void> = {
     tone(ctx, out, "triangle", 329.63, 329.63, t + 0.06, 0.9, 0.05, 0.01);
     noise(ctx, out, buf, "lowpass", 1800, 120, t, 0.3, 0.12);
   },
+  // a short electric snap
+  [SFX.zap]: ({ ctx, out, buf, t, jitter }) => {
+    noise(ctx, out, buf, "bandpass", 3800 * jitter, 1400, t, 0.06, 0.09, 2);
+    tone(ctx, out, "square", 640 * jitter, 190, t, 0.09, 0.03, 0.002, 2400);
+  },
+  // two soft rising notes
+  [SFX.veilUp]: ({ ctx, out, t }) => {
+    tone(ctx, out, "sine", 660, 660, t, 0.22, 0.07, 0.02);
+    tone(ctx, out, "sine", 990, 990, t + 0.1, 0.36, 0.07, 0.02);
+  },
+  // a glassy shell giving way
+  [SFX.veilBreak]: ({ ctx, out, buf, t }) => {
+    noise(ctx, out, buf, "highpass", 5200, 1600, t, 0.16, 0.14);
+    tone(ctx, out, "sine", 1320, 330, t, 0.4, 0.1, 0.003);
+    tone(ctx, out, "triangle", 440, 220, t, 0.3, 0.08, 0.003);
+  },
+  // a low thump, smaller than a landing
+  [SFX.quake]: ({ ctx, out, buf, t, jitter }) => {
+    tone(ctx, out, "sine", 110 * jitter, 38, t, 0.45, 0.26, 0.004);
+    noise(ctx, out, buf, "lowpass", 1400, 90, t, 0.35, 0.14);
+  },
   // a small pane breaking
   [SFX.shardBreak]: ({ ctx, out, buf, t, jitter }) => {
     noise(ctx, out, buf, "highpass", 6500 * jitter, 3800, t, 0.09, 0.07);
