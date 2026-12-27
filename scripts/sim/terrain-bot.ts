@@ -1,5 +1,5 @@
 /** What the bot knows about the map: going round cover, and using reactors. */
-import { coverAt } from "../../src/sim/terrain/cover.ts";
+import { coverAt, pushOut } from "../../src/sim/terrain/cover.ts";
 import { BLAST_RADIUS } from "../../src/sim/terrain/fuse.ts";
 import type { World } from "../../src/sim/types.ts";
 
@@ -13,10 +13,17 @@ interface Spot {
   y: number;
 }
 
-/** Cover can't be walked through, and a fuse means leave. */
+/** Where a move would really leave the ship: cover stops it at its edge. */
+export function endsAt(world: World, x: number, y: number): Spot {
+  const at = { x, y };
+  pushOut(world.terrain, at, world.player.radius);
+  return at;
+}
+
+/** Cover to be pinned against is worth keeping off, and a fuse means leave. */
 export function terrainDanger(world: World, x: number, y: number): number {
   const r = world.player.radius;
-  let total = coverAt(world.terrain, x, y, r + 4) ? 6 : 0;
+  let total = coverAt(world.terrain, x, y, r + 4) ? 3 : 0;
   for (const reactor of world.terrain.reactors) {
     if (reactor.phase !== "fuse") continue;
     const inside = BLAST_RADIUS + r - Math.hypot(x - reactor.x, y - reactor.y);
