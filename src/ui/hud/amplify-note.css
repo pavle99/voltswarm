@@ -1,0 +1,44 @@
+/* An Amplify given without stopping the game. Under the ship and its health, which are measured in window heights. */
+.vs-amplified {
+  position: absolute;
+  top: calc(50% + 10vh);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--vs-u));
+  padding: calc(5 * var(--vs-u)) calc(14 * var(--vs-u)) calc(5 * var(--vs-u)) calc(10 * var(--vs-u));
+  font-size: calc(19 * var(--vs-u));
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--vs-text);
+  background: rgb(4 9 20 / 0.74);
+  border: calc(1.5 * var(--vs-u)) solid rgb(53 242 255 / 0.6);
+  border-radius: calc(9 * var(--vs-u));
+  box-shadow: 0 0 calc(16 * var(--vs-u)) rgb(53 242 255 / 0.28);
+  pointer-events: none;
+  animation: vs-rise 0.25s var(--vs-ease);
+}
+
+.vs-amplified-line {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--vs-u));
+}
+
+.vs-amplified .vs-icon {
+  width: calc(24 * var(--vs-u));
+  height: calc(24 * var(--vs-u));
+  color: var(--vs-cyan);
+}
+
+.vs-amplified b {
+  margin-left: auto;
+  font-size: calc(24 * var(--vs-u));
+  color: var(--vs-cyan);
+}
+
+.vs-amplified[hidden] {
+  display: none;
+}

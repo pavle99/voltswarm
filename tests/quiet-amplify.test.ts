@@ -10,19 +10,19 @@ test("a level with nothing to choose amplifies without stopping", () => {
   openPending(w);
   expect(w.status).toBe("playing");
   expect(w.pendingLevels).toBe(0);
-  expect(w.quiet?.id).toBe("orbit");
-  expect(w.weapons[1].boost).toBeCloseTo(1 + w.quiet!.bonus);
+  expect(Object.keys(w.amplified)).toStrictEqual(["orbit"]);
+  expect(w.weapons[1].boost).toBeCloseTo(1 + w.amplified.orbit!);
   expect([w.weapons[0].boost, w.weapons[2].boost]).toStrictEqual([1, 1]);
 });
 
-test("every waiting level is taken at once, and shown as one gain", () => {
+test("every waiting level is taken at once, and all of it is counted", () => {
   const w = finished();
   w.player.level = 45;
   w.pendingLevels = 5;
   openPending(w);
   expect(w.pendingLevels).toBe(0);
-  expect(w.quiet!.bonus).toBeCloseTo(w.weapons[0].boost - 1);
-  expect(w.quiet!.bonus).toBeGreaterThanOrEqual(5 * amplifyBonus("common") - 1e-9);
+  expect(w.amplified.arc).toBeCloseTo(w.weapons[0].boost - 1);
+  expect(w.amplified.arc).toBeGreaterThanOrEqual(5 * amplifyBonus("common") - 1e-9);
 });
 
 test("a banished weapon is passed over", () => {
@@ -30,7 +30,7 @@ test("a banished weapon is passed over", () => {
   w.damageBy = { arc: 900, orbit: 10 };
   w.banished.add("arc");
   openPending(w);
-  expect(w.quiet?.id).toBe("orbit");
+  expect(Object.keys(w.amplified)).toStrictEqual(["orbit"]);
 });
 
 test("one real upgrade left still opens the screen", () => {

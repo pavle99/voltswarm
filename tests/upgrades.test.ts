@@ -58,7 +58,7 @@ test("everything that fits can be maxed, after which the levels left go by quiet
   expect(passives).toHaveLength(PASSIVE_SLOTS);
   expect(passives.every(([id, level]) => level === PASSIVE_INFO[id].maxLevel)).toBe(true);
   expect(w.mythics).toHaveLength(MYTHIC_SLOTS);
-  expect(w.quiet).not.toBeNull();
+  expect(w.amplified).not.toStrictEqual({});
   expect(w.player.maxHp).toBe(100 + 20 * (w.power.plating ?? 0));
 });
 

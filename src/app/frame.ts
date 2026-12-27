@@ -28,14 +28,15 @@ function drawScene(game: Game, alpha: number, frameDt: number): void {
 }
 
 function present(game: Game, alpha: number, frameDt: number): void {
-  const { world, audio, beats, ui } = game;
+  const { world, audio, beats, ui, renderer } = game;
   const shownDt = game.screen === "paused" ? 0 : frameDt;
   drawScene(game, alpha, shownDt);
   audio.handle(world.events);
   beats.play(world, game.screen === "run", shownDt);
   beats.announcer.tick(shownDt);
   world.events.clear();
-  if (game.screen !== "start") ui.updateHud(world);
+  // A message must not run out behind a pause or a choice, so its clock stands still there.
+  if (game.screen !== "start") ui.updateHud(world, game.playing ? frameDt : 0, renderer.shipOffset);
 }
 
 function duringRun(game: Game, frameDt: number): void {

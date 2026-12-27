@@ -145,8 +145,8 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
 
     hide: () => screen.close(),
 
-    updateHud(world) {
-      hud.update(world);
+    updateHud(world, dt, ship) {
+      hud.update(world, dt, ship);
       latest = world;
       stats.refresh(latest);
     },

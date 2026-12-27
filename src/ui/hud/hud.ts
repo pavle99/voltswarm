@@ -9,10 +9,11 @@ import { refreshMythics } from "../item-cards.ts";
 import { lettering, setLettering } from "../lettering.ts";
 import { threatList } from "../meta.ts";
 import { runLabel } from "../threat.ts";
+import type { Point } from "../types.ts";
+import { amplifyNote } from "./amplify-note.ts";
 import { bossCard } from "./announce.ts";
 import { hudBuild } from "./hud-build.ts";
 import { miniBossHud } from "./miniboss.ts";
-import { quietLine } from "./quiet-line.ts";
 
 function bar(className: string) {
   const fill = el("div", "vs-fill");
@@ -139,7 +140,7 @@ export function createHud(onCycleSpeed: () => void) {
   const swarm = swarmBanner();
   const onslaught = onslaughtBanner();
   const reaver = miniBossHud();
-  const quiet = quietLine();
+  const amplify = amplifyNote();
   const clock = lettering("00:00");
   const endless = el("span", "vs-endless", "Endless");
   endless.hidden = true;
@@ -177,8 +178,8 @@ export function createHud(onCycleSpeed: () => void) {
       swarm.root,
       onslaught.root,
       reaver.banner,
-      quiet.root,
     ),
+    amplify.root,
     build,
     mods,
   );
@@ -238,7 +239,7 @@ export function createHud(onCycleSpeed: () => void) {
     if (liveChanged(Math.floor(world.time * LIVE_RATE)) && build.matches(":hover")) refreshMythics(build, world);
   }
 
-  function update(world: World): void {
+  function update(world: World, dt: number, ship: Point): void {
     const fresh = worldChanged(world);
     if (fresh) updateRun(world);
     // Two runs can hold the same build and still differ on the cards.
@@ -253,7 +254,7 @@ export function createHud(onCycleSpeed: () => void) {
     swarm.update(world.swarm);
     onslaught.update(world.sites);
     reaver.update(world);
-    quiet.update(world);
+    amplify.update(world, dt, ship);
   }
 
   return { root, update, setSpeed };

@@ -94,7 +94,7 @@ export function createWorld(
     rebirth: false,
     mythicState: createMythicState(),
     modState: createModState(),
-    quiet: null,
+    amplified: {},
     blasts: [],
     sparks: [],
     cheated: false,

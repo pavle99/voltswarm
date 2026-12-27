@@ -52,6 +52,8 @@ export interface Renderer {
   showRun(shown: boolean): void;
   /** The boss dropped below half health. */
   enraged(world: World): void;
+  /** Where the ship is from the middle of the window, in CSS pixels. */
+  readonly shipOffset: { readonly x: number; readonly y: number };
   /** The canvas in device pixels, which is what the GPU has to fill. */
   canvasSize(): string;
 }
@@ -240,6 +242,10 @@ class PixiRenderer implements Renderer {
       layer.begin();
       layer.end();
     }
+  }
+
+  get shipOffset() {
+    return this.screen.shipOffset;
   }
 
   canvasSize(): string {

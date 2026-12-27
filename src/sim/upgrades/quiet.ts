@@ -3,9 +3,6 @@ import type { Offer, Rarity, WeaponState, World } from "../types.ts";
 import { amplifiable, amplifyBonus, amplifyOffer } from "./amplify.ts";
 import { rarityFor } from "./rarity.ts";
 
-/** Gains this close together on one weapon are shown as one. */
-const SHOWN_TICKS = 180;
-
 export function applyAmplify(world: World, offer: Offer): void {
   const weapon = world.weapons.find((w) => w.id === offer.id);
   if (weapon) weapon.boost += amplifyBonus(offer.rarity);
@@ -31,8 +28,6 @@ export function quietAmplify(world: World, rarity?: Rarity): boolean {
   }
   applyAmplify(world, offer);
   const id = offer.id as WeaponState["id"];
-  const last = world.quiet;
-  const joins = last !== null && last.id === id && world.tick - last.tick < SHOWN_TICKS;
-  world.quiet = { id, bonus: amplifyBonus(offer.rarity) + (joins ? last.bonus : 0), tick: world.tick };
+  world.amplified[id] = (world.amplified[id] ?? 0) + amplifyBonus(offer.rarity);
   return true;
 }

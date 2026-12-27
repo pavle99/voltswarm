@@ -8,6 +8,7 @@ import { loopFor } from "../src/app/frame.ts";
 import { Game } from "../src/app/game.ts";
 import type { Meter } from "../src/app/meter.ts";
 import type { GameAudio } from "../src/audio/audio.ts";
+import { startLoop } from "../src/loop.ts";
 import type { Renderer } from "../src/render/renderer/renderer.ts";
 import { parseSettings } from "../src/settings.ts";
 import { DT } from "../src/sim/constants.ts";
@@ -15,27 +16,37 @@ import { defaultLoadout } from "../src/sim/meta/meta.ts";
 import type { WeaponId, World } from "../src/sim/types.ts";
 import { openPending, PASSIVE_INFO } from "../src/sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
+import { type AmplifyTally, NOTE_SECONDS } from "../src/ui/hud/amplify-tally.ts";
 import type { createChoices } from "../src/ui/screens/choice.ts";
 import { fakeDocument, FakeNode } from "./fake-dom.ts";
 
 const { ui } = vi.hoisted(() => ({
-  ui: {} as { overlay: FakeNode; mode: () => string; choices: ReturnType<typeof createChoices> },
+  ui: {} as {
+    overlay: FakeNode;
+    mode: () => string;
+    choices: ReturnType<typeof createChoices>;
+    tally: AmplifyTally;
+  },
 }));
 
 vi.mock("../src/ui/ui.ts", async () => {
   const { createScreen } = await import("../src/ui/screen.ts");
   const { createChoices: create } = await import("../src/ui/screens/choice.ts");
+  const { AmplifyTally: Tally } = await import("../src/ui/hud/amplify-tally.ts");
   return {
     createUi: (_: unknown, callbacks: Parameters<typeof create>[1]) => {
       const screen = createScreen({} as HTMLElement, () => undefined);
       let world: World | null = null;
       const choices = create(screen, callbacks, () => world, 0);
-      Object.assign(ui, { overlay: screen.overlay, mode: screen.mode, choices });
+      Object.assign(ui, { overlay: screen.overlay, mode: screen.mode, choices, tally: new Tally() });
       const real: Record<string, unknown> = {
         showLevelUp: choices.showLevelUp,
         showChest: choices.showChest,
         hide: () => screen.close(),
-        updateHud: (next: World) => (world = next),
+        updateHud: (next: World, dt: number) => {
+          world = next;
+          ui.tally.update(next, dt);
+        },
       };
       return new Proxy(real, { get: (target, name: string) => target[name] ?? (() => undefined) });
     },
@@ -65,15 +76,12 @@ beforeEach(() => {
 
 const silent = (): unknown => new Proxy({}, { get: () => () => undefined });
 
+const newGame = () =>
+  new Game(silent() as Renderer, silent() as GameAudio, parseSettings(null), {} as HTMLElement, uiCallbacks);
+
 /** A run with the choice that `owe` sets up on screen. */
 function openChoice(owe: (world: World) => void, seed = "banish") {
-  const game = new Game(
-    silent() as Renderer,
-    silent() as GameAudio,
-    parseSettings(null),
-    {} as HTMLElement,
-    uiCallbacks,
-  );
+  const game = newGame();
   const [tick, render] = loopFor(game, silent() as Meter);
   /** One tick and the frame that shows it, then long enough for the screen to take input. */
   const frame = (): void => {
@@ -214,4 +222,51 @@ test("R on a Repair card does nothing, and the card can still be taken", () => {
   press("KeyR");
   press("Digit1");
   expect(world.status).toBe("playing");
+});
+
+/** A run driven by the real main loop at 60 frames a second. */
+function play(speed: number) {
+  let next: FrameRequestCallback = () => undefined;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => (next = callback));
+  const game = newGame();
+  game.startRun("note");
+  game.speed = speed;
+  // No level-up or death gets in the way.
+  Object.assign(game.world.player, { xpToNext: 1e9, hp: 1e9 });
+  startLoop(...loopFor(game, silent() as Meter));
+  /** Lets this many real seconds pass. */
+  const pass = (seconds: number): void => {
+    for (let i = Math.round(seconds * 60); i > 0; i--) {
+      now += 1000 / 60;
+      next(now);
+    }
+  };
+  pass(0.1);
+  return { game, world: game.world, pass };
+}
+
+test.each([1, 5])("at %ix the note on an automatic Amplify stays its real seconds", (speed) => {
+  const { world, pass } = play(speed);
+  const from = world.time;
+  world.amplified.arc = 0.12;
+  pass(NOTE_SECONDS - 0.1);
+  expect(world.time - from).toBeCloseTo((NOTE_SECONDS - 0.1) * speed, 0);
+  expect([...ui.tally.gains]).toStrictEqual([["arc", 0.12]]);
+  pass(0.2);
+  expect(ui.tally.gains.size).toBe(0);
+});
+
+test("the note waits behind a pause", () => {
+  const { game, world, pass } = play(5);
+  world.amplified.arc = 0.12;
+  pass(1);
+  game.setPaused(true);
+  expect(game.playing).toBe(false);
+  pass(10);
+  expect(ui.tally.gains.size).toBe(1);
+  game.setPaused(false);
+  pass(1.4);
+  expect(ui.tally.gains.size).toBe(1);
+  pass(0.2);
+  expect(ui.tally.gains.size).toBe(0);
 });

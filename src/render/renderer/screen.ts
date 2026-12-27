@@ -23,10 +23,14 @@ export class Screen {
   /** Each stage's backdrop, built the first time it is shown. */
   private readonly backdrops = new Map<StageId, { parallax: Parallax; arena: Container }>();
   private readonly sky = new Container();
+  private shipX = 0;
+  private shipY = 0;
   readonly floor = new Container();
   private stage: StageId | null = null;
   private parallax!: Parallax;
   readonly camera = new Container();
+  /** Where the ship is from the middle of the window, in CSS pixels. Off it while the camera leans or catches up. */
+  readonly shipOffset = { x: 0, y: 0 };
   /** Follows the camera but sits above the screen tints. */
   readonly overlay = new Container();
   private readonly shade = new Sprite(vignetteTexture("0,0,6", 80, 0.7));
@@ -83,8 +87,10 @@ export class Screen {
     const catchUp = Math.exp(-14 * dt);
     view.lagX *= catchUp;
     view.lagY *= catchUp;
-    view.camX = lerp(p.px, p.x, alpha) + view.lagX;
-    view.camY = lerp(p.py, p.y, alpha) + view.lagY;
+    this.shipX = lerp(p.px, p.x, alpha);
+    this.shipY = lerp(p.py, p.y, alpha);
+    view.camX = this.shipX + view.lagX;
+    view.camY = this.shipY + view.lagY;
     view.halfW = width / (height / VIEW_HEIGHT) / 2;
     view.halfH = VIEW_HEIGHT / 2;
   }
@@ -114,6 +120,8 @@ export class Screen {
     this.overlay.scale.set(scale);
     this.overlay.position.set(width / 2 - view.camX * scale, height / 2 - view.camY * scale);
     this.parallax.update(width, height, view.camX + sx, view.camY + sy, scale);
+    this.shipOffset.x = (this.shipX - view.camX) * scale;
+    this.shipOffset.y = (this.shipY - view.camY) * scale;
   }
 
   private tintStasis(world: World, width: number, height: number): void {

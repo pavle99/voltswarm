@@ -72,7 +72,7 @@ test("with no room left, what is owed comes as damage and nothing blocks", () =>
   expect(w.status).toBe("playing");
   expect(w.pendingMods).toBe(0);
   expect(w.weapons[0].boost).toBeGreaterThan(1.3);
-  expect(w.quiet?.id).toBe("arc");
+  expect(Object.keys(w.amplified)).toStrictEqual(["arc"]);
 });
 
 test("a run is only offered the mods of its loadout", () => {

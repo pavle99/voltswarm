@@ -40,6 +40,11 @@ export interface UiCallbacks {
   onToggleStats(open: boolean): void;
 }
 
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
 export interface Charges {
   rerolls: number;
   banishes: number;
@@ -77,8 +82,11 @@ export interface Ui {
   showEndless(world: World, result: EndlessResult): void;
   /** Hides overlays, keeps the HUD. */
   hide(): void;
-  /** Called every frame: only touches the DOM when values change. */
-  updateHud(world: World): void;
+  /**
+   * Called every frame: only touches the DOM when values change. `dt` is the real seconds since the last
+   * one, 0 while the run stands still; `ship` is where the ship is from the middle of the window, in pixels.
+   */
+  updateHud(world: World, dt: number, ship: Point): void;
   /** `dropped` when the game slowed down by itself: the button then draws the eye. */
   setSpeed(speed: number, dropped?: boolean): void;
   setDebug(text: string | null): void;

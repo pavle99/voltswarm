@@ -512,8 +512,8 @@ export interface World {
   /** Mod choices owed. */
   pendingMods: number;
   modState: ModState;
-  /** The last Amplify given without asking, for the HUD to say so. */
-  quiet: { id: WeaponId; bonus: number; tick: number } | null;
+  /** What each weapon has been given without asking so far. The HUD tells the player when one grows. */
+  amplified: Partial<Record<WeaponId, number>>;
   chests: Pool<Chest>;
   /** Chests touched but not yet collected from. */
   pendingChests: number;

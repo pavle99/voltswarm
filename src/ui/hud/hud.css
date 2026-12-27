@@ -476,25 +476,3 @@
   width: 16px;
   height: 16px;
 }
-
-/* An Amplify given without stopping the game. */
-.vs-quiet {
-  display: flex;
-  align-items: center;
-  gap: calc(6 * var(--vs-u));
-  align-self: center;
-  font-size: calc(13 * var(--vs-u));
-  font-weight: 700;
-  color: var(--vs-cyan);
-  text-shadow: 0 1px 4px #000;
-  animation: vs-rise 0.25s var(--vs-ease);
-}
-
-.vs-quiet[hidden] {
-  display: none;
-}
-
-.vs-quiet .vs-icon {
-  width: calc(16 * var(--vs-u));
-  height: calc(16 * var(--vs-u));
-}
