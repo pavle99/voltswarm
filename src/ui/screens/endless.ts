@@ -1,6 +1,7 @@
 /** The end of the endless part of a won run. */
 import type { EndlessResult } from "../../sim/meta/endless.ts";
 import type { World } from "../../sim/types.ts";
+import { deathReport } from "../death.ts";
 import { el, formatTime } from "../dom.ts";
 import { achievementNews, payoutBox } from "../meta.ts";
 import { heading, headline, scroller, statGrid } from "../pieces.ts";
@@ -29,8 +30,9 @@ export function endlessPanel(world: World, result: EndlessResult, callbacks: UiC
     "div",
     "vs-panel vs-summary vs-won",
     heading("h2", "Endless over"),
-    el("p", "vs-muted", `The swarm got you in the end · ${runLabel(stage, threat)}`),
+    el("p", "vs-muted", `Your win stands · ${runLabel(stage, threat)}`),
     scroller(
+      deathReport(world),
       headline("Survived past the boss", formatTime(result.seconds)),
       ...endlessPayout(result, world.cheated),
       statGrid([

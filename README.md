@@ -72,6 +72,8 @@ Music and effects have their own volume sliders on the start and pause screens (
 
 Esc, **Back** or a click outside the panel returns to the start screen.
 
+**End of a run.** A lost run, and an endless run that ended, say first what destroyed you, then list the last three hits, newest first: what each was, how much damage it did and how long before the end. A shrine's price counts as a hit. A run that runs out of time at 10:00 says the arena overloaded.
+
 ## HUD
 
 XP along the top; the timer and boss bar top centre; kills and game speed top right. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed. [Endless upgrades](#endless-upgrades) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.

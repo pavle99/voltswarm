@@ -61,6 +61,8 @@ export function keepGoing(world: World): boolean {
   awaitBoss(world);
   world.nextElite = world.time + FIRST_ELITE_IN;
   world.shots.clear();
+  // What hurt before the win has nothing to do with how endless ends.
+  world.hits = [];
   world.player.invuln = SAFE_SECONDS;
   world.status = "playing";
   return true;

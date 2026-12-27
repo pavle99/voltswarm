@@ -4,6 +4,7 @@ import type { RunResult } from "../../sim/meta/meta.ts";
 import { runScore, scoreMultiplier } from "../../sim/meta/modifiers.ts";
 import type { World } from "../../sim/types.ts";
 import { buildList, damageList, modifierList } from "../build.ts";
+import { deathReport } from "../death.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
 import { payout } from "../meta.ts";
@@ -95,6 +96,7 @@ export function summaryPanel(world: World, result: RunResult, opened: number, ca
     heading("h2", outcome.title),
     el("p", "vs-muted", `${outcome.verdict} the run · ${runLabel(stage, threat)}`),
     scroller(
+      ...(world.status === "lost" ? [deathReport(world)] : []),
       headline("Score", runScore(world).toLocaleString("en-US")),
       payout(result, world.cheated, opened),
       runStats(world),

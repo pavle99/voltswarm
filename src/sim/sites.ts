@@ -8,6 +8,7 @@ import { airborne } from "./dash.ts";
 import { bossDue, crowdTime } from "./endless.ts";
 import { addEnemy, mirrorInside } from "./enemies/enemy-core.ts";
 import { atCap, crowded, pickKind, spawnRate } from "./enemies/spawner.ts";
+import { rememberHit } from "./last-hits.ts";
 import { dropChest } from "./loot/chests.ts";
 import { applyPickup } from "./loot/pickups.ts";
 import { ruleNow } from "./meta/threat.ts";
@@ -208,6 +209,7 @@ function grantShrine(world: World, s: Site): void {
   const p = world.player;
   const cost = shrineCost(world);
   p.hp -= cost;
+  rememberHit(world, cost, "shrine price");
   world.events.push("hurt", p.x, p.y, cost, "shrine price");
   grantMythic(world, s.mythic!, s.swap);
   s.dead = true;

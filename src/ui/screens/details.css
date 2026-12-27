@@ -150,3 +150,49 @@
     zoom: 2.2;
   }
 }
+
+/* Why the run ended, on top of the end screens. */
+.vs-death {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+#ui .vs-death p {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--vs-pink);
+  text-wrap: balance;
+}
+
+#ui .vs-hits {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.vs-hits li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  text-align: left;
+}
+
+.vs-hits b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.vs-hit-when {
+  color: var(--vs-dim);
+}
+
+.vs-hits:empty {
+  display: none;
+}
