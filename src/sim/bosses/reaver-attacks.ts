@@ -38,7 +38,7 @@ const SAW_MIN_REACH = 240;
 const NOOSE_WINDUP = 0.9;
 const NOOSE_CLOSE = 1.7;
 export const NOOSE_RADIUS = 250;
-const NOOSE_END = 30;
+const NOOSE_END = 8;
 export const NOOSE_HALF_WIDTH = 12;
 /** Half the angle of the way out. */
 const NOOSE_GAP = 0.62;
@@ -104,7 +104,7 @@ function aimSaws(world: World, e: Enemy): void {
   const mini = world.miniBoss;
   const { x, y } = world.player;
   mini.angle = Math.atan2(y - e.y, x - e.x);
-  mini.reach = Math.min(REACH, Math.max(SAW_MIN_REACH, Math.hypot(x - e.x, y - e.y) + 70));
+  mini.reach = Math.min(REACH, Math.max(SAW_MIN_REACH, Math.hypot(x - e.x, y - e.y)));
 }
 
 function startSaws(world: World, e: Enemy): void {
@@ -199,8 +199,12 @@ function inWire(world: World, e: Enemy): boolean {
   const { radius, gap, half } = noose(e, mini);
   const dx = p.x - mini.x;
   const dy = p.y - mini.y;
+  const d = Math.hypot(dx, dy);
   // A little kinder than the ship's full size: the wire is thin.
-  if (Math.abs(Math.hypot(dx, dy) - radius) > NOOSE_HALF_WIDTH + p.radius * 0.6) return false;
+  const margin = NOOSE_HALF_WIDTH + p.radius * 0.6;
+  if (Math.abs(d - radius) > margin) return false;
+  // Drawn tight, it has no way out left for whoever stayed in the middle.
+  if (radius < margin) return true;
   const off = Math.atan2(dy, dx) - gap;
   return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) > half;
 }

@@ -129,15 +129,15 @@ export function settleMiniBoss(world: World): void {
     world.miniBoss.status = "done";
     miniBossReward(world, e.x, e.y);
   }
+  // Without it on the field there is nothing left to fight.
+  if (!findReaver(world)) world.miniBoss.status = "done";
 }
 
 function tickHere(world: World): void {
   const mini = world.miniBoss;
+  // Dead or gone: settleMiniBoss sees to it.
   const e = findReaver(world);
-  if (!e) {
-    mini.status = "done";
-    return;
-  }
+  if (!e) return;
   const pace = e.maxHp / SECONDS_TO_KILL;
   mini.room = Math.min(pace, mini.room + pace * DT);
   if (world.time >= LEAVE_AT && e.phase !== "leaving") setPhase(e, "leaving", LEAVE_SECONDS);
