@@ -23,21 +23,24 @@ interface Rank {
   art: IconName;
   /** In full, for the hover text. */
   about: string;
+  /** What it does, for the card of a rank that is next to be bought. */
+  blurb: string;
 }
 
 function rankInfo(weapon: WeaponId, rank: number): Rank {
   if (rank === SIGNATURE_RANK) {
     const mod = SIGNATURE_MODS[weapon];
     const { name, description } = MOD_INFO[mod];
-    return { name: `${name} mod`, art: mod, about: `A mod only this weapon gets. ${description}` };
+    const about = `A mod only this weapon gets. ${description}`;
+    return { name: `${name} mod`, art: mod, about, blurb: `New mod: ${description}` };
   }
   if (rank === READY_RANK) {
     const about = "When this weapon evolves, choose a mod for it at once, if it has room for one.";
-    return { name: "Ready-made", art: "copy", about };
+    return { name: "Ready-made", art: "copy", about, blurb: "Evolving it gives a mod choice at once." };
   }
   const form = THIRD[weapon];
   const { name, description } = EVOLUTIONS[form];
-  return { name: `${name} form`, art: form, about: `A third evolution to choose. ${description}` };
+  return { name: `${name} form`, art: form, about: `A third evolution to choose. ${description}`, blurb: description };
 }
 
 /** What a rank not yet bought asks for, and how far the profile is. */
@@ -63,6 +66,11 @@ function rankRow(profile: Profile, weapon: WeaponId, rank: number): HTMLElement 
   return row;
 }
 
+/** What buying the next rank would open, so it can be read without hovering. */
+function nextLine(weapon: WeaponId, rank: number): HTMLElement {
+  return el("p", "vs-next-rank", rank >= MASTERY_MAX ? "Every rank is yours." : rankInfo(weapon, rank + 1).blurb);
+}
+
 function buyLabel(rank: number): string {
   if (rank >= MASTERY_MAX) return "Mastered";
   return `Buy · ${MASTERY_COSTS[rank]}`;
@@ -80,17 +88,13 @@ function buyButton(profile: Profile, weapon: WeaponId, onMaster: (weapon: Weapon
 
 function card(profile: Profile, weapon: WeaponId, onMaster: (weapon: WeaponId) => void): HTMLElement {
   const ranks = [SIGNATURE_RANK, READY_RANK, THIRD_RANK];
+  const owned = profile.mastery.ranks[weapon] ?? 0;
   return el(
     "div",
     "vs-mastery",
-    el(
-      "div",
-      "vs-mastery-head",
-      icon(weapon),
-      el("b", "", WEAPON_INFO[weapon].name),
-      pips(profile.mastery.ranks[weapon] ?? 0, MASTERY_MAX),
-    ),
+    el("div", "vs-mastery-head", icon(weapon), el("b", "", WEAPON_INFO[weapon].name), pips(owned, MASTERY_MAX)),
     el("ol", "vs-tiers", ...ranks.map((rank) => rankRow(profile, weapon, rank))),
+    nextLine(weapon, owned),
     buyButton(profile, weapon, onMaster),
   );
 }

@@ -253,16 +253,16 @@ Four of them have to be earned first, each with an [achievement](#achievements):
 
 The first rank of a weapon's [mastery](#weapon-mastery) adds a signature mod that only that weapon can take:
 
-| Weapon  | Signature mod | What it does                                           |
-| ------- | ------------- | ------------------------------------------------------ |
-| Arc     | Grounding     | the last enemy a bolt reaches is stopped in its tracks |
-| Orbit   | Parry         | blades catch enemy shots and throw a spark for each    |
-| Pulse   | Harvest       | rings drag the XP gems they pass over towards you      |
-| Lance   | Afterglow     | the beam leaves the ground burning for a moment        |
-| Wake    | Rekindle      | a kill on the trail lights it up again                 |
-| Mines   | Lodestone     | a mine drags enemies in just before it blows           |
-| Drones  | Payload       | a drone's last bite before it returns bursts           |
-| Harpoon | Powder Keg    | a catch explodes when its harpoon lets go              |
+| Weapon  | Signature mod | What it does                                                         |
+| ------- | ------------- | -------------------------------------------------------------------- |
+| Arc     | Grounding     | the last enemy a bolt reaches is stopped in its tracks               |
+| Orbit   | Parry         | blades catch enemy shots and throw a spark for each                  |
+| Pulse   | Harvest       | rings drag the XP gems they pass over towards you                    |
+| Lance   | Afterglow     | the beam leaves the ground burning for a moment                      |
+| Wake    | Rekindle      | a kill on the trail lights it up again                               |
+| Mines   | Lodestone     | a mine drags enemies in just before it blows                         |
+| Drones  | Payload       | a drone's last bite before it returns bursts; Aegis, every sixth ram |
+| Harpoon | Powder Keg    | a catch explodes when its harpoon lets go                            |
 
 Orbit is never offered Overload or Repulsor. Marks on a weapon's HUD icon show its mods, and its hover card and the pause screen name them.
 
