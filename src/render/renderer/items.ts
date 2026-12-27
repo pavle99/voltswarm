@@ -1,7 +1,7 @@
 /** What lies in the arena: motes, gems, pickups, chests, sites and enemy shots. */
 import type { Gem, Pickup, Shot, World } from "../../sim/types.ts";
 import { BASE } from "../art/metrics.ts";
-import { BIG_GEM, gemFade } from "../clarity.ts";
+import { BIG_GEM, gemOpacity } from "../clarity.ts";
 import { bgr, WHITE } from "../layer.ts";
 import type { SiteView } from "../sites.ts";
 import { drawArrowHead } from "./arrows.ts";
@@ -77,8 +77,7 @@ export function drawGems(scene: Scene, world: World, alpha: number): void {
     const x = lerp(g.px, g.x, alpha);
     const y = lerp(g.py, g.y, alpha);
     if (!scene.view.visible(x, y, 40)) continue;
-    const bright = g.pulled || g.value >= BIG_GEM;
-    drawGem(scene, g, x, y, bright ? 1 : gemFade(x - shipX, y - shipY, pickupRadius));
+    drawGem(scene, g, x, y, gemOpacity(g, x - shipX, y - shipY, pickupRadius));
   }
 }
 

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { GEM_BRIGHT_PAST, GEM_FADE, GEM_FAR_ALPHA, gemFade } from "../src/render/clarity.ts";
+import { GEM_BRIGHT_PAST, GEM_FADE, GEM_FAR_ALPHA, gemFade, gemOpacity } from "../src/render/clarity.ts";
 
 const RADIUS = 80;
 const NEAR = RADIUS + GEM_BRIGHT_PAST;
@@ -23,4 +23,10 @@ test("further gems dim smoothly down to a floor they can still be seen at", () =
 test("a wider pickup radius keeps more gems bright", () => {
   expect(gemFade(NEAR + 100, 0, RADIUS)).toBeLessThan(1);
   expect(gemFade(NEAR + 100, 0, RADIUS * 3)).toBe(1);
+});
+
+test("big and pulled gems never dim", () => {
+  expect(gemOpacity({ pulled: false, value: 1 }, 5000, 0, RADIUS)).toBe(GEM_FAR_ALPHA);
+  expect(gemOpacity({ pulled: true, value: 1 }, 5000, 0, RADIUS)).toBe(1);
+  expect(gemOpacity({ pulled: false, value: 5 }, 5000, 0, RADIUS)).toBe(1);
 });
