@@ -31,12 +31,12 @@ export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
   reaver: { radius: 40, hp: 2300, speed: 92, damage: 15, xp: 0 },
   stoker: { radius: 18, hp: 60, speed: 56, damage: 10, xp: 6 },
   // The Rift's and the Foundry's versions of the first three (breeds.ts).
-  writher: { radius: 13, hp: 14, speed: 75, damage: 8, xp: 1 },
+  writher: { radius: 13, hp: 14, speed: 76, damage: 8, xp: 1 },
   skitter: { radius: 11, hp: 9, speed: 115, damage: 12, xp: 2 },
-  burrower: { radius: 26, hp: 90, speed: 40, damage: 18, xp: 6 },
-  roller: { radius: 13, hp: 14, speed: 72, damage: 8, xp: 1 },
-  piston: { radius: 11, hp: 9, speed: 115, damage: 12, xp: 2 },
-  anvil: { radius: 26, hp: 70, speed: 46, damage: 18, xp: 6 },
+  burrower: { radius: 26, hp: 90, speed: 42, damage: 18, xp: 6 },
+  roller: { radius: 13, hp: 14, speed: 70, damage: 8, xp: 1 },
+  piston: { radius: 11, hp: 9, speed: 115, damage: 10, xp: 2 },
+  anvil: { radius: 26, hp: 64, speed: 46, damage: 18, xp: 6 },
 };
 
 /** Elites: size and damage are multiples of the kind's, health has a floor so small kinds are tough too. */

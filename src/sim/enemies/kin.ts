@@ -122,8 +122,8 @@ function lunger(lunge: Lunge): Move {
 }
 
 /** Its walking speed between bursts and during one, as multiples of its own. */
-const ROLL_EASY = 0.75;
-export const ROLL_BOOST = 2.2;
+const ROLL_EASY = 0.65;
+export const ROLL_BOOST = 2;
 const ROLL_SECONDS = 0.6;
 /** Seconds between bursts; spread by id so a pack does not move as one. */
 const ROLL_PAUSE = 1.4;
@@ -146,7 +146,7 @@ const updateRoller: Move = (_world, e, dx, dy, dist, speed) => {
 const PLATE_TURN = 0.8;
 /** Cosine of half the arc the plate covers, and the share of a hit that gets through it. */
 const PLATE_COVER = 0.5;
-export const PLATE_SHARE = 0.5;
+export const PLATE_SHARE = 0.6;
 
 const updateAnvil: Move = (_world, e, dx, dy, dist, speed) => {
   const facing = Math.atan2(e.dirY, e.dirX);
