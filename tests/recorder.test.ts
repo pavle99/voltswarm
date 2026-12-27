@@ -7,8 +7,10 @@ import { expect, test } from "vitest";
 import { isRunFile, runsDir } from "../scripts/recorder/plugin.ts";
 import { recordChoices } from "../src/recorder/choices.ts";
 import { RunRecorder, type Sink, type Watched } from "../src/recorder/recorder.ts";
+import { radialShot } from "../src/sim/bosses/boss-shots.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
+import { updateShots } from "../src/sim/shots.ts";
 import { step } from "../src/sim/step.ts";
 import { chooseUpgrade, openLevelUp } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
@@ -71,6 +73,16 @@ test("notes lost health even if its event was dropped", () => {
   game.world.player.hp -= 5;
   recorder.observe(game);
   expect(of("hurt")[0]).toMatchObject({ source: "unknown", damage: 5 });
+});
+
+test("names who fired the shot that hit", () => {
+  const { game, recorder, of } = setup();
+  const { world } = game;
+  recorder.observe(game);
+  radialShot(world, world.player.x, world.player.y, 0, 0, 0, 14, 1, "boss shot");
+  updateShots(world);
+  recorder.observe(game);
+  expect(of("hurt")).toMatchObject([{ source: "boss shot" }]);
 });
 
 test("times pauses", () => {
