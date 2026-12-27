@@ -1,6 +1,6 @@
 /** Dev server only: appends what the game's run recorder sends to files in runs/. */
 import { execFileSync } from "node:child_process";
-import { appendFile, mkdir } from "node:fs/promises";
+import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 
@@ -44,6 +44,8 @@ async function append(dir: string, name: string, request: IncomingMessage): Prom
   const body = await read(request);
   if (body === null) return 413;
   await mkdir(dir, { recursive: true });
+  // The folder ignores itself: the main checkout may be on a branch without the rule.
+  await writeFile(join(dir, ".gitignore"), "*\n");
   await appendFile(join(dir, name), body);
   return 204;
 }
