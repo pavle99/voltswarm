@@ -191,8 +191,8 @@ test("an endless goal is paid and shown with the endless part, and never again",
   win(page);
   const afterWin = loadProfile();
   page.press.onKeepGoing();
-  page.game.world.time += 400;
-  page.game.world.tick += 400 / DT;
+  page.game.world.time += 500;
+  page.game.world.tick += 500 / DT;
   fall(page);
   expect(page.game.endlessResult!.achieved).toStrictEqual(["overtime"]);
   const end = loadProfile();

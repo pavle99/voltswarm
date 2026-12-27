@@ -18,6 +18,8 @@ import { heading } from "../pieces.ts";
 
 const PROGRESS_TEXT: Record<Progress["unit"], (value: number, goal: number) => string> = {
   seconds: (value, goal) => `Best ${formatTime(value)} of ${formatTime(goal)}`,
+  // Rounded up, so a time just over the limit never reads as within it.
+  fight: (value, goal) => `Fastest ${Math.ceil(value)} s, needs ${goal} s`,
   threat: (value, goal) => `Threat ${value} of ${goal}`,
   weapons: (value, goal) => `${value} of ${goal} weapons`,
 };
@@ -31,7 +33,8 @@ function bar(value: number, goal: number): HTMLElement {
 /** How far along an open goal is, and for the armory which weapons are left. */
 function progressLines(profile: Profile, progress: Progress): HTMLElement[] {
   const { value, goal, unit } = progress;
-  const lines = [bar(value, goal), el("small", "", PROGRESS_TEXT[unit](value, goal))];
+  const filled = unit === "fight" ? bar(goal, value) : bar(value, goal);
+  const lines = [filled, el("small", "", PROGRESS_TEXT[unit](value, goal))];
   if (unit === "weapons" && value > 0) {
     const left = START_WEAPONS.filter((id) => !profile.weaponWins.includes(id)).map((id) => WEAPON_INFO[id].name);
     lines.push(el("small", "", `Left: ${left.join(", ")}`));
@@ -51,7 +54,10 @@ function goalCard(profile: Profile, id: AchievementId): HTMLElement {
   );
   card.setAttribute("aria-label", `${info.name}, ${done ? "done" : "open"}. ${info.description} ${info.reward} Charge`);
   if (profile.credited.includes(id)) card.append(el("small", "", "Credited from your records"));
-  else if (!done && info.progress) card.append(...progressLines(profile, info.progress(profile)));
+  else if (!done) {
+    const progress = info.progress?.(profile);
+    if (progress) card.append(...progressLines(profile, progress));
+  }
   return card;
 }
 

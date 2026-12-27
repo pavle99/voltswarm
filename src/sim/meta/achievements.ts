@@ -1,5 +1,5 @@
 /** One-time goals. Each is checked when a run, or its endless part, is settled and pays its Charge once. */
-import { MYTHIC_SLOTS } from "../constants.ts";
+import { BOSS_SECONDS, MYTHIC_SLOTS } from "../constants.ts";
 import type { StageId, World } from "../types.ts";
 import type { Profile } from "./meta.ts";
 import { MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "./modifiers.ts";
@@ -30,7 +30,7 @@ export type AchievementId =
   | "overtime"
   | "encore"
   | "stock"
-  | "lone"
+  | "quick"
   | "raw"
   | "phoenix";
 
@@ -47,7 +47,8 @@ export type AchievementGroup = keyof typeof ACHIEVEMENT_GROUPS;
 export interface Progress {
   value: number;
   goal: number;
-  unit: "seconds" | "threat" | "weapons";
+  /** fight: seconds again, but fewer is better. */
+  unit: "seconds" | "fight" | "threat" | "weapons";
 }
 
 interface AchievementInfo {
@@ -62,14 +63,16 @@ interface AchievementInfo {
   done(world: World, profile: Profile): boolean;
   /** Whether a saved profile alone shows it was reached, perhaps before the goal existed. */
   proven?(profile: Profile): boolean;
-  progress?(profile: Profile): Progress;
+  progress?(profile: Profile): Progress | null;
   /** Something besides Charge that earning it opens; see opensFor(). */
   opens?: string;
 }
 
 /** Seconds past the win that Overtime asks for, and the bosses Encore does. */
-const OVERTIME_SECONDS = 300;
+const OVERTIME_SECONDS = 480;
 const ENCORE_BOSSES = 3;
+/** Seconds from the boss arriving that Short Circuit allows. */
+const QUICK_SECONDS = 25;
 /** The floating point noise a multiplier may carry. */
 const EPSILON = 1e-9;
 
@@ -244,7 +247,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     name: "Overtime",
     description: `Survive ${OVERTIME_SECONDS / 60} minutes in endless.`,
     group: "endless",
-    reward: 40,
+    reward: 70,
     endless: true,
     done: (w) => w.endless !== null && w.time - w.endless.from >= OVERTIME_SECONDS,
     proven: (p) => p.records.longestEndless >= OVERTIME_SECONDS,
@@ -254,7 +257,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     name: "Encore",
     description: `Destroy ${ENCORE_BOSSES} bosses in one endless run.`,
     group: "endless",
-    reward: 60,
+    reward: 50,
     endless: true,
     done: (w) => w.endless !== null && w.endless.bosses >= ENCORE_BOSSES,
   },
@@ -262,15 +265,18 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     name: "Factory Settings",
     description: "Win with no Workshop upgrades.",
     group: "style",
-    reward: 80,
+    reward: 60,
     done: (w) => won(w) && Object.values(w.loadout.ranks).every((rank) => rank === 0),
   },
-  lone: {
-    name: "One Trick",
-    description: "Win owning only one weapon.",
+  quick: {
+    name: "Short Circuit",
+    description: `Destroy the boss within ${QUICK_SECONDS} seconds of its arrival.`,
     group: "style",
-    reward: 60,
-    done: (w) => won(w) && w.weapons.length === 1,
+    reward: 50,
+    done: (w) => won(w) && w.time - BOSS_SECONDS <= QUICK_SECONDS,
+    proven: ({ records }) => records.fastestBoss > 0 && records.fastestBoss <= QUICK_SECONDS,
+    progress: ({ records }) =>
+      records.fastestBoss ? { value: records.fastestBoss, goal: QUICK_SECONDS, unit: "fight" } : null,
   },
   raw: {
     name: "Unrefined",

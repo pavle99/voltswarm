@@ -30,7 +30,6 @@ const earns = (w: World, p: Profile = emptyProfile()): AchievementId[] => settle
 const lost = (w: World): void => void (w.status = "lost");
 
 const ranked = { ...defaultLoadout().ranks, hull: 1 };
-const twoWeapons = (w: World): void => void w.weapons.push({ id: "orbit", level: 1, boost: 1, timer: 0 });
 
 /** For each new goal of a normal run: a run that earns it, and runs that come close. */
 const CASES: [AchievementId, World, World[]][] = [
@@ -41,7 +40,7 @@ const CASES: [AchievementId, World, World[]][] = [
   ["threat3", run({ threat: 3 }), [run({ threat: 2 }), run({ threat: 3 }, lost)]],
   ["threat5", run({ threat: 5 }), [run({ threat: 4 }), run({ threat: 5 }, lost)]],
   ["stock", run(), [run({ ranks: ranked }), run({}, lost)]],
-  ["lone", run(), [run({}, twoWeapons), run({}, lost)]],
+  ["quick", run({}, (w) => (w.time = 565)), [run({}, (w) => (w.time = 566)), run({}, lost)]],
   ["raw", run(), [run({}, (w) => (w.weapons[0].evolved = "nova")), run({}, lost)]],
   [
     "phoenix",
@@ -64,7 +63,7 @@ test("the armory takes a win with every starting weapon, remembered between runs
   p = settleRun(p, run({ weapon: "harpoon" }, lost)).profile;
   expect(p.weaponWins).toStrictEqual(START_WEAPONS.slice(0, -1));
   expect(p.achievements).not.toContain("armory");
-  expect(ACHIEVEMENTS.armory.progress!(p)).toStrictEqual({ value: 6, goal: 7, unit: "weapons" });
+  expect(ACHIEVEMENTS.armory.progress?.(p)).toStrictEqual({ value: 6, goal: 7, unit: "weapons" });
   const last = settleRun(parseProfile(JSON.parse(JSON.stringify(p))), run({ weapon: "harpoon" }));
   expect(last.achieved).toContain("armory");
 });
@@ -82,8 +81,8 @@ function endlessRun(seconds: number, bosses: number): { paid: Profile; world: Wo
 
 describe("endless goals", () => {
   it.each<[number, number, AchievementId[]]>([
-    [299, 2, []],
-    [300, 2, ["overtime"]],
+    [479, 2, []],
+    [480, 2, ["overtime"]],
     [200, 3, ["encore"]],
     [600, 4, ["overtime", "encore"]],
   ])("%i seconds and %i bosses earn %j", (seconds, bosses, expected) => {
@@ -131,9 +130,9 @@ describe("credit for what is already done", () => {
   it("pays what the profile proves, once, and keeps the mark through a save", () => {
     const old = parseProfile(JSON.parse(FROM_BEFORE));
     const first = creditProfile(old);
-    expect(first.achieved).toStrictEqual(["rift", "threat1", "overtime"]);
-    expect(first.earned).toBe(120);
-    expect(first.profile.charge).toBe(old.charge + 120);
+    expect(first.achieved).toStrictEqual(["rift", "threat1", "quick"]);
+    expect(first.earned).toBe(130);
+    expect(first.profile.charge).toBe(old.charge + 130);
     const again = creditProfile(parseProfile(JSON.parse(JSON.stringify(first.profile))));
     expect(again).toMatchObject({ achieved: [], earned: 0 });
     expect(again.profile.credited).toStrictEqual(first.achieved);
@@ -166,6 +165,13 @@ describe("credit for what is already done", () => {
     expect(withRecords({ topMultiplier: scoreMultiplier(["frenzy", "fragile"], MAX_THREAT) })).not.toContain("uphill");
     const fourth = scoreMultiplier(MODIFIER_IDS, MAX_THREAT - 1);
     expect(withRecords({ topMultiplier: fourth })).not.toContain("threat5");
+  });
+
+  it("takes the boss speed from the fastest kill and overtime from the longest endless", () => {
+    expect(withRecords({ fastestBoss: 26 })).toStrictEqual([]);
+    expect(withRecords({ fastestBoss: 25 })).toStrictEqual(["quick"]);
+    expect(withRecords({ longestEndless: 479 })).toStrictEqual([]);
+    expect(withRecords({ longestEndless: 480 })).toStrictEqual(["overtime"]);
   });
 
   it("takes the stages from the levels and unlocks a win there left", () => {
