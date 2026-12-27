@@ -66,6 +66,11 @@ export class FakeNode {
     }
   }
 
+  prepend(...nodes: FakeNode[]): void {
+    for (const node of nodes) node.parent = this;
+    this.children.unshift(...nodes);
+  }
+
   replaceChildren(...nodes: (FakeNode | string)[]): void {
     for (const child of this.children) child.parent = null;
     this.children = [];

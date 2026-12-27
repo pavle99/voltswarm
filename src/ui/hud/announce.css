@@ -45,11 +45,26 @@
   text-shadow: 0 0 18px rgb(255 79 163 / 0.7);
 }
 
-/* Smaller and higher than a boss's: an elite is a small event. */
+/*
+ * Smaller than a boss's: an elite is a small event. It sits below the boss warning, clear of it and of
+ * the bars and swarm banners above.
+ */
 .vs-bosscard.vs-elitecard {
-  top: 17%;
-  background: linear-gradient(90deg, transparent, rgb(6 10 20 / 0.55) 38% 62%, transparent);
-  padding: calc(4 * var(--vs-u)) 0;
+  top: calc(24% + 100 * var(--vs-u));
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+  isolation: isolate;
+}
+
+/* The soft shade the clock has: no edges, no box. */
+.vs-bosscard.vs-elitecard::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-18 * var(--vs-u)) calc(-90 * var(--vs-u));
+  background: radial-gradient(closest-side, rgb(4 8 18 / 0.92) 58%, rgb(4 8 18 / 0.7) 76%, transparent);
 }
 
 .vs-bosscard.vs-elitecard b {

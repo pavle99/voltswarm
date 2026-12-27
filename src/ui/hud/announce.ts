@@ -46,8 +46,11 @@ export function createAnnouncer(root: HTMLElement) {
       warning.classList.toggle("vs-steady", !flash);
     },
     arrive(boss: BossCard): void {
-      warning.hidden = true;
-      card.classList.toggle("vs-elitecard", boss.color !== undefined);
+      const elite = boss.color !== undefined;
+      // An elite is the smaller news: the boss warning and a boss's card stay.
+      if (elite && left > 0 && !card.classList.contains("vs-elitecard")) return;
+      if (!elite) warning.hidden = true;
+      card.classList.toggle("vs-elitecard", elite);
       card.style.setProperty("--vs-elite", boss.color ?? "");
       name.textContent = boss.name;
       title.textContent = boss.title;
