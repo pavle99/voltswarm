@@ -20,7 +20,7 @@ const PROGRESS_TEXT: Record<Progress["unit"], (value: number, goal: number) => s
   seconds: (value, goal) => `Best ${formatTime(value)} of ${formatTime(goal)}`,
   // Rounded up, so a time just over the limit never reads as within it.
   fight: (value, goal) => `Fastest ${Math.ceil(value)} s, needs ${goal} s`,
-  threat: (value, goal) => `Threat ${value} of ${goal}`,
+  threat: (value, goal) => `Best win: Threat ${value} of ${goal}`,
   weapons: (value, goal) => `${value} of ${goal} weapons`,
 };
 
