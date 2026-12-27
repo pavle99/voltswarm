@@ -24,7 +24,13 @@ export type UpgradeId =
   | "reflex";
 export type ShipId = "spark" | "wisp" | "bastion";
 export type BossId = "core" | "matriarch";
-export type UnlockId = Exclude<StartWeapon, "arc"> | "wisp" | "bastion" | "lance" | "matriarch" | "rift" | "foundry";
+type LockedStart = Exclude<StartWeapon, "arc">;
+/** Lance's start has an id of its own: the unlock "lance" is the one that puts it in the cards. */
+type StartUnlockId = Exclude<LockedStart, "lance"> | "lance-start";
+export type UnlockId = StartUnlockId | "wisp" | "bastion" | "lance" | "matriarch" | "rift" | "foundry";
+
+/** The unlock that opens a weapon as a start. */
+export const startUnlock = (weapon: LockedStart): StartUnlockId => (weapon === "lance" ? "lance-start" : weapon);
 
 export type Ranks = Record<UpgradeId, number>;
 
@@ -34,7 +40,7 @@ export interface Loadout {
   ship: ShipId;
   weapon: StartWeapon;
   boss: BossId;
-  /** The Lance has to be unlocked before it is offered. */
+  /** The Lance has to be unlocked before it is offered to a run that started with something else. */
   lance: boolean;
   stage: StageId;
   /** 0 is the unchanged game. */
@@ -148,6 +154,8 @@ export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: 
   wisp: { name: "Wisp", how: "Survive for 5 minutes.", done: (w) => w.time >= 300 },
   bastion: { name: "Bastion", how: "Destroy 3,000 enemies in one run.", done: (w) => w.kills >= 3000 },
   lance: { name: "Lance", how: "Win with a modifier on.", done: (w) => wonWith(w, 1) },
+  // Lance has to be in the cards before it can get to level 5, and its text says how.
+  "lance-start": { ...startWith("lance", "Lance"), how: "Win with a modifier on, then take Lance to level 5." },
   matriarch: { name: "Matriarch", how: "Win with two modifiers on.", done: (w) => wonWith(w, 2) },
   rift: { name: "The Rift", how: "Win a run.", done: (w) => wonWith(w, 0) },
   foundry: {
@@ -204,7 +212,7 @@ export function canUseShip(p: Profile, ship: ShipId): boolean {
   return ship === "spark" || p.unlocked.includes(ship);
 }
 export function canUseWeapon(p: Profile, weapon: StartWeapon): boolean {
-  return weapon === "arc" || p.unlocked.includes(weapon);
+  return weapon === "arc" || p.unlocked.includes(startUnlock(weapon));
 }
 export function canUseStage(p: Profile, stage: StageId): boolean {
   return stage === "grid" || p.unlocked.includes(stage);

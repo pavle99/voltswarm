@@ -219,7 +219,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
   },
   armory: {
     name: "Whole Armory",
-    description: "Win with each of the seven starting weapons.",
+    description: "Win with each of the eight starting weapons.",
     group: "win",
     reward: 100,
     done: (w, p) => won(w) && START_WEAPONS.every((id) => p.weaponWins.includes(id)),

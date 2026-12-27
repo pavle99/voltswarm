@@ -65,9 +65,16 @@ test("the armory takes a win with every starting weapon, remembered between runs
   p = settleRun(p, run({ weapon: "harpoon" }, lost)).profile;
   expect(p.weaponWins).toStrictEqual(START_WEAPONS.slice(0, -1));
   expect(p.achievements).not.toContain("armory");
-  expect(ACHIEVEMENTS.armory.progress?.(p)).toStrictEqual({ value: 6, goal: 7, unit: "weapons" });
+  expect(ACHIEVEMENTS.armory.progress?.(p)).toStrictEqual({ value: 7, goal: 8, unit: "weapons" });
   const last = settleRun(parseProfile(JSON.parse(JSON.stringify(p))), run({ weapon: "harpoon" }));
   expect(last.achieved).toContain("armory");
+});
+
+test("an armory earned with seven weapons stays earned and is not paid again", () => {
+  const seven = START_WEAPONS.filter((id) => id !== "lance");
+  const old = parseProfile({ ...emptyProfile(), achievements: ["armory"], weaponWins: seven });
+  expect(old.achievements).toContain("armory");
+  expect(settleRun(old, run({ weapon: "lance" })).achieved).not.toContain("armory");
 });
 
 /** A run that won, was paid, and went on for this long with this many bosses destroyed. */

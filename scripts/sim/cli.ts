@@ -5,6 +5,7 @@ import { isMainThread, parentPort, Worker, workerData } from "node:worker_thread
 
 import { defaultLoadout, type Loadout, SHIPS, STAGE_IDS, UPGRADE_IDS, UPGRADES } from "../../src/sim/meta/meta.ts";
 import { MODIFIER_IDS } from "../../src/sim/meta/modifiers.ts";
+import { START_WEAPONS } from "../../src/sim/meta/start-weapons.ts";
 import { MAX_THREAT } from "../../src/sim/meta/threat.ts";
 import type { EvolutionId } from "../../src/sim/types.ts";
 import { EVOLUTIONS } from "../../src/sim/upgrades/evolutions.ts";
@@ -19,7 +20,7 @@ const HELP = `Plays whole runs without graphics and summarises them.
   --runs N          how many seeds to play (default 30)
   --seed NAME       seed prefix (default "sim"); the same options and seed give the same result
   --ship NAME       ${Object.keys(SHIPS).join(", ")}
-  --weapon NAME     starting weapon: arc, orbit, pulse
+  --weapon NAME     starting weapon: ${START_WEAPONS.join(", ")}
   --evolve A,B      forms to aim for: ${Object.keys(EVOLUTIONS).join(", ")}
   --mythics A,B     Mythics to take whenever they come up: ${MYTHIC_IDS.join(", ")}
   --stage NAME      ${STAGE_IDS.join(", ")}
@@ -71,7 +72,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
   const loadout: Loadout = {
     ...defaultLoadout(),
     ship: oneOf("ship", values.ship, ["spark", "wisp", "bastion"]),
-    weapon: oneOf("weapon", values.weapon, ["arc", "orbit", "pulse"]),
+    weapon: oneOf("weapon", values.weapon, START_WEAPONS),
     boss: oneOf("boss", values.boss, ["core", "matriarch"]),
     stage: oneOf("stage", values.stage, STAGE_IDS),
     threat: whole("threat", values.threat, 0, MAX_THREAT),

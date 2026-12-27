@@ -9,6 +9,7 @@ import {
   SHIPS,
   STAGE_IDS,
   STAGES,
+  startUnlock,
   UNLOCK_IDS,
   UNLOCKS,
   UPGRADE_IDS,
@@ -105,7 +106,7 @@ function weaponPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLEl
       icon(open ? id : "lock"),
       el("b", "", name),
     );
-    tile.title = open || id === "arc" ? describe(id) : `Locked: ${UNLOCKS[id].how}`;
+    tile.title = open || id === "arc" ? describe(id) : `Locked: ${UNLOCKS[startUnlock(id)].how}`;
     tile.setAttribute("aria-label", `${name}. ${tile.title}`);
     return tile;
   });
