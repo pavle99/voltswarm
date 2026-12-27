@@ -6,12 +6,14 @@ import { CLEAVE_HALF_WIDTH, cleaveSpokes, COLLAPSE_RADIUS } from "../../src/sim/
  */
 import { ARENA_HALF, DT, WEAPON_SLOTS } from "../../src/sim/constants.ts";
 import { dashCooldown } from "../../src/sim/dash.ts";
+import { ROLL_BOOST } from "../../src/sim/enemies/kin.ts";
 import { burstRadius, FUSE_SECONDS } from "../../src/sim/enemies/rift.ts";
 import type { ModId } from "../../src/sim/mods/info.ts";
 import { SIEGE } from "../../src/sim/mythics/tuning.ts";
 import { canPay } from "../../src/sim/sites.ts";
 import type {
   Enemy,
+  EnemyKind,
   EvolutionId,
   Input,
   MythicId,
@@ -56,10 +58,13 @@ function fromRay(px: number, py: number, x: number, y: number, dx: number, dy: n
   return Math.hypot(px - x - dx * along, py - y - dy * along);
 }
 
+/** How far along its line a lunge can hurt. The default covers a Dart's and leaves room to spare. */
+const LUNGE_REACH: Partial<Record<EnemyKind, number>> = { skitter: 220, burrower: 170 };
+
 /** What an enemy's telegraphed attack adds at (x, y), `d` away from it, for a player of radius `r`. */
 function attackDanger(e: Enemy, x: number, y: number, d: number, r: number): number {
   if (e.phase === "windup" || e.phase === "lunge")
-    return fromRay(x, y, e.x, e.y, e.dirX, e.dirY, 320) < e.radius + r + 15 ? 25 : 0;
+    return fromRay(x, y, e.x, e.y, e.dirX, e.dirY, LUNGE_REACH[e.kind] ?? 320) < e.radius + r + 15 ? 25 : 0;
   if (e.phase === "fuse" && d < burstRadius(e) + r + 10) return 40 * Math.max(0.2, 1 - e.phaseT / FUSE_SECONDS);
   return 0;
 }
@@ -69,7 +74,8 @@ function attackDanger(e: Enemy, x: number, y: number, d: number, r: number): num
 function addEnemy(total: number, e: Enemy, x: number, y: number, t: number, r: number): number {
   const d = Math.hypot(x - e.x, y - e.y) || 1;
   // Enemies keep coming while we move.
-  const gap = d - e.radius - r - (e.phase === "chase" ? e.speed * t : 0);
+  const pace = e.phase === "roll" ? ROLL_BOOST : e.phase === "chase" ? 1 : 0;
+  const gap = d - e.radius - r - e.speed * pace * t;
   const contact = total + (e.damage * 40) / (Math.max(gap, 2) + 12) ** 1.6;
   return contact + attackDanger(e, x, y, d, r);
 }

@@ -41,11 +41,57 @@ function stokerPose(out: Pose, phase: EnemyPhase, t: number, time: number, id: n
   out.partScale = phase === "stoke" ? 1 + 0.4 * t : 1 + 0.1 * beat(time, 13, id);
 }
 
-function foundryPose(out: Pose, kind: EnemyKind, phase: EnemyPhase, t: number, time: number, id: number): void {
-  if (kind === "dynamo") dynamoPose(out, phase, t, time, id);
-  else if (kind === "pylon") pylonPose(out, phase, t, time, id);
-  else if (kind === "stoker") stokerPose(out, phase, t, time, id);
+/** Its tail lashes from side to side in time with its sway. */
+function writherPose(out: Pose, time: number, id: number): void {
+  out.partAngle = 0.45 * Math.sin(time * 7 + id);
+  out.sy = 1 + 0.08 * beat(time, 7, id);
 }
+
+/** Crouches wide before a hop and stretches into it. */
+function skitterPose(out: Pose, phase: EnemyPhase, t: number, time: number, id: number): void {
+  if (phase === "windup") out.sy = 1 + 0.3 * t;
+  else if (phase === "lunge") out.sx = 1.4;
+  else out.sy = 1 + 0.16 * beat(time, 17, id);
+}
+
+/** Its core throbs, and swells as it splits the floor. */
+function burrowerPose(out: Pose, phase: EnemyPhase, t: number, time: number, id: number): void {
+  out.partScale = phase === "windup" ? 1 + 0.35 * t : 1 + 0.12 * beat(time, 3, id);
+  if (phase === "lunge") out.sx = 1.18;
+}
+
+/** Its spokes turn, and blur round while it bursts ahead. */
+function rollerPose(out: Pose, phase: EnemyPhase, _t: number, time: number, id: number): void {
+  out.partAngle = time * (phase === "roll" ? 17 : 5) + id;
+  if (phase === "roll") out.sx = 1.12;
+}
+
+/** Squashes down to load, shoots out long and jars back. */
+function pistonPose(out: Pose, phase: EnemyPhase, t: number): void {
+  if (phase === "windup") out.sy = 1 + 0.35 * t;
+  else if (phase === "lunge") out.sx = 1.5;
+  else if (phase === "rebound") out.sy = 1 + 0.35 * (1 - t);
+}
+
+/** The vents on its back breathe. */
+function anvilPose(out: Pose, _phase: EnemyPhase, _t: number, time: number, id: number): void {
+  out.partScale = 1 + 0.08 * beat(time, 4, id);
+}
+
+type Poser = (out: Pose, phase: EnemyPhase, t: number, time: number, id: number) => void;
+
+/** The kinds that belong to one stage. */
+const STAGE_POSES: Partial<Record<EnemyKind, Poser>> = {
+  dynamo: dynamoPose,
+  pylon: pylonPose,
+  stoker: stokerPose,
+  writher: (out, _phase, _t, time, id) => writherPose(out, time, id),
+  skitter: skitterPose,
+  burrower: burrowerPose,
+  roller: rollerPose,
+  piston: pistonPose,
+  anvil: anvilPose,
+};
 
 /**
  * Writes into `out`. `t` is how far through its phase the enemy is, `time` stands still during stasis.
@@ -105,7 +151,7 @@ export function enemyPose(out: Pose, kind: EnemyKind, phase: EnemyPhase, t: numb
       out.partAngle = time * (phase === "pull" ? 9 : 3) + id;
       break;
     default:
-      foundryPose(out, kind, phase, t, time, id);
+      STAGE_POSES[kind]?.(out, phase, t, time, id);
   }
 }
 

@@ -62,7 +62,7 @@ Music and effects have their own volume sliders on the start and pause screens (
 - **Telegraphs and enemy shots** are drawn above your own effects and damage numbers, and those effects dim when the screen is crowded or the boss is attacking.
 - **Your ship** is drawn above the swarm and the numbers on a dark backing. Sparks, flashes and damage numbers are fainter around it.
 - **Damage numbers** add up: hits close in time and place show as one total, with critical hits totalled separately. Around the ship they merge over a wider area.
-- **Models:** each ship has its own hull and engine trail. Enemies move in their own way (darts stretch into a lunge, spitters open their jaws before a shot) and break into pieces of themselves. With more than 900 enemies alive, only elites keep separate moving parts and nothing breaks into pieces.
+- **Models:** each ship has its own hull and engine trail. Enemies move in their own way (darts stretch into a lunge, spitters open their jaws before a shot) and break into pieces of themselves. The Rift and the Foundry draw their own common enemies: torn, organic ones on the first and riveted, machined ones on the second. With more than 900 enemies alive, only elites keep separate moving parts and nothing breaks into pieces.
 
 ## Screens
 
@@ -392,7 +392,11 @@ Type a seed in **Run setup**, or retry one from the run summary. A seed fixes th
 
 ## The Rift
 
-The second stage, opened by winning a run. It has a teal floor of hexagons and cracks, its own enemies and its own boss. Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over. From 4:00 Bursters, Siphons, Darts and Bulwarks steadily replace Drifters, while Blinkers stay rare.
+The second stage, opened by winning a run. It has a teal floor of hexagons and cracks, its own enemies and its own boss. It has its own versions of the three common enemies, which take their places in the normal mix, the closing rings, swarm events, hold zones, onslaughts and boss reinforcements. Swarm events, elites and pickups carry over. From 4:00 Bursters, Siphons, Skitters and Burrowers steadily replace Writhers, while Blinkers stay rare.
+
+- **Writhers** (the Drifter here, violet) sway from side to side as they come.
+- **Skitters** (the Dart here, lavender, from 2:00) reach you in two short hops. Each hop shows its line first, and the second aims again.
+- **Burrowers** (the Bulwark here, teal, from 3:00) stop and crack the floor, then surge along the crack. Step off it.
 
 - **Bursters** (from 0:45) root themselves near you and explode after a fuse. The circle shows the reach: step out, or destroy them first. One that explodes leaves no gem.
 - **Blinkers** (from 1:30) mark a spot ahead of you, then teleport to it. Change course when the ring appears.
@@ -403,8 +407,11 @@ The second stage, opened by winning a run. It has a teal floor of hexagons and c
 
 The third stage, opened by winning a run on The Rift. Its floor is live. The rusty plates are wired to four circuits, numbered with dots, and every 4 seconds the next circuit charges for almost 2 seconds and then discharges: 1, 2, 3, 4, and round again. A discharge hurts you and takes about a fifth of the health of any ordinary enemy on the plate, so step off late and leave the swarm standing on it. Plates of one circuit never touch, so there is always a way off. Whatever is violet is live or about to be.
 
-Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over. From 4:00 its own enemies, Darts and Bulwarks steadily replace Drifters.
+It has its own versions of the three common enemies too, in the same places. Swarm events, elites and pickups carry over. From 4:00 its special enemies, Pistons and Anvils steadily replace Rollers.
 
+- **Rollers** (the Drifter here, copper) roll in, with short bursts of speed in a straight line.
+- **Pistons** (the Dart here, red, from 2:00) show their line, fire themselves far along it and rebound part of the way.
+- **Anvils** (the Bulwark here, iron with a pale front plate, from 3:00) take half damage through the plate and turn slowly, so hit them from the side or behind. Bombs, floor discharges and Chain Reaction blasts ignore the plate.
 - **Dynamos** (from 0:45) drink a discharge instead of being hurt. They stop, show six lines for a second, then fire a shot down each. Stand between the lines, or don't lead them onto a charging plate. In a clump only one fires.
 - **Pylons** (from 1:45) string a live wire across the way ahead of you. Turn away while it is still dashed, dash through it, or destroy the Pylon to cut it.
 - **Stokers** (from 3:20) keep their distance and light the plate you are standing on. Step off and leave it to the swarm, or destroy them while they aim.

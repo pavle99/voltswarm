@@ -23,6 +23,8 @@ const PHASES: EnemyPhase[] = [
   "wire",
   "stoke",
   "march",
+  "roll",
+  "rebound",
 ];
 
 function pose(kind: EnemyKind, phase: EnemyPhase, t: number, time = 0): Pose {

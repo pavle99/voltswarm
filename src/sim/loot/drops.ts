@@ -1,6 +1,7 @@
 /** Which pickup appears, and putting it on the ground. */
 import { clampToArena } from "../arena.ts";
 import { PICKUP_LIFE } from "../constants.ts";
+import { breedOf } from "../enemies/breeds.ts";
 import type { Enemy, PickupKind, World } from "../types.ts";
 
 const WEIGHTS: Record<PickupKind, number> = { heal: 30, magnet: 20, surge: 22, bomb: 14, stasis: 14 };
@@ -38,7 +39,7 @@ export function addPickup(world: World, kind: PickupKind, x: number, y: number):
 export function maybeDrop(world: World, e: Enemy): void {
   const rng = world.rng.drop;
   const roll = rng.next();
-  const chance = (e.kind === "bulwark" ? 0.015 : 0.0006) * world.rules.pickupRate;
+  const chance = (breedOf(e.kind) === "bulwark" ? 0.015 : 0.0006) * world.rules.pickupRate;
   if (e.kind === "boss" || roll >= chance) return;
   addPickup(world, pickPickupKind(rng.next(), world.rules.healDrops), e.x, e.y);
 }

@@ -4,6 +4,7 @@ import { DT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale, speedScale } from "../scaling.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
+import { onStage } from "./breeds.ts";
 
 interface KindInfo {
   radius: number;
@@ -29,6 +30,13 @@ export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
   pylon: { radius: 15, hp: 34, speed: 66, damage: 10, xp: 4 },
   reaver: { radius: 40, hp: 2300, speed: 92, damage: 15, xp: 0 },
   stoker: { radius: 18, hp: 60, speed: 56, damage: 10, xp: 6 },
+  // The Rift's and the Foundry's versions of the first three (breeds.ts).
+  writher: { radius: 13, hp: 14, speed: 76, damage: 8, xp: 1 },
+  skitter: { radius: 11, hp: 9, speed: 115, damage: 12, xp: 2 },
+  burrower: { radius: 26, hp: 90, speed: 42, damage: 18, xp: 6 },
+  roller: { radius: 13, hp: 14, speed: 70, damage: 8, xp: 1 },
+  piston: { radius: 11, hp: 9, speed: 115, damage: 10, xp: 2 },
+  anvil: { radius: 26, hp: 64, speed: 46, damage: 18, xp: 6 },
 };
 
 /** Elites: size and damage are multiples of the kind's, health has a floor so small kinds are tough too. */
@@ -48,9 +56,10 @@ export function mirrorInside(from: number, offset: number, limit: number): numbe
   return Math.abs(from + offset) > limit ? -offset : offset;
 }
 
-export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hpScale = 1): Enemy | null {
+export function addEnemy(world: World, asked: EnemyKind, x: number, y: number, hpScale = 1): Enemy | null {
   const e = world.enemies.acquire();
   if (!e) return null;
+  const kind = onStage(asked, world.loadout.stage);
   const info = ENEMY_KINDS[kind];
   e.id = world.nextId++;
   e.kind = kind;
@@ -71,6 +80,7 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.phaseDur = 1;
   e.dirX = 1;
   e.dirY = 0;
+  if (kind === "anvil") facePlayer(world, e);
   e.bladeCd = 0;
   e.elite = false;
   e.haste = 0;
@@ -83,6 +93,16 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.near = 0;
   e.dead = false;
   return e;
+}
+
+/** An anvil arrives with its plate towards the player. */
+function facePlayer(world: World, e: Enemy): void {
+  const dx = world.player.x - e.x;
+  const dy = world.player.y - e.y;
+  const d = Math.hypot(dx, dy);
+  if (d === 0) return;
+  e.dirX = dx / d;
+  e.dirY = dy / d;
 }
 
 /** Turns a freshly added regular enemy, of any kind, into an elite. */

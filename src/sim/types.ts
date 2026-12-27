@@ -1,4 +1,6 @@
+import type { BossGuard } from "./bosses/guard.ts";
 import type { MiniBoss } from "./bosses/reaver-state.ts";
+import type { KinKind, KinPhase } from "./enemies/breeds.ts";
 import type { SwarmState } from "./enemies/swarm-state.ts";
 import type { EventQueue } from "./events.ts";
 import type { SpatialGrid } from "./grid.ts";
@@ -72,7 +74,8 @@ export type EnemyKind =
   | "siphon"
   | "dynamo"
   | "pylon"
-  | "stoker";
+  | "stoker"
+  | KinKind;
 /**
  * heal: restores HP. magnet: pulls every gem. surge: double damage for a while.
  * bomb: heavy damage to everything nearby, at once. stasis: enemies and shots freeze for a while.
@@ -84,8 +87,7 @@ export type StageId = "grid" | "rift" | "foundry";
 export type ModifierId = "overclock" | "hardened" | "swarm" | "frenzy" | "fragile" | "famine";
 
 /**
- * chase: moving at the player.
- * windup / lunge / recover: dart lunge. windup is its telegraph, along (dirX, dirY).
+ * chase: moving at the player. windup / lunge / recover: a lunge; windup is its telegraph, along (dirX, dirY).
  * chargeWindup / charge: boss dash. Telegraph along (dirX, dirY).
  * novaWindup: boss is about to fire a ring of shots. Telegraph around the boss.
  * broodWindup / spiralWindup / spiral: the Matriarch's two attacks.
@@ -128,6 +130,7 @@ export type EnemyPhase =
   | "armsWindup"
   | "arms"
   | "march"
+  | KinPhase
   | "sawWindup"
   | "saws"
   | "nooseWindup"
@@ -405,20 +408,6 @@ export interface Floor {
   /** Seconds until the next circuit starts charging, and which one that is. */
   next: number;
   circuit: number;
-}
-
-/** The boss's defences; see guard.ts. */
-export interface BossGuard {
-  /** World time when this boss arrived. */
-  arrived: number;
-  /** Damage it will still take in full right now. */
-  room: number;
-  /** Seconds left of the current shield. */
-  shield: number;
-  /** How many shields have gone up. */
-  gates: number;
-  /** A shield just went up, and its reinforcements are due. */
-  broke: boolean;
 }
 
 /** The part of a run after its win, once the player chose to keep going; see endless.ts. */
