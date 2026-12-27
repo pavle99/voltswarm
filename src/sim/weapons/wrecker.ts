@@ -20,11 +20,11 @@ export const WRECKER = {
   damage: 360,
   /** Seconds a catch lasts on the line, and seconds before the next one is thrown. */
   hold: 5,
-  cooldown: 0.7,
+  cooldown: 0.2,
   reach: 380,
   length: 165,
   /** World units the ball hits beyond what its size gives. */
-  wide: 44,
+  wide: 80,
   /** How far it wags to each side, radians, and how fast, in radians a second. */
   wag: 1.25,
   beat: 3.4,

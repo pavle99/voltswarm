@@ -118,7 +118,7 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     "arc",
     "faraday",
     "Faraday Cage",
-    "A cage of lightning around you strikes whatever enters and burns up shots. No reach.",
+    "Lightning rings you, striking what enters and burning shots. Shields you from electricity and Blinkers.",
   ),
   boomerang: path("orbit", "boomerang", "Boomerang", "Blades fly out to a target and swing back, cutting both ways."),
   aftershock: path(

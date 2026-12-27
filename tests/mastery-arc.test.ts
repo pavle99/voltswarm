@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import type { ModId } from "../src/sim/mods/info.ts";
+import { hurtPlayer } from "../src/sim/player.ts";
 import { tagShot } from "../src/sim/shot-source.ts";
 import type { Enemy, EvolutionId, World } from "../src/sim/types.ts";
 import { GROUNDING } from "../src/sim/weapons/arc-grounding.ts";
@@ -58,6 +59,20 @@ test("the boss is struck when the player gets close", () => {
   w.guard.room = 1e6;
   run(w, 1);
   expect(lost(boss)).toBeGreaterThan(0);
+});
+
+test("the cage keeps most of a shock and a blink off the ship, and nothing else", () => {
+  const taken = (form: EvolutionId | undefined, source: string): number => {
+    const w = armed(form);
+    w.godMode = false;
+    hurtPlayer(w, 40, source);
+    return w.player.maxHp - w.player.hp;
+  };
+  expect(taken("faraday", "floor")).toBe(10);
+  expect(taken("faraday", "pylon wire")).toBe(10);
+  expect(taken("faraday", "elite blinker contact")).toBe(4);
+  expect(taken("faraday", "dart contact")).toBe(40);
+  expect(taken("stormweb", "floor")).toBe(40);
 });
 
 test("extra projectiles widen the cage", () => {

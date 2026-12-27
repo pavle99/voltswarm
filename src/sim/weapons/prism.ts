@@ -12,7 +12,7 @@ export const PRISM = {
   hop: 260,
   bounces: 9,
   /** Share of a leg's damage and width the next one keeps. */
-  fade: 0.88,
+  fade: 0.92,
   /** Bounces each extra projectile adds. */
   perExtra: 3,
 };

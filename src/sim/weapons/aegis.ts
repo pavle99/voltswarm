@@ -22,7 +22,7 @@ export const AEGIS = {
   station: 80,
   turn: 1.6,
   /** How far from the ship they go for an enemy, and how much further they chase it. */
-  reach: 210,
+  reach: 320,
   leash: 70,
   speed: 650,
   size: 18,

@@ -8,6 +8,7 @@ import { veilTakes } from "./traits/traits.ts";
 import type { Input, World } from "./types.ts";
 import { damageTaken } from "./upgrades/boon-info.ts";
 import { tryRevive } from "./upgrades/mythics.ts";
+import { cageShare } from "./weapons/faraday-shield.ts";
 
 export function movePlayer(world: World, input: Input): void {
   const p = world.player;
@@ -38,7 +39,7 @@ export function hurtPlayer(world: World, damage: number, source = "unknown"): vo
   if (world.godMode || p.invuln > 0 || world.status !== "playing") return;
   if (veilTakes(world)) return;
   // Whole numbers keep the HUD honest.
-  damage = Math.round(damage * damageTaken(world));
+  damage = Math.round(damage * damageTaken(world) * cageShare(world, source));
   p.hp -= damage;
   p.invuln = 0.6;
   rememberHit(world, damage, source);

@@ -240,16 +240,16 @@ Each weapon has two paths and you pick one. A plain Pulse ring hits hardest up c
 
 The third rank of a weapon's [mastery](#weapon-mastery) adds a third path: a different way to play the weapon, not a stronger one.
 
-| Weapon  | Third evolution                                                                             |
-| ------- | ------------------------------------------------------------------------------------------- |
-| Arc     | **Faraday Cage**: a cage of lightning around you strikes whatever enters and burns up shots |
-| Orbit   | **Boomerang**: blades fly out to a target and swing back, cutting both ways                 |
-| Pulse   | **Aftershock**: rings start where you were a moment ago and where strong enemies die        |
-| Lance   | **Prism**: the beam bounces from enemy to enemy, lighter with every bounce                  |
-| Wake    | **Snare**: close a loop with your trail and everything inside it detonates                  |
-| Mines   | **Tripwire**: mines are linked by live wires that burn whatever crosses them                |
-| Drones  | **Aegis**: escorts stay close, ram what comes near and catch enemy shots                    |
-| Harpoon | **Wrecking Ball**: the hooked enemy is towed behind you, smashing all it swings into        |
+| Weapon  | Third evolution                                                                                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arc     | **Faraday Cage**: a cage of lightning around you strikes whatever enters, burns up shots, and keeps 75% of floor and wire shocks and 90% of a Blinker's hit off you |
+| Orbit   | **Boomerang**: blades fly out to a target and swing back, cutting both ways                                                                                         |
+| Pulse   | **Aftershock**: rings start where you were a moment ago and where strong enemies die                                                                                |
+| Lance   | **Prism**: the beam bounces from enemy to enemy, lighter with every bounce                                                                                          |
+| Wake    | **Snare**: close a loop with your trail and everything inside it detonates                                                                                          |
+| Mines   | **Tripwire**: mines are linked by live wires that burn whatever crosses them                                                                                        |
+| Drones  | **Aegis**: escorts stay close, ram what comes near and catch enemy shots                                                                                            |
+| Harpoon | **Wrecking Ball**: the hooked enemy is towed behind you, smashing all it swings into                                                                                |
 
 A weapon's hover card in the HUD says what it needs to evolve, and the pause screen shows the recipes this run can still complete. If the matching passive was banished or has no slot left, both say so for the weapons you own.
 
