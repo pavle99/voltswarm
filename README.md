@@ -273,7 +273,7 @@ Goals are checked when a run finishes and appear on its summary. The two endless
 |                    | Unrefined           | win without evolving a weapon                       | 50     |
 |                    | Never Rose          | win holding a Phoenix Core that never went off      | 30     |
 
-**Progress from before a goal existed** is credited, and paid once, when the game loads, if the saved records and unlocks prove it: a note on the start screen lists what you got, and the screen marks those goals. Nothing is guessed, so wins with a particular ship, weapon or build have to be done again.
+**Progress from before a goal existed** is credited, and paid once, when the game loads, if the saved records and unlocks prove it: a note on the start screen lists what you got, and the screen marks those goals. Nothing is guessed, so wins with a particular ship, weapon or build have to be done again. A fastest boss kill from before the boss had its guard, quicker than any kill possible now, is cleared after that credit, so the next win sets a new one.
 
 ## Mythic upgrades
 

@@ -77,7 +77,7 @@ function win(page: Page): void {
   press.onStart("flow", []);
   const { world } = game;
   world.weapons = [];
-  world.tick = Math.round((BOSS_SECONDS + 15) / DT);
+  world.tick = Math.round((BOSS_SECONDS + 20) / DT);
   world.kills = 3000;
   spawnBoss(world);
   frame();

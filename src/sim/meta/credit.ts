@@ -1,6 +1,6 @@
 /** Pays what a saved profile proves was reached before there was a goal for it. */
 import { ACHIEVEMENT_IDS, ACHIEVEMENTS, type AchievementId, rewardFor } from "./achievements.ts";
-import type { Profile } from "./meta.ts";
+import { dropImpossibleRecord, type Profile } from "./meta.ts";
 
 export interface Credit {
   profile: Profile;
@@ -20,5 +20,6 @@ export function creditProfile(p: Profile): Credit {
     achievements: [...p.achievements, ...achieved],
     credited: [...p.credited, ...achieved],
   };
-  return { profile, achieved, earned };
+  // Only now that the record has paid what it proves.
+  return { profile: dropImpossibleRecord(profile), achieved, earned };
 }
