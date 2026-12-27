@@ -39,6 +39,10 @@
   color: var(--vs-cyan);
 }
 
+.vs-amplified.vs-behind-cards {
+  visibility: hidden;
+}
+
 .vs-amplified[hidden] {
   display: none;
 }

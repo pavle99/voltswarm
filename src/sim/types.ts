@@ -544,6 +544,7 @@ export interface World {
   bossNova: boolean;
   spawnBudget: number;
   nextId: number;
+  hits: import("./last-hits.ts").Hit[];
   /** Debug only: the player takes no damage. */
   godMode: boolean;
 }

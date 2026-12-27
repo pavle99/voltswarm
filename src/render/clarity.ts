@@ -13,3 +13,32 @@ export function shipFade(dx: number, dy: number, floor: number): number {
   const k = Math.max(0, (Math.sqrt(d2) - QUIET_INNER) / (QUIET_OUTER - QUIET_INNER));
   return floor + (1 - floor) * k * k * (3 - 2 * k);
 }
+
+/** Gems this far beyond the pickup radius are still fully bright, and dim over the next stretch. */
+export const GEM_BRIGHT_PAST = 90;
+export const GEM_FADE = 260;
+/** Opacity of a far gem: still easy to walk to. */
+export const GEM_FAR_ALPHA = 0.4;
+/** A gem worth this much or more never dims, and is drawn as a big one. */
+export const BIG_GEM = 5;
+
+/** Opacity of a gem (dx, dy) from the ship. Big and pulled gems never dim. */
+export function gemOpacity(
+  gem: { pulled: boolean; value: number },
+  dx: number,
+  dy: number,
+  pickupRadius: number,
+): number {
+  return gem.pulled || gem.value >= BIG_GEM ? 1 : gemFade(dx, dy, pickupRadius);
+}
+
+/** Opacity of a small resting gem (dx, dy) from the ship. */
+export function gemFade(dx: number, dy: number, pickupRadius: number): number {
+  const near = pickupRadius + GEM_BRIGHT_PAST;
+  const d2 = dx * dx + dy * dy;
+  // Most gems are settled by the squared distance alone.
+  if (d2 <= near * near) return 1;
+  if (d2 >= (near + GEM_FADE) ** 2) return GEM_FAR_ALPHA;
+  const k = (Math.sqrt(d2) - near) / GEM_FADE;
+  return 1 - (1 - GEM_FAR_ALPHA) * k * k * (3 - 2 * k);
+}

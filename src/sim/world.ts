@@ -218,6 +218,7 @@ export function createWorld(
     bossNova: false,
     spawnBudget: 0,
     nextId: 1,
+    hits: [],
     godMode: false,
   };
 }
