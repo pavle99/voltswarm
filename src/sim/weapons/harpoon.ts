@@ -211,7 +211,7 @@ function swingBare(world: World, h: Hook, shot: Shot): void {
 
 function swingCatch(world: World, h: Hook, e: Enemy, shot: Shot): void {
   swingOn(world, h, shot.stats.length, shot.stats.spin);
-  carry(h, e);
+  carry(world, h, e);
   plough(world, h, shot.damage);
   if (charged(world, h, shot.stats.pace)) damageEnemy(world, e, shot.damage * h.share, "harpoon");
 }
@@ -233,7 +233,7 @@ function fling(world: World, h: Hook, shot: Shot): void {
   h.x = clampToArena(h.x + h.vx * DT, h.size);
   h.y = clampToArena(h.y + h.vy * DT, h.size);
   keepOff(world, h);
-  carry(h, e);
+  carry(world, h, e);
   plough(world, h, shot.damage * FLING_PLOUGH);
   if (h.clock > 0) return;
   bite(world, h, e.radius);

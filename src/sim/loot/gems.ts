@@ -3,6 +3,7 @@ import { levelCost } from "../endless.ts";
 import { isModLevel, modPairs } from "../mods/choice.ts";
 import { mythicGem } from "../mythics/triggers.ts";
 import { chargeGem } from "../passives/charge.ts";
+import { pushOut } from "../terrain/cover.ts";
 import type { Gem, World } from "../types.ts";
 
 const PULL_START = 120;
@@ -44,8 +45,11 @@ export function dropGem(world: World, x: number, y: number, value: number): void
     world.gems.items[world.nextId++ % world.gems.count].value += value;
     return;
   }
-  g.x = g.px = x;
-  g.y = g.py = y;
+  g.x = x;
+  g.y = y;
+  pushOut(world.terrain, g, 8);
+  g.px = g.x;
+  g.py = g.y;
   g.value = value;
   g.pulled = false;
   g.speed = PULL_START;

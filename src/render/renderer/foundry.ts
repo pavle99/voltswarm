@@ -2,8 +2,17 @@ import { VENT_SHOTS, WIRE_HALF_WIDTH } from "../../sim/enemies/foundry.ts";
 /** The Foundry's live floor, the warnings of its enemies and its events. */
 import type { EventType } from "../../sim/events.ts";
 import { BEAT_SECONDS, CHARGE_SECONDS } from "../../sim/floor/discharge.ts";
-import { circuitOf, floorTaken, PLATE_COLS, PLATE_SIZE, plateAt, plateX, plateY } from "../../sim/floor/plates.ts";
-import type { Enemy, Floor, World } from "../../sim/types.ts";
+import {
+  circuitOf,
+  type Floor,
+  floorTaken,
+  PLATE_COLS,
+  PLATE_SIZE,
+  plateAt,
+  plateX,
+  plateY,
+} from "../../sim/floor/plates.ts";
+import type { Enemy, World } from "../../sim/types.ts";
 import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { HUB, PIP_RADIUS, PIPS } from "../foundry-backdrop.ts";
 import { WHITE } from "../layer.ts";

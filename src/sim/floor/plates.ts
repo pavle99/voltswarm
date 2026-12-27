@@ -4,7 +4,7 @@
  * or the boss. What the discharge does is in discharge.ts.
  */
 import { ARENA_HALF } from "../constants.ts";
-import type { Floor, StageId, World } from "../types.ts";
+import type { StageId, World } from "../types.ts";
 
 /** Plates along each side of the arena. */
 export const PLATE_COLS = 10;
@@ -12,6 +12,16 @@ export const PLATE_SIZE = (ARENA_HALF * 2) / PLATE_COLS;
 export const CIRCUITS = 4;
 /** A run starts with a moment to look at the floor. */
 const FIRST_BEAT = 8;
+
+/** What the floor remembers between ticks. */
+export interface Floor {
+  /** Seconds until each plate discharges, 0 while it is idle, and how long it was charged for. */
+  left: number[];
+  full: number[];
+  /** Seconds until the next circuit starts charging, and which one that is. */
+  next: number;
+  circuit: number;
+}
 
 export function createFloor(stage: StageId): Floor | null {
   if (stage !== "foundry") return null;

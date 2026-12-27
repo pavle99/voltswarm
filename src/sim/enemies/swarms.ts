@@ -3,6 +3,7 @@ import { ARENA_HALF, DT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import type { Rng } from "../rng.ts";
 import { hpScale } from "../scaling.ts";
+import { openWay } from "../terrain/cover.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
 import { addEnemy, setPhase } from "./enemy-core.ts";
 import { crowded } from "./spawner.ts";
@@ -21,6 +22,8 @@ const RING_STOP = 110;
 const RING_SPEED = 150;
 /** Share of the ring left open. */
 const RING_GAP = 1 / 5;
+/** How far out the way through the gap has to be free of cover. */
+const RING_GAP_REACH = 450;
 const WALL_SPACING = 44;
 const WALL_SPEED = 140;
 const WALL_SECONDS = 10;
@@ -89,7 +92,7 @@ function strike(world: World): void {
   const rate = ruleNow(world, "spawnRate");
   if (kind === "ring") {
     const count = Math.round((30 + world.time / 20) * rate);
-    const gap = Math.atan2(dirY, dirX);
+    const gap = openWay(world, x, y, Math.atan2(dirY, dirX), RING_GAP_REACH);
     for (let i = 0; i < count; i++) {
       const a = gap + (RING_GAP / 2 + ((i + 0.5) / count) * (1 - RING_GAP)) * Math.PI * 2;
       march(

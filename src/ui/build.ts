@@ -97,6 +97,7 @@ const SOURCE_NAMES: Partial<Record<string, string>> = {
   dash: "Dash",
   floor: "The floor",
   magnet: "Magnet shockwave",
+  reactor: "Reactors",
 };
 
 function sourceName(world: World, id: DamageSource): string {

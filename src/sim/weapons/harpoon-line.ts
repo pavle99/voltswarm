@@ -1,6 +1,7 @@
 /** What every form of the Harpoon does with its line: throw, take hold, carry and reel back. */
 import { clampToArena } from "../arena.ts";
 import { DT } from "../constants.ts";
+import { pushOut } from "../terrain/cover.ts";
 import type { Enemy, World } from "../types.ts";
 import { daze } from "./harpoon-hits.ts";
 import type { Hook } from "./hook-state.ts";
@@ -35,9 +36,11 @@ export function takeAt(h: Hook, e: Enemy): void {
 }
 
 /** Puts the catch where the hook is, whatever it did by itself this tick. */
-export function carry(h: Hook, e: Enemy): void {
+export function carry(world: World, h: Hook, e: Enemy): void {
   e.x = h.x;
   e.y = h.y;
+  // The hook swings over cover; what hangs on it goes round.
+  pushOut(world.terrain, e, e.radius);
   e.px = h.px;
   e.py = h.py;
   daze(e);

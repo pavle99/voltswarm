@@ -6,6 +6,7 @@ import type { Affixed } from "./enemies/affix-info.ts";
 import type { KinKind, KinPhase } from "./enemies/breeds.ts";
 import type { SwarmState } from "./enemies/swarm-state.ts";
 import type { EventQueue } from "./events.ts";
+import type { Floor } from "./floor/plates.ts";
 import type { SpatialGrid } from "./grid.ts";
 import type { EndlessState } from "./meta/endless.ts";
 import type { Loadout } from "./meta/meta.ts";
@@ -15,6 +16,8 @@ import type { MythicState } from "./mythics/state.ts";
 import type { PassiveState } from "./passives/state.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
+import type { SiteSchedule } from "./sites.ts";
+import type { Terrain } from "./terrain/terrain-state.ts";
 import type { Near, TraitState } from "./traits/state.ts";
 import type { BoonId, BoonState } from "./upgrades/boon-info.ts";
 import type { Drone } from "./weapons/drone-state.ts";
@@ -72,7 +75,7 @@ export type EvolutionId =
   | "aegis"
   | "wrecker";
 /** What dealt a hit, for the damage breakdown on the summary. */
-export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "trait" | "magnet";
+export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "reactor" | "trait" | "magnet";
 export type EnemyKind =
   | "drifter"
   | "dart"
@@ -220,12 +223,6 @@ export interface Site {
   mythic: MythicId | null;
   swap: MythicId | null;
   dead: boolean;
-}
-
-export interface SiteSchedule {
-  /** Tick of the next event, and how many have come and gone. */
-  next: number;
-  count: number;
 }
 
 /** Left by an elite, or earned at a site. Stays until the player touches it. */
@@ -404,16 +401,6 @@ export interface Input {
   dash?: boolean;
 }
 
-/** The Foundry's plates; see floor/plates.ts. */
-export interface Floor {
-  /** Seconds until each plate discharges, 0 while it is idle, and how long it was charged for. */
-  left: number[];
-  full: number[];
-  /** Seconds until the next circuit starts charging, and which one that is. */
-  next: number;
-  circuit: number;
-}
-
 export interface World {
   seed: string;
   /** The UTC day of a daily run, else null. */
@@ -528,6 +515,7 @@ export interface World {
   guard: BossGuard;
   /** Only the Foundry has one. */
   floor: Floor | null;
+  terrain: Terrain;
   bossSpawned: boolean;
   /** The boss alternates attacks: true when a ring of shots is due. */
   bossNova: boolean;

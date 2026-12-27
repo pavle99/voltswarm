@@ -17,6 +17,7 @@ import { updateShockwave } from "./passives/shockwave.ts";
 import { movePlayer } from "./player.ts";
 import { updateShots } from "./shots.ts";
 import { updateSites } from "./sites.ts";
+import { updateReactors } from "./terrain/reactors.ts";
 import { updateTrait } from "./traits/traits.ts";
 import type { Input, World } from "./types.ts";
 import { updateMythics } from "./upgrades/mythics.ts";
@@ -50,6 +51,7 @@ export function step(world: World, input: Input): void {
   updateChests(world);
   updateMythics(world);
   updateMods(world);
+  updateReactors(world);
   checkRunEnd(world);
   settleMiniBoss(world);
   // Last, because the grid holds indexes into the enemy pool.

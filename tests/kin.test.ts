@@ -158,6 +158,10 @@ test("an anvil's plate softens hits from the front, and turns slowly", () => {
   w.player.x = 0;
   // A push tells where a hit came from: this one from behind.
   expect(taken(1, 0)).toBeCloseTo(front / PLATE_SHARE);
+  // A reactor's blast has no side, so the plate doesn't help.
+  e.hp = e.maxHp;
+  damageEnemy(w, e, 20, "reactor", 0, 0, false);
+  expect(e.maxHp - e.hp).toBeCloseTo(20);
   w.player.x = -100;
   w.player.y = 100;
   run(w, 0.5);

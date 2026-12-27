@@ -23,6 +23,7 @@ import { DamageNumbers, NUMBER_PARTICLES } from "../effects/numbers.ts";
 import { STRAND_PARTICLES, Strands } from "../effects/strands.ts";
 import { Layer, MAX_CIRCLE_SEGMENTS, WHITE } from "../layer.ts";
 import { SiteView } from "../sites.ts";
+import { TerrainView } from "../terrain.ts";
 import { updateAftershocks } from "./deaths.ts";
 import { DRONE_PARTICLES, drawDrones } from "./drones.ts";
 import { drawEmbers, EMBER_PARTICLES } from "./embers.ts";
@@ -40,6 +41,7 @@ import type { Scene } from "./scene.ts";
 import { Screen } from "./screen.ts";
 import { AURA_SPOKES, drawAura, drawGhosts, drawPlayer, drawTrail } from "./ship.ts";
 import { GHOSTS, TRAIL_POINTS, Wake } from "./state.ts";
+import { drawTerrain } from "./terrain.ts";
 import { View } from "./view.ts";
 import { DAYBREAK_GHOSTS, drawBlades, drawCharges, drawDaybreak, drawRings } from "./weapons.ts";
 
@@ -112,13 +114,14 @@ type Layers = Pick<
   | "numbers"
 >;
 
-function createLayers(atlas: Atlas): Layers & { sites: SiteView } {
+function createLayers(atlas: Atlas): Layers & { sites: SiteView; terrain: TerrainView } {
   const base = atlas.base;
   return {
     motes: new Layer(MOTES, base, "add"),
     // The boss charges half the plates at once.
     floor: new Layer(FLOOR_PARTICLES, base),
     sites: new SiteView(atlas),
+    terrain: new TerrainView(atlas),
     // Mines and what the Mythics leave lie on the ground among the gems.
     gems: new Layer(MAX_GEMS + MINE_PARTICLES.ground + MYTHIC_GROUND_PARTICLES.ground, base),
     // Extra room for moving parts, which stop above PART_LIMIT, and the elites' auras.
@@ -173,6 +176,7 @@ class PixiRenderer implements Renderer {
   private readonly damage = new DamageNumbers();
   private readonly scene: Scene;
   private readonly sites: SiteView;
+  private readonly terrain: TerrainView;
   /** All that lies on the arena during a run, so it can be hidden as one. */
   private readonly field = new Container();
   /** Back to front. */
@@ -185,8 +189,9 @@ class PixiRenderer implements Renderer {
     const atlas = createAtlas();
     const shipPieces = cutShips(atlas);
     const enemyPieces = cutEnemies(atlas);
-    const { sites, ...layers } = createLayers(atlas);
+    const { sites, terrain, ...layers } = createLayers(atlas);
     this.sites = sites;
+    this.terrain = terrain;
     this.scene = {
       ...layers,
       atlas,
@@ -207,6 +212,7 @@ class PixiRenderer implements Renderer {
     this.layers = [
       layers.floor,
       layers.motes,
+      terrain.ground,
       sites.ground,
       layers.gems,
       layers.enemies,
@@ -236,6 +242,8 @@ class PixiRenderer implements Renderer {
       if (layer !== motes && layer !== arrows) this.field.addChild(layer.view);
     }
     this.field.addChild(this.sites.labels);
+    // Over the Foundry's live floor and under everything that moves.
+    this.field.addChildAt(this.terrain.solid, 1);
     overlay.addChild(arrows.view);
     this.screen.mount();
   }
@@ -329,6 +337,7 @@ class PixiRenderer implements Renderer {
     const scene = this.scene;
     drawMotes(scene, world, this.moteData);
     drawFloor(scene, world, dt);
+    drawTerrain(scene, world, this.terrain);
     drawMythicGround(scene, world, alpha);
     drawGems(scene, world, alpha);
     drawMines(scene, world, alpha);

@@ -2,6 +2,7 @@
 import { clampToArena } from "../arena.ts";
 import { cooldown } from "../combat.ts";
 import { DT } from "../constants.ts";
+import { pushOut } from "../terrain/cover.ts";
 import type { World, WeaponState } from "../types.ts";
 import { toughest } from "./focus.ts";
 import { pull, pullTime } from "./lodestone.ts";
@@ -100,9 +101,15 @@ function nextMine(world: World, weapon: WeaponState, damage: number, blast: numb
   return m;
 }
 
-function toss(m: Mine, angle: number, distance: number): void {
-  m.toX = clampToArena(m.x + Math.cos(angle) * distance, m.blast / 4);
-  m.toY = clampToArena(m.y + Math.sin(angle) * distance, m.blast / 4);
+function toss(world: World, m: Mine, angle: number, distance: number): void {
+  const to = {
+    x: clampToArena(m.x + Math.cos(angle) * distance, m.blast / 4),
+    y: clampToArena(m.y + Math.sin(angle) * distance, m.blast / 4),
+  };
+  // Wide enough that it never lands in cover.
+  pushOut(world.terrain, to, 12);
+  m.toX = to.x;
+  m.toY = to.y;
 }
 
 /** A fan behind a moving ship, a turning circle around one that stands still. */
@@ -116,7 +123,7 @@ function dropBehind(world: World, weapon: WeaponState, extra: number): void {
   for (let i = 0; i < count; i++) {
     const m = nextMine(world, weapon, stats.damage * (i < stats.mines ? 1 : EXTRA), stats.blast);
     const angle = moving ? back + ((i + 0.5) / count - 0.5) * FAN : turned + (i / count) * Math.PI * 2;
-    toss(m, angle, i % 2 === 0 ? FAR : NEAR);
+    toss(world, m, angle, i % 2 === 0 ? FAR : NEAR);
   }
 }
 
@@ -131,7 +138,7 @@ function ringOf(
   for (let i = 0; i < count; i++) {
     const m = nextMine(world, weapon, damage, blast);
     const n = weapon.turn ?? 0;
-    toss(m, n * GOLDEN_ANGLE, near + (far - near) * spread((n * DISTANCE_STEP) % 1));
+    toss(world, m, n * GOLDEN_ANGLE, near + (far - near) * spread((n * DISTANCE_STEP) % 1));
   }
 }
 

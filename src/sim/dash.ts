@@ -11,6 +11,7 @@ import { ruleNow } from "./meta/threat.ts";
 import { tearRift } from "./mythics/slipstream.ts";
 import { RIFT } from "./mythics/tuning.ts";
 import { hpScale } from "./scaling.ts";
+import { dashThrough } from "./terrain/fuse.ts";
 import { slamCharge } from "./traits/slam.ts";
 import type { Enemy, World } from "./types.ts";
 
@@ -74,8 +75,9 @@ export function dashMove(world: World, pressed: boolean): boolean {
     d.cooldown = dashCooldown(world);
     world.trait.zapped.length = 0;
     p.invuln = Math.max(p.invuln, info.invuln);
-    const tx = clampToArena(p.x + p.faceX * info.distance, p.radius);
-    const ty = clampToArena(p.y + p.faceY * info.distance, p.radius);
+    const aimX = clampToArena(p.x + p.faceX * info.distance, p.radius);
+    const aimY = clampToArena(p.y + p.faceY * info.distance, p.radius);
+    const { x: tx, y: ty } = dashThrough(world, aimX, aimY);
     world.events.push("dash", p.x, p.y, 0, ship, tx, ty);
     tearRift(world, p.x, p.y, tx, ty);
     if (info.ticks === 0) {

@@ -161,7 +161,7 @@ const updateAnvil: Move = (_world, e, dx, dy, dist, speed) => {
 };
 
 /** Damage that does not come from a side: it takes no notice of a plate. */
-const UNSTOPPED: ReadonlySet<DamageSource> = new Set(["bomb", "floor", "chain"]);
+const UNSTOPPED: ReadonlySet<DamageSource> = new Set(["bomb", "floor", "chain", "reactor"]);
 
 /**
  * The share of a hit that gets through. A hit comes from where its push points away from, and one

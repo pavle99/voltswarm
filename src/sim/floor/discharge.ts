@@ -7,8 +7,8 @@ import { soak } from "../enemies/foundry.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
 import { damageScale } from "../scaling.ts";
-import type { Enemy, Floor, World } from "../types.ts";
-import { chargePlate, CIRCUITS, circuitOf, floorTaken, plateAt, plateX, plateY } from "./plates.ts";
+import type { Enemy, World } from "../types.ts";
+import { chargePlate, CIRCUITS, circuitOf, type Floor, floorTaken, plateAt, plateX, plateY } from "./plates.ts";
 
 /** Seconds from one circuit starting to charge to the next one, and how long each charges. */
 export const BEAT_SECONDS = 4.2;

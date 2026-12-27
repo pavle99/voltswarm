@@ -1,5 +1,6 @@
 /** The chest an elite leaves behind, holding free upgrades. */
 import { clampToArena } from "../arena.ts";
+import { pushOut } from "../terrain/cover.ts";
 import type { World } from "../types.ts";
 
 /** How close the player's centre must get to a chest. */
@@ -20,8 +21,11 @@ function chestSize(roll: number, rich: boolean): number {
 export function dropChest(world: World, x: number, y: number, rich = false, affix = 0): void {
   const chest = world.chests.acquire();
   if (!chest) return;
-  chest.x = chest.px = clampToArena(x, 24);
-  chest.y = chest.py = clampToArena(y, 24);
+  chest.x = clampToArena(x, 24);
+  chest.y = clampToArena(y, 24);
+  pushOut(world.terrain, chest, 24);
+  chest.px = chest.x;
+  chest.py = chest.y;
   chest.rich = rich;
   // Rolled now, so the chest can show what it holds.
   chest.size = chestSize(world.rng.chest.next(), rich);

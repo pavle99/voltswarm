@@ -5,6 +5,7 @@ import { moveAlong, setPhase } from "../enemies/enemy-core.ts";
 import { chargePlate, PLATE_COLS, plateAt } from "../floor/plates.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
+import { openWay } from "../terrain/cover.ts";
 import type { Enemy, World } from "../types.ts";
 import { radialShot } from "./boss-shots.ts";
 /**
@@ -123,7 +124,7 @@ function startNoose(world: World, e: Enemy): void {
   const limit = ARENA_HALF - 30;
   if (Math.abs(x + Math.cos(angle) * NOOSE_RADIUS) > limit || Math.abs(y + Math.sin(angle) * NOOSE_RADIUS) > limit)
     angle = Math.atan2(-y, -x);
-  mini.angle = angle;
+  mini.angle = openWay(world, x, y, angle, NOOSE_RADIUS + 60);
   // Holds whether it was under half health when thrown.
   mini.reach = reaverEnraged(e) ? 1 : 0;
 }

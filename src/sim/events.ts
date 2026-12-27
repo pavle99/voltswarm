@@ -62,6 +62,9 @@ export type EventType =
   | "veilUp" // Wisp's veil is ready
   | "veil" // it took a hit
   | "quake" // Bastion's quake around (x, y); value = radius
+  | "reactorReady" // a reactor at (x, y) is full
+  | "reactorArm" // its fuse was lit; value = blast radius
+  | "reactorBlast" // it blew up; value = radius
   | "win";
 
 export interface GameEvent {

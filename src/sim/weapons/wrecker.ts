@@ -175,7 +175,7 @@ function swing(world: World, h: Hook, tow: Tow): void {
     return;
   }
   drag(world, h, tow);
-  carry(h, e);
+  carry(world, h, e);
   smash(world, h, tow);
   h.beat -= DT * tow.rate;
   if (h.beat <= 0 && tow.foe) enter(h, "stick", 0);
@@ -196,7 +196,7 @@ function slam(world: World, h: Hook, tow: Tow): void {
   const move = Math.min(d, WRECKER.slamSpeed * DT);
   h.x = clampToArena(h.x + (dx / d) * move, h.size);
   h.y = clampToArena(h.y + (dy / d) * move, h.size);
-  carry(h, e);
+  carry(world, h, e);
   plough(world, h, tow.damage, Math.round(GAP / tow.rate), WRECKER.wide);
   if (d > move + foe.radius + h.size) return;
   bite(world, h, foe.radius + h.size);
@@ -209,7 +209,7 @@ function fling(world: World, h: Hook, tow: Tow): void {
   if (!e) return;
   h.x = clampToArena(h.x + h.vx * DT, h.size);
   h.y = clampToArena(h.y + h.vy * DT, h.size);
-  carry(h, e);
+  carry(world, h, e);
   smash(world, h, tow);
   if (h.clock > 0) return;
   bite(world, h, e.radius);

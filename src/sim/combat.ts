@@ -15,6 +15,7 @@ import { CULL } from "./mods/tuning.ts";
 import { damageAgainst, fireRate } from "./mythics/bonus.ts";
 import { mythicHit, mythicKill } from "./mythics/triggers.ts";
 import { crack, passiveBonus } from "./passives/bonus.ts";
+import { pushOut } from "./terrain/cover.ts";
 import type { DamageSource, Enemy, WeaponState, World } from "./types.ts";
 
 const HIT_FLASH = 0.09;
@@ -26,11 +27,12 @@ function give(e: Enemy): number {
   return e.kind === "cluster" || e.kind === "herald" || e.kind === "siphon" || e.kind === "stoker" ? 0.5 : 1;
 }
 
-function knockBack(e: Enemy, knockX: number, knockY: number): void {
+function knockBack(world: World, e: Enemy, knockX: number, knockY: number): void {
   if (anchored(e)) return;
   const share = give(e);
   e.x += knockX * share;
   e.y += knockY * share;
+  pushOut(world.terrain, e, e.radius);
 }
 
 /** Death: what Mythics add, the event and the drops. */
@@ -73,7 +75,7 @@ function repel(world: World, weapon: WeaponState, e: Enemy): void {
   const dx = e.x - world.player.x;
   const dy = e.y - world.player.y;
   const d = Math.hypot(dx, dy) || 1;
-  knockBack(e, (dx / d) * push, (dy / d) * push);
+  knockBack(world, e, (dx / d) * push, (dy / d) * push);
 }
 
 /** Cull takes what little is left of an enemy that has one of those mods' weapons on it. */
@@ -95,8 +97,8 @@ export function damageEnemy(
   if (e.dead) return;
   // Its own stream, one roll per hit, so crits never shift spawns or offers.
   const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
-  // Chain blasts and the floor take a share of an enemy's health. Boosted, one death would clear everything like it nearby.
-  const bonus = source === "chain" || source === "floor" ? 1 : bonusAgainst(world, e);
+  // Chain blasts, the floor and reactors take a share of an enemy's health. Boosted, one death would clear everything like it nearby.
+  const bonus = source === "chain" || source === "floor" || source === "reactor" ? 1 : bonusAgainst(world, e);
   const weapon = modded(world, source);
   const base = weapon ? baseDamage * modPower(weapon, e) : baseDamage;
   let amount = base * bonus * (crit ? world.stats.critMul : 1);
@@ -106,7 +108,7 @@ export function damageEnemy(
   if (crit) crack(world, e);
   mythicHit(world, e, base, source, crit);
   world.events.push(crit ? "crit" : "hit", e.x, e.y, amount, e.kind);
-  knockBack(e, knockX, knockY);
+  knockBack(world, e, knockX, knockY);
   if (weapon) repel(world, weapon, e);
   if (weapon?.mods!.includes("cull")) cull(world, e, source);
   if (e.hp <= 0) kill(world, e);

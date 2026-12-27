@@ -4,6 +4,7 @@ import { damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
 import { eachNear } from "../near.ts";
+import { pushOut } from "../terrain/cover.ts";
 import type { Enemy, World } from "../types.ts";
 import { falloff } from "./falloff.ts";
 import { enterPhase, type Mine } from "./mine-state.ts";
@@ -109,6 +110,7 @@ export function setOff(world: World, m: Mine, chain: number, wait: number): void
 /** One tick of an armed mine. Out of time, it goes off anyway. */
 export function hunt(world: World, m: Mine, chain: number, wait: number): void {
   if (m.hunting) creep(m);
+  pushOut(world.terrain, m, MINE_RADIUS);
   let due = m.t <= 0;
   if (--m.look <= 0) {
     m.look = LOOK_EVERY;
