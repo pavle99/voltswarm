@@ -1,5 +1,6 @@
-/** What sets the Mythics off. It only takes notes here: `updateMythics` acts on them at the end of the tick. */
 import { CHAIN_RADIUS, CHAIN_SHARE, SPARK_SHARE } from "../constants.ts";
+/** What sets the Mythics off. It only takes notes here: `updateMythics` acts on them at the end of the tick. */
+import { anchored } from "../enemies/enemy-core.ts";
 import type { DamageSource, Enemy, World } from "../types.ts";
 import { ENTANGLE, VOLLEY } from "./tuning.ts";
 
@@ -11,7 +12,7 @@ export function mythicGem(world: World, value: number): void {
 }
 
 export function mythicKill(world: World, e: Enemy): void {
-  if (e.kind !== "boss" && world.mythics.includes("chain")) {
+  if (!anchored(e) && world.mythics.includes("chain")) {
     world.blasts.push({ x: e.x, y: e.y, radius: CHAIN_RADIUS, damage: e.maxHp * CHAIN_SHARE, source: "chain" });
   }
   const state = world.mythicState;

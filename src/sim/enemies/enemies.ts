@@ -4,7 +4,7 @@ import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
 import { speedScale } from "../scaling.ts";
 import type { Enemy, World } from "../types.ts";
-import { ENEMY_KINDS, MAX_ENEMY_RADIUS, moveAlong, setPhase, touches } from "./enemy-core.ts";
+import { anchored, ENEMY_KINDS, MAX_ENEMY_RADIUS, moveAlong, setPhase, touches } from "./enemy-core.ts";
 import { HASTE_SPEED, spreadHaste, updateHerald, updateSpitter } from "./foes.ts";
 import { FOUNDRY_MOVES } from "./foundry.ts";
 import { updateBlinker, updateBurster, updateSiphon } from "./rift.ts";
@@ -48,7 +48,7 @@ export function updateEnemies(world: World): void {
     e.py = e.y;
     if (e.flash > 0) e.flash -= DT;
     if (e.bladeCd > 0) e.bladeCd -= DT;
-    if (e.kind === "boss" || frozen) continue; // the boss is driven by updateBoss
+    if (anchored(e) || frozen) continue; // bosses are driven by their own modules
     drive(world, e);
   }
   rebuildGrid(world);
@@ -128,7 +128,7 @@ function separate(world: World): void {
   for (let i = 0; i < enemies.count; i++) {
     const a = enemies.items[i];
     // Elites shoulder through the crowd rather than being shoved by it.
-    if (a.kind === "boss" || a.elite) continue;
+    if (anchored(a) || a.elite) continue;
     const n = grid.query(a.x, a.y, a.radius * 2);
     let pushes = 0;
     for (let k = 0; k < n && pushes < MAX_PUSHES; k++) {

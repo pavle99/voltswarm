@@ -1,5 +1,7 @@
 import { guardHit } from "./bosses/guard.ts";
+import { reaverHit } from "./bosses/reaver-state.ts";
 import { DT } from "./constants.ts";
+import { anchored } from "./enemies/enemy-core.ts";
 import { splitCluster } from "./enemies/foes.ts";
 import { dropChest } from "./loot/chests.ts";
 import { maybeDrop } from "./loot/drops.ts";
@@ -18,7 +20,7 @@ function give(e: Enemy): number {
 }
 
 function knockBack(e: Enemy, knockX: number, knockY: number): void {
-  if (e.kind === "boss") return;
+  if (anchored(e)) return;
   const share = give(e);
   e.x += knockX * share;
   e.y += knockY * share;
@@ -62,6 +64,7 @@ export function damageEnemy(
     amount = guardHit(world, e, amount, source);
     if (amount <= 0) return;
   }
+  if (e.kind === "reaver") amount = reaverHit(world, amount);
   // Overkill doesn't count.
   world.damageBy[source] = (world.damageBy[source] ?? 0) + Math.min(amount, Math.max(e.hp, 0));
   e.hp -= amount;

@@ -1,6 +1,6 @@
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
-import { MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
+import { anchored, MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
 import type { Enemy, Ring, World, WeaponState } from "../types.ts";
 import { falloff } from "./falloff.ts";
 import { distanceInReach, toughest } from "./focus.ts";
@@ -51,7 +51,7 @@ function nova(world: World, weapon: WeaponState): void {
     if (d < 0) continue;
     const dx = e.x - x;
     const dy = e.y - y;
-    const full = e === target || e.elite || e.kind === "boss";
+    const full = e === target || e.elite || anchored(e);
     const k = d > 0 ? (KNOCKBACK * 3) / d : 0;
     damageEnemy(world, e, full ? damage : damage * NOVA.splash, "pulse", dx * k, dy * k);
   }

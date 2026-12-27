@@ -8,7 +8,7 @@ import type { World } from "../types.ts";
 import { createWorld } from "../world.ts";
 
 /** Bump whenever World changes shape: older saves are then dropped. */
-const VERSION = 8;
+const VERSION = 9;
 
 const POOLS = [
   "pickups",
@@ -37,6 +37,7 @@ const STREAMS = [
   "chest",
   "swarm",
   "site",
+  "mini",
 ] as const;
 
 /** The shape serializeRun writes. */

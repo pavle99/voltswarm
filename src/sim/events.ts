@@ -49,6 +49,11 @@ export type EventType =
   | "siteDone" // it was taken, or an onslaught survived
   | "siteGone" // it faded unused
   | "muster" // a site called in an enemy at (x, y)
+  | "miniWarn" // the mini-boss is on its way
+  | "miniSpawn" // it arrived at (x, y)
+  | "miniWindup" // it started telegraphing; kind = its phase
+  | "miniStrike" // an attack let go at (x, y); value = radius, kind = saws, noose, pounce or slam
+  | "miniGone" // it left unbeaten from (x, y); value = radius
   | "win";
 
 export interface GameEvent {

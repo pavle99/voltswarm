@@ -27,6 +27,8 @@ const LEVEL_COST = 3;
 /** The share of the normal swarm during a boss fight, and the seconds it takes to come back in full after one. */
 const FIGHT_SHARE = 0.2;
 const RETURN_SECONDS = 45;
+/** The swarm eases off a little while the mini-boss is on the field. */
+const MINI_SHARE = 0.65;
 /** A boss left alive this long loses the thinner swarm over the same time again, so dodging it forever is no way out. */
 const FIGHT_PATIENCE = 60;
 
@@ -53,7 +55,10 @@ export const levelCost = (world: World): number => (world.endless ? LEVEL_COST :
 
 /** A boss fight gets a thinner swarm. In endless it thickens again bit by bit once the boss is gone. */
 export function swarmShare(world: World): number {
-  if (!world.endless) return world.bossSpawned ? FIGHT_SHARE : 1;
+  if (!world.endless) {
+    if (world.bossSpawned) return FIGHT_SHARE;
+    return world.miniBoss.status === "here" ? MINI_SHARE : 1;
+  }
   const { nextBoss } = world.endless;
   const late = world.bossSpawned
     ? (world.time - nextBoss - FIGHT_PATIENCE) / FIGHT_PATIENCE

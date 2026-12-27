@@ -1,0 +1,171 @@
+import { ARENA_HALF, BOSS_SECONDS, DT } from "../constants.ts";
+import { addEnemy, mirrorInside, setPhase } from "../enemies/enemy-core.ts";
+import { dropChest } from "../loot/chests.ts";
+import { hpScale } from "../scaling.ts";
+import { SITE_SCHEDULE } from "../sites.ts";
+import type { Enemy, World } from "../types.ts";
+import { fightReaver } from "./reaver-attacks.ts";
+import { SECONDS_TO_KILL } from "./reaver-state.ts";
+/**
+ * The Reaver, a mini-boss halfway through a normal run: when it comes, what it takes to kill it,
+ * what it leaves, and when it gives up. It is an ordinary entry in the enemy pool, so weapons
+ * find it like anything else, and it is never `world.boss`. Its moves are in reaver-attacks.ts.
+ */
+
+const WARNING_SECONDS = 3;
+/** Kept back this long, it does not come at all. */
+const LAST_ARRIVAL = 450;
+/** Still alive by now, it leaves, well ahead of the boss. */
+const LEAVE_AT = BOSS_SECONDS - 30;
+export const LEAVE_SECONDS = 1.5;
+
+/** Room it needs before an elite, after one, after a swarm is announced, and before a map event. */
+const ELITE_AHEAD = 11;
+const ELITE_BEHIND = 9;
+const SWARM_AHEAD = 9;
+const SWARM_BEHIND = 14;
+const SITE_AHEAD = 10;
+
+const SPAWN_DISTANCE = 760;
+/** The Reaver on the field, if it is there. */
+export function findReaver(world: World): Enemy | null {
+  if (world.miniBoss.status !== "here") return null;
+  const { enemies } = world;
+  for (let i = 0; i < enemies.count; i++) {
+    const e = enemies.items[i];
+    if (e.kind === "reaver" && !e.dead) return e;
+  }
+  return null;
+}
+
+/** The only place that says what killing it is worth. */
+function miniBossReward(world: World, x: number, y: number): void {
+  dropChest(world, x, y, true);
+}
+
+const seconds = (ticks: number): number => ticks * DT;
+
+/** Notes when the last elite and swarm came: their own schedules only say when the next one will. */
+function watch(world: World): void {
+  const mini = world.miniBoss;
+  if (mini.nextElite !== world.nextElite) {
+    // The first look only learns the schedule; no elite has just arrived.
+    if (mini.nextElite > 0) mini.eliteTick = world.tick;
+    mini.nextElite = world.nextElite;
+  }
+  if (mini.swarms !== world.swarm.count) {
+    mini.swarms = world.swarm.count;
+    mini.swarmTick = world.tick;
+  }
+}
+
+function eliteClear(world: World): boolean {
+  return world.nextElite - world.time > ELITE_AHEAD && seconds(world.tick - world.miniBoss.eliteTick) > ELITE_BEHIND;
+}
+
+function swarmClear(world: World): boolean {
+  const { swarm, tick } = world;
+  const ahead = seconds(swarm.next - tick);
+  // Past its last event, `next` stays in the past.
+  const coming = swarm.strikeAt > 0 || (ahead >= 0 && ahead < SWARM_AHEAD);
+  return !coming && seconds(tick - world.miniBoss.swarmTick) > SWARM_BEHIND;
+}
+
+/** No beacons or onslaught standing, and no map event about to open. */
+function sitesClear(world: World): boolean {
+  const { sites, siteSchedule, tick } = world;
+  for (let i = 0; i < sites.count; i++) {
+    const { kind } = sites.items[i];
+    if (kind === "onslaught" || kind === "calm") return false;
+  }
+  const ahead = seconds(siteSchedule.next - tick);
+  return siteSchedule.count >= SITE_SCHEDULE.length || ahead < 0 || ahead > SITE_AHEAD;
+}
+
+/** Announces it once it is due and nothing else is going on. */
+function waitForRoom(world: World): void {
+  const mini = world.miniBoss;
+  if (world.tick < mini.due) return;
+  if (!eliteClear(world) || !swarmClear(world) || !sitesClear(world)) return;
+  mini.status = "warned";
+  mini.due = world.tick + Math.round(WARNING_SECONDS / DT);
+  world.events.push("miniWarn", world.player.x, world.player.y);
+}
+
+function arrive(world: World): void {
+  const mini = world.miniBoss;
+  if (world.tick < mini.due) return;
+  const angle = world.rng.mini.range(0, Math.PI * 2);
+  const { x, y } = world.player;
+  const dx = mirrorInside(x, Math.cos(angle) * SPAWN_DISTANCE, ARENA_HALF);
+  const dy = mirrorInside(y, Math.sin(angle) * SPAWN_DISTANCE, ARENA_HALF);
+  // A full pool: it tries again next tick.
+  const e = addEnemy(world, "reaver", x + dx, y + dy, hpScale(world.time));
+  if (!e) return;
+  setPhase(e, "chase", 2);
+  mini.status = "here";
+  mini.room = e.maxHp / SECONDS_TO_KILL;
+  mini.spin = world.rng.mini.next() < 0.5 ? 1 : -1;
+  world.events.push("miniSpawn", e.x, e.y);
+}
+
+/** Gone without a kill, so without a reward. */
+function withdraw(world: World, e: Enemy): void {
+  e.dead = true;
+  world.miniBoss.status = "done";
+  world.events.push("miniGone", e.x, e.y, e.radius);
+}
+
+/**
+ * Run late in the tick, after everything that can hurt it and before the dead are removed: a kill
+ * ends the fight and pays out.
+ */
+export function settleMiniBoss(world: World): void {
+  if (world.miniBoss.status !== "here") return;
+  const { enemies } = world;
+  for (let i = 0; i < enemies.count; i++) {
+    const e = enemies.items[i];
+    if (e.kind !== "reaver" || !e.dead) continue;
+    world.miniBoss.status = "done";
+    miniBossReward(world, e.x, e.y);
+  }
+}
+
+function tickHere(world: World): void {
+  const mini = world.miniBoss;
+  const e = findReaver(world);
+  if (!e) {
+    mini.status = "done";
+    return;
+  }
+  const pace = e.maxHp / SECONDS_TO_KILL;
+  mini.room = Math.min(pace, mini.room + pace * DT);
+  if (world.time >= LEAVE_AT && e.phase !== "leaving") setPhase(e, "leaving", LEAVE_SECONDS);
+  if (e.phase !== "leaving") {
+    fightReaver(world, e);
+    return;
+  }
+  e.phaseT -= DT;
+  if (e.phaseT <= 0) withdraw(world, e);
+}
+
+/** The boss is here or the run has gone on past it: no mini-boss any more. */
+function crowdedOut(world: World): boolean {
+  return world.bossSpawned || world.endless !== null;
+}
+
+export function updateMiniBoss(world: World): void {
+  const mini = world.miniBoss;
+  if (mini.status === "done") return;
+  if (crowdedOut(world)) {
+    const e = findReaver(world);
+    if (e) withdraw(world, e);
+    mini.status = "done";
+    return;
+  }
+  watch(world);
+  if (mini.status === "here") tickHere(world);
+  else if (world.time >= LAST_ARRIVAL) mini.status = "done";
+  else if (mini.status === "waiting") waitForRoom(world);
+  else arrive(world);
+}

@@ -1,7 +1,8 @@
-/** Harpoon: hooks the toughest enemy in reach and swings it round the ship, through the others. */
 import { clampToArena } from "../arena.ts";
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
+/** Harpoon: hooks the toughest enemy in reach and swings it round the ship, through the others. */
+import { anchored } from "../enemies/enemy-core.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
 import { catchOf, claim, daze, findCatches, nextTarget, plough, splash, type Search } from "./harpoon-hits.ts";
 import { keepOff, swingOn } from "./harpoon-swing.ts";
@@ -155,7 +156,7 @@ function hookUp(world: World, h: Hook, e: Enemy, shot: Shot): void {
   h.beat = h.pace;
   bite(world, h, e.radius);
   damageEnemy(world, e, shot.damage * h.share, "harpoon");
-  if (shot.impaler || e.kind === "boss") enter(h, "stick", 0);
+  if (shot.impaler || anchored(e)) enter(h, "stick", 0);
   else startSwing(world, h);
 }
 
@@ -287,7 +288,7 @@ function stick(world: World, h: Hook, shot: Shot): void {
     moveOn(world, h, shot);
     return;
   }
-  if (e.kind !== "boss") {
+  if (!anchored(e)) {
     // Pinned: whatever step it took this tick is taken back.
     e.x = e.px;
     e.y = e.py;

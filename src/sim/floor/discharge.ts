@@ -1,7 +1,8 @@
-/** The Foundry floor's rhythm, and what a discharge does to whoever stands on the plate. */
 import { damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { airborne } from "../dash.ts";
+/** The Foundry floor's rhythm, and what a discharge does to whoever stands on the plate. */
+import { anchored } from "../enemies/enemy-core.ts";
 import { soak } from "../enemies/foundry.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
@@ -45,7 +46,7 @@ function countDown(world: World, floor: Floor): void {
 }
 
 function shock(world: World, e: Enemy): void {
-  if (e.kind === "boss") return;
+  if (anchored(e)) return;
   // A Dynamo drinks the current instead.
   if (e.kind === "dynamo") soak(world, e);
   else damageEnemy(world, e, e.maxHp * (e.elite ? ELITE_SHARE : SWARM_SHARE), "floor", 0, 0, false);

@@ -3,7 +3,7 @@ import { DT, VIEW_HEIGHT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale, hpScale } from "../scaling.ts";
 import type { Enemy, World } from "../types.ts";
-import { addEnemy, moveAlong, setPhase } from "./enemy-core.ts";
+import { anchored, addEnemy, moveAlong, setPhase } from "./enemy-core.ts";
 
 /** A spitter backs off inside the first distance, closes in beyond the second, and circles between. */
 const KEEP_NEAR = 380;
@@ -91,7 +91,7 @@ export function spreadHaste(world: World): void {
     const n = grid.query(herald.x, herald.y, HERALD_RADIUS);
     for (let k = 0; k < n; k++) {
       const e = enemies.items[grid.found[k]];
-      if (e.kind === "herald" || e.kind === "boss") continue;
+      if (e.kind === "herald" || anchored(e)) continue;
       if ((e.x - herald.x) ** 2 + (e.y - herald.y) ** 2 < HERALD_RADIUS * HERALD_RADIUS) e.haste = HASTE_SECONDS;
     }
   }

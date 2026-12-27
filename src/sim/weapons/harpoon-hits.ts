@@ -1,6 +1,6 @@
 /** Whom the harpoons hold, whom they go for, and what a swinging catch runs over. */
 import { damageEnemy } from "../combat.ts";
-import { MAX_ENEMY_RADIUS, setPhase, touches } from "../enemies/enemy-core.ts";
+import { anchored, MAX_ENEMY_RADIUS, setPhase, touches } from "../enemies/enemy-core.ts";
 import type { Enemy, World } from "../types.ts";
 import { distanceInReach } from "./focus.ts";
 import type { Hook } from "./hook-state.ts";
@@ -52,7 +52,7 @@ export function claim(h: Hook, e: Enemy): void {
  * It also puts out a lit fuse and stops a teleport. A swarm event's march ends by itself.
  */
 export function daze(e: Enemy): void {
-  if (e.kind !== "boss" && e.phase !== "march") setPhase(e, "chase", DAZE);
+  if (!anchored(e) && e.phase !== "march") setPhase(e, "chase", DAZE);
 }
 
 export interface Search {

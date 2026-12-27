@@ -1,3 +1,4 @@
+import type { MiniBoss } from "./bosses/reaver-state.ts";
 import type { EventQueue } from "./events.ts";
 import type { SpatialGrid } from "./grid.ts";
 import type { Loadout } from "./meta/meta.ts";
@@ -56,6 +57,7 @@ export type EnemyKind =
   | "dart"
   | "bulwark"
   | "boss"
+  | "reaver"
   | "spitter"
   | "cluster"
   | "shard"
@@ -120,7 +122,14 @@ export type EnemyPhase =
   | "board"
   | "armsWindup"
   | "arms"
-  | "march";
+  | "march"
+  | "sawWindup"
+  | "saws"
+  | "nooseWindup"
+  | "noose"
+  | "pounceWindup"
+  | "pounce"
+  | "leaving";
 
 /** x/y are the current tick, px/py the previous one (for render interpolation). */
 export interface Body {
@@ -442,6 +451,7 @@ export interface World {
     chest: Rng;
     swarm: Rng;
     site: Rng;
+    mini: Rng;
   };
   swarm: SwarmState;
   sites: Pool<Site>;
@@ -515,6 +525,7 @@ export interface World {
   /** Health actually removed, per source. */
   damageBy: Partial<Record<DamageSource, number>>;
   boss: Enemy | null;
+  miniBoss: MiniBoss;
   guard: BossGuard;
   /** Only the Foundry has one. */
   floor: Floor | null;
