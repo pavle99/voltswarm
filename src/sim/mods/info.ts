@@ -42,7 +42,7 @@ export const MOD_INFO: Record<ModId, { name: string; description: string }> = {
   afterglow: { name: "Afterglow", description: "The beam leaves the ground burning for a moment." },
   rekindle: { name: "Rekindle", description: "A kill on the trail lights it up again." },
   lodestone: { name: "Lodestone", description: "A mine drags enemies in just before it blows." },
-  payload: { name: "Payload", description: "A drone's last bite before it returns bursts." },
+  payload: { name: "Payload", description: "A drone's last bite before it returns bursts. Aegis: every sixth ram." },
   keg: { name: "Powder Keg", description: "A catch explodes when its harpoon lets go." },
 };
 export const MOD_IDS = Object.keys(MOD_INFO) as ModId[];

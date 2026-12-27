@@ -80,6 +80,6 @@ export function drawWakeMastery(scene: Scene, world: World, _alpha: number): voi
   const { loop, flash } = world.rigs.wake;
   if (flash <= 0) return;
   const left = Math.min(1, flash / LOOP_FLASH);
-  fill(scene, loop, scene.view.flashed(0.4, 0.16) * left);
+  fill(scene, loop, scene.view.flashed(0.22, 0.1) * left);
   outline(scene, loop, 6 + 12 * left, scene.view.flashed(0.95, 0.5) * left);
 }
