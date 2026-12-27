@@ -55,6 +55,9 @@ export function warningDue(world: World): boolean {
   return world.status !== "lost" && !world.bossSpawned && world.time >= bossDue(world) - WARNING_LEAD;
 }
 
+/** Whether the Reaver or a boss is out. It turns true in the very tick one arrives. */
+export const bossFight = (world: World): boolean => world.bossSpawned || world.miniBoss.status === "here";
+
 const belowHalf = (world: World): boolean => {
   const boss = world.boss;
   return boss !== null && !boss.dead && boss.hp < boss.maxHp / 2;

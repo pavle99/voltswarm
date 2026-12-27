@@ -79,6 +79,7 @@ export interface Ui {
   hide(): void;
   /** Called every frame: only touches the DOM when values change. */
   updateHud(world: World): void;
-  setSpeed(speed: number): void;
+  /** `dropped` when the game slowed down by itself: the button then draws the eye. */
+  setSpeed(speed: number, dropped?: boolean): void;
   setDebug(text: string | null): void;
 }

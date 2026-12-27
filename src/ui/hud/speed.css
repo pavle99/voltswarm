@@ -16,6 +16,21 @@
   border-color: var(--vs-gold);
 }
 
+/* The game went back to 1x by itself: three swells, then the plain button. */
+#ui .vs-speed.vs-dropped {
+  transform-origin: top right;
+  animation: vs-speed-drop 0.7s ease-in-out 3;
+}
+
+@keyframes vs-speed-drop {
+  50% {
+    color: var(--vs-pink);
+    border-color: var(--vs-pink);
+    box-shadow: 0 0 22px rgb(255 79 163 / 0.8);
+    transform: scale(1.5);
+  }
+}
+
 .vs-rarity {
   padding: 2px 10px;
   font-size: 10px;

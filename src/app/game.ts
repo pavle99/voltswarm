@@ -1,4 +1,5 @@
 import type { GameAudio } from "../audio/audio.ts";
+import { bossFight } from "../feel.ts";
 import { createInput } from "../input.ts";
 import { clearRun, loadProfile, loadRun, saveProfile, saveRun, saveSettings } from "../profile.ts";
 import type { Renderer } from "../render/renderer/renderer.ts";
@@ -41,7 +42,7 @@ export class Game {
   modifiers: readonly ModifierId[] = [];
   private unsaved = 0;
   private risenFor = 0;
-  /** Player-chosen fast-forward; kept across runs. */
+  /** Fast-forward right now. The one the player chose, kept across runs, is `settings.speed`. */
   speed: number;
   readonly renderer: Renderer;
   readonly audio: GameAudio;
@@ -103,6 +104,8 @@ export class Game {
     this.world = next;
     this.renderer.reset();
     this.beats.reset();
+    // Going on in the middle of a fight, after a reload say, must not throw the player in at full speed.
+    this.useSpeed(bossFight(next) ? 1 : this.settings.speed);
     this.play();
   }
 
@@ -174,6 +177,7 @@ export class Game {
     this.shownOffers = null;
     this.renderer.reset();
     this.beats.reset();
+    this.useSpeed(this.settings.speed);
     this.audio.setPaused(false);
     this.audio.stopMusic();
     this.showStart();
@@ -249,11 +253,21 @@ export class Game {
     this.ui.setProfile(this.profile);
   }
 
+  /** The player's own choice, which later runs start at. */
   setSpeed(next: number): void {
-    this.speed = next;
     this.settings.speed = next;
     saveSettings(this.settings);
-    this.ui.setSpeed(this.speed);
+    this.useSpeed(next);
+  }
+
+  /** Back to 1x as the Reaver or a boss arrives. The player's choice stays saved. */
+  slowDown(): void {
+    if (this.speed > 1) this.useSpeed(1, true);
+  }
+
+  private useSpeed(next: number, dropped = false): void {
+    this.speed = next;
+    this.ui.setSpeed(next, dropped);
   }
 
   private applySettings(): void {

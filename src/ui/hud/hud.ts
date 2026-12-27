@@ -152,9 +152,10 @@ export function createHud(onCycleSpeed: () => void) {
     speed.blur();
   });
   speed.title = "Game speed (F)";
-  const setSpeed = (value: number): void => {
+  const setSpeed = (value: number, dropped = false): void => {
     speed.replaceChildren(el("b", "", `${value}×`), el("kbd", "", "F"));
     speed.classList.toggle("vs-fast", value > 1);
+    speed.classList.toggle("vs-dropped", dropped);
   };
   setSpeed(1);
   const build = el("div", "vs-hud-build");

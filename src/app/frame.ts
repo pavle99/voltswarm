@@ -1,4 +1,5 @@
 /** What happens on every tick and every frame. */
+import { bossFight } from "../feel.ts";
 import { BOSS_SECONDS } from "../sim/constants.ts";
 import { step } from "../sim/step.ts";
 import type { Game } from "./game.ts";
@@ -12,8 +13,10 @@ function update(game: Game, meter: Meter): void {
   const controls = game.input.read();
   if (!game.playing) return;
   const t0 = performance.now();
+  const fighting = bossFight(game.world);
   step(game.world, controls);
   meter.sim(performance.now() - t0);
+  if (!fighting && bossFight(game.world)) game.slowDown();
 }
 
 function drawScene(game: Game, alpha: number, frameDt: number): void {
