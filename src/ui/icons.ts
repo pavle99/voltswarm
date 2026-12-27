@@ -1,6 +1,7 @@
 /** Inline icons on a 24×24 grid, drawn with the current text colour. */
 import type { ModId } from "../sim/mods/info.ts";
 import type { EvolutionId, ModifierId, MythicId, PassiveId, PickupKind, WeaponId } from "../sim/types.ts";
+import type { BoonId } from "../sim/upgrades/boon-info.ts";
 
 export type IconName =
   | WeaponId
@@ -10,6 +11,7 @@ export type IconName =
   | MythicId
   | EvolutionId
   | ModId
+  | BoonId
   | "copy"
   | "lock";
 
@@ -53,6 +55,13 @@ const ICONS: Record<IconName, string> = {
   halo: '<circle cx="12" cy="14.500" r="2"/><path d="M12 1l3 4.500-3 4.500-3-4.500zM4.500 13l3 4.500-3 4.500-3-4.500zM19.500 13l3 4.500-3 4.500-3-4.500z"/>',
   entangle: '<circle cx="6" cy="7" r="3.500"/><circle cx="18" cy="17" r="3.500"/><path d="M9 5c8-2 8 6 3 7s-5 9 3 7"/>',
   splitter: '<path d="M12 21v-8L5 5M12 13l7-8M5 10V5h5M14 5h5v5"/>',
+  // Endless upgrades
+  bulkhead: '<path d="M4 4h16v16H4zM4 12h16M12 4v8M8 12v8M16 12v8"/>',
+  dampers: '<path d="M3 7c3-3 6 3 9 0s6 3 9 0M3 12c3-3 6 3 9 0s6 3 9 0M6 17h12M9 21h6"/>',
+  boosters: '<path d="M12 2c3 3 4 6 4 10H8c0-4 1-7 4-10zM8 9l-4 5h4M16 9l4 5h-4M10 15l2 7 2-7"/>',
+  coolant:
+    '<path d="M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z"/><path d="M12 10v8M8.500 12l7 4M15.500 12l-7 4"/>',
+  tractor: '<path d="M8 3h8l-1.500 4h-5zM9 9 3 20M15 9l6 11"/><path d="M12 19l2.500-3L12 13l-2.500 3zM7 21h10"/>',
   // Evolutions
   thunderhead: '<path d="M7 11a4 4 0 0 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1 0 6z"/><path d="M13 11l-4 6h4l-2 5"/>',
   grinder:

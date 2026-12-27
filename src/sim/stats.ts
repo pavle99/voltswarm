@@ -2,6 +2,7 @@
 import { SHIPS, type Loadout } from "./meta/meta.ts";
 import { HORIZON, REACTOR, TWIN } from "./mythics/tuning.ts";
 import type { PassiveId, Rules, Stats, World } from "./types.ts";
+import { boonStats } from "./upgrades/boon-info.ts";
 
 /** However much is stacked, some hits stay ordinary. */
 export const MAX_CRIT_CHANCE = 0.75;
@@ -22,9 +23,12 @@ export function hpMultiplier(loadout: Loadout, rules: Rules): number {
   return (1 + 0.05 * loadout.ranks.hull) * SHIPS[loadout.ship].hp * rules.playerHp;
 }
 
-export function computeStats(world: Pick<World, "loadout" | "rules" | "power" | "passives" | "mythics">): Stats {
+export function computeStats(
+  world: Pick<World, "loadout" | "rules" | "power" | "passives" | "mythics" | "boons">,
+): Stats {
   const { loadout, rules } = world;
   const { ranks } = loadout;
+  const boons = boonStats(world);
   const power = (id: PassiveId) => world.power[id] ?? 0;
   const glass = world.mythics.includes("reactor");
   const twin = world.mythics.includes("twin");
@@ -34,12 +38,16 @@ export function computeStats(world: Pick<World, "loadout" | "rules" | "power" | 
       SHIPS[loadout.ship].speed *
       (1 + 0.02 * ranks.drive) *
       (1 + 0.08 * power("thrusters")) *
-      (world.mythics.includes("horizon") ? HORIZON.speed : 1),
+      (world.mythics.includes("horizon") ? HORIZON.speed : 1) *
+      boons.moveSpeed,
     maxHp: Math.round(
-      (BASE_STATS.maxHp + 20 * power("plating")) * hpMultiplier(loadout, rules) * (glass ? REACTOR.hp : 1),
+      (BASE_STATS.maxHp + 20 * power("plating") + boons.maxHp) *
+        hpMultiplier(loadout, rules) *
+        (glass ? REACTOR.hp : 1),
     ),
-    pickupRadius: BASE_STATS.pickupRadius * (1 + 0.1 * ranks.collector) * (1 + 0.4 * power("magnet")),
-    cooldownMul: BASE_STATS.cooldownMul * 0.92 ** power("capacitor"),
+    pickupRadius:
+      BASE_STATS.pickupRadius * (1 + 0.1 * ranks.collector) * (1 + 0.4 * power("magnet")) * boons.pickupRadius,
+    cooldownMul: BASE_STATS.cooldownMul * 0.92 ** power("capacitor") * boons.recharge,
     damageMul:
       BASE_STATS.damageMul *
       (1 + 0.03 * ranks.coils) *

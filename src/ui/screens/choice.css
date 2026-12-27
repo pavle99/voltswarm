@@ -343,3 +343,18 @@
   top: 12px;
   left: 16px;
 }
+
+/* The endless choice. Its damage card keeps the colour of its rarity. */
+#ui .vs-boon-choice > h2 {
+  color: var(--vs-boon);
+  text-shadow: 0 0 18px rgb(143 168 255 / 0.6);
+}
+
+.vs-boon-slot {
+  font-size: 13px;
+  color: var(--vs-dim);
+}
+
+.vs-card-boon {
+  --vs-accent: var(--vs-boon);
+}

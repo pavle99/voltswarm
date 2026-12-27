@@ -1,5 +1,6 @@
 /** The level-up and chest screens: picking a card, rerolling, banishing and locking. */
 import type { Offer, World } from "../../sim/types.ts";
+import { isBoon } from "../../sim/upgrades/boon-info.ts";
 import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
 import { canBanish, canLock } from "../../sim/upgrades/upgrades.ts";
 import { arrowStep, button, el } from "../dom.ts";
@@ -19,10 +20,11 @@ const HINTS = {
   lock: "Pick a card to keep for later, or a locked one to release it",
 };
 
-/** A choice of Mythics or of mods never holds other cards, and nothing in either can be locked. */
-type Sort = "level" | "mythic" | "mod";
+/** A choice of Mythics, mods or endless upgrades never holds other cards, and nothing in them can be locked. */
+type Sort = "level" | "mythic" | "mod" | "boon";
 
 function sortOf(offers: readonly Offer[]): Sort {
+  if (offers.some(isBoon)) return "boon";
   const kind = offers[0]?.kind;
   return kind === "mythic" || kind === "mod" ? kind : "level";
 }
@@ -31,6 +33,7 @@ const WRAP: Record<Sort, string> = {
   level: "vs-levelup-wrap",
   mythic: "vs-levelup-wrap vs-mythic-choice",
   mod: "vs-levelup-wrap vs-mod-choice",
+  boon: "vs-levelup-wrap vs-boon-choice",
 };
 
 function mythicHint(world: World | null): string {
@@ -41,6 +44,10 @@ function mythicHint(world: World | null): string {
 /** What stands above the cards. */
 function levelUpHead(offers: readonly Offer[], world: World | null): HTMLElement[] {
   if (sortOf(offers) === "level") return [heading("h2", "Level up")];
+  if (sortOf(offers) === "boon") {
+    const hint = "Every third Amplify in endless is a choice. Locked cards wait for a normal level-up";
+    return [heading("h2", "Endless upgrade"), el("p", "vs-boon-slot", hint)];
+  }
   if (sortOf(offers) === "mod") {
     return [heading("h2", "Weapon mod"), el("p", "vs-mod-slot", "Change how a weapon behaves. Two to a weapon")];
   }
@@ -181,7 +188,9 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
       "vs-row",
       make("reroll", "Reroll", "R", reroll),
       make("banish", "Banish", "B", () => toggleTool("banish")),
-      ...(sortOf(offered) === "level" ? [make("lock", "Lock", "C", () => toggleTool("lock"))] : []),
+      ...(sortOf(offered) === "level" || sortOf(offered) === "boon"
+        ? [make("lock", "Lock", "C", () => toggleTool("lock"))]
+        : []),
     );
   }
 

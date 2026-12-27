@@ -7,7 +7,7 @@ import { WEAPON_INFO } from "./weapon-info.ts";
 /** Weapon damage a Common one adds; rarer ones add as much more as a passive would. */
 const AMPLIFY = 0.08;
 
-export const amplifyBonus = (rarity: Rarity): number => AMPLIFY * RARITIES[rarity].passive;
+export const amplifyBonus = (rarity: Rarity, times = 1): number => AMPLIFY * RARITIES[rarity].passive * times;
 
 /** The weapon a card is about, if any. */
 function weaponOf(offer: Offer): WeaponId | null {
@@ -21,16 +21,17 @@ export function amplifiable(world: World, shown: readonly Offer[]): WeaponState[
   return world.weapons.filter((w) => !taken.has(w.id) && !world.banished.has(w.id));
 }
 
-export function amplifyOffer(weapon: WeaponState, rarity: Rarity): Offer {
+export function amplifyOffer(weapon: WeaponState, rarity: Rarity, times?: number): Offer {
   const name = weapon.evolved ? EVOLUTIONS[weapon.evolved].name : WEAPON_INFO[weapon.id].name;
   return {
     kind: "amplify",
     id: weapon.id,
     rarity,
     name: `Amplify ${name}`,
-    description: `+${Math.round(amplifyBonus(rarity) * 100)}% ${name} damage.`,
+    description: `+${Math.round(amplifyBonus(rarity, times) * 100)}% ${name} damage.`,
     level: 1,
     maxLevel: 1,
     isNew: false,
+    ...(times && { times }),
   };
 }

@@ -18,6 +18,7 @@ import { openPending, PASSIVE_INFO } from "../src/sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
 import { type AmplifyTally, NOTE_SECONDS } from "../src/ui/hud/amplify-tally.ts";
 import type { createChoices } from "../src/ui/screens/choice.ts";
+import { finished } from "./build-world.ts";
 import { fakeDocument, FakeNode } from "./fake-dom.ts";
 
 const { ui } = vi.hoisted(() => ({
@@ -208,6 +209,28 @@ test("banishing the last mod closes the screen and the run goes on", () => {
   click(tool("banish"));
   click(cards()[0]);
   expect(world.status).toBe("playing");
+  expect(ui.mode()).toBe("none");
+  expect(game.playing).toBe(true);
+});
+
+test("endless upgrades: reroll works, banish and lock are switched off", () => {
+  const { game, world, cards, names, tool, left, click, press } = openChoice((w) => {
+    const { weapons, passives } = finished();
+    Object.assign(w, { weapons, passives, pendingLevels: 1 });
+    w.endless = { from: 0, points: 0, bosses: 0, nextBoss: 1e9 };
+    w.boons.quiet = 2;
+  });
+  expect(cards()).toHaveLength(3);
+  expect([tool("reroll").disabled, tool("banish").disabled, tool("lock").disabled]).toStrictEqual([false, true, true]);
+  const before = names();
+  press("KeyB");
+  press("KeyC");
+  press("KeyR");
+  expect(left("reroll")).toBe(0);
+  expect(left("banish")).toBe(4);
+  names().forEach((name, i) => expect(name).not.toBe(before[i]));
+  click(cards()[1]);
+  expect(Object.values(world.boons.taken)).toStrictEqual([1]);
   expect(ui.mode()).toBe("none");
   expect(game.playing).toBe(true);
 });

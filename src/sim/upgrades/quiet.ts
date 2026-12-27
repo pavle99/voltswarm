@@ -5,7 +5,7 @@ import { rarityFor } from "./rarity.ts";
 
 export function applyAmplify(world: World, offer: Offer): void {
   const weapon = world.weapons.find((w) => w.id === offer.id);
-  if (weapon) weapon.boost += amplifyBonus(offer.rarity);
+  if (weapon) weapon.boost += amplifyBonus(offer.rarity, offer.times);
 }
 
 const dealt = (world: World, weapon: WeaponState): number => world.damageBy[weapon.id] ?? 0;

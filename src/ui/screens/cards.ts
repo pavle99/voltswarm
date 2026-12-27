@@ -1,4 +1,5 @@
 import type { EvolutionId, Offer, PassiveId, WeaponId, World } from "../../sim/types.ts";
+import { BOON_INFO, type BoonId, isBoon } from "../../sim/upgrades/boon-info.ts";
 /** One upgrade on offer, as drawn on the level-up and chest screens. */
 import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../sim/upgrades/evolutions.ts";
 import { RARITIES } from "../../sim/upgrades/rarity.ts";
@@ -101,7 +102,11 @@ function rarityFace(offer: Offer, level: string, row: Node[]): Face {
 /** An Amplify card is about a weapon the run owns, in the form it has now. */
 function amplifyFace(offer: Offer, world: World | null): Face {
   const weapon = world?.weapons.find((w) => w.id === offer.id);
-  return { ...rarityFace(offer, "Repeatable", []), art: weapon?.evolved ?? offer.id };
+  return {
+    ...rarityFace(offer, "Repeatable", []),
+    art: weapon?.evolved ?? offer.id,
+    kind: isBoon(offer) ? "damage" : offer.kind,
+  };
 }
 
 /** Which slot a new card would take, after the cards `before` it in the same chest. */
@@ -133,12 +138,20 @@ function modFace(offer: Offer, world: World | null): Face {
   };
 }
 
+/** The endless choice shows one card for each of these, so the corner says which it is. */
+function boonFace(offer: Offer): Face {
+  const id = offer.id as BoonId;
+  const level = `Level ${offer.level} of ${offer.maxLevel}`;
+  return { rarityClass: "", kind: BOON_INFO[id].role, art: id, badge: [], level, pips: [] };
+}
+
 const FACES: Partial<Record<Offer["kind"], (offer: Offer, world: World | null, before: readonly Offer[]) => Face>> = {
   amplify: amplifyFace,
   evolution: evolutionFace,
   heal: healFace,
   mythic: mythicFace,
   mod: modFace,
+  boon: boonFace,
 };
 
 const cardClass = (offer: Offer, face: Face): string =>

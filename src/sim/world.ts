@@ -28,6 +28,7 @@ import { createRng } from "./rng.ts";
 import { createSchedule } from "./sites.ts";
 import { computeStats } from "./stats.ts";
 import type { Enemy, ModifierId, World } from "./types.ts";
+import { createBoonState } from "./upgrades/boon-info.ts";
 import { createDrone, MAX_DRONES } from "./weapons/drone-state.ts";
 import { createHook, MAX_HOOKS } from "./weapons/hook-state.ts";
 import { createMine, MAX_MINES } from "./weapons/mine-state.ts";
@@ -73,7 +74,7 @@ export function createWorld(
 ): World {
   const rules = rulesFor(modifiers);
   applyThreat(rules, loadout.threat);
-  const stats = computeStats({ loadout, rules, power: {}, passives: {}, mythics: [] });
+  const stats = computeStats({ loadout, rules, power: {}, passives: {}, mythics: [], boons: createBoonState() });
   const { maxHp } = stats;
   const swarmRng = createRng(seed, "swarm");
   const siteRng = createRng(seed, "site");
@@ -95,6 +96,7 @@ export function createWorld(
     mythicState: createMythicState(),
     modState: createModState(),
     amplified: {},
+    boons: createBoonState(),
     blasts: [],
     sparks: [],
     cheated: false,
@@ -115,6 +117,7 @@ export function createWorld(
       site: siteRng,
       mods: createRng(seed, "mods"),
       mini: miniRng,
+      boons: createRng(seed, "boons"),
     },
     miniBoss: createMiniBoss(miniRng),
     sites: new Pool(MAX_SITES, () => ({

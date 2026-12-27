@@ -1,6 +1,7 @@
 /** The cards that explain an owned weapon, passive or mythic, on the pause screen and on hover in the HUD. */
 import { hpMultiplier } from "../sim/stats.ts";
 import type { EvolutionId, MythicId, PassiveId, Rarity, WeaponId, WeaponState, World } from "../sim/types.ts";
+import { BOON_INFO, type BoonId, BULKHEAD_HP } from "../sim/upgrades/boon-info.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../sim/upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
 import { RARITIES } from "../sim/upgrades/rarity.ts";
@@ -16,7 +17,7 @@ import { pulseStats } from "../sim/weapons/pulse.ts";
 import { wakeStats } from "../sim/weapons/wake.ts";
 import { el } from "./dom.ts";
 import { icon } from "./icons.ts";
-import { ownedPassives } from "./ids.ts";
+import { ownedBoons, ownedPassives } from "./ids.ts";
 import { modLines } from "./mod-text.ts";
 import { mythicStatus } from "./mythic-status.ts";
 import { evolutionBlock } from "./progress.ts";
@@ -79,12 +80,16 @@ function weaponGain(id: WeaponId, level: number, rarity: Rarity | null): string 
   return gains.join(" · ");
 }
 
+/** Max HP as this ship gets it. */
+const hullGain = (world: World, hp: number): string =>
+  `+${Math.round(hp * hpMultiplier(world.loadout, world.rules))} max HP`;
+
 /** What a passive is worth at a summed rarity multiplier. */
 function passiveGain(world: World, id: PassiveId, power: number, levels: number): string {
   const percent = (n: number) => `+${Math.round(n)}%`;
   const text: Record<PassiveId, () => string> = {
     thrusters: () => `${percent(8 * power)} move speed`,
-    plating: () => `+${Math.round(20 * power * hpMultiplier(world.loadout, world.rules))} max HP`,
+    plating: () => hullGain(world, 20 * power),
     magnet: () => `${percent(40 * power)} pickup radius`,
     capacitor: () => `${percent(100 * (1 - 0.92 ** power))} faster recharge`,
     overcharge: () => `${percent(12 * power)} damage`,
@@ -229,14 +234,27 @@ function passiveCard(world: World, passive: PassiveId): HTMLElement {
   );
 }
 
-/** An owned weapon, passive or mythic: what it does, and what each level gave. */
-export function itemCard(world: World, id: WeaponId | PassiveId | MythicId): HTMLElement {
+function boonCard(world: World, id: BoonId): HTMLElement {
+  const { name, role, max, total } = BOON_INFO[id];
+  const level = world.boons.taken[id] ?? 0;
+  return el(
+    "div",
+    "vs-item vs-boon",
+    cardHead(id, name, `Lv ${level}/${max}`),
+    el("p", "vs-item-text", `Endless upgrade, ${role}.`),
+    el("p", "vs-item-total", id === "bulkhead" ? hullGain(world, BULKHEAD_HP * level) : total(level)),
+  );
+}
+
+/** An owned weapon, passive, mythic or endless upgrade: what it does, and what each level gave. */
+export function itemCard(world: World, id: WeaponId | PassiveId | MythicId | BoonId): HTMLElement {
   if (id in MYTHIC_INFO) return mythicCard(world, id as MythicId);
+  if (id in BOON_INFO) return boonCard(world, id as BoonId);
   const weapon = world.weapons.find((w) => w.id === id);
   return weapon ? weaponCard(world, weapon) : passiveCard(world, id as PassiveId);
 }
 
-const cardGrid = (world: World, kind: string, ids: (WeaponId | PassiveId | MythicId)[]) =>
+const cardGrid = (world: World, kind: string, ids: (WeaponId | PassiveId | MythicId | BoonId)[]) =>
   el("ul", `vs-build-details ${kind}`, ...ids.map((id) => el("li", "", itemCard(world, id))));
 
 /** A full-width card for each weapon. */
@@ -248,8 +266,8 @@ export function weaponDetails(world: World): HTMLElement {
   );
 }
 
-/** Passives and Mythics, side by side. */
+/** Passives, Mythics and endless upgrades, side by side. */
 export function upgradeDetails(world: World): HTMLElement {
-  const ids = [...ownedPassives(world), ...world.mythics];
+  const ids = [...ownedPassives(world), ...world.mythics, ...ownedBoons(world)];
   return ids.length ? cardGrid(world, "vs-build-rest", ids) : el("p", "vs-muted", "No upgrades yet.");
 }

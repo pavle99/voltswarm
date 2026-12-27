@@ -12,13 +12,14 @@ import type {
   WeaponState,
   World,
 } from "../sim/types.ts";
+import { BOON_INFO, type BoonId } from "../sim/upgrades/boon-info.ts";
 import { EVOLUTIONS } from "../sim/upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { el } from "./dom.ts";
 import { icon } from "./icons.ts";
-import { ownedPassives } from "./ids.ts";
+import { ownedBoons, ownedPassives } from "./ids.ts";
 
 function pipClass(i: number, level: number, next: boolean): string {
   if (i <= (next ? level - 1 : level)) return "vs-on";
@@ -48,7 +49,7 @@ function levelChip(
   );
 }
 
-const namedChip = (className: string, id: EvolutionId | MythicId, name: string): HTMLElement =>
+const namedChip = (className: string, id: EvolutionId | MythicId | BoonId, name: string): HTMLElement =>
   el("li", className, icon(id), el("span", "vs-chip-name", name));
 
 function weaponChip(w: WeaponState): HTMLElement {
@@ -67,6 +68,9 @@ export function buildList(world: World): HTMLElement {
     ...world.weapons.map(weaponChip),
     ...ownedPassives(world).map((id) => levelChip("passive", id, PASSIVE_INFO[id], world.passives[id]!)),
     ...world.mythics.map((id) => namedChip("vs-chip vs-mythic", id, MYTHIC_INFO[id].name)),
+    ...ownedBoons(world).map((id) =>
+      namedChip("vs-chip vs-boon", id, `${BOON_INFO[id].name} ×${world.boons.taken[id]}`),
+    ),
   );
 }
 

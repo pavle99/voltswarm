@@ -74,7 +74,7 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; the timer and boss bar top centre; kills and game speed top right. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed. [Endless upgrades](#endless-upgrades) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
 The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
@@ -156,9 +156,25 @@ Destroying the boss wins the run, and it is paid at once: Charge, unlocks, achie
 - For the first minute and a half enemies are a little weaker than at the win. They gain 22% health and 13% damage every minute, without a limit, and Drifters slowly make room for tougher kinds. Their speed and numbers stay as they were at the win, and there is no overload.
 - A boss returns 1:45 after the last one fell, tougher each time. Destroying it restores your health and leaves a rich cache. On The Grid the bosses take turns. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long.
 - A level takes three times the usual XP, so the choices don't keep stopping the game.
+- Every third level that would only bring an automatic Amplify opens a choice of [endless upgrades](#endless-upgrades) instead.
 - The end pays 1 Charge per 3,000 of the score made since the win, with 5,000 points for each extra boss before the multiplier. The longest time is a record of its own; best score only counts the run up to the win.
 
 An endless run can be saved and continued like any other. Restarting it gives up what the endless part has earned, not the win.
+
+### Endless upgrades
+
+Late in endless nearly every level is an automatic [Amplify](#amplify). Every third of those is a choice of three cards instead: one for damage, one for toughness and one for utility. A level that already opened a choice of weapon mods doesn't count towards the three.
+
+| Card     | Role      | What one gives                                                                      | At most |
+| -------- | --------- | ----------------------------------------------------------------------------------- | ------- |
+| Amplify  | damage    | four times a usual Amplify, never below Epic: +64% to one weapon, Legendary +96%    | -       |
+| Bulkhead | toughness | +30 max HP and repair 30, scaled by ship and Hull like Plating. No repair in Famine | 10      |
+| Dampers  | toughness | 12% less damage taken                                                               | 5       |
+| Boosters | utility   | +8% move speed                                                                      | 3       |
+| Coolant  | utility   | weapons recharge 10% faster                                                         | 4       |
+| Tractor  | utility   | +40% pickup radius                                                                  | 3       |
+
+The weapon on the damage card is drawn by how much damage each has done this run, and a banished weapon is never on it. Reroll deals other cards for the same three roles. Banish and Lock are switched off here, and cards you had locked wait for the next normal level-up.
 
 ## Evolutions
 
@@ -195,7 +211,7 @@ Every run starts with one reroll, one banish and one lock; the Workshop sells mo
 
 When there aren't enough normal upgrades left to fill the cards, **Amplify** cards fill the gaps: more damage for one weapon you own, as many times as you like. They never replace a normal upgrade or an evolution, and one level-up never shows two for the same weapon.
 
-A level with nothing but Amplify to offer doesn't stop the game. One is applied by itself, at a rarity rolled as usual, to the weapon that has done the most damage this run, and a note just under your ship says so for 2.5 seconds, however fast the game runs. More of them in that time add up in the same note. A locked Amplify card is used first. Levels of Mythics and level-ups with any real card open as always.
+A level with nothing but Amplify to offer doesn't stop the game. One is applied by itself, at a rarity rolled as usual, to the weapon that has done the most damage this run, and a note just under your ship says so for 2.5 seconds, however fast the game runs. More of them in that time add up in the same note. A locked Amplify card is used first. Levels of Mythics and level-ups with any real card open as always. In endless every third one is a [choice](#endless-upgrades).
 
 On a screen that is open, an Amplify card can be rerolled and locked. It can't be banished, and trying to costs nothing. A weapon you banished gets no Amplify cards. Repair only comes up when even Amplify runs out.
 

@@ -1,7 +1,7 @@
 import { STASIS_SECONDS, SURGE_SECONDS } from "../../sim/constants.ts";
 import { PICKUP_INFO } from "../../sim/loot/pickup-info.ts";
 import type { World } from "../../sim/types.ts";
-import { modsKey, passivesKey, weaponsKey } from "../build-key.ts";
+import { boonsKey, modsKey, passivesKey, weaponsKey } from "../build-key.ts";
 import { modifierList } from "../build.ts";
 import { button, el, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
@@ -199,6 +199,7 @@ export function createHud(onCycleSpeed: () => void) {
   const passivesChanged = latch(-1);
   const liveChanged = latch(-1);
   const modsChanged = latch(-1);
+  const boonsChanged = latch(-1);
 
   function updateRun(world: World): void {
     mods.replaceChildren(runChips(world));
@@ -229,10 +230,11 @@ export function createHud(onCycleSpeed: () => void) {
   }
 
   function buildChanged(world: World): boolean {
-    // Both every time: each remembers what it saw last.
+    // All of them every time: each remembers what it saw last.
     const weapons = weaponsChanged(weaponsKey(world));
     const fitted = modsChanged(modsKey(world));
-    return passivesChanged(passivesKey(world)) || weapons || fitted;
+    const chosen = boonsChanged(boonsKey(world));
+    return passivesChanged(passivesKey(world)) || weapons || fitted || chosen;
   }
 
   function updateLive(world: World): void {

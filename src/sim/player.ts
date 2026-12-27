@@ -3,6 +3,7 @@ import { DT } from "./constants.ts";
 import { dashMove } from "./dash.ts";
 import { veilTakes } from "./traits/traits.ts";
 import type { Input, World } from "./types.ts";
+import { damageTaken } from "./upgrades/boon-info.ts";
 import { tryRevive } from "./upgrades/mythics.ts";
 
 export function movePlayer(world: World, input: Input): void {
@@ -28,7 +29,7 @@ export function hurtPlayer(world: World, damage: number, source = "unknown"): vo
   if (world.godMode || p.invuln > 0 || world.status !== "playing") return;
   if (veilTakes(world)) return;
   // Whole numbers keep the HUD honest.
-  damage = Math.round(damage);
+  damage = Math.round(damage * damageTaken(world));
   p.hp -= damage;
   p.invuln = 0.6;
   world.events.push("hurt", p.x, p.y, damage, source);

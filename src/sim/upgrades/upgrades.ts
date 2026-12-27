@@ -3,6 +3,8 @@ import type { ModId } from "../mods/info.ts";
 import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
 import { amplifiable, amplifyOffer } from "./amplify.ts";
 import { applyHeal, applyOffer, HEAL } from "./apply.ts";
+import { isBoon } from "./boon-info.ts";
+import { boonDue, boonOffers, choosingBoon, countQuiet } from "./boon-offer.ts";
 import { evolutionOffers } from "./evolutions.ts";
 import { choosingMythic, drawMythics, mythicMoment, mythicOffers } from "./mythic-offer.ts";
 import { quietAmplify } from "./quiet.ts";
@@ -135,9 +137,13 @@ function makeOffers(world: World): Offer[] {
 export const canBanish = (offer: Offer): boolean =>
   offer.kind === "weapon" || offer.kind === "passive" || offer.kind === "mythic" || offer.kind === "mod";
 
-/** A lock would be wasted on an evolution, a Mythic or a mod. A rare Amplify card can be worth one. */
+/** A lock would be wasted on an evolution, a Mythic, a mod or an endless upgrade. A rare Amplify card can be worth one. */
 export const canLock = (offer: Offer): boolean =>
-  offer.kind !== "evolution" && offer.kind !== "heal" && offer.kind !== "mythic" && offer.kind !== "mod";
+  !isBoon(offer) &&
+  offer.kind !== "evolution" &&
+  offer.kind !== "heal" &&
+  offer.kind !== "mythic" &&
+  offer.kind !== "mod";
 
 /** Throws the unlocked cards away for new ones. Amplify cards come back with a new rarity. */
 export function rerollOffers(world: World): void {
@@ -151,6 +157,7 @@ export function rerollOffers(world: World): void {
 function redraw(world: World): Offer[] {
   const { offers } = world;
   if (choosingMod(world)) return drawMods(world, offers.length, offers);
+  if (choosingBoon(world)) return boonOffers(world, offers);
   return choosingMythic(world) ? drawMythics(world, offers.length, offers) : makeOffers(world);
 }
 
@@ -211,7 +218,7 @@ function spareMythic(world: World, others: Offer[]): Offer | null {
   return card && others.every((o) => o.id !== card.id) ? card : null;
 }
 
-/** Brings back the locked cards a choice of Mythics or mods put aside. */
+/** Brings back the locked cards a choice of Mythics, mods or endless upgrades put aside. */
 function returnHeld(world: World): void {
   world.offers.push(...world.held);
   world.held = [];
@@ -224,7 +231,7 @@ function openCards(world: World): void {
 }
 
 /** Sets the locked cards aside and shows these instead. */
-function openAside(world: World, offers: Offer[], event: "mythicOffer" | "modOffer"): void {
+function openAside(world: World, offers: Offer[], event: "mythicOffer" | "modOffer" | "boonOffer"): void {
   world.status = "levelup";
   world.held = world.offers;
   world.offers = offers;
@@ -236,6 +243,7 @@ function openModChoice(world: World): boolean {
   while (world.pendingMods > 0) {
     const offers = drawMods(world);
     if (offers.length > 0) {
+      if (world.endless && world.pendingLevels > 0) world.boons.modLevels++;
       openAside(world, offers, "modOffer");
       return true;
     }
@@ -243,6 +251,12 @@ function openModChoice(world: World): boolean {
     if (!quietAmplify(world, "legendary")) applyHeal(world);
   }
   return false;
+}
+
+/** The level that is waiting becomes a choice of endless upgrades. */
+function openBoonChoice(world: World): void {
+  world.boons.quiet = 0;
+  openAside(world, boonOffers(world), "boonOffer");
 }
 
 /** Nothing but Amplify cards could be dealt for the level that is waiting. */
@@ -254,7 +268,12 @@ const onlyAmplifyLeft = (world: World): boolean =>
 
 /** Takes the pending levels that leave nothing to choose, then offers the next that does. */
 function openLevels(world: World): void {
-  while (world.pendingLevels > 0 && onlyAmplifyLeft(world) && quietAmplify(world)) world.pendingLevels--;
+  while (world.pendingLevels > 0 && onlyAmplifyLeft(world)) {
+    if (boonDue(world)) return openBoonChoice(world);
+    if (!quietAmplify(world)) break;
+    countQuiet(world);
+    world.pendingLevels--;
+  }
   if (world.pendingLevels > 0) openLevelUp(world);
 }
 

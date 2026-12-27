@@ -9,6 +9,7 @@ import type { MythicState } from "./mythics/state.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
 import type { Near, TraitState } from "./traits/state.ts";
+import type { BoonId, BoonState } from "./upgrades/boon-info.ts";
 import type { Drone } from "./weapons/drone-state.ts";
 import type { Hook } from "./weapons/hook-state.ts";
 import type { Mine } from "./weapons/mine-state.ts";
@@ -355,9 +356,9 @@ export interface Stats {
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
 
 export interface Offer {
-  kind: "weapon" | "passive" | "mythic" | "evolution" | "amplify" | "heal" | "mod";
+  kind: "weapon" | "passive" | "mythic" | "evolution" | "amplify" | "heal" | "mod" | "boon";
   rarity: Rarity;
-  id: EvolutionId | WeaponId | PassiveId | MythicId | ModId | "heal";
+  id: EvolutionId | WeaponId | PassiveId | MythicId | ModId | BoonId | "heal";
   /** The weapon a mod goes on. */
   weapon?: WeaponId;
   name: string;
@@ -368,6 +369,8 @@ export interface Offer {
   isNew: boolean;
   /** 'new' can still be taken back for its charge; 'held' survived a level-up. */
   locked?: "new" | "held";
+  /** How many times over an Amplify card counts, if not once. */
+  times?: number;
   /** Which card a locked offer was, while it waits for the next level-up. */
   slot?: number;
 }
@@ -450,6 +453,7 @@ export interface World {
     site: Rng;
     mods: Rng;
     mini: Rng;
+    boons: Rng;
   };
   swarm: SwarmState;
   sites: Pool<Site>;
@@ -514,6 +518,8 @@ export interface World {
   modState: ModState;
   /** What each weapon has been given without asking so far. The HUD tells the player when one grows. */
   amplified: Partial<Record<WeaponId, number>>;
+  /** The endless upgrades. */
+  boons: BoonState;
   chests: Pool<Chest>;
   /** Chests touched but not yet collected from. */
   pendingChests: number;

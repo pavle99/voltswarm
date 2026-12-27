@@ -2,6 +2,7 @@
 import { applyMod } from "../mods/choice.ts";
 import { computeStats, hpMultiplier } from "../stats.ts";
 import type { EvolutionId, MythicId, Offer, PassiveId, WeaponId, World } from "../types.ts";
+import { type BoonId, BULKHEAD_HP } from "./boon-info.ts";
 import { evolve } from "./evolutions.ts";
 import { applyAmplify } from "./quiet.ts";
 import { RARITIES } from "./rarity.ts";
@@ -47,6 +48,15 @@ function applyPassive(world: World, offer: Offer): void {
     p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * passive * hpMultiplier(world.loadout, world.rules)));
 }
 
+function applyBoon(world: World, offer: Offer): void {
+  const p = world.player;
+  const id = offer.id as BoonId;
+  world.boons.taken[id] = offer.level;
+  recomputeStats(world);
+  if (id === "bulkhead" && world.rules.healDrops)
+    p.hp = Math.min(p.maxHp, p.hp + Math.round(BULKHEAD_HP * hpMultiplier(world.loadout, world.rules)));
+}
+
 export function applyHeal({ player }: World): void {
   player.hp = Math.min(player.maxHp, player.hp + HEAL);
 }
@@ -59,6 +69,7 @@ const APPLY: Record<Offer["kind"], (world: World, offer: Offer) => void> = {
   amplify: applyAmplify,
   heal: applyHeal,
   mod: applyMod,
+  boon: applyBoon,
 };
 
 /** Gives the player what one card says. */

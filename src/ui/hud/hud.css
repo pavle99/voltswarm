@@ -265,7 +265,8 @@
   grid-template-columns: repeat(3, calc(48 * var(--vs-u)));
 }
 
-.vs-hud-items {
+.vs-hud-items,
+.vs-hud-boons {
   grid-template-columns: repeat(5, calc(37.6 * var(--vs-u)));
 }
 
@@ -386,6 +387,10 @@
 .vs-weapon {
   --vs-accent: var(--vs-cyan);
 }
+.vs-boon {
+  --vs-accent: var(--vs-boon);
+}
+
 .vs-passive {
   --vs-accent: var(--vs-lime);
 }

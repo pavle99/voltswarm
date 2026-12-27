@@ -2,6 +2,7 @@
 import { MYTHIC_SLOTS } from "../sim/constants.ts";
 import { MOD_IDS, MODS_PER_WEAPON } from "../sim/mods/info.ts";
 import type { WeaponId, World } from "../sim/types.ts";
+import { BOON_IDS } from "../sim/upgrades/boon-info.ts";
 import { MYTHIC_IDS } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_IDS, WEAPON_IDS } from "./ids.ts";
 
@@ -12,6 +13,8 @@ const WEAPON_BASE = 7;
 const MYTHIC_BASE = MYTHIC_IDS.length + 1;
 /** More banishes than a run can hold. */
 const BANISH_BASE = 16;
+/** One more than the most any endless upgrade can be taken. */
+const BOON_BASE = 11;
 /** Whole percents of weapon bonus, wrapping round: one card adds far less than this. */
 const BOOST_BASE = 512;
 
@@ -50,5 +53,12 @@ export function modsKey({ weapons }: World): number {
       key = key * (MOD_IDS.length + 1) + (mod ? MOD_IDS.indexOf(mod) + 1 : 0);
     }
   }
+  return key;
+}
+
+/** The endless upgrades. */
+export function boonsKey({ boons }: World): number {
+  let key = 0;
+  for (const id of BOON_IDS) key = key * BOON_BASE + (boons.taken[id] ?? 0);
   return key;
 }

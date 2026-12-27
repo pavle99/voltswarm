@@ -2,6 +2,7 @@ import { fireRate } from "../sim/mythics/bonus.ts";
 import { BASE_STATS } from "../sim/stats.ts";
 import type { World } from "../sim/types.ts";
 /** The player's current numbers, for the Tab card and the pause screen. */
+import { damageTaken } from "../sim/upgrades/boon-info.ts";
 import { aboveCommon } from "../sim/upgrades/rarity.ts";
 import { el, formatMultiplier } from "./dom.ts";
 
@@ -12,9 +13,11 @@ const change = (ratio: number): string => `${ratio >= 0.995 ? "+" : ""}${percent
 export function statRows(world: World): [string, string][] {
   const s = world.stats;
   const p = world.player;
+  const taken = damageTaken(world);
   const surge = world.buffs.surge > 0 ? 2 : 1;
   return [
     ["Health", `${Math.max(Math.ceil(p.hp), 0)} / ${Math.round(p.maxHp)}`],
+    ...(taken < 1 ? [["Damage taken", change(taken)] as [string, string]] : []),
     ["Damage", change(s.damageMul * surge)],
     ["Crit chance", percent(s.critChance)],
     ["Crit damage", formatMultiplier(s.critMul)],

@@ -1,14 +1,15 @@
 import { expect, it } from "vitest";
 
 import type { World } from "../src/sim/types.ts";
+import { BOON_IDS, BOON_INFO } from "../src/sim/upgrades/boon-info.ts";
 import { MYTHIC_IDS } from "../src/sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../src/sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
 import { createWorld } from "../src/sim/world.ts";
-import { passivesKey, weaponsKey } from "../src/ui/build-key.ts";
+import { boonsKey, passivesKey, weaponsKey } from "../src/ui/build-key.ts";
 import { PASSIVE_IDS, WEAPON_IDS } from "../src/ui/ids.ts";
 
-const buildKey = (world: World): string => `${weaponsKey(world)} ${passivesKey(world)}`;
+const buildKey = (world: World): string => `${weaponsKey(world)} ${passivesKey(world)} ${boonsKey(world)}`;
 
 it("changes with everything the build in the HUD shows", () => {
   const world = createWorld("key");
@@ -32,6 +33,10 @@ it("changes with everything the build in the HUD shows", () => {
   expect(changed()).toBe(true);
   world.mythics.push("twin");
   expect(changed()).toBe(true);
+  world.boons.taken.coolant = 1;
+  expect(changed()).toBe(true);
+  world.boons.taken = { dampers: 1 };
+  expect(changed()).toBe(true);
   expect(changed()).toBe(false);
 });
 
@@ -48,6 +53,7 @@ it("stays exact for a build that owns everything", () => {
     world.passives[id] = 5;
   }
   world.mythics.push(...MYTHIC_IDS);
+  for (const id of BOON_IDS) expect(BOON_INFO[id].max).toBeLessThanOrEqual(10);
   const key = buildKey(world);
   expect(Number.isSafeInteger(weaponsKey(world))).toBe(true);
   expect(Number.isSafeInteger(passivesKey(world))).toBe(true);

@@ -11,10 +11,11 @@ export const build = (world: World) => ({
   weapons: world.weapons.map((w) => ({ id: w.id, level: w.level, evolved: w.evolved, mods: w.mods })),
   passives: { ...world.passives },
   mythics: [...world.mythics],
+  boons: { ...world.boons.taken },
 });
 
 export const offerList = (offers: readonly Offer[]) =>
-  offers.map((o) => ({ kind: o.kind, id: o.id, rarity: o.rarity, level: o.level, locked: o.locked }));
+  offers.map((o) => ({ kind: o.kind, id: o.id, rarity: o.rarity, level: o.level, locked: o.locked, times: o.times }));
 
 /** The mini-boss or boss on the field, if any. */
 function bigOnes(world: World): { boss?: number; reaver?: number } {
