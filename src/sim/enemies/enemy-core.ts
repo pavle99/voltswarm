@@ -80,6 +80,7 @@ export function addEnemy(world: World, asked: EnemyKind, x: number, y: number, h
   e.phaseDur = 1;
   e.dirX = 1;
   e.dirY = 0;
+  if (kind === "anvil") facePlayer(world, e);
   e.bladeCd = 0;
   e.elite = false;
   e.haste = 0;
@@ -92,6 +93,16 @@ export function addEnemy(world: World, asked: EnemyKind, x: number, y: number, h
   e.near = 0;
   e.dead = false;
   return e;
+}
+
+/** An anvil arrives with its plate towards the player. */
+function facePlayer(world: World, e: Enemy): void {
+  const dx = world.player.x - e.x;
+  const dy = world.player.y - e.y;
+  const d = Math.hypot(dx, dy);
+  if (d === 0) return;
+  e.dirX = dx / d;
+  e.dirY = dy / d;
 }
 
 /** Turns a freshly added regular enemy, of any kind, into an elite. */

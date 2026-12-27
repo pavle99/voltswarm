@@ -46,7 +46,7 @@ export function drawDartWindup(scene: Scene, e: Enemy, x: number, y: number, loo
 }
 
 /** Where a Burrower's surge starts, how it zigzags, and how far to each side. */
-const CRACK = [0, 1, -0.7, 0.9, -1, 0.3] as const;
+const CRACK = [0, 1, -0.8, 0.9, 0] as const;
 const CRACK_WIDTH = 9;
 
 /** The floor splitting ahead of a Burrower: it opens as it winds up, and closes behind its surge. */
@@ -61,7 +61,7 @@ function drawCrack(scene: Scene, e: Enemy, x: number, y: number): void {
   let ay = y;
   for (let i = 1; i < CRACK.length; i++) {
     const along = (i / (CRACK.length - 1)) * length;
-    const side = i === CRACK.length - 1 ? 0 : CRACK[i] * CRACK_WIDTH;
+    const side = CRACK[i] * CRACK_WIDTH;
     const bx = x + e.dirX * along - e.dirY * side;
     const by = y + e.dirY * along + e.dirX * side;
     scene.warnings.segment(scene.atlas.line, ax, ay, bx, by, 6, KILL_COLORS.burrower, 0.5);

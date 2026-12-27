@@ -22,7 +22,7 @@ export const KILL_COLORS = {
   stoker: bgr(0xff4fd8),
   reaver: bgr(0xf2f6ff),
   writher: bgr(0xb45cff),
-  skitter: bgr(0xeaffff),
+  skitter: bgr(0xecd4ff),
   burrower: bgr(0x22d9b4),
   roller: bgr(0xff8a3d),
   piston: bgr(0xff4438),

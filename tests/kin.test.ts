@@ -145,7 +145,8 @@ test("a piston rebounds from its lunge", () => {
 
 test("an anvil's plate softens hits from the front, and turns slowly", () => {
   const { w, e } = lone("foundry", "bulwark", -100);
-  // It faces +x, where the player stands.
+  // It arrives facing the player, at +x from it.
+  expect(e.dirX).toBeCloseTo(1);
   const taken = (knockX = 0, knockY = 0) => {
     const before = (e.hp = e.maxHp);
     damageEnemy(w, e, 20, "arc", knockX, knockY, false);
