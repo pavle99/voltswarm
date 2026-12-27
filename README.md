@@ -74,7 +74,7 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; the timer and boss bar top centre; kills and game speed top right. Health and the ship ability sit under your ship. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right. Health and the ship ability sit under your ship. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a short line under the top bar. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
 The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
@@ -170,13 +170,34 @@ Every run starts with one reroll, one banish and one lock; the Workshop sells mo
 
 ## Amplify
 
-When there aren't enough normal upgrades left to fill the cards, **Amplify** cards fill the gaps: more damage for one weapon you own, as many times as you like. They never replace a normal upgrade or an evolution, and one level-up never shows two for the same weapon. Repair only comes up when even those run out.
+When there aren't enough normal upgrades left to fill the cards, **Amplify** cards fill the gaps: more damage for one weapon you own, as many times as you like. They never replace a normal upgrade or an evolution, and one level-up never shows two for the same weapon.
 
-An Amplify card can be rerolled and locked. It can't be banished, and trying to costs nothing. A weapon you banished gets no Amplify cards.
+A level with nothing but Amplify to offer doesn't stop the game. One is applied by itself, at a rarity rolled as usual, to the weapon that has done the most damage this run, and a short line under the top bar says so. A locked Amplify card is used first. Levels of Mythics and level-ups with any real card open as always.
+
+On a screen that is open, an Amplify card can be rerolled and locked. It can't be banished, and trying to costs nothing. A weapon you banished gets no Amplify cards. Repair only comes up when even Amplify runs out.
 
 | Rarity        | Common | Uncommon | Rare | Epic | Legendary |
 | ------------- | ------ | -------- | ---- | ---- | --------- |
 | Weapon damage | +8%    | +10%     | +12% | +16% | +24%      |
+
+## Weapon mods
+
+A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (from about 5:30 to the end of a won run) opens a choice of three, each card naming the mod and the weapon it goes on. A weapon takes two, never the same one twice, and keeps them when it evolves. In endless another choice comes every 6 levels until every weapon is full. Reroll shows others and Banish removes a mod from the run; mod cards can't be locked, and cards you had locked wait for the next normal level-up. If no mod fits any more, what you were owed comes as a Legendary Amplify instead.
+
+| Mod      | What it does                               |
+| -------- | ------------------------------------------ |
+| Echo     | hits land again a moment later for 12%     |
+| Cinders  | kills leave a burning spot for 2 s         |
+| Overload | hits 45% harder, fires 15% slower          |
+| Repulsor | hits shove back enemies that get close     |
+| Fracture | every 6th hit on an enemy bursts around it |
+| Chill    | hits slow enemies down                     |
+| Splinter | every 5th hit jumps to a second enemy      |
+| Cull     | finishes off enemies below 7% health       |
+| Leech    | every 110th kill repairs 1 HP              |
+| Opener   | +35% damage to enemies above 70% health    |
+
+Orbit is never offered Overload or Repulsor. Marks on a weapon's HUD icon show its mods, and its hover card and the pause screen name them.
 
 ## Saved runs
 
