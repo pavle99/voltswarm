@@ -1,5 +1,6 @@
 /** The build, damage and modifier lists shared by the HUD, pause and summary screens. */
 import { MODIFIERS } from "../sim/meta/modifiers.ts";
+import { MOD_INFO } from "../sim/mods/info.ts";
 import { TRAITS } from "../sim/traits/traits.ts";
 import type {
   DamageSource,
@@ -51,9 +52,12 @@ const namedChip = (className: string, id: EvolutionId | MythicId, name: string):
   el("li", className, icon(id), el("span", "vs-chip-name", name));
 
 function weaponChip(w: WeaponState): HTMLElement {
-  if (!w.evolved) return levelChip("weapon", w.id, WEAPON_INFO[w.id], w.level);
-  const { id, name } = EVOLUTIONS[w.evolved];
-  return namedChip("vs-chip vs-evolved", id, name);
+  const form = w.evolved && EVOLUTIONS[w.evolved];
+  const chip = form
+    ? namedChip("vs-chip vs-evolved", form.id, form.name)
+    : levelChip("weapon", w.id, WEAPON_INFO[w.id], w.level);
+  if (w.mods?.length) chip.append(el("small", "vs-chip-mods", w.mods.map((id) => MOD_INFO[id].name).join(", ")));
+  return chip;
 }
 
 export function buildList(world: World): HTMLElement {
