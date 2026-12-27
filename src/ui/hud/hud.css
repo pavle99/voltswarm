@@ -48,6 +48,8 @@
 
 .vs-xp {
   position: absolute;
+  /* Above the shade behind the clock. */
+  z-index: 1;
   top: calc(8 * var(--vs-u));
   left: calc(8 * var(--vs-u));
   right: calc(8 * var(--vs-u));
@@ -64,6 +66,25 @@
   left: 50%;
   transform: translateX(-50%);
   font-size: calc(42 * var(--vs-u));
+}
+
+/* A soft shade, so the swarm and its numbers don't show through the clock and the kills. No edges, no box. */
+.vs-kills {
+  isolation: isolate;
+}
+
+.vs-timer::before,
+.vs-kills::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-14 * var(--vs-u)) calc(-62 * var(--vs-u));
+  background: radial-gradient(closest-side, rgb(4 8 18 / 0.92) 58%, rgb(4 8 18 / 0.7) 76%, transparent);
+  pointer-events: none;
+}
+
+.vs-kills::before {
+  inset: calc(-14 * var(--vs-u)) calc(-48 * var(--vs-u));
 }
 
 /* Beside the clock: the boss bar and swarm warnings sit right under it. */
