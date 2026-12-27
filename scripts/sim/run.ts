@@ -5,6 +5,7 @@ import type { DamageSource, EvolutionId, Input, ModifierId, World } from "../../
 import { chooseUpgrade, claimChest } from "../../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../../src/sim/world.ts";
 import { type BotOptions, chooseCard, steer, THINK_EVERY } from "./bot.ts";
+import { type EliteTally, newTally, tallyHits } from "./elite-tally.ts";
 
 export interface RunSpec extends BotOptions {
   seed: string;
@@ -23,6 +24,8 @@ export interface RunReport {
   level: number;
   forms: EvolutionId[];
   damage: Partial<Record<DamageSource, number>>;
+  /** What elites did to the player, by phase of the run. */
+  elites: EliteTally;
   error?: string;
 }
 
@@ -49,12 +52,13 @@ function resolve(world: World, spec: RunSpec): void {
 }
 
 /** Advances one tick, and returns the input held after it. */
-function tick(world: World, spec: RunSpec, held: Input): Input {
+function tick(world: World, spec: RunSpec, held: Input, elites: EliteTally): Input {
   let input = held;
   if (world.tick % THINK_EVERY === 0) input = steer(world, spec);
   step(world, input);
   // A press is delivered once.
   input.dash = false;
+  tallyHits(elites, world);
   world.events.clear();
   if (!Number.isFinite(world.player.hp) || !Number.isFinite(world.player.x)) throw new Error("player state is NaN");
   return input;
@@ -64,12 +68,12 @@ const unfinished = (world: World): string | undefined =>
   isOver(world) ? undefined : `still ${world.status} at the tick limit`;
 
 /** Plays until the run is over, and says so if it never was. */
-function drive(world: World, spec: RunSpec): string | undefined {
+function drive(world: World, spec: RunSpec, elites: EliteTally): string | undefined {
   let input: Input = { x: 0, y: 0 };
   for (let i = 0; i < TICK_LIMIT; i++) {
     if (isOver(world)) return undefined;
     if (world.status !== "playing") resolve(world, spec);
-    else input = tick(world, spec, input);
+    else input = tick(world, spec, input, elites);
   }
   return unfinished(world);
 }
@@ -77,8 +81,8 @@ function drive(world: World, spec: RunSpec): string | undefined {
 const describe = (e: unknown): string => (e instanceof Error ? (e.stack ?? e.message) : String(e));
 
 /** `world` is null when the run broke before there was one. */
-function reportOf(seed: string, world: World | null, error: string | undefined): RunReport {
-  if (!world) return { seed, outcome: "crash", time: 0, kills: 0, level: 0, forms: [], damage: {}, error };
+function reportOf(seed: string, world: World | null, elites: EliteTally, error: string | undefined): RunReport {
+  if (!world) return { seed, outcome: "crash", time: 0, kills: 0, level: 0, forms: [], damage: {}, elites, error };
   return {
     seed,
     outcome: error ? "crash" : outcomeOf(world),
@@ -87,6 +91,7 @@ function reportOf(seed: string, world: World | null, error: string | undefined):
     level: world.player.level,
     forms: world.weapons.flatMap((w) => (w.evolved ? [w.evolved] : [])),
     damage: world.damageBy,
+    elites,
     error,
   };
 }
@@ -94,11 +99,12 @@ function reportOf(seed: string, world: World | null, error: string | undefined):
 export function playRun(spec: RunSpec): RunReport {
   let world: World | null = null;
   let error: string | undefined;
+  const elites = newTally();
   try {
     world = createWorld(spec.seed, spec.modifiers, spec.loadout);
-    error = drive(world, spec);
+    error = drive(world, spec, elites);
   } catch (e) {
     error = describe(e);
   }
-  return reportOf(spec.seed, world, error);
+  return reportOf(spec.seed, world, elites, error);
 }

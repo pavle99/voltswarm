@@ -105,7 +105,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 - **Late-run enemies.** From 3:00, Spitters hang back near the edge of the screen and fire a shot after showing its path, so step aside. They never fire from off screen. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
 - **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
 - **XP gems.** Destroyed enemies drop gems that give XP. Past 200 on the floor, ones lying close together combine into a bigger one worth the same total. Small gems well beyond your pickup range are drawn dimmer, so they don't hide enemies and shots. Big ones and gems flying to you stay bright.
-- **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold aura and a health bar. A gold arrow points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside.
+- **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold ring, a health bar and a [type](#elite-types) of its own. An arrow in its type's colour points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside.
 - **Boss**: a telegraphed dash and a telegraphed ring of shots.
 - **Mini-boss**: [the Reaver](#the-reaver), about halfway through.
 - **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
@@ -116,6 +116,24 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
   - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
 - **The second half.** From 4:00 until the boss, the swarm steps up beyond that steady growth: health, speed and damage climb faster, tougher kinds take the place of Drifters, more Spitters and Heralds can be alive at once, and the closing rings get denser, with Darts and Bulwarks in them.
+
+## Elite types
+
+Every elite has a type, on top of whatever kind of enemy it is. Its name is announced as it arrives, and it shows the same colour and shape around it, on the badge by its health bar and on the off-screen arrow. A gold ring means it drops a cache.
+
+| Type      | Colour and shape       | What it does                                                                  | How to beat it                              | From |
+| --------- | ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------------- | ---- |
+| Shielded  | blue hexagon           | a shield takes damage first, and refills after 3 s without a hit              | keep hitting it                             | 0:00 |
+| Splitting | green, three circles   | breaks into three small, sturdy pieces when destroyed                         | leave yourself room, then finish the pieces | 0:00 |
+| Volatile  | orange spikes          | leaves a marked circle behind that blows up after 1.4 s                       | step out of the circle                      | 2:00 |
+| Warding   | white square           | enemies inside its circle take half damage, other elites with a type excepted | destroy it first                            | 3:00 |
+| Hunter    | crimson triangle       | stops, marks a lane and charges down it, again and again                      | step out of the lane                        | 3:00 |
+| Pulling   | violet inward chevrons | drags you towards it in pulses, shown by closing rings before each one        | keep out of reach, dash or leap as it pulls | 5:00 |
+
+- From 5:00 two elites of different types sometimes arrive together, never a Pulling one with a Volatile one.
+- A type the living elites don't have yet is picked first. Some don't go on some kinds: a Burster is never Volatile, a Herald never Warding, a Dart, Blinker or Spitter never Hunter, a Siphon never Pulling, and a Cluster never Splitting.
+- From 3:00 elites also get tougher than the swarm does, up to 30% more health at 7:00.
+- A splitting elite drops one cache, when it first breaks. Cull can't finish off an elite while its shield holds. Harpoon's daze calls off a charge or a pull, and Stasis freezes their attacks along with them.
 
 ## Map events
 

@@ -1,8 +1,10 @@
 import type { GameAudio } from "../audio/audio.ts";
 import { SFX } from "../audio/sfx-rules.ts";
 import { HIT_STOP, HitStop, PhaseWatch, warningDue } from "../feel.ts";
+import { AFFIX_HEX } from "../render/renderer/palette.ts";
 import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
+import { type Affix, AFFIX_INFO, affixOf } from "../sim/enemies/affix-info.ts";
 import type { World } from "../sim/types.ts";
 import { bossCard, type createAnnouncer, REAVER_CARD } from "../ui/hud/announce.ts";
 
@@ -53,6 +55,21 @@ export class Beats {
       // On top of the ordinary kill, which also plays.
       else if (type === "kill" && kind === "reaver") this.audio.play(SFX.reaverDown);
     }
+    this.elites(world);
+  }
+
+  /** Names the type of whatever elite just arrived, both if two did. */
+  private elites(world: World): void {
+    const types: Affix[] = [];
+    for (let i = 0; i < world.events.count; i++) {
+      const { type, value } = world.events.items[i];
+      const affix = type === "elite" ? affixOf(value) : null;
+      if (affix) types.push(affix);
+    }
+    if (types.length === 0) return;
+    const name = types.map((a) => AFFIX_INFO[a].name).join(" + ");
+    const color = `#${AFFIX_HEX[types[0]].toString(16).padStart(6, "0")}`;
+    this.announcer.arrive({ title: types.length > 1 ? "Elites" : "Elite", name, color });
   }
 
   private warning(world: World): void {

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
 import { chooseCard } from "../scripts/sim/bot.ts";
+import { newTally } from "../scripts/sim/elite-tally.ts";
 import { summarize } from "../scripts/sim/report.ts";
 import { evolutionOffers } from "../src/sim/upgrades/evolutions.ts";
 import { createWorld } from "../src/sim/world.ts";
@@ -15,7 +16,7 @@ test("the bot takes the evolution it was asked for", () => {
 });
 
 test("the summary counts wins, deaths and damage", () => {
-  const run = { seed: "s", kills: 10, level: 5, forms: [], damage: { arc: 30, pulse: 10 } };
+  const run = { seed: "s", kills: 10, level: 5, forms: [], damage: { arc: 30, pulse: 10 }, elites: newTally() };
   const text = summarize([
     { ...run, outcome: "won", time: 560 },
     { ...run, outcome: "died", time: 200 },

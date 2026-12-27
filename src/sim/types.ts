@@ -1,5 +1,7 @@
 import type { BossGuard } from "./bosses/guard.ts";
 import type { MiniBoss } from "./bosses/reaver-state.ts";
+import type { EliteBlast } from "./enemies/affix-hits.ts";
+import type { Affixed } from "./enemies/affix-info.ts";
 import type { KinKind, KinPhase } from "./enemies/breeds.ts";
 import type { SwarmState } from "./enemies/swarm-state.ts";
 import type { EventQueue } from "./events.ts";
@@ -147,7 +149,7 @@ export interface Body {
   py: number;
 }
 
-export interface Enemy extends Body {
+export interface Enemy extends Body, Affixed {
   id: number;
   kind: EnemyKind;
   radius: number;
@@ -437,6 +439,7 @@ export interface World {
     crit: Rng;
     mythic: Rng;
     elite: Rng;
+    affix: Rng;
     chest: Rng;
     swarm: Rng;
     site: Rng;
@@ -518,6 +521,8 @@ export interface World {
   reward: Offer[];
   /** When the next elite arrives, in seconds. */
   nextElite: number;
+  /** Where volatile elites fell, until each goes off. */
+  eliteBlasts: EliteBlast[];
   kills: number;
   eliteKills: number;
   chestsOpened: number;

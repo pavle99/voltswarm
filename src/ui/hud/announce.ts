@@ -10,6 +10,8 @@ const CARD_SECONDS = 2.6;
 export interface BossCard {
   name: string;
   title: string;
+  /** A smaller card in this colour, for an elite. */
+  color?: string;
 }
 
 /** Shown when a won run goes on. */
@@ -45,6 +47,8 @@ export function createAnnouncer(root: HTMLElement) {
     },
     arrive(boss: BossCard): void {
       warning.hidden = true;
+      card.classList.toggle("vs-elitecard", boss.color !== undefined);
+      card.style.setProperty("--vs-elite", boss.color ?? "");
       name.textContent = boss.name;
       title.textContent = boss.title;
       card.hidden = false;

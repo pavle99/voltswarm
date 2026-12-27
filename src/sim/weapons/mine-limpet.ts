@@ -45,7 +45,7 @@ export function pickHost(world: World, x: number, y: number, reach: number): Ene
     const d = distanceInReach(e, x, y, reach);
     if (d < 0) continue;
     if (e.kind === "boss") return e;
-    if ((bound.get(e.id) ?? 0) >= e.hp || (best && e.maxHp === best.maxHp && d >= bestDistance)) continue;
+    if ((bound.get(e.id) ?? 0) >= e.hp + e.shield || (best && e.maxHp === best.maxHp && d >= bestDistance)) continue;
     best = e;
     bestDistance = d;
   }

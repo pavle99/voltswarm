@@ -1,4 +1,5 @@
 /** Enemies, their telegraphs and their health bars. */
+import { WARD } from "../../sim/enemies/affix-info.ts";
 import { breedOf } from "../../sim/enemies/breeds.ts";
 import { FIRE_RANGE, HERALD_RADIUS } from "../../sim/enemies/foes.ts";
 import { burstRadius, PULL_RADIUS } from "../../sim/enemies/rift.ts";
@@ -8,11 +9,18 @@ import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { enemyPose, PART_LIMIT, type Pose } from "../art/parts.ts";
 import { SOFT_FLASH_RADIUS } from "../clarity.ts";
 import { bgr, WHITE } from "../layer.ts";
-import { drawArrowHead } from "./arrows.ts";
 import { drawBoss, progress, type Telegraph } from "./boss.ts";
+import {
+  drawAffixWarning,
+  drawBadge,
+  drawEliteAura,
+  drawEliteBlasts,
+  markEliteOffscreen,
+  WARDED_TINT,
+} from "./elites.ts";
 import { drawCharged, drawHeat, drawStoke, drawVent, drawWire } from "./foundry.ts";
 import { dartHeading, drawDartWindup, KIN_STANCES, TURNS_WITH_BODY, type Look } from "./kin.ts";
-import { BAR_BACK, ELITE_COLOR, KILL_COLORS, WARN_HOT } from "./palette.ts";
+import { BAR_BACK, KILL_COLORS, WARN_HOT } from "./palette.ts";
 import { drawReaver } from "./reaver.ts";
 import type { Scene } from "./scene.ts";
 import { lerp } from "./view.ts";
@@ -54,6 +62,7 @@ export function drawEnemies(scene: Scene, world: World, alpha: number): void {
     if (special) special(scene, world, e, x, y, alpha);
     else drawEnemy(scene, world, e, x, y);
   }
+  drawEliteBlasts(scene, world);
 }
 
 /** Those with a module of their own. */
@@ -63,6 +72,7 @@ function drawEnemy(scene: Scene, world: World, e: Enemy, x: number, y: number): 
   markEliteOffscreen(scene, e, x, y);
   // Before culling: a landing spot, a wire or a plate can be on screen when its enemy is not.
   FAR_WARNINGS[e.phase]?.(scene, e, x, y, progress(e));
+  drawAffixWarning(scene, e, x, y);
   if (!scene.view.visible(x, y, cullMargin(e))) return;
   drawBody(scene, world, e, x, y);
 }
@@ -85,20 +95,11 @@ const PHASE_MARGINS: Partial<Record<EnemyPhase, (e: Enemy) => number>> = {
 };
 
 function cullMargin(e: Enemy): number {
+  // Its field reaches far past its body.
+  if (e.affix === "warding") return WARD.radius;
   const wide = PHASE_MARGINS[e.phase];
   if (wide) return wide(e);
   return e.kind === "herald" ? HERALD_RADIUS : 60;
-}
-
-function markEliteOffscreen(scene: Scene, e: Enemy, x: number, y: number): void {
-  const { atlas, view, arrows } = scene;
-  if (!e.elite || view.visible(x, y, e.radius)) return;
-  const { ax, ay } = view.edgePoint(x, y);
-  const ring = 16 / BASE.pickupRing;
-  const icon = 9 / BASE.enemy;
-  arrows.push(atlas.pickupRing, ax, ay, ring, ring, view.clock * 2, ELITE_COLOR, 1);
-  arrows.push(atlas[e.kind as Exclude<EnemyKind, "boss">].normal, ax, ay, icon, icon, 0, WHITE, 1);
-  drawArrowHead(scene, ax, ay, x, y, 27, 15 / BASE.arrow, ELITE_COLOR, 1);
 }
 
 function drawBody(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
@@ -106,7 +107,7 @@ function drawBody(scene: Scene, world: World, e: Enemy, x: number, y: number): v
   look.rotation = 0;
   look.scale = e.radius / BASE.enemy;
   STANCES[kind](scene, world, e, x, y, look);
-  if (e.elite) drawEliteAura(scene, e, x, y);
+  if (e.elite || e.affix) drawEliteAura(scene, world, e, x, y);
   enemyPose(pose, e.kind, e.phase, progress(e), scene.view.spin, e.id);
   drawShape(scene, world, e, x, y);
   drawHealthBar(scene, e, x, y);
@@ -235,15 +236,6 @@ function drawPullRing(scene: Scene, e: Enemy, x: number, y: number, i: number, p
   scene.warnings.circle(scene.atlas.line, x, y, radius, width, KILL_COLORS.siphon, alpha);
 }
 
-function drawEliteAura(scene: Scene, e: Enemy, x: number, y: number): void {
-  const { atlas, view, enemies } = scene;
-  const pulse = 0.5 + 0.5 * Math.sin(view.clock * 4);
-  const glow = (e.radius * 2.6) / BASE.glow;
-  const ring = (e.radius * (1.5 + 0.08 * pulse)) / BASE.pickupRing;
-  enemies.push(atlas.glow, x, y, glow, glow, 0, ELITE_COLOR, 0.4 + 0.2 * pulse);
-  enemies.push(atlas.pickupRing, x, y, ring, ring, view.clock * 1.5, ELITE_COLOR, 1);
-}
-
 /** The body, and its moving parts while there is room for them. */
 function drawShape(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
   const kind = e.kind as Exclude<EnemyKind, "boss">;
@@ -257,6 +249,7 @@ function drawShape(scene: Scene, world: World, e: Enemy, x: number, y: number): 
 
 function tintOf(e: Enemy): number {
   if (e.phase === "vent") return CHARGED_TINT;
+  if (e.ward > 0) return WARDED_TINT;
   return e.slow > 0 ? SLOWED_TINT : WHITE;
 }
 
@@ -297,8 +290,19 @@ function drawParts(scene: Scene, e: Enemy, x: number, y: number, state: keyof En
 /** Only the tough ones, and only once hurt; elites wear theirs from the start. */
 function drawHealthBar(scene: Scene, e: Enemy, x: number, y: number): void {
   if (!scene.view.barsEnabled) return;
-  if (e.elite) drawBar(scene, x, y - e.radius * 1.5 - 8, e.radius * 2.4, e.hp / e.maxHp);
+  // Elites and the pieces of a splitting one, hurt or not.
+  if (typed(e)) drawTypedBar(scene, e, x, y);
   else if (hurtTough(e)) drawBar(scene, x, y - e.radius - 9, e.radius * 1.8, e.hp / e.maxHp);
+}
+
+const typed = (e: Enemy): boolean => e.elite || e.affix !== null;
+
+/** Higher and wider for an elite, clear of its shape, with the type's badge beside it. */
+function drawTypedBar(scene: Scene, e: Enemy, x: number, y: number): void {
+  const up = y - e.radius * (e.elite ? 2 : 1.5) - 8;
+  const width = e.radius * (e.elite ? 2.4 : 1.8);
+  drawBar(scene, x, up, width, e.hp / e.maxHp);
+  if (e.elite) drawBadge(scene, e, x, up, width);
 }
 
 function hurtTough(e: Enemy): boolean {

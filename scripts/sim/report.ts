@@ -1,5 +1,6 @@
 /** Turns many runs into the few numbers worth comparing. */
 import { BOSS_SECONDS } from "../../src/sim/constants.ts";
+import { tallyLine } from "./elite-tally.ts";
 import type { RunReport } from "./run.ts";
 
 const clock = (seconds: number): string =>
@@ -62,6 +63,7 @@ export function summarize(runs: readonly RunReport[]): string {
     `Median: ended ${clock(median(runs.map((r) => r.time)))}, level ${median(runs.map((r) => r.level))}, ${Math.round(median(runs.map((r) => r.kills)))} kills`,
     ...timingLines(runs),
     damageLine(runs),
+    tallyLine(runs.map((r) => r.elites)),
     ...formLines(runs),
   ];
 

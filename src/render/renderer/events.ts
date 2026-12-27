@@ -11,6 +11,7 @@ import { HARPOON_EVENTS } from "./harpoon.ts";
 import { MINE_EVENTS } from "./mines.ts";
 import { MYTHIC_EVENTS, mythicBlast, mythicTaken } from "./mythics.ts";
 import {
+  AFFIX_HEX,
   BURNER_COLOR,
   ELITE_COLOR,
   HURT_COLOR,
@@ -104,9 +105,11 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
     fx.burst(e.x2, e.y2, 10, 220, 0.3, 3, KILL_COLORS.blinker, true);
   },
   burst: ({ effects: fx, view }, e) => {
-    fx.wave(e.x, e.y, 10, e.value, 0.3, 9, KILL_COLORS.burster);
-    fx.burst(e.x, e.y, 26, 420, 0.4, 4.5, KILL_COLORS.burster, true);
-    fx.pop(e.x, e.y, e.value, 0.25, KILL_COLORS.burster, view.flashed(0.8, 0.3));
+    // A burster's, or what a volatile elite left behind.
+    const color = e.kind === "volatile" ? bgr(AFFIX_HEX.volatile) : KILL_COLORS.burster;
+    fx.wave(e.x, e.y, 10, e.value, 0.3, 9, color);
+    fx.burst(e.x, e.y, 26, 420, 0.4, 4.5, color, true);
+    fx.pop(e.x, e.y, e.value, 0.25, color, view.flashed(0.8, 0.3));
   },
   cleave: ({ effects: fx, view }, e) => {
     fx.beam(e.x, e.y, e.x2, e.y2, e.value, RIFT_COLOR);

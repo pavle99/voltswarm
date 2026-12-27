@@ -1,6 +1,8 @@
 import { guardHit } from "./bosses/guard.ts";
 import { reaverHit } from "./bosses/reaver-state.ts";
 import { DT } from "./constants.ts";
+import { leaveBlast, shieldTakes, splitElite, splitOf, wardShare } from "./enemies/affix-hits.ts";
+import { affixCode } from "./enemies/affix-info.ts";
 import { breedOf } from "./enemies/breeds.ts";
 import { anchored } from "./enemies/enemy-core.ts";
 import { splitCluster } from "./enemies/foes.ts";
@@ -38,9 +40,10 @@ function kill(world: World, e: Enemy): void {
   world.events.push("kill", e.x, e.y, 0, e.kind);
   if (e.xp > 0) dropGem(world, e.x, e.y, e.xp);
   maybeDrop(world, e);
+  leaveBlast(world, e);
   if (e.elite) {
     world.eliteKills++;
-    dropChest(world, e.x, e.y);
+    dropChest(world, e.x, e.y, false, affixCode(e.affix));
   }
 }
 
@@ -51,14 +54,14 @@ const bonusAgainst = (world: World, e: Enemy): number =>
 /** What a boss or the Reaver lets through of a hit. Anything else takes all of it. */
 function through(world: World, e: Enemy, amount: number, source: DamageSource): number {
   if (e.kind === "boss") return guardHit(world, e, amount, source);
-  return e.kind === "reaver" ? reaverHit(world, amount) : amount;
+  return e.kind === "reaver" ? reaverHit(world, amount) : amount * wardShare(e);
 }
 
 /** Takes health off and counts it. The part of every hit that nothing can multiply. */
 function wound(world: World, e: Enemy, amount: number, source: DamageSource): void {
   // Overkill doesn't count.
-  world.damageBy[source] = (world.damageBy[source] ?? 0) + Math.min(amount, Math.max(e.hp, 0));
-  e.hp -= amount;
+  world.damageBy[source] = (world.damageBy[source] ?? 0) + Math.min(amount, Math.max(e.hp, 0) + e.shield);
+  e.hp -= shieldTakes(e, amount);
   e.flash = HIT_FLASH;
 }
 
@@ -74,7 +77,7 @@ function repel(world: World, weapon: WeaponState, e: Enemy): void {
 
 /** Cull takes what little is left of an enemy that has one of those mods' weapons on it. */
 function cull(world: World, e: Enemy, source: DamageSource): void {
-  if (anchored(e) || e.hp <= 0 || e.hp > e.maxHp * (e.elite ? CULL.elite : CULL.below)) return;
+  if (anchored(e) || e.shield > 0 || e.hp <= 0 || e.hp > e.maxHp * (e.elite ? CULL.elite : CULL.below)) return;
   wound(world, e, e.hp, source);
 }
 
@@ -125,9 +128,11 @@ export function removeDeadEnemies(world: World): void {
     const e = enemies.items[i];
     if (!e.dead) continue;
     const { kind, x, y } = e;
+    const split = splitOf(e);
     enemies.release(i);
     // Split only now: the shards go to the end of the pool, so no weapon or grid query sees them mid-tick.
     if (kind === "cluster") splitCluster(world, x, y);
+    if (split) splitElite(world, split);
   }
 }
 

@@ -1,8 +1,10 @@
-/** Elites arrive on a timer; each leaves a chest (chests.ts). */
+/** Elites arrive on a timer, each with a type; each leaves a chest (chests.ts). */
 import { ARENA_HALF, ELITE_GAP_MAX, ELITE_GAP_MIN } from "../constants.ts";
 import { bossDue } from "../endless.ts";
 import { hpScale } from "../scaling.ts";
-import type { World } from "../types.ts";
+import type { EnemyKind, World } from "../types.ts";
+import { type Affix, affixCode, AFFIXES } from "./affix-info.ts";
+import { fits, giveAffix } from "./affixes.ts";
 import { addEnemy, makeElite } from "./enemy-core.ts";
 import { pickKind } from "./spawner.ts";
 
@@ -12,21 +14,57 @@ const SPAWN_DISTANCE = 880;
 const KIND_LEAD = 120;
 /** None this close to the boss: its chest would come too late to matter. */
 const LAST_CALL = 30;
+/** From here on two sometimes arrive together, this often. */
+export const PAIR_FROM = 300;
+const PAIR_CHANCE = 0.3;
+/** Weapons only grow, so from here elites get tougher than the swarm does, by up to this much at FULL. */
+const TOUGHER_FROM = 180;
+const TOUGHER_FULL = 420;
+const TOUGHER = 0.3;
+
+/** Two that would be unfair at once: dragged into a blast. */
+const clash = (a: Affix, b: Affix): boolean =>
+  (a === "pulling" && b === "volatile") || (a === "volatile" && b === "pulling");
+
+/** A type for a new elite, preferring one no living elite has. `beside` is the one arriving with it. */
+export function pickAffix(world: World, kind: EnemyKind, roll: number, beside: Affix | null = null): Affix | null {
+  const open = AFFIXES.filter((a) => fits(a, kind, world.time) && !(beside && (a === beside || clash(a, beside))));
+  const { items, count } = world.enemies;
+  const living = new Set<Affix | null>();
+  for (let i = 0; i < count; i++) if (items[i].elite && !items[i].dead) living.add(items[i].affix);
+  const fresh = open.filter((a) => !living.has(a));
+  const from = fresh.length > 0 ? fresh : open;
+  return from[Math.floor(roll * from.length)] ?? null;
+}
+
+/** One elite, in from the side `angle` points to. Returns its type. */
+function arrive(world: World, kind: EnemyKind, angle: number, beside: Affix | null): Affix | null {
+  const { x, y } = world.player;
+  let dx = Math.cos(angle) * SPAWN_DISTANCE;
+  let dy = Math.sin(angle) * SPAWN_DISTANCE;
+  if (Math.abs(x + dx) > ARENA_HALF) dx = -dx;
+  if (Math.abs(y + dy) > ARENA_HALF) dy = -dy;
+  const affix = pickAffix(world, kind, world.rng.affix.next(), beside);
+  const e = addEnemy(world, kind, x + dx, y + dy, hpScale(world.time));
+  if (!e) return null;
+  makeElite(e);
+  const late = Math.min(1, Math.max(0, (world.time - TOUGHER_FROM) / (TOUGHER_FULL - TOUGHER_FROM)));
+  e.hp = e.maxHp = e.maxHp * (1 + TOUGHER * late);
+  if (affix) giveAffix(e, affix);
+  world.events.push("elite", e.x, e.y, affixCode(affix), e.kind);
+  return affix;
+}
 
 export function updateElites(world: World): void {
   if (world.bossSpawned || world.time < world.nextElite || world.time > bossDue(world) - LAST_CALL) return;
   const rng = world.rng.elite;
   const angle = rng.range(0, Math.PI * 2);
   const kind = pickKind(world.time + KIND_LEAD, rng.next(), world.loadout.stage);
-  const gap = rng.range(ELITE_GAP_MIN, ELITE_GAP_MAX) * world.rules.eliteGap;
-  const { x, y } = world.player;
-  let dx = Math.cos(angle) * SPAWN_DISTANCE;
-  let dy = Math.sin(angle) * SPAWN_DISTANCE;
-  if (Math.abs(x + dx) > ARENA_HALF) dx = -dx;
-  if (Math.abs(y + dy) > ARENA_HALF) dy = -dy;
-  world.nextElite = world.time + gap;
-  const e = addEnemy(world, kind, x + dx, y + dy, hpScale(world.time));
-  if (!e) return;
-  makeElite(e);
-  world.events.push("elite", e.x, e.y, 0, e.kind);
+  world.nextElite = world.time + rng.range(ELITE_GAP_MIN, ELITE_GAP_MAX) * world.rules.eliteGap;
+  const first = arrive(world, kind, angle, null);
+  // A partner rolls on the types' own stream, so the timer's rolls stay the same with or without it.
+  const own = world.rng.affix;
+  if (world.time < PAIR_FROM || own.next() >= PAIR_CHANCE) return;
+  const other = pickKind(world.time + KIND_LEAD, own.next(), world.loadout.stage);
+  arrive(world, other, angle + own.range(0.6, 1.4) * Math.PI, first);
 }

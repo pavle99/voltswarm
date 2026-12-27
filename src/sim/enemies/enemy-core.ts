@@ -4,6 +4,7 @@ import { DT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale, speedScale } from "../scaling.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
+import { NO_AFFIX } from "./affix-info.ts";
 import { onStage } from "./breeds.ts";
 
 interface KindInfo {
@@ -92,6 +93,7 @@ export function addEnemy(world: World, asked: EnemyKind, x: number, y: number, h
   e.echoFrom = "";
   e.near = 0;
   e.dead = false;
+  Object.assign(e, NO_AFFIX);
   return e;
 }
 

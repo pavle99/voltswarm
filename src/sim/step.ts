@@ -3,6 +3,7 @@ import { settleMiniBoss, updateMiniBoss } from "./bosses/reaver.ts";
 import { removeDeadEnemies } from "./combat.ts";
 import { DT } from "./constants.ts";
 import { updateDash } from "./dash.ts";
+import { updateEliteBlasts } from "./enemies/affixes.ts";
 import { updateElites } from "./enemies/elites.ts";
 import { damagePlayerOnContact, updateEnemies } from "./enemies/enemies.ts";
 import { updateSpawner } from "./enemies/spawner.ts";
@@ -41,6 +42,7 @@ export function step(world: World, input: Input): void {
   updateTrait(world);
   damagePlayerOnContact(world);
   updateShots(world);
+  updateEliteBlasts(world);
   updatePickups(world);
   updateGems(world);
   updateChests(world);
