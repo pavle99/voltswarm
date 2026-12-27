@@ -23,6 +23,7 @@ import {
   type UpgradeId,
 } from "../sim/meta/meta.ts";
 import { MAX_THREAT, THREAT_BONUS, THREATS } from "../sim/meta/threat.ts";
+import { TRAITS } from "../sim/traits/traits.ts";
 import type { StageId } from "../sim/types.ts";
 import { LUCK_FOURTH } from "../sim/upgrades/mythic-offer.ts";
 import { aboveCommon } from "../sim/upgrades/rarity.ts";
@@ -67,12 +68,17 @@ function optionButton<T extends string>(option: Option<T>, ...children: (Node | 
   return b;
 }
 
+/** A ship's trait, by name, then in a sentence. */
+function traitLine({ name, description }: { name: string; description: string }): HTMLElement {
+  return el("small", "vs-trait", el("strong", "", `${name}. `), description);
+}
+
 function choices<T extends string>(
   title: string,
   ids: readonly T[],
   selected: T,
   usable: (id: T) => boolean,
-  text: (id: T) => { name: string; description: string; how: string },
+  text: (id: T) => { name: string; description: string; how: string; trait?: { name: string; description: string } },
   onPick: (id: T) => void,
 ): HTMLElement {
   const cards = ids.map((id) => {
@@ -82,6 +88,7 @@ function choices<T extends string>(
       { title, id, selected, open, onPick },
       el("b", "", info.name),
       el("small", "", open ? info.description : `Locked: ${info.how}`),
+      ...(open && info.trait ? [traitLine(info.trait)] : []),
     );
   });
   return optionRow(title, cards);
@@ -182,7 +189,7 @@ export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void)
       Object.keys(SHIPS) as ShipId[],
       profile.ship,
       (id) => canUseShip(profile, id),
-      (id) => ({ ...SHIPS[id], how: id === "spark" ? "" : UNLOCKS[id].how }),
+      (id) => ({ ...SHIPS[id], how: id === "spark" ? "" : UNLOCKS[id].how, trait: TRAITS[id] }),
       (ship) => onEquip({ ship }),
     ),
     weaponPicker(profile, onEquip),

@@ -47,6 +47,15 @@
   color: var(--vs-dim);
 }
 
+#ui .vs-choice .vs-trait {
+  margin-top: 3px;
+  color: inherit;
+}
+
+.vs-trait strong {
+  color: var(--vs-cyan);
+}
+
 .vs-tiles {
   gap: 6px;
 }
