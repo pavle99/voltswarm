@@ -33,6 +33,10 @@
   grid-column: 1 / -1;
 }
 
+.vs-goal-card small.vs-goal-mod {
+  color: var(--vs-mod);
+}
+
 .vs-goal-card b {
   font-size: 13px;
 }

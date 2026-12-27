@@ -255,7 +255,7 @@
 
 /* Weapon mods: a workbench, not a level-up. Orange blueprint cards, with the weapon they go on plated on top. */
 .vs-mod-choice > h2 {
-  color: #ff9a4a;
+  color: var(--vs-mod);
   text-shadow: 0 0 18px rgb(255 138 61 / 0.6);
 }
 

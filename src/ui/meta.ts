@@ -22,6 +22,7 @@ import {
 } from "../sim/meta/meta.ts";
 import { START_WEAPONS, type StartWeapon } from "../sim/meta/start-weapons.ts";
 import { MAX_THREAT, THREAT_BONUS, THREATS } from "../sim/meta/threat.ts";
+import { MOD_INFO } from "../sim/mods/info.ts";
 import { TRAITS } from "../sim/traits/traits.ts";
 import type { StageId } from "../sim/types.ts";
 import { LUCK_FOURTH } from "../sim/upgrades/mythic-offer.ts";
@@ -315,7 +316,11 @@ export function payoutBox(earned: number, charge: number, news: string[]): HTMLE
 
 /** A line for each goal just reached. */
 export const achievementNews = (ids: readonly AchievementId[]): string[] =>
-  ids.map((id) => `Achievement: ${ACHIEVEMENTS[id].name} (+${ACHIEVEMENTS[id].reward})`);
+  ids.flatMap((id) => {
+    const { name, reward, opens } = ACHIEVEMENTS[id];
+    const line = `Achievement: ${name} (+${reward})`;
+    return opens ? [line, `New weapon mod: ${MOD_INFO[opens].name}`] : [line];
+  });
 
 /** Charge earned, unlocks, achievements and records, for the run summary. */
 export function payout(result: RunResult, cheated: boolean, threatOpened: number): HTMLElement {

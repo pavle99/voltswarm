@@ -1,6 +1,5 @@
 import { ARENA_HALF, BOSS_SECONDS, DT } from "../constants.ts";
 import { addEnemy, mirrorInside, setPhase } from "../enemies/enemy-core.ts";
-import { dropChest } from "../loot/chests.ts";
 import { hpScale } from "../scaling.ts";
 import { SITE_SCHEDULE } from "../sites.ts";
 import type { Enemy, World } from "../types.ts";
@@ -18,6 +17,8 @@ const LAST_ARRIVAL = 450;
 /** Still alive by now, it leaves, well ahead of the boss. */
 const LEAVE_AT = BOSS_SECONDS - 30;
 export const LEAVE_SECONDS = 1.5;
+/** From its death to the reward, so the cards don't cover the blast. */
+const REWARD_SECONDS = 0.8;
 
 /** Room it needs before an elite, after one, after a swarm is announced, and before a map event. */
 const ELITE_AHEAD = 11;
@@ -38,9 +39,9 @@ export function findReaver(world: World): Enemy | null {
   return null;
 }
 
-/** The only place that says what killing it is worth. */
-function miniBossReward(world: World, x: number, y: number): void {
-  dropChest(world, x, y, true);
+/** The only place that says what killing it is worth: a choice of weapon mods. */
+function miniBossReward(world: World): void {
+  world.pendingMods++;
 }
 
 const seconds = (ticks: number): number => ticks * DT;
@@ -118,7 +119,7 @@ function withdraw(world: World, e: Enemy): void {
 
 /**
  * Run late in the tick, after everything that can hurt it and before the dead are removed: a kill
- * ends the fight and pays out.
+ * ends the fight and earns the reward.
  */
 export function settleMiniBoss(world: World): void {
   if (world.miniBoss.status !== "here") return;
@@ -126,8 +127,9 @@ export function settleMiniBoss(world: World): void {
   for (let i = 0; i < enemies.count; i++) {
     const e = enemies.items[i];
     if (e.kind !== "reaver" || !e.dead) continue;
-    world.miniBoss.status = "done";
-    miniBossReward(world, e.x, e.y);
+    world.miniBoss.status = "beaten";
+    world.miniBoss.due = world.tick + Math.round(REWARD_SECONDS / DT);
+    return;
   }
   // Without it on the field there is nothing left to fight.
   if (!findReaver(world)) world.miniBoss.status = "done";
@@ -154,18 +156,26 @@ function crowdedOut(world: World): boolean {
   return world.bossSpawned || world.endless !== null;
 }
 
+function callOff(world: World): void {
+  const e = findReaver(world);
+  if (e) withdraw(world, e);
+  world.miniBoss.status = "done";
+}
+
+function payOut(world: World): void {
+  if (world.tick < world.miniBoss.due) return;
+  world.miniBoss.status = "done";
+  miniBossReward(world);
+}
+
+const STEPS = { waiting: waitForRoom, warned: arrive, here: tickHere };
+
 export function updateMiniBoss(world: World): void {
-  const mini = world.miniBoss;
-  if (mini.status === "done") return;
-  if (crowdedOut(world)) {
-    const e = findReaver(world);
-    if (e) withdraw(world, e);
-    mini.status = "done";
-    return;
-  }
+  const { status } = world.miniBoss;
+  if (status === "done") return;
+  if (status === "beaten") return payOut(world);
+  if (crowdedOut(world)) return callOff(world);
   watch(world);
-  if (mini.status === "here") tickHere(world);
-  else if (world.time >= LAST_ARRIVAL) mini.status = "done";
-  else if (mini.status === "waiting") waitForRoom(world);
-  else arrive(world);
+  if (status !== "here" && world.time >= LAST_ARRIVAL) world.miniBoss.status = "done";
+  else STEPS[status](world);
 }

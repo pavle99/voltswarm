@@ -19,8 +19,8 @@ const EXCESS_SHARE = 0.08;
 
 /** The mini-boss of a normal run. The Reaver itself is an ordinary entry in the enemy pool. */
 export interface MiniBoss {
-  status: "waiting" | "warned" | "here" | "done";
-  /** Tick it is due; once warned, the tick it arrives. */
+  status: "waiting" | "warned" | "here" | "beaten" | "done";
+  /** Tick it is due; once warned, the tick it arrives; once beaten, the tick it pays out. */
   due: number;
   /** What was last seen of the elite and swarm schedules, and the tick each last changed. */
   nextElite: number;

@@ -5,10 +5,11 @@
 import { damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { airborne, dashCooldown } from "../dash.ts";
-import { MAX_ENEMY_RADIUS, touches } from "../enemies/enemy-core.ts";
+import { anchored, MAX_ENEMY_RADIUS, touches } from "../enemies/enemy-core.ts";
 import type { ShipId } from "../meta/meta.ts";
 import { strength } from "../mythics/strength.ts";
-import type { Body, Enemy, Near, World } from "../types.ts";
+import type { Body, Enemy, World } from "../types.ts";
+import type { Near } from "./state.ts";
 import { ARC_DASH, QUAKE, VEIL } from "./tuning.ts";
 
 export const TRAITS: Record<ShipId, { name: string; description: string }> = {
@@ -17,7 +18,7 @@ export const TRAITS: Record<ShipId, { name: string; description: string }> = {
   bastion: { name: "Quake", description: "A crowd around you builds up to a shockwave. Slamming into one helps." },
 };
 
-/** Elites and the boss press harder than one enemy each. */
+/** Elites, the Reaver and the boss press harder than one enemy each. */
 const ELITE_WEIGHT = 3;
 const BOSS_WEIGHT = 4;
 /** Sums of shares fall just short of 1. */
@@ -123,7 +124,7 @@ function crowd(world: World): number {
   let weight = 0;
   around(world, QUAKE.reach, (e) => {
     if (Math.hypot(e.x - world.player.x, e.y - world.player.y) - e.radius > QUAKE.reach) return;
-    if (e.kind === "boss") weight += BOSS_WEIGHT;
+    if (anchored(e)) weight += BOSS_WEIGHT;
     else weight += e.elite ? ELITE_WEIGHT : 1;
   });
   return Math.min(QUAKE.most, weight);

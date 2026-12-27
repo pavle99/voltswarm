@@ -1,12 +1,13 @@
 import { describe, expect, it, test } from "vitest";
 
-import { type AchievementId, ACHIEVEMENT_IDS, ACHIEVEMENTS, opensFor } from "../src/sim/meta/achievements.ts";
+import { type AchievementId, ACHIEVEMENT_IDS, ACHIEVEMENTS, openMods } from "../src/sim/meta/achievements.ts";
 import { creditProfile } from "../src/sim/meta/credit.ts";
 import { keepGoing, settleEndless } from "../src/sim/meta/endless.ts";
 import {
   defaultLoadout,
   emptyProfile,
   type Loadout,
+  loadoutFor,
   parseProfile,
   type Profile,
   settleRun,
@@ -14,6 +15,7 @@ import {
 import { MODIFIER_IDS, scoreMultiplier } from "../src/sim/meta/modifiers.ts";
 import { START_WEAPONS } from "../src/sim/meta/start-weapons.ts";
 import { MAX_THREAT } from "../src/sim/meta/threat.ts";
+import { MOD_IDS } from "../src/sim/mods/info.ts";
 import type { World } from "../src/sim/types.ts";
 import { createWorld } from "../src/sim/world.ts";
 
@@ -180,16 +182,24 @@ describe("credit for what is already done", () => {
   });
 });
 
-test("a goal can open something besides Charge", () => {
-  const goals = { breaker: { opens: "made-up" } };
+test("a goal opens its weapon mod for later runs, and the others start open", () => {
   const p = emptyProfile();
-  expect(opensFor(p, "made-up", goals)).toBe(false);
-  p.achievements = ["static"];
-  expect(opensFor(p, "made-up", goals)).toBe(false);
+  const locked = MOD_IDS.filter((mod) => !openMods(p).includes(mod));
+  expect(locked).toStrictEqual(["echo", "overload", "fracture", "chill"]);
+  // Two for each of three weapons, so a new player never runs out of them.
+  expect(openMods(p).length).toBeGreaterThanOrEqual(6);
+  expect(loadoutFor(p).mods).toStrictEqual(openMods(p));
   p.achievements = ["breaker"];
-  expect(opensFor(p, "made-up", goals)).toBe(true);
-  expect(opensFor(p, "other", goals)).toBe(false);
-  expect(opensFor(p, "made-up")).toBe(false);
+  expect(openMods(p)).not.toContain("fracture");
+  p.achievements = ["rift"];
+  expect(loadoutFor(p).mods).toContain("fracture");
+  p.achievements = [...ACHIEVEMENT_IDS];
+  expect(openMods(p)).toStrictEqual(MOD_IDS);
+});
+
+test("winning on the Rift opens Fracture for the next run", () => {
+  const { profile } = settleRun(emptyProfile(), run({ stage: "rift" }));
+  expect(loadoutFor(profile).mods).toContain("fracture");
 });
 
 test("every goal has a line of its own and a reward", () => {

@@ -465,7 +465,7 @@
 
 .vs-weapon-mods .vs-icon,
 .vs-weapon-mods b {
-  color: #ff9a4a;
+  color: var(--vs-mod);
 }
 
 .vs-weapon-mods .vs-icon {

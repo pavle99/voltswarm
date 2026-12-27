@@ -5,7 +5,7 @@ import type { StageId, WeaponId, World } from "../types.ts";
  * Progress kept between runs: currency, permanent upgrades, unlocks and records.
  * Pure data and rules; saving it is the caller's job (see src/profile.ts).
  */
-import { ACHIEVEMENT_IDS, type AchievementId, newlyDone, rewardFor } from "./achievements.ts";
+import { ACHIEVEMENT_IDS, type AchievementId, newlyDone, openMods, rewardFor } from "./achievements.ts";
 import { runScore, scoreMultiplier } from "./modifiers.ts";
 import { START_WEAPONS, type StartWeapon } from "./start-weapons.ts";
 import { MAX_THREAT } from "./threat.ts";
@@ -309,7 +309,7 @@ export function loadoutFor(p: Profile): Loadout {
     lance: p.unlocked.includes("lance"),
     stage: p.stage,
     threat: Math.min(p.threat, p.threats[p.stage]),
-    mods: [...MOD_IDS],
+    mods: openMods(p),
   };
 }
 

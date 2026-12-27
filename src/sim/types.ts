@@ -1,4 +1,5 @@
 import type { MiniBoss } from "./bosses/reaver-state.ts";
+import type { SwarmState } from "./enemies/swarm-state.ts";
 import type { EventQueue } from "./events.ts";
 import type { SpatialGrid } from "./grid.ts";
 import type { Loadout } from "./meta/meta.ts";
@@ -7,6 +8,7 @@ import type { ModState } from "./mods/state.ts";
 import type { MythicState } from "./mythics/state.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
+import type { Near, TraitState } from "./traits/state.ts";
 import type { Drone } from "./weapons/drone-state.ts";
 import type { Hook } from "./weapons/hook-state.ts";
 import type { Mine } from "./weapons/mine-state.ts";
@@ -174,20 +176,6 @@ export interface Enemy extends Body {
   echoFrom: WeaponId | "";
   near: Near;
   dead: boolean;
-}
-
-/** For Wisp's near misses: 0 not yet close, 1 close now, 2 spent. */
-export type Near = 0 | 1 | 2;
-
-/** What the ship's trait remembers; see traits/traits.ts. Plain data only. */
-export interface TraitState {
-  /** Wisp: the share of a veil gathered, 1 while it is up. Bastion: the share of a quake built. */
-  charge: number;
-  /** Spark: the dash moved the ship this tick, and the ids it has zapped on the way. */
-  sweeping: boolean;
-  zapped: number[];
-  /** Wisp: seconds before the boss can be a near miss again. */
-  bossRearm: number;
 }
 
 /** shrine: health for a mythic. zone: hold it for a cache. onslaught / calm: the two sides of a split. */
@@ -404,25 +392,6 @@ export interface DashState {
   vy: number;
   /** A leap came down this tick and its shockwave is due. */
   landed: boolean;
-}
-
-/** ring: closes in with one gap. wall: a line sweeping across. rush: a column of darts. */
-export type SwarmKind = "ring" | "wall" | "rush";
-
-/** The timed swarm events of a run. */
-export interface SwarmState {
-  /** Tick of the next warning. */
-  next: number;
-  /** Events announced or skipped so far. */
-  count: number;
-  /** Where this run's rotation of kinds starts. */
-  first: number;
-  /** Tick the announced event arrives; 0 when none is pending. */
-  strikeAt: number;
-  kind: SwarmKind;
-  /** The side it comes from, or where the ring is open. */
-  dirX: number;
-  dirY: number;
 }
 
 /** The Foundry's plates; see floor/plates.ts. */

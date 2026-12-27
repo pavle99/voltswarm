@@ -2,11 +2,12 @@ import { expect, test } from "vitest";
 
 import { noose, POUNCE_RADIUS } from "../src/sim/bosses/reaver-attacks.ts";
 import { findReaver } from "../src/sim/bosses/reaver.ts";
-import { damageEnemy } from "../src/sim/combat.ts";
+import { damageEnemy, modDamage } from "../src/sim/combat.ts";
 import { BOSS_SECONDS, DT } from "../src/sim/constants.ts";
 import { swarmShare } from "../src/sim/endless.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import type { Enemy, StageId, World } from "../src/sim/types.ts";
+import { chooseUpgrade } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 import { emptyWorld, run, seen } from "./mythic-world.ts";
 
@@ -164,13 +165,36 @@ function kill(w: World, e: Enemy): void {
   }
 }
 
-test("killing it leaves one rich cache and ends the fight", () => {
+test("killing it opens one choice of weapon mods, a moment after its death", () => {
   const { w, e } = fighting();
+  w.weapons = [{ id: "arc", level: 1, boost: 1, timer: 1e9 }];
   kill(w, e);
-  run(w, 1);
-  expect(w.miniBoss.status).toBe("done");
-  expect(w.chests.count).toBe(1);
-  expect(w.chests.items[0].rich).toBe(true);
+  run(w, ticks(0.5));
+  expect(w.miniBoss.status).toBe("beaten");
+  expect(w.status).toBe("playing");
+  const copy = restoreRun(serializeRun(w))!;
+  for (const world of [w, copy]) {
+    run(world, ticks(0.5));
+    expect(world.miniBoss.status).toBe("done");
+    expect(world.status).toBe("levelup");
+    expect(world.offers.map((o) => o.kind)).toStrictEqual(["mod", "mod", "mod"]);
+    chooseUpgrade(world, 0);
+    run(world, ticks(1));
+    expect(world.status).toBe("playing");
+    expect(world.weapons[0].mods).toHaveLength(1);
+  }
+});
+
+test("a mod's own damage keeps to its pace too, and Cull does not finish it", () => {
+  const { w, e } = fighting();
+  const { hp } = e;
+  modDamage(w, e, e.maxHp, "arc");
+  expect(e.hp).toBeGreaterThan(hp * 0.8);
+  w.weapons = [{ id: "arc", level: 1, boost: 1, timer: 1e9, mods: ["cull"] }];
+  e.hp = e.maxHp * 0.05;
+  w.miniBoss.room = 0;
+  damageEnemy(w, e, 1, "arc");
+  expect(e.dead).toBe(false);
 });
 
 test("left alive it leaves without a reward and never meets the boss", () => {
@@ -179,7 +203,8 @@ test("left alive it leaves without a reward and never meets the boss", () => {
   run(w, ticks(3));
   expect(findReaver(w)).toBeNull();
   expect(w.miniBoss.status).toBe("done");
-  expect(w.chests.count).toBe(0);
+  expect(w.pendingMods).toBe(0);
+  expect(w.status).toBe("playing");
   expect(w.enemies.items.slice(0, w.enemies.count).some((e) => e.kind === "reaver")).toBe(false);
   w.tick = ticks(BOSS_SECONDS) - 1;
   run(w, 2);

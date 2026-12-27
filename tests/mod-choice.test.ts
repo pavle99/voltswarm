@@ -2,10 +2,10 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { loadRun, saveRun } from "../src/profile.ts";
 import { gainXp } from "../src/sim/loot/gems.ts";
-import { defaultLoadout, emptyProfile, loadoutFor } from "../src/sim/meta/meta.ts";
+import { defaultLoadout } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { isModLevel } from "../src/sim/mods/choice.ts";
-import { MOD_IDS, MODS_PER_WEAPON } from "../src/sim/mods/info.ts";
+import { MODS_PER_WEAPON } from "../src/sim/mods/info.ts";
 import { step } from "../src/sim/step.ts";
 import type { World } from "../src/sim/types.ts";
 import { banishOffer, chooseUpgrade, openPending, rerollOffers, toggleLock } from "../src/sim/upgrades/upgrades.ts";
@@ -80,7 +80,6 @@ test("a run is only offered the mods of its loadout", () => {
   w.pendingMods = 1;
   openPending(w);
   expect(pairs(w)).toStrictEqual(["cull@arc"]);
-  expect(loadoutFor(emptyProfile()).mods).toStrictEqual(MOD_IDS);
 });
 
 test("reroll deals other cards, and lock is refused", () => {

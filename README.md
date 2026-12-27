@@ -141,7 +141,7 @@ It circles you, and takes turns with three attacks, each shown before it lands:
 - **Noose.** A ring of wire closes around you. Leave through the gap between its two posts before it draws tight. Below half health the gap is narrower and creeps round.
 - **Pounce.** It leaps at where you are heading, so change course. It lands with a ring of shots; on The Foundry it charges the plates it lands on instead.
 
-Below half health it also attacks more often. It can't be pushed or pinned, and however strong your build, the fight takes about 20 seconds or more. Destroy it for a rich cache. If it is still alive at 8:30 it leaves, with no reward, so it never meets the boss. Endless mode has none.
+Below half health it also attacks more often. It can't be pushed or pinned, and however strong your build, the fight takes about 20 seconds or more. Destroy it and you choose a [weapon mod](#weapon-mods), well before the first one that levels bring. If it is still alive at 8:30 it leaves, with no reward, so it never meets the boss. Endless mode has none.
 
 ## Bosses
 
@@ -205,7 +205,7 @@ On a screen that is open, an Amplify card can be rerolled and locked. It can't b
 
 ## Weapon mods
 
-A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (from about 5:30 to the end of a won run) opens a choice of three, each card naming the mod and the weapon it goes on. A weapon takes two, never the same one twice, and keeps them when it evolves. In endless another choice comes every 6 levels until every weapon is full. Reroll shows others and Banish removes a mod from the run; mod cards can't be locked, and cards you had locked wait for the next normal level-up. If no mod fits any more, what you were owed comes as a Legendary Amplify instead.
+A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (from about 5:30 to the end of a won run) opens a choice of three, each card naming the mod and the weapon it goes on. A weapon takes two, never the same one twice, and keeps them when it evolves. Destroying [the Reaver](#the-reaver) brings one more choice. In endless another choice comes every 6 levels until every weapon is full. Reroll shows others and Banish removes a mod from the run; mod cards can't be locked, and cards you had locked wait for the next normal level-up. If no mod fits any more, what you were owed comes as a Legendary Amplify instead.
 
 | Mod      | What it does                               |
 | -------- | ------------------------------------------ |
@@ -219,6 +219,8 @@ A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (fro
 | Cull     | finishes off enemies below 7% health       |
 | Leech    | every 110th kill repairs 1 HP              |
 | Opener   | +35% damage to enemies above 70% health    |
+
+Four of them have to be earned first, each with an [achievement](#achievements): Fracture by winning on The Rift, Chill by winning on The Foundry, Overload by winning at Threat 3 or higher, and Echo by destroying three bosses in one endless run. The daily run has all ten.
 
 Orbit is never offered Overload or Repulsor. Marks on a weapon's HUD icon show its mods, and its hover card and the pause screen name them.
 

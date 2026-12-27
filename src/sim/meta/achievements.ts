@@ -1,5 +1,6 @@
 /** One-time goals. Each is checked when a run, or its endless part, is settled and pays its Charge once. */
 import { BOSS_SECONDS, MYTHIC_SLOTS } from "../constants.ts";
+import { MOD_IDS, type ModId } from "../mods/info.ts";
 import type { StageId, World } from "../types.ts";
 import type { Profile } from "./meta.ts";
 import { MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "./modifiers.ts";
@@ -64,8 +65,8 @@ interface AchievementInfo {
   /** Whether a saved profile alone shows it was reached, perhaps before the goal existed. */
   proven?(profile: Profile): boolean;
   progress?(profile: Profile): Progress | null;
-  /** Something besides Charge that earning it opens; see opensFor(). */
-  opens?: string;
+  /** The weapon mod that earning it adds to what later runs may offer. */
+  opens?: ModId;
 }
 
 /** Seconds past the win that Overtime asks for, and the bosses Encore does. */
@@ -98,12 +99,13 @@ function wonWithThree({ records }: Profile): boolean {
 }
 
 /** A win at this level or higher. */
-function threatGoal(level: number, name: string, reward: number): AchievementInfo {
+function threatGoal(level: number, name: string, reward: number, opens?: ModId): AchievementInfo {
   return {
     name,
     description: level === MAX_THREAT ? `Win at Threat ${level}.` : `Win at Threat ${level} or higher.`,
     group: "climb",
     reward,
+    opens,
     done: (w) => won(w) && w.loadout.threat >= level,
     proven: (p) => threatWon(p) >= level,
     // Below the second level there is nothing between none and done.
@@ -228,6 +230,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     description: "Win on The Rift.",
     group: "climb",
     reward: 50,
+    opens: "fracture",
     done: (w) => wonOn(w, "rift"),
     // Only that win opens The Foundry.
     proven: (p) => p.threats.rift > 0 || p.unlocked.includes("foundry"),
@@ -237,11 +240,12 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     description: "Win on The Foundry.",
     group: "climb",
     reward: 70,
+    opens: "chill",
     done: (w) => wonOn(w, "foundry"),
     proven: (p) => p.threats.foundry > 0,
   },
   threat1: threatGoal(1, "Turned Up", 30),
-  threat3: threatGoal(3, "High Tension", 60),
+  threat3: threatGoal(3, "High Tension", 60, "overload"),
   threat5: threatGoal(MAX_THREAT, "Total Overrun", 100),
   overtime: {
     name: "Overtime",
@@ -258,6 +262,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     description: `Destroy ${ENCORE_BOSSES} bosses in one endless run.`,
     group: "endless",
     reward: 50,
+    opens: "echo",
     endless: true,
     done: (w) => w.endless !== null && w.endless.bosses >= ENCORE_BOSSES,
   },
@@ -309,11 +314,8 @@ export function newlyDone(world: World, profile: Profile): AchievementId[] {
 export const rewardFor = (ids: readonly AchievementId[]): number =>
   ids.reduce((sum, id) => sum + ACHIEVEMENTS[id].reward, 0);
 
-/** Whether the profile has earned a goal that opens `what`. */
-export function opensFor(
-  profile: Profile,
-  what: string,
-  goals: Partial<Record<AchievementId, { opens?: string }>> = ACHIEVEMENTS,
-): boolean {
-  return profile.achievements.some((id) => goals[id]?.opens === what);
+/** The mods a run may offer: all but those whose goal is still to be reached. */
+export function openMods(profile: Profile): ModId[] {
+  const closed = ACHIEVEMENT_IDS.filter((id) => !profile.achievements.includes(id)).map((id) => ACHIEVEMENTS[id].opens);
+  return MOD_IDS.filter((mod) => !closed.includes(mod));
 }

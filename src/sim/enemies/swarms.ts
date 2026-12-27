@@ -3,9 +3,10 @@ import { ARENA_HALF, DT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import type { Rng } from "../rng.ts";
 import { hpScale } from "../scaling.ts";
-import type { Enemy, EnemyKind, SwarmKind, SwarmState, World } from "../types.ts";
+import type { Enemy, EnemyKind, World } from "../types.ts";
 import { addEnemy, setPhase } from "./enemy-core.ts";
 import { crowded } from "./spawner.ts";
+import type { SwarmKind, SwarmState } from "./swarm-state.ts";
 
 const SWARM_KINDS: readonly SwarmKind[] = ["ring", "wall", "rush"];
 /** Seconds into the run, before jitter. All of them end well ahead of the boss. */

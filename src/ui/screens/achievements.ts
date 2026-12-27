@@ -11,6 +11,7 @@ import {
 import type { Credit } from "../../sim/meta/credit.ts";
 import type { Profile } from "../../sim/meta/meta.ts";
 import { START_WEAPONS } from "../../sim/meta/start-weapons.ts";
+import { MOD_INFO } from "../../sim/mods/info.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { button, el, formatTime } from "../dom.ts";
 import { number } from "../meta.ts";
@@ -42,22 +43,35 @@ function progressLines(profile: Profile, progress: Progress): HTMLElement[] {
   return lines;
 }
 
+/** The weapon mod a goal opens, if it opens one. */
+function modLine(id: AchievementId, done: boolean): string {
+  const { opens } = ACHIEVEMENTS[id];
+  if (!opens) return "";
+  return `${done ? "Opened" : "Opens"} the ${MOD_INFO[opens].name} mod`;
+}
+
+/** Where a goal came from, or how far along it is. */
+function goalNotes(profile: Profile, id: AchievementId, done: boolean): HTMLElement[] {
+  if (profile.credited.includes(id)) return [el("small", "", "Credited from your records")];
+  const progress = done ? null : ACHIEVEMENTS[id].progress?.(profile);
+  return progress ? progressLines(profile, progress) : [];
+}
+
 function goalCard(profile: Profile, id: AchievementId): HTMLElement {
-  const info = ACHIEVEMENTS[id];
+  const { name, description, reward } = ACHIEVEMENTS[id];
   const done = profile.achievements.includes(id);
+  const mod = modLine(id, done);
   const card = el(
     "li",
     done ? "vs-goal-card vs-done" : "vs-goal-card",
-    el("b", "", `${done ? "✓" : "○"} ${info.name}`),
-    el("span", "vs-goal-reward", `+${info.reward}`),
-    el("p", "", info.description),
+    el("b", "", `${done ? "✓" : "○"} ${name}`),
+    el("span", "vs-goal-reward", `+${reward}`),
+    el("p", "", description),
+    ...(mod ? [el("small", "vs-goal-mod", mod)] : []),
+    ...goalNotes(profile, id, done),
   );
-  card.setAttribute("aria-label", `${info.name}, ${done ? "done" : "open"}. ${info.description} ${info.reward} Charge`);
-  if (profile.credited.includes(id)) card.append(el("small", "", "Credited from your records"));
-  else if (!done) {
-    const progress = info.progress?.(profile);
-    if (progress) card.append(...progressLines(profile, progress));
-  }
+  const says = `${name}, ${done ? "done" : "open"}. ${description} ${reward} Charge`;
+  card.setAttribute("aria-label", mod ? `${says}. ${mod}` : says);
   return card;
 }
 
