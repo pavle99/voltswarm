@@ -76,7 +76,7 @@ function cleave(world: World, boss: Enemy): void {
       boss.y + uy * CLEAVE_LENGTH,
     );
   }
-  if (hit && !airborne(world)) hurtPlayer(world, CLEAVE_DAMAGE * ruleNow(world, "enemyDamage"));
+  if (hit && !airborne(world)) hurtPlayer(world, CLEAVE_DAMAGE * ruleNow(world, "enemyDamage"), "sunderer cleave");
 }
 
 /** (dirX, dirY) holds the circle's centre, in world units. */
@@ -92,13 +92,13 @@ function collapse(world: World, boss: Enemy): void {
   world.events.push("collapse", x, y, COLLAPSE_RADIUS, "boss");
   const reach = COLLAPSE_RADIUS + p.radius;
   if (!airborne(world) && (p.x - x) ** 2 + (p.y - y) ** 2 < reach * reach)
-    hurtPlayer(world, COLLAPSE_DAMAGE * ruleNow(world, "enemyDamage"));
+    hurtPlayer(world, COLLAPSE_DAMAGE * ruleNow(world, "enemyDamage"), "sunderer collapse");
   if (stepTicks(boss) !== STEP_TICKS_ENRAGED) return;
   const offset = world.rng.boss.range(0, Math.PI * 2);
   for (let i = 0; i < SHARDS; i++) {
     const a = offset + (i / SHARDS) * Math.PI * 2;
     // From the rim, so the blast itself is never a second hit.
-    if (!radialShot(world, x, y, COLLAPSE_RADIUS, a, SHOT_SPEED, SHOT_DAMAGE, 3)) return;
+    if (!radialShot(world, x, y, COLLAPSE_RADIUS, a, SHOT_SPEED, SHOT_DAMAGE, 3, "sunderer shard")) return;
   }
 }
 

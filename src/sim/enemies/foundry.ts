@@ -73,7 +73,7 @@ function vent(world: World, e: Enemy): void {
   world.events.push("vent", e.x, e.y, 0, e.kind);
   for (let i = 0; i < VENT_SHOTS; i++) {
     const a = first + (i / VENT_SHOTS) * Math.PI * 2;
-    if (!radialShot(world, e.x, e.y, e.radius, a, VENT_SPEED, damage, 2.6)) return;
+    if (!radialShot(world, e.x, e.y, e.radius, a, VENT_SPEED, damage, 2.6, "dynamo shot")) return;
   }
 }
 
@@ -121,7 +121,7 @@ function burnOnWire(world: World, e: Enemy): void {
   const p = world.player;
   if (airborne(world)) return;
   if (fromSegment(p.x, p.y, e.x, e.y, e.dirX, e.dirY) < WIRE_HALF_WIDTH + p.radius)
-    hurtPlayer(world, e.damage * WIRE_DAMAGE);
+    hurtPlayer(world, e.damage * WIRE_DAMAGE, "pylon wire");
 }
 
 /** Destroying it cuts the wire. */

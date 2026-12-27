@@ -2,6 +2,7 @@
 import { DT, VIEW_HEIGHT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale, hpScale } from "../scaling.ts";
+import { tagShot } from "../shot-source.ts";
 import type { Enemy, World } from "../types.ts";
 import { anchored, addEnemy, moveAlong, setPhase } from "./enemy-core.ts";
 
@@ -69,6 +70,7 @@ function spit(world: World, e: Enemy): void {
   s.life = 2.6;
   s.near = 0;
   s.dead = false;
+  tagShot(s, "spitter shot");
   world.events.push("spit", s.x, s.y);
 }
 

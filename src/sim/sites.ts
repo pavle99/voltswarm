@@ -208,7 +208,7 @@ function grantShrine(world: World, s: Site): void {
   const p = world.player;
   const cost = shrineCost(world);
   p.hp -= cost;
-  world.events.push("hurt", p.x, p.y, cost);
+  world.events.push("hurt", p.x, p.y, cost, "shrine price");
   grantMythic(world, s.mythic!, s.swap);
   s.dead = true;
 }

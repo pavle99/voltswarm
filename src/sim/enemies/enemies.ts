@@ -164,10 +164,11 @@ export function damagePlayerOnContact(world: World): void {
     const e = enemies.items[grid.found[k]];
     if (e.dead || e.kind === "boss") continue;
     if (touches(e, player.x, player.y, player.radius)) {
-      hurtPlayer(world, e.damage);
+      hurtPlayer(world, e.damage, `${e.elite ? "elite " : ""}${e.kind} contact`);
       return;
     }
   }
   const boss = world.boss;
-  if (boss && !boss.dead && touches(boss, player.x, player.y, player.radius)) hurtPlayer(world, boss.damage);
+  if (boss && !boss.dead && touches(boss, player.x, player.y, player.radius))
+    hurtPlayer(world, boss.damage, "boss contact");
 }

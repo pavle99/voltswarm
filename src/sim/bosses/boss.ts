@@ -55,7 +55,7 @@ function fireNova(world: World, boss: Enemy): void {
   const offset = world.rng.boss.range(0, Math.PI * 2);
   for (let i = 0; i < count; i++) {
     const a = offset + (i / count) * Math.PI * 2;
-    if (!radialShot(world, boss.x, boss.y, boss.radius, a, SHOT_SPEED, SHOT_DAMAGE, 4)) break;
+    if (!radialShot(world, boss.x, boss.y, boss.radius, a, SHOT_SPEED, SHOT_DAMAGE, 4, "boss shot")) break;
   }
 }
 

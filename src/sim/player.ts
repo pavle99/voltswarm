@@ -22,7 +22,8 @@ export function movePlayer(world: World, input: Input): void {
   p.y = clampToArena(p.y + ny * world.stats.moveSpeed * DT, p.radius);
 }
 
-export function hurtPlayer(world: World, damage: number): void {
+/** `source` only names what hit, for whoever reads the event. */
+export function hurtPlayer(world: World, damage: number, source = "unknown"): void {
   const p = world.player;
   if (world.godMode || p.invuln > 0 || world.status !== "playing") return;
   if (veilTakes(world)) return;
@@ -30,7 +31,7 @@ export function hurtPlayer(world: World, damage: number): void {
   damage = Math.round(damage);
   p.hp -= damage;
   p.invuln = 0.6;
-  world.events.push("hurt", p.x, p.y, damage);
+  world.events.push("hurt", p.x, p.y, damage, source);
   if (p.hp <= 0 && !tryRevive(world)) {
     p.hp = 0;
     world.status = "lost";

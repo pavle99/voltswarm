@@ -1,4 +1,5 @@
 import { ruleNow } from "../meta/threat.ts";
+import { tagShot } from "../shot-source.ts";
 import type { World } from "../types.ts";
 
 /**
@@ -14,6 +15,7 @@ export function radialShot(
   speed: number,
   damage: number,
   life: number,
+  source: string,
 ): boolean {
   const s = world.shots.acquire();
   if (!s) return false;
@@ -26,5 +28,6 @@ export function radialShot(
   s.life = life;
   s.near = 0;
   s.dead = false;
+  tagShot(s, source);
   return true;
 }
