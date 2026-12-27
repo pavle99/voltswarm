@@ -1,0 +1,110 @@
+/* Achievements */
+.vs-achievements {
+  width: min(960px, 100%);
+}
+
+.vs-goal-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+}
+
+#ui .vs-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 8px;
+}
+
+/* Open goals are quiet and dashed; done ones are lit green. */
+.vs-goal-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 3px 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  text-align: left;
+  border: 1px dashed var(--vs-line);
+  border-radius: 9px;
+}
+
+.vs-goal-card > :is(p, small, .vs-goal-bar) {
+  grid-column: 1 / -1;
+}
+
+.vs-goal-card b {
+  font-size: 13px;
+}
+
+.vs-goal-card p,
+.vs-goal-card small {
+  color: var(--vs-dim);
+}
+
+.vs-goal-reward {
+  font-weight: 800;
+  color: var(--vs-gold);
+}
+
+.vs-goal-card.vs-done {
+  background: rgb(125 255 155 / 0.1);
+  border: 1px solid rgb(125 255 155 / 0.6);
+}
+
+.vs-goal-card.vs-done b,
+.vs-goal-card.vs-done small {
+  color: var(--vs-green);
+}
+
+.vs-goal-card.vs-done .vs-goal-reward {
+  color: var(--vs-dim);
+}
+
+.vs-goal-bar {
+  height: 4px;
+  margin-top: 2px;
+  overflow: hidden;
+  background: var(--vs-line);
+  border-radius: 2px;
+}
+
+.vs-goal-bar i {
+  display: block;
+  height: 100%;
+  background: var(--vs-cyan);
+}
+
+/* Back stays in reach however far the list is scrolled. */
+#ui .vs-goal-foot {
+  position: sticky;
+  /* Down over the overlay's padding, so no card shows under it. */
+  bottom: -16px;
+  width: 100%;
+  padding-block: 8px;
+  /* Solid, so the cards it passes over don't read through. */
+  background: rgb(8 13 28);
+}
+
+#ui .vs-goal-foot .vs-button {
+  background-color: var(--vs-cyan);
+}
+
+/* The start screen's note on goals credited from a saved profile. */
+.vs-credit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.vs-credit b {
+  font-size: 14px;
+  color: var(--vs-gold);
+}
+
+.vs-credit p {
+  color: var(--vs-green);
+  text-wrap: balance;
+}

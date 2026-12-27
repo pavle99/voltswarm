@@ -3,6 +3,7 @@ import { createInput } from "../input.ts";
 import { clearRun, loadProfile, loadRun, saveProfile, saveRun, saveSettings } from "../profile.ts";
 import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
+import { creditProfile } from "../sim/meta/credit.ts";
 import { createDailyWorld, dailyKey } from "../sim/meta/daily.ts";
 import { type EndlessResult, keepGoing, settleEndless } from "../sim/meta/endless.ts";
 import { loadoutFor, settleRun, type Profile, type RunResult } from "../sim/meta/meta.ts";
@@ -65,7 +66,17 @@ export class Game {
     this.beats = new Beats(renderer, audio, settings, createAnnouncer(uiEl));
     renderer.setOptions(settings);
     this.ui.setSpeed(this.speed);
+    this.creditPast();
     this.showStart();
+  }
+
+  /** Pays at once for goals the profile shows were reached before. */
+  private creditPast(): void {
+    const credit = creditProfile(this.profile);
+    if (!credit.achieved.length) return;
+    this.profile = credit.profile;
+    saveProfile(this.profile);
+    this.ui.setCredit(credit);
   }
 
   /** A run is on screen and its clock is going. */

@@ -186,6 +186,36 @@ test("reloading, continuing and falling pays the endless part once", () => {
   expect(loadProfile()).toStrictEqual(end);
 });
 
+test("an endless goal is paid and shown with the endless part, and never again", () => {
+  const page = openPage();
+  win(page);
+  const afterWin = loadProfile();
+  page.press.onKeepGoing();
+  page.game.world.time += 500;
+  page.game.world.tick += 500 / DT;
+  fall(page);
+  expect(page.game.endlessResult!.achieved).toStrictEqual(["overtime"]);
+  const end = loadProfile();
+  expect(new Set(end.achievements)).toStrictEqual(new Set([...afterWin.achievements, "overtime"]));
+  expect(end.charge).toBe(afterWin.charge + page.game.endlessResult!.earned);
+  expect(end.records.wins).toBe(1);
+  openPage();
+  expect(loadProfile()).toStrictEqual(end);
+});
+
+test("loading a profile that already proves a goal pays it once", () => {
+  store.set(PROFILE_KEY, JSON.stringify({ version: 1, charge: 10, records: { wins: 2 } }));
+  openPage();
+  expect(shown).toContain("setCredit");
+  const credited = loadProfile();
+  expect(credited.achievements).toStrictEqual(["breaker"]);
+  expect(credited.charge).toBe(50);
+  shown.length = 0;
+  openPage();
+  expect(shown).not.toContain("setCredit");
+  expect(loadProfile()).toStrictEqual(credited);
+});
+
 test("Save & quit and Continue in the endless part pay nothing by themselves", () => {
   const page = openPage();
   win(page);

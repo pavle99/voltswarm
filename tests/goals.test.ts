@@ -1,0 +1,199 @@
+import { describe, expect, it, test } from "vitest";
+
+import { type AchievementId, ACHIEVEMENT_IDS, ACHIEVEMENTS, opensFor } from "../src/sim/meta/achievements.ts";
+import { creditProfile } from "../src/sim/meta/credit.ts";
+import { keepGoing, settleEndless } from "../src/sim/meta/endless.ts";
+import {
+  defaultLoadout,
+  emptyProfile,
+  type Loadout,
+  parseProfile,
+  type Profile,
+  settleRun,
+} from "../src/sim/meta/meta.ts";
+import { MODIFIER_IDS, scoreMultiplier } from "../src/sim/meta/modifiers.ts";
+import { START_WEAPONS } from "../src/sim/meta/start-weapons.ts";
+import { MAX_THREAT } from "../src/sim/meta/threat.ts";
+import type { World } from "../src/sim/types.ts";
+import { createWorld } from "../src/sim/world.ts";
+
+function run(loadout: Partial<Loadout> = {}, change: (w: World) => void = () => {}): World {
+  const w = createWorld("goals", [], { ...defaultLoadout(), ...loadout });
+  w.time = 560;
+  w.status = "won";
+  change(w);
+  return w;
+}
+
+const earns = (w: World, p: Profile = emptyProfile()): AchievementId[] => settleRun(p, w).achieved;
+
+const lost = (w: World): void => void (w.status = "lost");
+
+const ranked = { ...defaultLoadout().ranks, hull: 1 };
+
+/** For each new goal of a normal run: a run that earns it, and runs that come close. */
+const CASES: [AchievementId, World, World[]][] = [
+  ["sidearm", run({ weapon: "orbit" }), [run(), run({ weapon: "orbit" }, lost)]],
+  ["rift", run({ stage: "rift" }), [run(), run({ stage: "rift" }, lost)]],
+  ["foundry", run({ stage: "foundry" }), [run({ stage: "rift" }), run({ stage: "foundry" }, lost)]],
+  ["threat1", run({ threat: 1 }), [run(), run({ threat: 1 }, lost)]],
+  ["threat3", run({ threat: 3 }), [run({ threat: 2 }), run({ threat: 3 }, lost)]],
+  ["threat5", run({ threat: 5 }), [run({ threat: 4 }), run({ threat: 5 }, lost)]],
+  ["stock", run(), [run({ ranks: ranked }), run({}, lost)]],
+  ["quick", run({}, (w) => (w.time = 565)), [run({}, (w) => (w.time = 566)), run({}, lost)]],
+  ["raw", run(), [run({}, (w) => (w.weapons[0].evolved = "nova")), run({}, lost)]],
+  [
+    "phoenix",
+    run({}, (w) => (w.mythics = ["phoenix"])),
+    [run({}, (w) => (w.phoenixSpent = true)), run({}, (w) => (lost(w), (w.mythics = ["phoenix"])))],
+  ],
+];
+
+it.each(CASES)("%s is earned by the run it describes and no other", (id, yes, no) => {
+  expect(earns(yes)).toContain(id);
+  for (const w of no) expect(earns(w)).not.toContain(id);
+});
+
+test("the armory takes a win with every starting weapon, remembered between runs", () => {
+  let p = emptyProfile();
+  for (const weapon of START_WEAPONS.slice(0, -1)) {
+    p = settleRun(p, run({ weapon })).profile;
+    p = settleRun(p, run({ weapon })).profile;
+  }
+  p = settleRun(p, run({ weapon: "harpoon" }, lost)).profile;
+  expect(p.weaponWins).toStrictEqual(START_WEAPONS.slice(0, -1));
+  expect(p.achievements).not.toContain("armory");
+  expect(ACHIEVEMENTS.armory.progress?.(p)).toStrictEqual({ value: 6, goal: 7, unit: "weapons" });
+  const last = settleRun(parseProfile(JSON.parse(JSON.stringify(p))), run({ weapon: "harpoon" }));
+  expect(last.achieved).toContain("armory");
+});
+
+/** A run that won, was paid, and went on for this long with this many bosses destroyed. */
+function endlessRun(seconds: number, bosses: number): { paid: Profile; world: World } {
+  const world = run();
+  const paid = settleRun(emptyProfile(), world).profile;
+  keepGoing(world);
+  world.time += seconds;
+  world.endless!.bosses = bosses;
+  world.status = "lost";
+  return { paid, world };
+}
+
+describe("endless goals", () => {
+  it.each<[number, number, AchievementId[]]>([
+    [479, 2, []],
+    [480, 2, ["overtime"]],
+    [200, 3, ["encore"]],
+    [600, 4, ["overtime", "encore"]],
+  ])("%i seconds and %i bosses earn %j", (seconds, bosses, expected) => {
+    const { paid, world } = endlessRun(seconds, bosses);
+    expect(settleEndless(paid, world).achieved).toStrictEqual(expected);
+  });
+
+  it("pays them once, on top of the score and without counting the win again", () => {
+    const { paid, world } = endlessRun(600, 4);
+    const bare = settleEndless({ ...paid, achievements: [...paid.achievements, "overtime", "encore"] }, world);
+    const first = settleEndless(paid, world);
+    expect(first.earned).toBe(bare.earned + ACHIEVEMENTS.overtime.reward + ACHIEVEMENTS.encore.reward);
+    expect(first.profile.charge).toBe(paid.charge + first.earned);
+    expect(first.profile.records.wins).toBe(1);
+    expect(first.profile.records.runs).toBe(1);
+    const second = settleEndless(first.profile, world);
+    expect(second.achieved).toStrictEqual([]);
+    expect(second.earned).toBe(bare.earned);
+  });
+
+  it("are not earned by debug runs, nor by the win itself", () => {
+    const { paid, world } = endlessRun(600, 4);
+    world.cheated = true;
+    expect(settleEndless(paid, world).achieved).toStrictEqual([]);
+    expect(earns(run({}, (w) => (w.time = 2000)))).not.toContain("overtime");
+  });
+});
+
+/** Written by settleRun and settleEndless as they were before these goals: four wins, one of them played on. */
+const FROM_BEFORE =
+  '{"version":1,"charge":893,"ranks":{"hull":1,"coils":0,"drive":0,"collector":0,"optics":0,"luck":0,"reroll":0,"banish":0,"lock":0,"reflex":0},"unlocked":["wisp","bastion","rift","lance","foundry","orbit","matriarch"],"records":{"runs":5,"wins":4,"bestScore":182280,"fastestBoss":20,"topMultiplier":2.1,"longestEndless":400},"ship":"wisp","weapon":"orbit","boss":"core","achievements":["static","clearance","veteran","cache","hunter","breaker","featherweight","uphill"],"stage":"rift","threat":1,"threats":{"grid":3,"rift":1,"foundry":0},"daily":{"day":"","score":0}}';
+
+test("a profile saved before the new goals loads with nothing lost", () => {
+  const saved = JSON.parse(FROM_BEFORE) as object;
+  const loaded = parseProfile(saved);
+  const { credited, weaponWins, ...rest } = loaded;
+  expect(credited).toStrictEqual([]);
+  expect(weaponWins).toStrictEqual([]);
+  expect(new Set(rest.achievements)).toStrictEqual(new Set((saved as Profile).achievements));
+  expect(new Set(rest.unlocked)).toStrictEqual(new Set((saved as Profile).unlocked));
+  expect({ ...rest, achievements: [], unlocked: [] }).toStrictEqual({ ...saved, achievements: [], unlocked: [] });
+});
+
+describe("credit for what is already done", () => {
+  it("pays what the profile proves, once, and keeps the mark through a save", () => {
+    const old = parseProfile(JSON.parse(FROM_BEFORE));
+    const first = creditProfile(old);
+    expect(first.achieved).toStrictEqual(["rift", "threat1", "quick"]);
+    expect(first.earned).toBe(130);
+    expect(first.profile.charge).toBe(old.charge + 130);
+    const again = creditProfile(parseProfile(JSON.parse(JSON.stringify(first.profile))));
+    expect(again).toMatchObject({ achieved: [], earned: 0 });
+    expect(again.profile.credited).toStrictEqual(first.achieved);
+    expect(again.profile.charge).toBe(first.profile.charge);
+  });
+
+  it("guesses nothing for a new player", () => {
+    expect(creditProfile(emptyProfile()).achieved).toStrictEqual([]);
+  });
+
+  const withRecords = (records: Partial<Profile["records"]>, more: Partial<Profile> = {}): AchievementId[] => {
+    const p = emptyProfile();
+    return creditProfile({ ...p, ...more, records: { ...p.records, ...records } }).achieved;
+  };
+
+  it("takes a threat level from the level it opened", () => {
+    const threats = (grid: number) => ({ threats: { grid, rift: 0, foundry: 0 } });
+    expect(withRecords({}, threats(1))).toStrictEqual([]);
+    expect(withRecords({}, threats(2))).toStrictEqual(["threat1"]);
+    expect(withRecords({}, threats(4))).toStrictEqual(["threat1", "threat3"]);
+    // The last level opens nothing further, so this only proves a win at the one below.
+    expect(withRecords({}, threats(MAX_THREAT))).toStrictEqual(["threat1", "threat3"]);
+  });
+
+  it("takes threat and modifiers from a multiplier nothing else reaches", () => {
+    const all = scoreMultiplier(MODIFIER_IDS, MAX_THREAT);
+    expect(withRecords({ topMultiplier: all })).toStrictEqual(["uphill", "threat1", "threat3", "threat5"]);
+    // Every modifier without a threat level proves no level.
+    expect(withRecords({ topMultiplier: scoreMultiplier(MODIFIER_IDS) })).toStrictEqual([]);
+    expect(withRecords({ topMultiplier: scoreMultiplier(["frenzy", "fragile"], MAX_THREAT) })).not.toContain("uphill");
+    const fourth = scoreMultiplier(MODIFIER_IDS, MAX_THREAT - 1);
+    expect(withRecords({ topMultiplier: fourth })).not.toContain("threat5");
+  });
+
+  it("takes the boss speed from the fastest kill and overtime from the longest endless", () => {
+    expect(withRecords({ fastestBoss: 26 })).toStrictEqual([]);
+    expect(withRecords({ fastestBoss: 25 })).toStrictEqual(["quick"]);
+    expect(withRecords({ longestEndless: 479 })).toStrictEqual([]);
+    expect(withRecords({ longestEndless: 480 })).toStrictEqual(["overtime"]);
+  });
+
+  it("takes the stages from the levels and unlocks a win there left", () => {
+    expect(withRecords({}, { unlocked: ["foundry"] })).toStrictEqual(["rift"]);
+    expect(withRecords({}, { threats: { grid: 0, rift: 0, foundry: 1 } })).toStrictEqual(["foundry"]);
+  });
+});
+
+test("a goal can open something besides Charge", () => {
+  const goals = { breaker: { opens: "made-up" } };
+  const p = emptyProfile();
+  expect(opensFor(p, "made-up", goals)).toBe(false);
+  p.achievements = ["static"];
+  expect(opensFor(p, "made-up", goals)).toBe(false);
+  p.achievements = ["breaker"];
+  expect(opensFor(p, "made-up", goals)).toBe(true);
+  expect(opensFor(p, "other", goals)).toBe(false);
+  expect(opensFor(p, "made-up")).toBe(false);
+});
+
+test("every goal has a line of its own and a reward", () => {
+  const lines = ACHIEVEMENT_IDS.map((id) => ACHIEVEMENTS[id].description);
+  expect(new Set(lines).size).toBe(ACHIEVEMENT_IDS.length);
+  for (const id of ACHIEVEMENT_IDS) expect(ACHIEVEMENTS[id].reward).toBeGreaterThan(0);
+});

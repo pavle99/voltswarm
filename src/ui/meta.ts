@@ -1,5 +1,5 @@
 /** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
-import { ACHIEVEMENT_IDS, ACHIEVEMENTS } from "../sim/meta/achievements.ts";
+import { type AchievementId, ACHIEVEMENTS } from "../sim/meta/achievements.ts";
 import {
   BOSSES,
   canUseBoss,
@@ -9,7 +9,6 @@ import {
   SHIPS,
   STAGE_IDS,
   STAGES,
-  START_WEAPONS,
   UNLOCK_IDS,
   UNLOCKS,
   UPGRADE_IDS,
@@ -19,9 +18,9 @@ import {
   type Profile,
   type RunResult,
   type ShipId,
-  type StartWeapon,
   type UpgradeId,
 } from "../sim/meta/meta.ts";
+import { START_WEAPONS, type StartWeapon } from "../sim/meta/start-weapons.ts";
 import { MAX_THREAT, THREAT_BONUS, THREATS } from "../sim/meta/threat.ts";
 import { TRAITS } from "../sim/traits/traits.ts";
 import type { StageId } from "../sim/types.ts";
@@ -43,7 +42,7 @@ export interface Equip {
   threat?: number;
 }
 
-const number = (n: number): string => n.toLocaleString("en-US");
+export const number = (n: number): string => n.toLocaleString("en-US");
 
 /** One line of the loadout: its name, the options side by side, and a note under them. */
 function optionRow(title: string, options: HTMLElement[], className = "", ...note: HTMLElement[]): HTMLElement {
@@ -302,34 +301,6 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
   );
 }
 
-export function achievementsPanel(profile: Profile, onBack: () => void): HTMLElement {
-  const list = el("ul", "vs-unlocks");
-  for (const id of ACHIEVEMENT_IDS) {
-    const info = ACHIEVEMENTS[id];
-    const done = profile.achievements.includes(id);
-    list.append(
-      el(
-        "li",
-        done ? "vs-done" : "",
-        el("b", "", `${done ? "✓" : "○"} ${info.name}`),
-        ` ${info.description} +${info.reward} Charge`,
-      ),
-    );
-  }
-  const title = el("h2", "");
-  title.append(lettering("Achievements"));
-  const back = button("vs-button vs-primary", onBack, "Back");
-  back.dataset.choice = "back";
-  return el(
-    "div",
-    "vs-panel vs-menu",
-    title,
-    el("p", "vs-muted", `${profile.achievements.length} of ${ACHIEVEMENT_IDS.length} earned`),
-    list,
-    back,
-  );
-}
-
 /** Charge earned, what there is to spend, and lines of good news. */
 export function payoutBox(earned: number, charge: number, news: string[]): HTMLElement {
   const box = el(
@@ -342,13 +313,17 @@ export function payoutBox(earned: number, charge: number, news: string[]): HTMLE
   return box;
 }
 
+/** A line for each goal just reached. */
+export const achievementNews = (ids: readonly AchievementId[]): string[] =>
+  ids.map((id) => `Achievement: ${ACHIEVEMENTS[id].name} (+${ACHIEVEMENTS[id].reward})`);
+
 /** Charge earned, unlocks, achievements and records, for the run summary. */
 export function payout(result: RunResult, cheated: boolean, threatOpened: number): HTMLElement {
   if (cheated) return el("p", "vs-muted", "Debug tools used: this run earns no Charge or records.");
   const news = [
     ...(threatOpened ? [`Threat ${threatOpened} unlocked`] : []),
     ...result.unlocked.map((id) => `Unlocked: ${UNLOCKS[id].name}`),
-    ...result.achieved.map((id) => `Achievement: ${ACHIEVEMENTS[id].name} (+${ACHIEVEMENTS[id].reward})`),
+    ...achievementNews(result.achieved),
     ...result.records.map(
       (key) =>
         ({

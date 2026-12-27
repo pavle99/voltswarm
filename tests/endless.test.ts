@@ -175,7 +175,7 @@ test("bosses destroyed and the multiplier add to the endless score", () => {
   expect(more.bosses).toBe(1);
 });
 
-test("the endless part leaves unlocks, achievements and other records alone", () => {
+test("the endless part leaves unlocks, other goals and other records alone", () => {
   const w = endless({ threat: 3 });
   w.kills += 1_000_000;
   w.player.level = 500;
@@ -191,6 +191,7 @@ test("the endless part leaves unlocks, achievements and other records alone", ()
   expect(earned).toBeGreaterThan(0);
   expect(profile).toStrictEqual({
     ...clean,
+    achievements: ["overtime"],
     charge: earned,
     records: { ...clean.records, longestEndless: w.time - w.endless!.from },
   });

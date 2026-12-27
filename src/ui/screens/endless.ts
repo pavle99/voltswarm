@@ -2,20 +2,23 @@
 import type { EndlessResult } from "../../sim/meta/endless.ts";
 import type { World } from "../../sim/types.ts";
 import { el, formatTime } from "../dom.ts";
-import { payoutBox } from "../meta.ts";
+import { achievementNews, payoutBox } from "../meta.ts";
 import { heading, headline, statGrid } from "../pieces.ts";
 import { runLabel } from "../threat.ts";
 import type { UiCallbacks } from "../types.ts";
 import { runDetails } from "./summary.ts";
 
 /** What the endless part paid. The win before it was settled on its own. */
-function endlessPayout({ earned, record, profile }: EndlessResult, cheated: boolean): HTMLElement[] {
+function endlessPayout({ earned, record, achieved, profile }: EndlessResult, cheated: boolean): HTMLElement[] {
   if (cheated) {
     const text = "Debug tools used: endless earns no Charge or records. The win keeps the result it got.";
     return [el("p", "vs-muted", text)];
   }
   return [
-    payoutBox(earned, profile.charge, record ? ["New record: longest endless"] : []),
+    payoutBox(earned, profile.charge, [
+      ...achievementNews(achieved),
+      ...(record ? ["New record: longest endless"] : []),
+    ]),
     el("p", "vs-muted vs-hint", "Your win was already counted and paid. This is for what came after it."),
   ];
 }

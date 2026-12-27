@@ -236,7 +236,40 @@ Screen shake, flashing, damage numbers, health bars, mute, the two volumes, game
 
 ## Achievements
 
-There are 13 achievements, listed under **Achievements** on the start screen. Each pays a one-time Charge reward when the run that earns it finishes, and new ones appear on the run summary. Runs that used F4 or F6 earn none.
+There are 26 goals, listed by group under **Achievements** on the start screen. Each pays its Charge once: 1,225 in all. Runs that used F4 or F6 earn none.
+
+Goals are checked when a run finishes and appear on its summary. The two endless goals are checked when the endless part ends and appear on its end screen. The screen shows how far along a goal is where the browser knows it: your longest endless, fastest boss, highest threat level won and the starting weapons you have won with.
+
+| Group              | Goal                | How                                                 | Charge |
+| ------------------ | ------------------- | --------------------------------------------------- | ------ |
+| In a run           | Static Cling        | destroy 500 enemies in one run                      | 10     |
+|                    | Grid Clearance      | destroy 5,000 enemies in one run                    | 50     |
+|                    | High Voltage        | reach level 30                                      | 30     |
+|                    | Finders Keepers     | open a cache                                        | 10     |
+|                    | Big Game            | destroy 6 elites in one run                         | 40     |
+|                    | Mythmaker           | fill all three Mythic slots in one run              | 25     |
+|                    | Full Rack           | have three weapons at level 5                       | 40     |
+|                    | Ascension           | evolve a weapon                                     | 30     |
+|                    | Clocked In          | last 3 minutes in a daily run                       | 20     |
+| Winning            | Swarm Breaker       | win a run                                           | 40     |
+|                    | Featherweight       | win with Wisp                                       | 50     |
+|                    | Immovable           | win with Bastion                                    | 50     |
+|                    | Against the Current | win with three modifiers on                         | 80     |
+|                    | Second Nature       | win a run that started with a weapon other than Arc | 30     |
+|                    | Whole Armory        | win with each of the seven starting weapons         | 100    |
+| Stages and threat  | Across the Rift     | win on The Rift                                     | 50     |
+|                    | Cold Shutdown       | win on The Foundry                                  | 70     |
+|                    | Turned Up           | win at Threat 1 or higher                           | 30     |
+|                    | High Tension        | win at Threat 3 or higher                           | 60     |
+|                    | Total Overrun       | win at Threat 5                                     | 100    |
+| Endless            | Overtime            | survive 8 minutes in endless                        | 70     |
+|                    | Encore              | destroy 3 bosses in one endless run                 | 50     |
+| Another way to win | Factory Settings    | win with no Workshop upgrades                       | 60     |
+|                    | Short Circuit       | destroy the boss within 25 seconds of 9:00          | 50     |
+|                    | Unrefined           | win without evolving a weapon                       | 50     |
+|                    | Never Rose          | win holding a Phoenix Core that never went off      | 30     |
+
+**Progress from before a goal existed** is credited, and paid once, when the game loads, if the saved records and unlocks prove it: a note on the start screen lists what you got, and the screen marks those goals. Nothing is guessed, so wins with a particular ship, weapon or build have to be done again.
 
 ## Mythic upgrades
 

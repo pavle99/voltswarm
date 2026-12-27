@@ -5,8 +5,9 @@ import type { StageId, WeaponId, World } from "../types.ts";
  * Progress kept between runs: currency, permanent upgrades, unlocks and records.
  * Pure data and rules; saving it is the caller's job (see src/profile.ts).
  */
-import { ACHIEVEMENT_IDS, ACHIEVEMENTS, type AchievementId } from "./achievements.ts";
+import { ACHIEVEMENT_IDS, type AchievementId, newlyDone, rewardFor } from "./achievements.ts";
 import { runScore, scoreMultiplier } from "./modifiers.ts";
+import { START_WEAPONS, type StartWeapon } from "./start-weapons.ts";
 import { MAX_THREAT } from "./threat.ts";
 
 export type UpgradeId =
@@ -22,9 +23,6 @@ export type UpgradeId =
   | "reflex";
 export type ShipId = "spark" | "wisp" | "bastion";
 export type BossId = "core" | "matriarch";
-/** The weapons a run can start with, in the order Run setup shows them. All but Arc have to be unlocked. */
-export const START_WEAPONS = ["arc", "orbit", "pulse", "wake", "mines", "drones", "harpoon"] as const;
-export type StartWeapon = (typeof START_WEAPONS)[number];
 export type UnlockId = Exclude<StartWeapon, "arc"> | "wisp" | "bastion" | "lance" | "matriarch" | "rift" | "foundry";
 
 export type Ranks = Record<UpgradeId, number>;
@@ -66,6 +64,10 @@ export interface Profile {
   weapon: StartWeapon;
   boss: BossId;
   achievements: AchievementId[];
+  /** Those of them paid for what the profile already showed, not for a run. */
+  credited: AchievementId[];
+  /** Starting weapons a run has been won with. */
+  weaponWins: StartWeapon[];
   stage: StageId;
   /** The level picked on the start screen. */
   threat: number;
@@ -184,6 +186,8 @@ export const emptyProfile = (): Profile => ({
   weapon: "arc",
   boss: "core",
   achievements: [],
+  credited: [],
+  weaponWins: [],
   stage: "grid",
   threat: 0,
   threats: { grid: 0, rift: 0, foundry: 0 },
@@ -245,9 +249,14 @@ function readStages(out: Profile, s: Saved): void {
   out.threat = Math.floor(count(s.threat, out.threats[out.stage]));
 }
 
+/** Those of `ids` that a saved list names. */
+const known = <T extends string>(ids: readonly T[], saved: unknown): T[] =>
+  Array.isArray(saved) ? ids.filter((id) => saved.includes(id)) : [];
+
 function readHistory(out: Profile, s: Saved): void {
-  if (Array.isArray(s.achievements))
-    out.achievements = ACHIEVEMENT_IDS.filter((id) => (s.achievements as unknown[]).includes(id));
+  out.achievements = known(ACHIEVEMENT_IDS, s.achievements);
+  out.credited = known(out.achievements, s.credited);
+  out.weaponWins = known(START_WEAPONS, s.weaponWins);
   const daily = (s.daily ?? {}) as Partial<Profile["daily"]>;
   if (typeof daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(daily.day))
     out.daily = { day: daily.day, score: count(daily.score) };
@@ -318,8 +327,11 @@ export interface RunResult {
 export function settleRun(p: Profile, world: World): RunResult {
   if (world.cheated) return { profile: p, earned: 0, unlocked: [], records: [], achieved: [] };
   const score = runScore(world);
-  const achieved = ACHIEVEMENT_IDS.filter((id) => !p.achievements.includes(id) && ACHIEVEMENTS[id].done(world));
-  const earned = achieved.reduce((sum, id) => sum + ACHIEVEMENTS[id].reward, Math.floor(score / 1000));
+  const { weapon } = world.loadout;
+  const firstWith = world.status === "won" && !p.weaponWins.includes(weapon);
+  const weaponWins = firstWith ? [...p.weaponWins, weapon] : p.weaponWins;
+  const achieved = newlyDone(world, { ...p, weaponWins });
+  const earned = Math.floor(score / 1000) + rewardFor(achieved);
   const unlocked = UNLOCK_IDS.filter((id) => !p.unlocked.includes(id) && UNLOCKS[id].done(world));
   const records = { ...p.records };
   const threats = { ...p.threats };
@@ -356,6 +368,7 @@ export function settleRun(p: Profile, world: World): RunResult {
     charge: p.charge + earned,
     unlocked: [...p.unlocked, ...unlocked],
     achievements: [...p.achievements, ...achieved],
+    weaponWins,
     daily,
     records,
     threats,

@@ -1,5 +1,6 @@
 /** The start screen and the screens opened from it. */
 import { DEFAULT_SETTINGS, type Settings } from "../../settings.ts";
+import type { Credit } from "../../sim/meta/credit.ts";
 import { dailyKey, dailyModifiers } from "../../sim/meta/daily.ts";
 import { BOSSES, SHIPS, type Profile } from "../../sim/meta/meta.ts";
 import { MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "../../sim/meta/modifiers.ts";
@@ -7,11 +8,12 @@ import type { ModifierId } from "../../sim/types.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
-import { achievementsPanel, chargeLabel, loadoutPicker, threatPicker, workshopPanel, type Equip } from "../meta.ts";
+import { chargeLabel, loadoutPicker, threatPicker, workshopPanel, type Equip } from "../meta.ts";
 import { heading, section } from "../pieces.ts";
 import type { Screen } from "../screen.ts";
 import { pickedThreat, runLabel } from "../threat.ts";
 import type { SavedRun, UiCallbacks } from "../types.ts";
+import { achievementsPanel, creditNote } from "./achievements.ts";
 import { helpPanel } from "./help.ts";
 import type { Toggles } from "./toggles.ts";
 
@@ -19,6 +21,8 @@ interface MenuState {
   profile: Profile | null;
   saved: SavedRun | null;
   lastSettings: Settings;
+  /** Goals credited from the saved profile, until the note is closed. */
+  credit: Credit | null;
 }
 
 function runKind({ daily, endless }: SavedRun): string {
@@ -27,7 +31,7 @@ function runKind({ daily, endless }: SavedRun): string {
 }
 
 export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallbacks) {
-  const state: MenuState = { profile: null, saved: null, lastSettings: DEFAULT_SETTINGS };
+  const state: MenuState = { profile: null, saved: null, lastSettings: DEFAULT_SETTINGS, credit: null };
   // Start screen choices, remembered while the page is open.
   const chosen = new Set<ModifierId>();
   let seedText = "";
@@ -170,6 +174,16 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
     );
   }
 
+  function creditNotes(): HTMLElement[] {
+    if (!state.credit) return [];
+    const note = creditNote(state.credit, () => {
+      state.credit = null;
+      note.remove();
+      screen.focusChoice("continue", "start");
+    });
+    return [note];
+  }
+
   function startPanel(settings: Settings): HTMLElement {
     const { saved } = state;
     const primary = saved ? "vs-button vs-start" : "vs-button vs-primary vs-start";
@@ -185,6 +199,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
       ),
       el("div", "vs-row vs-launch", ...(saved ? [continueButton()] : []), start.b),
       setupSummary(),
+      ...creditNotes(),
       el(
         "div",
         "vs-row",

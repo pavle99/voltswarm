@@ -2,8 +2,9 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { loadProfile, loadRun, saveProfile, saveRun } from "../src/profile.ts";
 import { spawnStress } from "../src/sim/enemies/spawner.ts";
-import { defaultLoadout, emptyProfile, START_WEAPONS } from "../src/sim/meta/meta.ts";
+import { defaultLoadout, emptyProfile } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
+import { START_WEAPONS } from "../src/sim/meta/start-weapons.ts";
 import { tearRift } from "../src/sim/mythics/slipstream.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { step } from "../src/sim/step.ts";
