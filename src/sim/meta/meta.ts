@@ -1,3 +1,4 @@
+import { FASTEST_KILL_SECONDS } from "../bosses/guard.ts";
 import { BOSS_SECONDS } from "../constants.ts";
 import { MOD_IDS, type ModId } from "../mods/info.ts";
 import type { StageId, WeaponId, World } from "../types.ts";
@@ -267,6 +268,20 @@ function readHistory(out: Profile, s: Saved): void {
     out.daily = { day: daily.day, score: count(daily.score) };
 }
 
+/** Taken off the quickest kill possible, so rounding never costs a real record. */
+const RECORD_MARGIN = 1;
+
+/**
+ * Forgets a fastest kill the boss's guard no longer allows, so the next win sets a real one.
+ * It waits for Short Circuit to be earned, since creditProfile may still pay it from this record.
+ */
+export function dropImpossibleRecord(p: Profile): Profile {
+  const { fastestBoss } = p.records;
+  const stale = fastestBoss > 0 && fastestBoss < FASTEST_KILL_SECONDS - RECORD_MARGIN;
+  if (!stale || !p.achievements.includes("quick")) return p;
+  return { ...p, records: { ...p.records, fastestBoss: 0 } };
+}
+
 /** Accepts whatever was saved and keeps only what makes sense. */
 export function parseProfile(saved: unknown): Profile {
   const out = emptyProfile();
@@ -276,7 +291,7 @@ export function parseProfile(saved: unknown): Profile {
   readChoices(out, s);
   readStages(out, s);
   readHistory(out, s);
-  return out;
+  return dropImpossibleRecord(out);
 }
 
 export function upgradeCost(id: UpgradeId, rank: number): number {

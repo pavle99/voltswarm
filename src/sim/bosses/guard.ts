@@ -33,6 +33,12 @@ const FOCUS_FORMS: ReadonlySet<EvolutionId> = new Set([
 /** Health fractions where the shield goes up, in order. */
 export const GATES: readonly number[] = [2 / 3, 1 / 3];
 export const SHIELD_SECONDS = 3;
+/**
+ * No kill is quicker than this, however strong the build: the fastest that excess or full damage is
+ * let through, plus every shield.
+ */
+export const FASTEST_KILL_SECONDS =
+  Math.min(PACE_SECONDS, FOCUS_PACE_SECONDS, SECONDS_TO_KILL - BANK_SECONDS) + GATES.length * SHIELD_SECONDS;
 
 export const createGuard = (): BossGuard => ({ arrived: 0, room: 0, shield: 0, gates: 0, broke: false });
 
