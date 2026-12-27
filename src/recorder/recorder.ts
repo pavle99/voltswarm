@@ -3,6 +3,7 @@
  * It only ever reads the world.
  */
 import { RUN_SECONDS } from "../sim/constants.ts";
+import { affixOf } from "../sim/enemies/affix-info.ts";
 import type { EventType, GameEvent } from "../sim/events.ts";
 import type { World } from "../sim/types.ts";
 import { build, header, runKey, sample, summary } from "./snapshot.ts";
@@ -188,11 +189,12 @@ export class RunRecorder {
     this.log("hurt", { source, damage: Math.round(damage), hp: Math.round(run.world.player.hp) });
   }
 
-  private event({ type, kind }: GameEvent): void {
+  private event({ type, kind, value }: GameEvent): void {
     const field = LOGGED[type];
+    const affix = type === "elite" || type === "eliteDown" ? affixOf(value) : null;
     // "mythic" is the line of a choice; this is one arriving, by a choice or a shrine.
     const name = type === "mythic" ? "mythicGained" : type;
-    if (field !== undefined) this.log(name, field ? { [field]: kind } : {});
+    if (field !== undefined) this.log(name, { ...(field && { [field]: kind }), ...(affix && { affix }) });
   }
 
   private watchStatus(run: Tracked): void {

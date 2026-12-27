@@ -5,7 +5,21 @@
  * The single-target weapon forms push far more of their excess through, and have a faster pace.
  */
 import { DT } from "../constants.ts";
-import type { BossGuard, DamageSource, Enemy, EvolutionId, World } from "../types.ts";
+import type { DamageSource, Enemy, EvolutionId, World } from "../types.ts";
+
+/** The boss's defences. */
+export interface BossGuard {
+  /** World time when this boss arrived. */
+  arrived: number;
+  /** Damage it will still take in full right now. */
+  room: number;
+  /** Seconds left of the current shield. */
+  shield: number;
+  /** How many shields have gone up. */
+  gates: number;
+  /** A shield just went up, and its reinforcements are due. */
+  broke: boolean;
+}
 
 /** A boss takes full damage for at most this share of its health per second. */
 const SECONDS_TO_KILL = 24;

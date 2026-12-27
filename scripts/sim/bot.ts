@@ -23,6 +23,7 @@ import type {
 } from "../../src/sim/types.ts";
 import { amplifyBonus } from "../../src/sim/upgrades/amplify.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../src/sim/upgrades/evolutions.ts";
+import { eliteDanger, lookAtElites } from "./elite-bot.ts";
 import { foundryDanger, lookAtFoundry } from "./foundry-bot.ts";
 import { lookAtReaver, reaverDanger, reaverOutOfReach } from "./reaver-bot.ts";
 import { attack, boldness, traitPull } from "./trait-bot.ts";
@@ -122,6 +123,7 @@ function danger(world: World, x: number, y: number, t: number): number {
   total = addShots(total, world, x, y, t);
   total = addBoss(total, world, x, y);
   total += reaverDanger(world, x, y, t);
+  total += eliteDanger(world, x, y);
   if (world.floor) total += foundryDanger(world, x, y, t);
   const wall = ARENA_HALF - 130 - Math.max(Math.abs(x), Math.abs(y));
   if (wall < 0) total += -wall / 6;
@@ -199,6 +201,7 @@ function lookAround(world: World): void {
   }
   lookAtFoundry(world);
   lookAtReaver(world);
+  lookAtElites(world);
 }
 
 /** Danger of holding a move, summed over the horizons. */

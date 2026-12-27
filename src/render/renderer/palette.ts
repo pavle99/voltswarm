@@ -31,6 +31,15 @@ export const FOUNDRY_COLOR = bgr(0xb58cff);
 export const HURT_COLOR = bgr(0xff4a4a);
 export const BAR_BACK = bgr(0x05070f);
 export const ELITE_COLOR = bgr(0xffd86b);
+/** One per elite type, as 0xRRGGBB: the announcement uses them too. Gold stays "drops a cache". */
+export const AFFIX_HEX = {
+  shielded: 0x5ab8ff,
+  splitting: 0x7dff5a,
+  volatile: 0xff6a1f,
+  warding: 0xf0f4ff,
+  hunter: 0xff2f6a,
+  pulling: 0xb070ff,
+};
 export const PLAYER_COLOR = bgr(0x6af0ff);
 export const WARN_COLOR = bgr(0xff3355);
 /** The wave when a stage's boss drops below half health. */

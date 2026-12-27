@@ -45,6 +45,19 @@
   text-shadow: 0 0 18px rgb(255 79 163 / 0.7);
 }
 
+/* Smaller and higher than a boss's: an elite is a small event. */
+.vs-bosscard.vs-elitecard {
+  top: 17%;
+  background: linear-gradient(90deg, transparent, rgb(6 10 20 / 0.55) 38% 62%, transparent);
+  padding: calc(4 * var(--vs-u)) 0;
+}
+
+.vs-bosscard.vs-elitecard b {
+  font-size: calc(24 * var(--vs-u));
+  color: var(--vs-elite);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--vs-elite) 60%, transparent);
+}
+
 @keyframes vs-warning-pulse {
   50% {
     opacity: 0.35;

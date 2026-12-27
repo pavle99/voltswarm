@@ -1,4 +1,7 @@
+import type { BossGuard } from "./bosses/guard.ts";
 import type { MiniBoss } from "./bosses/reaver-state.ts";
+import type { EliteBlast } from "./enemies/affix-hits.ts";
+import type { Affixed } from "./enemies/affix-info.ts";
 import type { SwarmState } from "./enemies/swarm-state.ts";
 import type { EventQueue } from "./events.ts";
 import type { SpatialGrid } from "./grid.ts";
@@ -144,7 +147,7 @@ export interface Body {
   py: number;
 }
 
-export interface Enemy extends Body {
+export interface Enemy extends Body, Affixed {
   id: number;
   kind: EnemyKind;
   radius: number;
@@ -407,20 +410,6 @@ export interface Floor {
   circuit: number;
 }
 
-/** The boss's defences; see guard.ts. */
-export interface BossGuard {
-  /** World time when this boss arrived. */
-  arrived: number;
-  /** Damage it will still take in full right now. */
-  room: number;
-  /** Seconds left of the current shield. */
-  shield: number;
-  /** How many shields have gone up. */
-  gates: number;
-  /** A shield just went up, and its reinforcements are due. */
-  broke: boolean;
-}
-
 /** The part of a run after its win, once the player chose to keep going; see endless.ts. */
 export interface EndlessState {
   /** When it began, in seconds into the run. */
@@ -448,6 +437,7 @@ export interface World {
     crit: Rng;
     mythic: Rng;
     elite: Rng;
+    affix: Rng;
     chest: Rng;
     swarm: Rng;
     site: Rng;
@@ -529,6 +519,8 @@ export interface World {
   reward: Offer[];
   /** When the next elite arrives, in seconds. */
   nextElite: number;
+  /** Where volatile elites fell, until each goes off. */
+  eliteBlasts: EliteBlast[];
   kills: number;
   eliteKills: number;
   chestsOpened: number;

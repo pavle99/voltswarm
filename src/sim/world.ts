@@ -13,6 +13,7 @@ import {
   MAX_SHOTS,
   MAX_SITES,
 } from "./constants.ts";
+import { NO_AFFIX } from "./enemies/affix-info.ts";
 import { createSwarm } from "./enemies/swarms.ts";
 import { EventQueue } from "./events.ts";
 import { createFloor } from "./floor/plates.ts";
@@ -64,6 +65,7 @@ function createEnemy(): Enemy {
     echoFrom: "",
     near: 0,
     dead: false,
+    ...NO_AFFIX,
   };
 }
 
@@ -112,6 +114,7 @@ export function createWorld(
       crit: createRng(seed, "crit"),
       mythic: createRng(seed, "mythic"),
       elite: createRng(seed, "elite"),
+      affix: createRng(seed, "affix"),
       chest: createRng(seed, "chest"),
       swarm: swarmRng,
       site: siteRng,
@@ -207,6 +210,7 @@ export function createWorld(
     chestSizes: [],
     reward: [],
     nextElite: FIRST_ELITE,
+    eliteBlasts: [],
     kills: 0,
     eliteKills: 0,
     chestsOpened: 0,

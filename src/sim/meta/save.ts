@@ -40,6 +40,7 @@ const STREAMS = [
   "mods",
   "mini",
   "boons",
+  "affix",
 ] as const;
 
 /** The shape serializeRun writes. */

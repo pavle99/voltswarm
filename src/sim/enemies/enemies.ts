@@ -4,6 +4,7 @@ import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
 import { speedScale } from "../scaling.ts";
 import type { Enemy, World } from "../types.ts";
+import { contactSource, spreadWard, updateAffix } from "./affixes.ts";
 import { anchored, ENEMY_KINDS, MAX_ENEMY_RADIUS, moveAlong, setPhase, touches } from "./enemy-core.ts";
 import { HASTE_SPEED, spreadHaste, updateHerald, updateSpitter } from "./foes.ts";
 import { FOUNDRY_MOVES } from "./foundry.ts";
@@ -56,6 +57,7 @@ export function updateEnemies(world: World): void {
   separate(world);
   rebuildGrid(world);
   spreadHaste(world);
+  spreadWard(world);
 }
 
 /** One enemy's own movement for this tick, with haste and slow applied. */
@@ -70,6 +72,7 @@ function drive(world: World, e: Enemy): void {
     e.slow -= DT;
     speed *= SLOWED_SPEED;
   }
+  if (e.affix && updateAffix(world, e, dx, dy, dist)) return;
   if (e.phase === "march") updateMarch(world, e, e.slow > 0 ? SLOWED_SPEED : 1);
   else behave(world, e, dx, dy, dist, speed);
 }
@@ -164,7 +167,7 @@ export function damagePlayerOnContact(world: World): void {
     const e = enemies.items[grid.found[k]];
     if (e.dead || e.kind === "boss") continue;
     if (touches(e, player.x, player.y, player.radius)) {
-      hurtPlayer(world, e.damage, `${e.elite ? "elite " : ""}${e.kind} contact`);
+      hurtPlayer(world, e.damage, contactSource(e));
       return;
     }
   }

@@ -16,7 +16,8 @@ function chestSize(roll: number, rich: boolean): number {
   return rich || roll < CHEST_TWO ? 2 : 1;
 }
 
-export function dropChest(world: World, x: number, y: number, rich = false): void {
+/** `affix` is the fallen elite's type, for whoever reads the event. */
+export function dropChest(world: World, x: number, y: number, rich = false, affix = 0): void {
   const chest = world.chests.acquire();
   if (!chest) return;
   chest.x = chest.px = clampToArena(x, 24);
@@ -25,7 +26,7 @@ export function dropChest(world: World, x: number, y: number, rich = false): voi
   // Rolled now, so the chest can show what it holds.
   chest.size = chestSize(world.rng.chest.next(), rich);
   chest.dead = false;
-  world.events.push("eliteDown", chest.x, chest.y);
+  world.events.push("eliteDown", chest.x, chest.y, affix);
 }
 
 export function updateChests(world: World): void {
