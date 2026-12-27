@@ -80,6 +80,7 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.echo = 0;
   e.echoAt = 0;
   e.echoFrom = "";
+  e.near = 0;
   e.dead = false;
   return e;
 }

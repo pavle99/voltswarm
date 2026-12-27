@@ -57,7 +57,7 @@ test("ship, weapon and Workshop ranks shape the run", () => {
   loadout.ranks.hull = 5;
   loadout.ranks.reroll = 2;
   const w = createWorld("meta", [], loadout);
-  expect(w.player.maxHp).toBe(Math.round(100 * 1.25 * 1.5));
+  expect(w.player.maxHp).toBe(Math.round(100 * 1.25 * 1.2));
   expect(w.weapons[0].id).toBe("pulse");
   expect(w.rerolls).toBe(3);
 });

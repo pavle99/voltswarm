@@ -1,4 +1,6 @@
 /** The pause screen. */
+import { SHIPS } from "../../sim/meta/meta.ts";
+import { TRAITS } from "../../sim/traits/traits.ts";
 import type { World } from "../../sim/types.ts";
 import { damageList, modifierList } from "../build.ts";
 import { button, el } from "../dom.ts";
@@ -34,13 +36,15 @@ export function pausePanel(
   callbacks: UiCallbacks,
 ): { panel: HTMLElement; resume: HTMLButtonElement } {
   const resume = button("vs-button vs-primary", () => callbacks.onResume(), "Resume");
-  const { stage, threat } = world.loadout;
+  const { stage, threat, ship } = world.loadout;
+  const trait = TRAITS[ship];
   const panel = tabbed(
     el(
       "div",
       "vs-panel vs-pause",
       heading("h2", "Paused"),
       el("p", "vs-muted", `${runLabel(stage, threat)}${world.endless ? " · Endless" : ""}`),
+      el("p", "vs-hint", el("b", "", `${SHIPS[ship].name} · ${trait.name}: `), trait.description),
       el(
         "div",
         "vs-row",

@@ -8,6 +8,7 @@ import { bgr, WHITE } from "../layer.ts";
 import { BAR_BACK, PLAYER_COLOR, SLAM_COLOR, SURGE_COLOR, TAU, WARN_HOT } from "./palette.ts";
 import type { Scene } from "./scene.ts";
 import { GHOST_LIFE, TRAIL_POINTS } from "./state.ts";
+import { drawTraitGauge } from "./traits.ts";
 import { lerp } from "./view.ts";
 
 export const AURA_SPOKES = 6;
@@ -171,6 +172,7 @@ export function drawPlayer(scene: Scene, world: World, alpha: number): void {
   const arc = airborne(world) ? drawLeap(scene, world, x, y, alpha) : 0;
   const lift = arc * LEAP_HEIGHT;
   drawHull(scene, world, x, y - lift, (p.radius / BASE.player) * (1 + 0.45 * arc));
+  drawTraitGauge(scene, world, x, y - lift);
   drawVitals(scene, world, x, y - lift + p.radius * 2.2);
 }
 

@@ -53,7 +53,7 @@ export type EvolutionId =
   | "dragnet"
   | "impaler";
 /** What dealt a hit, for the damage breakdown on the summary. */
-export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor";
+export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "trait";
 export type EnemyKind =
   | "drifter"
   | "dart"
@@ -172,7 +172,22 @@ export interface Enemy extends Body {
   echo: number;
   echoAt: number;
   echoFrom: WeaponId | "";
+  near: Near;
   dead: boolean;
+}
+
+/** For Wisp's near misses: 0 not yet close, 1 close now, 2 spent. */
+export type Near = 0 | 1 | 2;
+
+/** What the ship's trait remembers; see traits/traits.ts. Plain data only. */
+export interface TraitState {
+  /** Wisp: the share of a veil gathered, 1 while it is up. Bastion: the share of a quake built. */
+  charge: number;
+  /** Spark: the dash moved the ship this tick, and the ids it has zapped on the way. */
+  sweeping: boolean;
+  zapped: number[];
+  /** Wisp: seconds before the boss can be a near miss again. */
+  bossRearm: number;
 }
 
 /** shrine: health for a mythic. zone: hold it for a cache. onslaught / calm: the two sides of a split. */
@@ -252,6 +267,7 @@ export interface Shot extends Body {
   radius: number;
   damage: number;
   life: number;
+  near: Near;
   dead: boolean;
 }
 
@@ -498,6 +514,7 @@ export interface World {
   endless: EndlessState | null;
   player: Player;
   dash: DashState;
+  trait: TraitState;
   stats: Stats;
   weapons: WeaponState[];
   passives: Partial<Record<PassiveId, number>>;

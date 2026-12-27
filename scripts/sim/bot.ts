@@ -25,6 +25,7 @@ import { amplifyBonus } from "../../src/sim/upgrades/amplify.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../src/sim/upgrades/evolutions.ts";
 import { foundryDanger, lookAtFoundry } from "./foundry-bot.ts";
 import { lookAtReaver, reaverDanger, reaverOutOfReach } from "./reaver-bot.ts";
+import { attack, boldness, traitPull } from "./trait-bot.ts";
 
 export interface BotOptions {
   /** Forms to aim for, one per weapon at most. Others get one of the two at random per seed. */
@@ -239,11 +240,13 @@ export function steer(world: World, options: BotOptions): Input {
   let best = MOVES[0];
   let bestScore = Infinity;
   let bestDanger = 0;
+  const caution = boldness(world);
   for (const move of MOVES) {
     const risk = riskOf(world, move);
-    let score = risk;
+    let score = risk * caution;
     if (target) score -= pullOf(target, move, p);
     score -= siegePull(world, move);
+    score -= traitPull(world, move, near);
     // Keep going the same way when nothing else matters, so it does not jitter.
     score -= 0.2 * (move.x * p.faceX + move.y * p.faceY);
     if (score < bestScore) {
@@ -252,8 +255,11 @@ export function steer(world: World, options: BotOptions): Input {
       bestDanger = risk;
     }
   }
-  const dash = bestDanger > dashAt(world) && world.dash.cooldown <= DT && dashCooldown(world) > 0;
-  return { x: best.x, y: best.y, dash };
+  const ready = world.dash.cooldown <= DT && dashCooldown(world) > 0;
+  if (ready && bestDanger > dashAt(world)) return { x: best.x, y: best.y, dash: true };
+  const strike = ready ? attack(world, MOVES, near, (x, y) => danger(world, x, y, 0.3)) : null;
+  const move = strike ?? best;
+  return { x: move.x, y: move.y, dash: strike !== null };
 }
 
 /** The weapon the run is built around: the first wanted form's, else the one it started with. */

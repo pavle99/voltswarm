@@ -24,6 +24,7 @@ export function radialShot(
   s.radius = 8;
   s.damage = damage * ruleNow(world, "enemyDamage");
   s.life = life;
+  s.near = 0;
   s.dead = false;
   return true;
 }

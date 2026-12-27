@@ -55,6 +55,11 @@ export type EventType =
   | "miniWindup" // it started telegraphing; kind = its phase
   | "miniStrike" // an attack let go at (x, y); value = radius, kind = saws, noose, pounce or slam
   | "miniGone" // it left unbeaten from (x, y); value = radius
+  | "zap" // Spark dashed through an enemy: from (x, y) to it at (x2, y2)
+  | "nearMiss" // something passed Wisp close by at (x, y)
+  | "veilUp" // Wisp's veil is ready
+  | "veil" // it took a hit
+  | "quake" // Bastion's quake around (x, y); value = radius
   | "win";
 
 export interface GameEvent {

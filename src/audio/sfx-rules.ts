@@ -71,6 +71,10 @@ export const SFX = {
   reaverSlam: 66,
   reaverDown: 67,
   reaverGone: 68,
+  zap: 69,
+  veilUp: 70,
+  veilBreak: 71,
+  quake: 72,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -150,6 +154,10 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.2, duration: 0.6, priority: 2 }, // reaverSlam
   { interval: 0.5, duration: 1.3, priority: 2 }, // reaverDown
   { interval: 0.5, duration: 0.9, priority: 2 }, // reaverGone
+  { interval: 0.06, duration: 0.12, priority: 0 }, // zap
+  { interval: 0.5, duration: 0.5, priority: 1 }, // veilUp
+  { interval: 0.2, duration: 0.5, priority: 2 }, // veilBreak
+  { interval: 0.3, duration: 0.6, priority: 1 }, // quake
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */
