@@ -17,6 +17,7 @@ import { wakeStats } from "../sim/weapons/wake.ts";
 import { el } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { ownedPassives } from "./ids.ts";
+import { modLines } from "./mod-text.ts";
 import { mythicStatus } from "./mythic-status.ts";
 import { evolutionBlock } from "./progress.ts";
 
@@ -188,6 +189,7 @@ function evolvedCard(world: World, weapon: WeaponState, evolved: EvolutionId): H
     cardHead(evolved, form.name, "Evolved"),
     el("p", "vs-item-text", form.description),
     ...boostText(weapon).map((text) => el("p", "vs-item-total", text)),
+    ...modLines(weapon),
     weaponRows(world, weapon),
   );
 }
@@ -200,6 +202,7 @@ function plainCard(world: World, weapon: WeaponState): HTMLElement {
     cardHead(weapon.id, info.name, `Lv ${weapon.level}/${info.maxLevel}`),
     el("p", "vs-item-text", info.describe(1, 1)),
     weaponTotal(weapon),
+    ...modLines(weapon),
     weaponRows(world, weapon),
     evolveLine(world, weapon.id),
   );

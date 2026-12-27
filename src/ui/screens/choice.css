@@ -252,3 +252,54 @@
 .vs-hint {
   font-size: 12px;
 }
+
+/* Weapon mods: a workbench, not a level-up. Orange blueprint cards, with the weapon they go on plated on top. */
+.vs-mod-choice > h2 {
+  color: #ff9a4a;
+  text-shadow: 0 0 18px rgb(255 138 61 / 0.6);
+}
+
+.vs-mod-slot {
+  color: var(--vs-dim);
+  font-size: 13px;
+}
+
+#ui .vs-card.vs-card-mod {
+  --vs-accent: #ff8a3d;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 17px, rgb(255 138 61 / 0.1) 17px 18px),
+    repeating-linear-gradient(90deg, transparent 0 17px, rgb(255 138 61 / 0.1) 17px 18px), var(--vs-panel);
+  border: 2px dashed color-mix(in srgb, var(--vs-accent) 70%, transparent);
+  border-radius: 4px 22px;
+}
+
+#ui .vs-card.vs-card-mod:is(:hover, :focus) {
+  border-style: solid;
+  border-color: var(--vs-accent);
+}
+
+.vs-card-mod .vs-mod-target {
+  order: -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: stretch;
+  padding: 5px 8px;
+  margin-top: 22px;
+  color: #1a0d05;
+  background: var(--vs-accent);
+  border-radius: 3px;
+}
+
+.vs-card-mod .vs-mod-target .vs-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* The corner label and the number key stay above the plate. */
+.vs-card-mod .vs-card-kind {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+}

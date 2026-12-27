@@ -9,6 +9,7 @@ import { pips } from "../build.ts";
 import { button, el } from "../dom.ts";
 import { icon, type IconName } from "../icons.ts";
 import { WEAPON_IDS } from "../ids.ts";
+import { weaponName } from "../mod-text.ts";
 
 /** Name plus one to six diamonds, so rarity doesn't rest on colour alone. */
 function rarityBadge(rarity: Offer["rarity"]): HTMLElement {
@@ -118,11 +119,26 @@ function levelledFace(offer: Offer, world: World | null, before: readonly Offer[
   return rarityFace(offer, level, [pips(offer.level, offer.maxLevel, true)]);
 }
 
+/** A mod card is mostly about where it goes, so the weapon gets a plate of its own. */
+function modFace(offer: Offer, world: World | null): Face {
+  const id = offer.weapon!;
+  const art = world?.weapons.find((w) => w.id === id)?.evolved ?? id;
+  return {
+    rarityClass: "",
+    kind: "Weapon mod",
+    art: offer.id,
+    badge: [el("span", "vs-mod-target", icon(art), el("b", "", weaponName(world, id)))],
+    level: `Mod ${offer.level} of ${offer.maxLevel}`,
+    pips: [],
+  };
+}
+
 const FACES: Partial<Record<Offer["kind"], (offer: Offer, world: World | null, before: readonly Offer[]) => Face>> = {
   amplify: amplifyFace,
   evolution: evolutionFace,
   heal: healFace,
   mythic: mythicFace,
+  mod: modFace,
 };
 
 const cardClass = (offer: Offer, face: Face): string =>

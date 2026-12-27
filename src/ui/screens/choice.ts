@@ -19,8 +19,19 @@ const HINTS = {
   lock: "Pick a card to keep for later, or a locked one to release it",
 };
 
-/** A choice of Mythics never holds other cards. */
-const mythics = (offers: readonly Offer[]): boolean => offers[0]?.kind === "mythic";
+/** A choice of Mythics or of mods never holds other cards, and nothing in either can be locked. */
+type Sort = "level" | "mythic" | "mod";
+
+function sortOf(offers: readonly Offer[]): Sort {
+  const kind = offers[0]?.kind;
+  return kind === "mythic" || kind === "mod" ? kind : "level";
+}
+
+const WRAP: Record<Sort, string> = {
+  level: "vs-levelup-wrap",
+  mythic: "vs-levelup-wrap vs-mythic-choice",
+  mod: "vs-levelup-wrap vs-mod-choice",
+};
 
 function mythicHint(world: World | null): string {
   const slot = world ? slotsUsed(world, "mythic") + 1 : 1;
@@ -29,7 +40,10 @@ function mythicHint(world: World | null): string {
 
 /** What stands above the cards. */
 function levelUpHead(offers: readonly Offer[], world: World | null): HTMLElement[] {
-  if (!mythics(offers)) return [heading("h2", "Level up")];
+  if (sortOf(offers) === "level") return [heading("h2", "Level up")];
+  if (sortOf(offers) === "mod") {
+    return [heading("h2", "Weapon mod"), el("p", "vs-mod-slot", "Change how a weapon behaves. Two to a weapon")];
+  }
   const [title, hint] = world?.rebirth
     ? ["Phoenix Core saved you", "It burned out. Choose a Mythic in its place"]
     : ["Choose a Mythic", mythicHint(world)];
@@ -164,7 +178,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
       "vs-row",
       make("reroll", "Reroll", "R", reroll),
       make("banish", "Banish", "B", () => toggleTool("banish")),
-      ...(mythics(offered) ? [] : [make("lock", "Lock", "C", () => toggleTool("lock"))]),
+      ...(sortOf(offered) === "level" ? [make("lock", "Lock", "C", () => toggleTool("lock"))] : []),
     );
   }
 
@@ -176,7 +190,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
   /** The cards on screen, so that only the ones that change are redrawn. */
   function swapCards(offers: Offer[]): boolean {
     const cards = screen.overlay.querySelectorAll(".vs-card");
-    if (!canSwap(cards.length, offers.length) || mythics(offers) !== mythics(offered)) return false;
+    if (!canSwap(cards.length, offers.length) || sortOf(offers) !== sortOf(offered)) return false;
     offers.forEach((offer, i) => {
       if (offer !== offered[i]) cards[i].replaceWith(cardFor(offer, i));
     });
@@ -195,7 +209,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
       "levelup",
       el(
         "div",
-        mythics(offers) ? "vs-levelup-wrap vs-mythic-choice" : "vs-levelup-wrap",
+        WRAP[sortOf(offers)],
         ...levelUpHead(offers, latest()),
         cards,
         el("p", "vs-hint", HINTS.take),

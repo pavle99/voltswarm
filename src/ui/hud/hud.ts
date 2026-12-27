@@ -1,7 +1,7 @@
 import { STASIS_SECONDS, SURGE_SECONDS } from "../../sim/constants.ts";
 import { PICKUP_INFO } from "../../sim/loot/pickup-info.ts";
 import type { World } from "../../sim/types.ts";
-import { passivesKey, weaponsKey } from "../build-key.ts";
+import { modsKey, passivesKey, weaponsKey } from "../build-key.ts";
 import { modifierList } from "../build.ts";
 import { button, el, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
@@ -11,6 +11,7 @@ import { threatList } from "../meta.ts";
 import { runLabel } from "../threat.ts";
 import { bossCard } from "./announce.ts";
 import { hudBuild } from "./hud-build.ts";
+import { quietLine } from "./quiet-line.ts";
 
 function bar(className: string) {
   const fill = el("div", "vs-fill");
@@ -136,6 +137,7 @@ export function createHud(onCycleSpeed: () => void) {
   const stasis = buff("stasis", STASIS_SECONDS);
   const swarm = swarmBanner();
   const onslaught = onslaughtBanner();
+  const quiet = quietLine();
   const clock = lettering("00:00");
   const endless = el("span", "vs-endless", "Endless");
   endless.hidden = true;
@@ -162,7 +164,7 @@ export function createHud(onCycleSpeed: () => void) {
     timer,
     kills,
     speed,
-    el("div", "vs-hud-center", boss.root, surge.root, stasis.root, swarm.root, onslaught.root),
+    el("div", "vs-hud-center", boss.root, surge.root, stasis.root, swarm.root, onslaught.root, quiet.root),
     build,
     mods,
   );
@@ -181,6 +183,7 @@ export function createHud(onCycleSpeed: () => void) {
   const weaponsChanged = latch(-1);
   const passivesChanged = latch(-1);
   const liveChanged = latch(-1);
+  const modsChanged = latch(-1);
 
   function updateRun(world: World): void {
     mods.replaceChildren(runChips(world));
@@ -213,7 +216,8 @@ export function createHud(onCycleSpeed: () => void) {
   function buildChanged(world: World): boolean {
     // Both every time: each remembers what it saw last.
     const weapons = weaponsChanged(weaponsKey(world));
-    return passivesChanged(passivesKey(world)) || weapons;
+    const fitted = modsChanged(modsKey(world));
+    return passivesChanged(passivesKey(world)) || weapons || fitted;
   }
 
   function updateLive(world: World): void {
@@ -234,6 +238,7 @@ export function createHud(onCycleSpeed: () => void) {
     stasis.update(world.buffs.stasis);
     swarm.update(world.swarm);
     onslaught.update(world.sites);
+    quiet.update(world);
   }
 
   return { root, update, setSpeed };
