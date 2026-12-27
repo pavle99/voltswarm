@@ -1,6 +1,7 @@
 /** Going on after a won run: starting it, its bosses, and paying for it once it ends. */
 import { BOSS_GAP } from "../endless.ts";
 import type { World } from "../types.ts";
+import { type AchievementId, newlyDone, rewardFor } from "./achievements.ts";
 import { BOSSES, type BossId, type Loadout, type Profile } from "./meta.ts";
 import { basePoints, scoreMultiplier } from "./modifiers.ts";
 
@@ -23,6 +24,8 @@ export interface EndlessResult {
   bosses: number;
   /** The longest one so far. */
   record: boolean;
+  /** Endless goals reached; their rewards are part of `earned`. */
+  achieved: AchievementId[];
 }
 
 /** A daily's score has to stay comparable, and a run only goes on from its win. */
@@ -78,16 +81,18 @@ function endlessScore(world: World): number {
 }
 
 /**
- * Pays for the endless part alone. The win was settled before it began, so runs, best score,
- * unlocks and achievements stay as that left them.
+ * Pays for the endless part alone. The win was settled before it began, so runs, best score and
+ * unlocks stay as that left them, and only the endless goals are checked.
  */
 export function settleEndless(p: Profile, world: World): EndlessResult {
   const score = endlessScore(world);
   const seconds = world.endless ? world.time - world.endless.from : 0;
   const result = { score, seconds, bosses: world.endless?.bosses ?? 0 };
-  if (world.cheated) return { ...result, profile: p, earned: 0, record: false };
-  const earned = Math.floor(score / ENDLESS_SCORE_PER_CHARGE);
+  if (world.cheated) return { ...result, profile: p, earned: 0, record: false, achieved: [] };
+  const achieved = newlyDone(world, p);
+  const earned = Math.floor(score / ENDLESS_SCORE_PER_CHARGE) + rewardFor(achieved);
   const record = seconds > p.records.longestEndless;
   const records = { ...p.records, longestEndless: Math.max(seconds, p.records.longestEndless) };
-  return { ...result, earned, record, profile: { ...p, charge: p.charge + earned, records } };
+  const profile = { ...p, charge: p.charge + earned, achievements: [...p.achievements, ...achieved], records };
+  return { ...result, earned, record, achieved, profile };
 }

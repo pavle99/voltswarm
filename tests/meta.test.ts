@@ -11,10 +11,10 @@ import {
   refund,
   sell,
   settleRun,
-  START_WEAPONS,
   UPGRADE_IDS,
   UPGRADES,
 } from "../src/sim/meta/meta.ts";
+import { START_WEAPONS } from "../src/sim/meta/start-weapons.ts";
 import { step } from "../src/sim/step.ts";
 import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";

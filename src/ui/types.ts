@@ -1,5 +1,6 @@
 /** What the UI asks of the game, and what the game hands to the UI. */
 import type { Settings, VolumeKind } from "../settings.ts";
+import type { Credit } from "../sim/meta/credit.ts";
 import type { EndlessResult } from "../sim/meta/endless.ts";
 import type { Profile, RunResult, UpgradeId } from "../sim/meta/meta.ts";
 import type { ModifierId, Offer, StageId, World } from "../sim/types.ts";
@@ -59,6 +60,8 @@ export interface SavedRun {
 export interface Ui {
   /** The unfinished run the start screen offers to continue. */
   setSaved(run: SavedRun | null): void;
+  /** Goals the saved profile already proved, to be told on the start screen. */
+  setCredit(credit: Credit): void;
   showStart(settings: Settings, profile: Profile): void;
   /** Redraws the start screen or Workshop after the profile changed. */
   setProfile(profile: Profile): void;

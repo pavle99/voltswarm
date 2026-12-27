@@ -10,6 +10,7 @@ import "./motion.css";
 import "./hud/speed.css";
 import "./screens/workshop.css";
 import "./screens/stats.css";
+import "./screens/achievements.css";
 import type { RunResult } from "../sim/meta/meta.ts";
 import type { World } from "../sim/types.ts";
 import { el } from "./dom.ts";
@@ -98,6 +99,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
   return {
     setSaved(run) {
       menu.state.saved = run;
+    },
+    setCredit(credit) {
+      menu.state.credit = credit;
     },
 
     showStart(settings, current) {
