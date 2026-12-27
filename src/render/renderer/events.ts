@@ -8,6 +8,7 @@ import { bossDown, enemyKilled, shipDown } from "./deaths.ts";
 import { DRONE_EVENTS } from "./drones.ts";
 import { FOUNDRY_EVENTS } from "./foundry.ts";
 import { HARPOON_EVENTS } from "./harpoon.ts";
+import { MASTERY_EVENTS } from "./mastery.ts";
 import { MINE_EVENTS } from "./mines.ts";
 import { MYTHIC_EVENTS, mythicBlast, mythicTaken } from "./mythics.ts";
 import {
@@ -52,6 +53,7 @@ const FIRED: Partial<Record<string, Handler>> = {
   ...DRONE_EVENTS,
   ...HARPOON_EVENTS,
   ...MYTHIC_EVENTS,
+  ...MASTERY_EVENTS,
 };
 
 const lightning: Handler = ({ effects }, e) => {

@@ -108,7 +108,7 @@ function repairOffer(): Offer {
 /**
  * Up to three distinct upgrades, topped up with Amplify cards; a heal if there is not even one of those.
  * Locked cards stay where they are.
- * A ready evolution always takes two free cards, one per path, without luck being involved.
+ * A ready evolution always takes a free card per path, without luck being involved.
  * With too few free cards there is an extra one.
  */
 function makeOffers(world: World): Offer[] {
@@ -244,11 +244,13 @@ function openModChoice(world: World): boolean {
   while (world.pendingMods > 0) {
     const offers = drawMods(world);
     if (offers.length > 0) {
-      if (world.endless && world.pendingLevels > 0) world.boons.modLevels++;
+      if (world.endless && world.pendingLevels > 0 && world.readyMods.length === 0) world.boons.modLevels++;
       openAside(world, offers, "modOffer");
       return true;
     }
     world.pendingMods--;
+    // A weapon's ready-made mod is a bonus: with none left to give, nothing takes its place.
+    if (world.readyMods.shift()) continue;
     if (!quietAmplify(world, "legendary")) applyHeal(world);
   }
   return false;
@@ -307,8 +309,10 @@ export function chooseUpgrade(world: World, index: number): void {
   applyOffer(world, offer);
   world.events.push("choose", world.player.x, world.player.y);
   // Neither a mod nor the Phoenix's successor is a level-up.
-  if (offer.kind === "mod") world.pendingMods--;
-  else if (world.rebirth) world.rebirth = false;
+  if (offer.kind === "mod") {
+    world.pendingMods--;
+    world.readyMods.shift();
+  } else if (world.rebirth) world.rebirth = false;
   else world.pendingLevels--;
   // Locked cards wait for the next level-up.
   world.offers = world.offers.flatMap((o, slot) => (o !== offer && o.locked ? [{ ...o, locked: "held", slot }] : []));
@@ -322,7 +326,7 @@ export function chooseUpgrade(world: World, index: number): void {
  * What a chest holds: one to three different upgrades, Rare or better, all of them
  * granted. They build on what the player already has, so none is unwanted. Amplify cards make up the
  * number once there are too few.
- * A ready evolution is always inside, as two cards of which one is taken.
+ * A ready evolution is always inside, as a card per path of which one is taken.
  * Every chest reward is decided here.
  */
 export function chestReward(world: World): Offer[] {
@@ -336,8 +340,8 @@ export function chestReward(world: World): Offer[] {
     return rolled === "common" || rolled === "uncommon" ? "rare" : rolled;
   };
   const reward: Offer[] = evolutionOffers(world);
-  // The two paths count as one of the chest's upgrades.
-  const size = reward.length > 0 ? count + 1 : count;
+  // The paths together count as one of the chest's upgrades.
+  const size = reward.length > 0 ? count + reward.length - 1 : count;
   while (reward.length < size && candidates.length > 0) {
     const { kind, id } = candidates.splice(rng.int(candidates.length), 1)[0];
     reward.push(offerFor(world, kind, id, roll()));
@@ -372,7 +376,7 @@ function refreshLocked(world: World): void {
 
 /**
  * Takes everything in the open chest, then moves on to whatever else is waiting.
- * Of two evolution cards only the one at `pick` is taken.
+ * Of the evolution cards only the one at `pick` is taken.
  */
 export function claimChest(world: World, pick = 0): void {
   if (world.status !== "chest") return;

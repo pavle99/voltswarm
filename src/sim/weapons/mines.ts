@@ -4,9 +4,11 @@ import { cooldown } from "../combat.ts";
 import { DT } from "../constants.ts";
 import type { World, WeaponState } from "../types.ts";
 import { toughest } from "./focus.ts";
-import { goOff, hunt, LOOK_EVERY } from "./mine-blast.ts";
+import { pull, pullTime } from "./lodestone.ts";
+import { goOff, hunt, LOOK_EVERY, setOff } from "./mine-blast.ts";
 import { findHosts, leapTo, pickHost, ride, setOffCharges, tallyCharges } from "./mine-limpet.ts";
 import { fly, enterPhase, type Mine, type MinePhase } from "./mine-state.ts";
+import { burnWires, steppedOn, TRIPWIRE } from "./tripwire.ts";
 
 /** Seconds in the air, then lying dormant, then armed. The last varies a little, so a drop doesn't time out at once. */
 const FLIGHT = 0.4;
@@ -118,14 +120,29 @@ function dropBehind(world: World, weapon: WeaponState, extra: number): void {
   }
 }
 
-function scatter(world: World, weapon: WeaponState, count: number): void {
-  const { damage, blast, near, far } = MINEFIELD;
+/** Lays a form's mines all around the ship, each the next step on by the golden angle. */
+function ringOf(
+  world: World,
+  weapon: WeaponState,
+  count: number,
+  { damage, blast, near, far }: { damage: number; blast: number; near: number; far: number },
+  spread: (share: number) => number,
+): void {
   for (let i = 0; i < count; i++) {
     const m = nextMine(world, weapon, damage, blast);
     const n = weapon.turn ?? 0;
-    // The root spreads them evenly over the ground instead of crowding the middle.
-    toss(m, n * GOLDEN_ANGLE, near + (far - near) * Math.sqrt((n * DISTANCE_STEP) % 1));
+    toss(m, n * GOLDEN_ANGLE, near + (far - near) * spread((n * DISTANCE_STEP) % 1));
   }
+}
+
+/** A net all around the ship, far enough apart for wires between the mines. */
+function string(world: World, weapon: WeaponState, count: number): void {
+  ringOf(world, weapon, count, TRIPWIRE, (share) => share);
+}
+
+function scatter(world: World, weapon: WeaponState, count: number): void {
+  // The root spreads them evenly over the ground instead of crowding the middle.
+  ringOf(world, weapon, count, MINEFIELD, Math.sqrt);
 }
 
 /** Throws charges at the toughest enemies, no more on each than it takes. False when nothing is in reach. */
@@ -152,6 +169,9 @@ function drop(world: World, weapon: WeaponState): void {
       return;
     }
     recharge = LIMPET.cooldown;
+  } else if (weapon.evolved === "tripwire") {
+    string(world, weapon, TRIPWIRE.mines + extra);
+    recharge = TRIPWIRE.cooldown;
   } else if (weapon.evolved === "minefield") {
     scatter(world, weapon, MINEFIELD.mines + extra);
     recharge = MINEFIELD.cooldown;
@@ -166,7 +186,12 @@ function drop(world: World, weapon: WeaponState): void {
 
 type Step = (world: World, weapon: WeaponState, m: Mine) => void;
 
-const rideOn: Step = (world, _weapon, m) => ride(world, LIMPET, m);
+const rideOn: Step = (world, weapon, m) => ride(world, LIMPET, m, pullTime(weapon));
+
+function liveStep(world: World, weapon: WeaponState, m: Mine): void {
+  if (weapon.evolved !== "tripwire") hunt(world, m, chainOf(weapon), pullTime(weapon));
+  else if (m.t <= 0 || steppedOn(world, m)) setOff(world, m, 0, pullTime(weapon));
+}
 
 /** What a mine does each tick, by phase. */
 const STEPS: Record<MinePhase, Step> = {
@@ -174,12 +199,15 @@ const STEPS: Record<MinePhase, Step> = {
     fly(m, m.toX, m.toY);
     if (m.t <= 0) enterPhase(m, "arm", ARMING);
   },
-  arm: (_world, _weapon, m) => {
-    if (m.t <= 0) enterPhase(m, "live", LIFE + (LIFE_SPREAD * m.look) / LOOK_EVERY);
+  arm: (_world, weapon, m) => {
+    const life = weapon.evolved === "tripwire" ? TRIPWIRE.life : LIFE;
+    if (m.t <= 0) enterPhase(m, "live", life + (LIFE_SPREAD * m.look) / LOOK_EVERY);
   },
-  live: (world, weapon, m) => hunt(world, m, chainOf(weapon)),
+  live: liveStep,
   lit: (world, weapon, m) => {
-    if (m.t <= 0) goOff(world, m, chainOf(weapon));
+    const wait = pullTime(weapon);
+    if (wait > 0) pull(world, m.x, m.y, m.blast);
+    if (m.t <= 0) goOff(world, m, chainOf(weapon), wait);
   },
   leap: rideOn,
   stuck: rideOn,
@@ -202,4 +230,5 @@ export function updateMines(world: World, weapon: WeaponState): void {
   findHosts(world);
   for (let i = 0; i < mines.count; i++) advance(world, weapon, mines.items[i]);
   for (let i = mines.count - 1; i >= 0; i--) if (mines.items[i].phase === "gone") mines.release(i);
+  if (weapon.evolved === "tripwire") burnWires(world, weapon);
 }

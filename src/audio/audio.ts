@@ -57,6 +57,20 @@ const FIRE: ByKind = {
   harpoonbite: SFX.harpoonBite,
   volley: SFX.volley,
   siege: SFX.siegeFull,
+  // Mastery's third forms and signature mods.
+  faraday: SFX.fireArc,
+  faradayhit: SFX.zap,
+  boomerang: SFX.fireOrbit,
+  aftershock: SFX.firePulse,
+  prism: SFX.fireLance,
+  snare: SFX.burst,
+  tripwire: SFX.wire,
+  aegis: SFX.droneLaunch,
+  aegisram: SFX.droneBite,
+  wrecker: SFX.harpoonThrow,
+  wreckerhit: SFX.harpoonBite,
+  kegblast: SFX.mineBlast,
+  payloadblast: SFX.mineBlast,
 };
 
 const DASH: ByKind = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap };

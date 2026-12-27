@@ -3,12 +3,13 @@ import { availableParallelism } from "node:os";
 import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 
+import { fullMastery, type MasteryRanks, THIRD_RANK } from "../../src/sim/meta/mastery.ts";
 import { defaultLoadout, type Loadout, SHIPS, STAGE_IDS, UPGRADE_IDS, UPGRADES } from "../../src/sim/meta/meta.ts";
 import { MODIFIER_IDS } from "../../src/sim/meta/modifiers.ts";
 import { START_WEAPONS } from "../../src/sim/meta/start-weapons.ts";
 import { MAX_THREAT } from "../../src/sim/meta/threat.ts";
 import type { EvolutionId } from "../../src/sim/types.ts";
-import { EVOLUTIONS } from "../../src/sim/upgrades/evolutions.ts";
+import { EVOLUTIONS, THIRD } from "../../src/sim/upgrades/evolutions.ts";
 import { MYTHIC_IDS } from "../../src/sim/upgrades/mythics.ts";
 import { summarize } from "./report.ts";
 import { playRun, type RunReport, type RunSpec } from "./run.ts";
@@ -28,8 +29,18 @@ const HELP = `Plays whole runs without graphics and summarises them.
   --threat N        0 to ${MAX_THREAT}
   --modifiers A,B   ${MODIFIER_IDS.join(", ")}
   --upgrades        max out the Workshop
+  --mastery         every weapon at full mastery; without it only the weapons of third forms in --evolve are
   --events          go for shrines, zones and the split
   --jobs N          runs in parallel (default: CPU cores minus one)`;
+
+/** A third form is only offered to a weapon mastered that far. */
+const masteryFor = (evolve: readonly EvolutionId[]): MasteryRanks =>
+  Object.fromEntries(
+    evolve
+      .map((id) => ({ id, weapon: EVOLUTIONS[id].weapon }))
+      .filter(({ id, weapon }) => THIRD[weapon] === id)
+      .map(({ weapon }) => [weapon, THIRD_RANK]),
+  );
 
 /** The value if it is one of the allowed ones; otherwise say what was wrong. */
 function oneOf<T extends string>(flag: string, value: string, allowed: readonly T[]): T {
@@ -43,6 +54,25 @@ function whole(flag: string, value: string, min: number, max: number): number {
   if (!Number.isInteger(n) || n < min || n > max)
     throw new Error(`--${flag} takes a whole number from ${min} to ${max}`);
   return n;
+}
+
+/** The options that shape the loadout, as parseArgs gives them. */
+type LoadoutFlags = Record<"ship" | "weapon" | "boss" | "stage" | "threat", string> &
+  Record<"upgrades" | "mastery", boolean>;
+
+function loadoutFrom(values: LoadoutFlags, evolve: readonly EvolutionId[]): Loadout {
+  const loadout: Loadout = {
+    ...defaultLoadout(),
+    ship: oneOf("ship", values.ship, ["spark", "wisp", "bastion"]),
+    weapon: oneOf("weapon", values.weapon, START_WEAPONS),
+    boss: oneOf("boss", values.boss, ["core", "matriarch"]),
+    stage: oneOf("stage", values.stage, STAGE_IDS),
+    threat: whole("threat", values.threat, 0, MAX_THREAT),
+    lance: evolve.some((id) => EVOLUTIONS[id].weapon === "lance"),
+  };
+  loadout.mastery = values.mastery ? fullMastery() : masteryFor(evolve);
+  if (values.upgrades) for (const id of UPGRADE_IDS) loadout.ranks[id] = UPGRADES[id].max;
+  return loadout;
 }
 
 function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
@@ -61,6 +91,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
       threat: { type: "string", default: "0" },
       modifiers: { type: "string", default: "" },
       upgrades: { type: "boolean", default: false },
+      mastery: { type: "boolean", default: false },
       events: { type: "boolean", default: false },
       jobs: { type: "string", default: String(Math.max(1, availableParallelism() - 1)) },
     },
@@ -69,16 +100,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
   const list = (value: string) => value.split(",").filter(Boolean);
   const evolve = list(values.evolve).map((v) => oneOf("evolve", v, Object.keys(EVOLUTIONS) as EvolutionId[]));
   const mythics = list(values.mythics).map((v) => oneOf("mythics", v, MYTHIC_IDS));
-  const loadout: Loadout = {
-    ...defaultLoadout(),
-    ship: oneOf("ship", values.ship, ["spark", "wisp", "bastion"]),
-    weapon: oneOf("weapon", values.weapon, START_WEAPONS),
-    boss: oneOf("boss", values.boss, ["core", "matriarch"]),
-    stage: oneOf("stage", values.stage, STAGE_IDS),
-    threat: whole("threat", values.threat, 0, MAX_THREAT),
-    lance: evolve.some((id) => EVOLUTIONS[id].weapon === "lance"),
-  };
-  if (values.upgrades) for (const id of UPGRADE_IDS) loadout.ranks[id] = UPGRADES[id].max;
+  const loadout = loadoutFrom(values, evolve);
   const modifiers = list(values.modifiers).map((v) => oneOf("modifiers", v, MODIFIER_IDS));
   const specs = Array.from({ length: whole("runs", values.runs, 1, 100_000) }, (_, i) => ({
     seed: `${values.seed}-${i}`,

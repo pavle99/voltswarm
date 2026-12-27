@@ -1,7 +1,7 @@
 import type { EvolutionId, Offer, PassiveId, WeaponId, World } from "../../sim/types.ts";
 import { BOON_INFO, type BoonId, isBoon } from "../../sim/upgrades/boon-info.ts";
 /** One upgrade on offer, as drawn on the level-up and chest screens. */
-import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../sim/upgrades/evolutions.ts";
+import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../../sim/upgrades/evolutions.ts";
 import { RARITIES } from "../../sim/upgrades/rarity.ts";
 import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
 import { PASSIVE_INFO } from "../../sim/upgrades/upgrades.ts";
@@ -57,7 +57,9 @@ function recipeLine(world: World | null, offer: Offer, together: readonly Offer[
   if (!world) return null;
   const weapon = leadsTo(world, offer, together);
   if (!weapon) return null;
-  const names = PATHS[weapon].map((id) => EVOLUTIONS[id].name).join(" or ");
+  const names = formsOf(world.loadout, weapon)
+    .map((id) => EVOLUTIONS[id].name)
+    .join(" or ");
   const [partner, ready] = otherHalf(world, offer, weapon);
   return el("span", ready ? "vs-recipe vs-ready" : "vs-recipe", `★ With ${partner}, choose ${names}`);
 }

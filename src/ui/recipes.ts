@@ -1,6 +1,6 @@
 /** The Evolutions page: what each weapon needs, and the forms to choose from. */
 import type { EvolutionId, WeaponId, World } from "../sim/types.ts";
-import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../sim/upgrades/evolutions.ts";
+import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../sim/upgrades/evolutions.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { el } from "./dom.ts";
@@ -50,7 +50,7 @@ function recipe(world: World, id: WeaponId): HTMLElement {
       el("b", "", WEAPON_INFO[id].name),
       ...(taken ? [el("span", "vs-need vs-met", "★ Evolved")] : recipeNeeds(world, id, level, blocked)),
     ),
-    el("div", "vs-forms", ...PATHS[id].map((path) => recipeForm(path, taken, blocked !== null))),
+    el("div", "vs-forms", ...formsOf(world.loadout, id).map((path) => recipeForm(path, taken, blocked !== null))),
   );
 }
 

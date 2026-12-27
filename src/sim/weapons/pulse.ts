@@ -2,12 +2,12 @@ import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { anchored, MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
 import type { Enemy, Ring, World, WeaponState } from "../types.ts";
+import { updateAftershock } from "./aftershock.ts";
 import { falloff } from "./falloff.ts";
 import { distanceInReach, toughest } from "./focus.ts";
+import { harvest, harvestBlast } from "./pulse-harvest.ts";
+import { launchRings } from "./pulse-ring.ts";
 
-const SPEED = 520;
-/** Distance between the rings Splitter adds, so they arrive one after another. */
-const ECHO_GAP = 90;
 const KNOCKBACK = 16;
 
 export function pulseStats(level: number) {
@@ -18,9 +18,6 @@ export function pulseStats(level: number) {
 export const PULSE_CORE = 0.52;
 const PULSE_FAR = 0.7;
 const PULSE_EDGE = 0.15;
-/** Damage of each extra ring Splitter adds, as a share of the first. */
-export const ECHO_SHARE = 0.35;
-
 /**
  * Undertow, the control path: the ring goes out and comes back to the player, dragging in what it
  * strikes (no closer than `hold`) and erasing enemy shots.
@@ -55,30 +52,18 @@ function nova(world: World, weapon: WeaponState): void {
     const k = d > 0 ? (KNOCKBACK * 3) / d : 0;
     damageEnemy(world, e, full ? damage : damage * NOVA.splash, "pulse", dx * k, dy * k);
   }
+  harvestBlast(world, weapon, NOVA.radius);
   weapon.timer = cooldown(world, NOVA.cooldown);
 }
 
 export function updatePulse(world: World, weapon: WeaponState): void {
+  if (weapon.evolved === "aftershock") return updateAftershock(world, weapon);
   if (weapon.timer > 0) return;
   if (weapon.evolved === "nova") return nova(world, weapon);
   const stats = weapon.evolved === "undertow" ? UNDERTOW : pulseStats(weapon.level);
   const { x, y } = world.player;
-  for (let i = 0; i <= world.stats.extraProjectiles; i++) {
-    const ring = world.rings.acquire();
-    if (!ring) break;
-    ring.x = x;
-    ring.y = y;
-    // Echoes start "below zero" and become visible once they grow past it.
-    ring.radius = ring.prevRadius = -i * ECHO_GAP;
-    ring.maxRadius = stats.radius;
-    ring.speed = SPEED;
-    ring.damage = stats.damage * weapon.boost * (i > 0 ? ECHO_SHARE : 1);
-    ring.id = world.nextId++;
-    ring.hits.clear();
-    ring.undertow = weapon.evolved === "undertow";
-    ring.returning = false;
-    ring.dead = false;
-  }
+  const damage = stats.damage * weapon.boost;
+  launchRings(world, x, y, stats.radius, damage, weapon.evolved === "undertow");
   world.events.push("fire", x, y, 0, "pulse");
   weapon.timer = cooldown(world, stats.cooldown);
 }
@@ -149,10 +134,14 @@ function ringDone(ring: Ring): boolean {
 
 export function updateRings(world: World): void {
   const { rings } = world;
+  const weapon = world.weapons.find((w) => w.id === "pulse");
   for (let i = rings.count - 1; i >= 0; i--) {
     const ring = rings.items[i];
     moveRing(world, ring);
-    if (ring.radius > 0) strikeSwept(world, ring);
+    if (ring.radius > 0) {
+      strikeSwept(world, ring);
+      harvest(world, weapon, ring);
+    }
     if (ringDone(ring)) rings.release(i);
   }
 }

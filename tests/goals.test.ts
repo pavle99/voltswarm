@@ -3,6 +3,7 @@ import { describe, expect, it, test } from "vitest";
 import { type AchievementId, ACHIEVEMENT_IDS, ACHIEVEMENTS, openMods } from "../src/sim/meta/achievements.ts";
 import { creditProfile } from "../src/sim/meta/credit.ts";
 import { keepGoing, settleEndless } from "../src/sim/meta/endless.ts";
+import { emptyMastery } from "../src/sim/meta/mastery.ts";
 import {
   defaultLoadout,
   emptyProfile,
@@ -15,7 +16,7 @@ import {
 import { MODIFIER_IDS, scoreMultiplier } from "../src/sim/meta/modifiers.ts";
 import { START_WEAPONS } from "../src/sim/meta/start-weapons.ts";
 import { MAX_THREAT } from "../src/sim/meta/threat.ts";
-import { MOD_IDS } from "../src/sim/mods/info.ts";
+import { SHARED_MOD_IDS } from "../src/sim/mods/info.ts";
 import type { World } from "../src/sim/types.ts";
 import { createWorld } from "../src/sim/world.ts";
 
@@ -127,7 +128,8 @@ const FROM_BEFORE =
 test("a profile saved before the new goals loads with nothing lost", () => {
   const saved = JSON.parse(FROM_BEFORE) as object;
   const loaded = parseProfile(saved);
-  const { credited, weaponWins, ...rest } = loaded;
+  const { credited, weaponWins, mastery, ...rest } = loaded;
+  expect(mastery).toStrictEqual(emptyMastery());
   expect(credited).toStrictEqual([]);
   expect(weaponWins).toStrictEqual([]);
   expect(new Set(rest.achievements)).toStrictEqual(new Set((saved as Profile).achievements));
@@ -191,7 +193,7 @@ describe("credit for what is already done", () => {
 
 test("a goal opens its weapon mod for later runs, and the others start open", () => {
   const p = emptyProfile();
-  const locked = MOD_IDS.filter((mod) => !openMods(p).includes(mod));
+  const locked = SHARED_MOD_IDS.filter((mod) => !openMods(p).includes(mod));
   expect(locked).toStrictEqual(["echo", "overload", "fracture", "chill"]);
   // Two for each of three weapons, so a new player never runs out of them.
   expect(openMods(p).length).toBeGreaterThanOrEqual(6);
@@ -201,7 +203,7 @@ test("a goal opens its weapon mod for later runs, and the others start open", ()
   p.achievements = ["rift"];
   expect(loadoutFor(p).mods).toContain("fracture");
   p.achievements = [...ACHIEVEMENT_IDS];
-  expect(openMods(p)).toStrictEqual(MOD_IDS);
+  expect(openMods(p)).toStrictEqual(SHARED_MOD_IDS);
 });
 
 test("winning on the Rift opens Fracture for the next run", () => {

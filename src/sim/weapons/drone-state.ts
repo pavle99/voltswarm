@@ -1,5 +1,5 @@
 /** One of the Drones. Plain numbers, strings and booleans only: saved runs store it as it is. */
-import type { Body } from "../types.ts";
+import type { Body, World } from "../types.ts";
 
 export const MAX_DRONES = 32;
 
@@ -40,3 +40,18 @@ export const createDrone = (): Drone => ({
   last: -1,
   again: 0,
 });
+
+/** Keeps as many drones as the weapon has. New ones start docked and ready. */
+export function muster(world: World, wanted: number): void {
+  const { drones, player } = world;
+  drones.count = Math.min(drones.count, wanted);
+  while (drones.count < wanted) {
+    const d = drones.acquire()!;
+    d.x = d.px = player.x;
+    d.y = d.py = player.y;
+    d.phase = "docked";
+    d.angle = Math.atan2(player.faceY, player.faceX);
+    d.target = d.last = -1;
+    d.timer = d.bank = d.chase = d.coast = d.gap = d.again = 0;
+  }
+}

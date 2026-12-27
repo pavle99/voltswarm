@@ -2,6 +2,8 @@ import { cooldown, damageEnemy } from "../combat.ts";
 import { DT, MAX_BLADES } from "../constants.ts";
 import { MAX_ENEMY_RADIUS, touches } from "../enemies/enemy-core.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
+import { updateBoomerang } from "./boomerang.ts";
+import { parry, spark } from "./orbit-parry.ts";
 
 const BLADE_RADIUS = 14;
 const SPIN = 3.2;
@@ -31,15 +33,17 @@ function hit(world: World, e: Enemy, damage: number, rehit: number, form: Weapon
 }
 
 /** Destroys enemy shots that reach the Grinder's outer edge. */
-function blockShots(world: World): void {
+function blockShots(world: World, weapon: WeaponState, damage: number): void {
   const { shots, player } = world;
   const reach = GRINDER.radius + GRINDER.size;
   for (let i = shots.count - 1; i >= 0; i--) {
     const s = shots.items[i];
+    const { x, y } = s;
     const min = reach + s.radius;
     if ((s.x - player.x) ** 2 + (s.y - player.y) ** 2 >= min * min) continue;
-    world.events.push("block", s.x, s.y);
+    world.events.push("block", x, y);
     shots.release(i);
+    spark(world, weapon, x, y, damage);
   }
 }
 
@@ -84,6 +88,7 @@ function cut(
 
 /** Blades circling the player, cutting whatever they touch. */
 export function updateOrbit(world: World, weapon: WeaponState): void {
+  if (weapon.evolved === "boomerang") return updateBoomerang(world, weapon);
   const form = weapon.evolved;
   const grinder = form === "grinder";
   const stats = formStats(form, weapon.level);
@@ -114,7 +119,8 @@ export function updateOrbit(world: World, weapon: WeaponState): void {
     }
     cut(world, b.x, b.y, size, damage, stats.rehit, form);
   }
-  if (grinder) blockShots(world);
+  if (grinder) blockShots(world, weapon, damage);
+  else parry(world, weapon, size, damage);
   if (weapon.timer <= 0) {
     // The hum, once per turn.
     world.events.push("fire", player.x, player.y, 0, "orbit");

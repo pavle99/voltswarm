@@ -5,6 +5,18 @@ import { type AchievementId, newlyDone, rewardFor } from "./achievements.ts";
 import { BOSSES, type BossId, type Loadout, type Profile } from "./meta.ts";
 import { basePoints, scoreMultiplier } from "./modifiers.ts";
 
+/** The part of a run after its win, once the player chose to keep going; see endless.ts. */
+export interface EndlessState {
+  /** When it began, in seconds into the run. */
+  from: number;
+  /** The run's points at that moment, all of them paid already. */
+  points: number;
+  /** Bosses destroyed since. */
+  bosses: number;
+  /** When the next boss arrives, or the current one did, in seconds into the run. */
+  nextBoss: number;
+}
+
 /** Seconds the player can't be hurt after choosing to go on. */
 const SAFE_SECONDS = 2;
 /** Seconds to the first elite and the first swarm event. */

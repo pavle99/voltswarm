@@ -1,7 +1,7 @@
 /** Every mod on every weapon, and every evolved form, that can take it. */
 import { expect, test } from "vitest";
 
-import { MOD_IDS, type ModId, suits } from "../src/sim/mods/info.ts";
+import { type ModId, SHARED_MOD_IDS, type SignatureId, suits } from "../src/sim/mods/info.ts";
 import { CULL } from "../src/sim/mods/tuning.ts";
 import type { EvolutionId, WeaponId, World } from "../src/sim/types.ts";
 import { PATHS } from "../src/sim/upgrades/evolutions.ts";
@@ -95,7 +95,7 @@ function more(mod: ModId): Check {
   };
 }
 
-const WORKS: Record<ModId, Check> = {
+const WORKS: Record<Exclude<ModId, SignatureId>, Check> = {
   echo: more("echo"),
   fracture: more("fracture"),
   splinter: more("splinter"),
@@ -122,7 +122,7 @@ const WORKS: Record<ModId, Check> = {
   },
 };
 
-const cases = MOD_IDS.flatMap((mod) =>
+const cases = SHARED_MOD_IDS.flatMap((mod) =>
   FORMS.filter(([weapon]) => suits(mod, weapon)).map(([weapon, form]) => [mod, form ?? weapon, weapon, form] as const),
 );
 
@@ -132,5 +132,5 @@ test.each(cases)("%s works on %s", (mod, _name, weapon, form) => {
 });
 
 test("Orbit is offered neither Overload nor Repulsor", () => {
-  expect(MOD_IDS.filter((mod) => !suits(mod, "orbit"))).toStrictEqual(["overload", "repulsor"]);
+  expect(SHARED_MOD_IDS.filter((mod) => !suits(mod, "orbit"))).toStrictEqual(["overload", "repulsor"]);
 });

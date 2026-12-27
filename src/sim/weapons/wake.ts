@@ -4,6 +4,8 @@ import { DT } from "../constants.ts";
 import { airborne } from "../dash.ts";
 import { MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
 import type { Ember, Enemy, World, WeaponState } from "../types.ts";
+import { rekindle } from "./rekindle.ts";
+import { SNARE, updateSnare } from "./snare.ts";
 import { closestEmber, gapTo, onEmber, throwSparks } from "./wake-sparks.ts";
 
 /** World units between embers: less than any radius, so the trail has no gaps. */
@@ -51,6 +53,7 @@ export const AFTERBURNER = {
 
 function formStats(weapon: WeaponState) {
   if (weapon.evolved === "livewire") return LIVEWIRE;
+  if (weapon.evolved === "snare") return SNARE;
   return weapon.evolved === "afterburner" ? AFTERBURNER : wakeStats(weapon.level);
 }
 
@@ -97,7 +100,7 @@ const burnt = new Set<number>();
 const due = (e: Enemy, turn: number): boolean => e.id % TURNS === turn && !e.dead && !burnt.has(e.id);
 
 /** Burns the enemies on one ember that have not burnt this turn. The boss is handled apart. */
-function burnOn(world: World, ember: Ember, damage: number, turn: number): void {
+function burnOn(world: World, weapon: WeaponState, ember: Ember, damage: number, turn: number): void {
   const { enemies, grid } = world;
   const n = grid.query(ember.x, ember.y, ember.width + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) {
@@ -105,14 +108,15 @@ function burnOn(world: World, ember: Ember, damage: number, turn: number): void 
     if (e.kind === "boss" || !due(e, turn) || !onEmber(e, ember)) continue;
     burnt.add(e.id);
     damageEnemy(world, e, damage, "wake");
+    rekindle(world, weapon, e);
   }
 }
 
 /** Burns this turn's share of the enemies on the trail, each once however many embers it touches. */
-function burn(world: World, damage: number, turn: number): void {
+function burn(world: World, weapon: WeaponState, damage: number, turn: number): void {
   const { embers, boss } = world;
   burnt.clear();
-  for (let i = 0; i < embers.count; i++) burnOn(world, embers.items[i], damage, turn);
+  for (let i = 0; i < embers.count; i++) burnOn(world, weapon, embers.items[i], damage, turn);
   if (boss && due(boss, turn) && gapTo(world, boss) <= 0) {
     burnt.add(boss.id);
     damageEnemy(world, boss, damage, "wake");
@@ -127,7 +131,7 @@ const outranks = (e: Enemy, best: Enemy | null): boolean =>
 const touching: Enemy[] = [];
 
 /** The Afterburner's strike. Returns its target, or null when nothing is in reach. */
-function scorch(world: World, damage: number): Enemy | null {
+function scorch(world: World, weapon: WeaponState, damage: number): Enemy | null {
   const { enemies } = world;
   let target: Enemy | null = null;
   touching.length = 0;
@@ -142,14 +146,19 @@ function scorch(world: World, damage: number): Enemy | null {
   const from = closestEmber(world, target);
   world.events.push("fire", from.x, from.y, 0, "afterburner", target.x, target.y);
   damageEnemy(world, target, damage, "wake");
-  for (const e of touching) if (e !== target) damageEnemy(world, e, damage * AFTERBURNER.spark, "wake");
+  rekindle(world, weapon, target);
+  for (const e of touching) {
+    if (e === target) continue;
+    damageEnemy(world, e, damage * AFTERBURNER.spark, "wake");
+    rekindle(world, weapon, e);
+  }
   return target;
 }
 
 /** The Afterburner strikes and throws its sparks together. Without a target it looks again shortly. */
 function jet(world: World, weapon: WeaponState): void {
   const damage = AFTERBURNER.damage * weapon.boost;
-  const target = scorch(world, damage);
+  const target = scorch(world, weapon, damage);
   if (!target) {
     weapon.timer = 0.1;
     return;
@@ -162,6 +171,7 @@ export function updateWake(world: World, weapon: WeaponState): void {
   const stats = formStats(weapon);
   fade(world);
   lay(world, weapon, stats.life, stats.width);
+  if (weapon.evolved === "snare") updateSnare(world, weapon);
   if (world.embers.count === 0) {
     weapon.timer = Math.max(weapon.timer, 0);
     return;
@@ -172,7 +182,7 @@ export function updateWake(world: World, weapon: WeaponState): void {
     return;
   }
   weapon.turn = ((weapon.turn ?? 0) + 1) % TURNS;
-  burn(world, stats.damage * weapon.boost, weapon.turn);
+  burn(world, weapon, stats.damage * weapon.boost, weapon.turn);
   if (weapon.turn === 0) throwSparks(world, stats, stats.damage * weapon.boost);
   // Added to what is left, so turns shorter than a few ticks still keep their pace.
   weapon.timer += cooldown(world, stats.rehit) / TURNS;

@@ -3,9 +3,11 @@ import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { MAX_ENEMY_RADIUS, touches } from "../enemies/enemy-core.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
+import { updateAegis } from "./aegis.ts";
 import { coast, flyHome, flyTo, hover } from "./drone-flight.ts";
-import { MAX_DRONES, type Drone } from "./drone-state.ts";
+import { MAX_DRONES, muster, type Drone } from "./drone-state.ts";
 import { distanceInReach, toughest } from "./focus.ts";
+import { burst, PAYLOAD } from "./payload.ts";
 
 interface Form {
   /** What a drone does to an enemy it rams. */
@@ -93,21 +95,6 @@ const plain: Form = { ...PLAIN, ...droneStats(1) };
 function formStats(weapon: WeaponState): Form {
   if (weapon.evolved === "hive") return HIVE;
   return weapon.evolved === "wolfpack" ? WOLFPACK : Object.assign(plain, droneStats(weapon.level));
-}
-
-/** Keeps as many drones as the weapon has. New ones start docked and ready. */
-function muster(world: World, wanted: number): void {
-  const { drones, player } = world;
-  drones.count = Math.min(drones.count, wanted);
-  while (drones.count < wanted) {
-    const d = drones.acquire()!;
-    d.x = d.px = player.x;
-    d.y = d.py = player.y;
-    d.phase = "docked";
-    d.angle = Math.atan2(player.faceY, player.faceX);
-    d.target = d.last = -1;
-    d.timer = d.bank = d.chase = d.coast = d.gap = d.again = 0;
-  }
 }
 
 /** Living enemies in reach of the ship this tick. */
@@ -239,6 +226,15 @@ function shove(world: World, d: Drone, damage: number, spared: Enemy, target: nu
   }
 }
 
+/** Payload: a bite this close to the end of the flight is the last one. It bursts and the drone turns back. */
+function lastBite(world: World, d: Drone, damage: number): void {
+  if (d.phase !== "out" || d.timer > PAYLOAD.within) return;
+  burst(world, d.x, d.y, damage);
+  d.phase = "back";
+  d.target = -1;
+  d.chase = d.coast = 0;
+}
+
 /** Bites what the drone touches. True if it did. */
 function bite(world: World, weapon: WeaponState, d: Drone, stats: Form): boolean {
   d.gap -= DT;
@@ -262,6 +258,7 @@ function bite(world: World, weapon: WeaponState, d: Drone, stats: Form): boolean
     d.target = -1;
     d.coast = stats.coast;
   }
+  if (weapon.mods?.includes("payload")) lastBite(world, d, stats.damage * weapon.boost);
   return true;
 }
 
@@ -319,6 +316,7 @@ function fly(world: World, d: Drone, index: number, stats: Form, pack: Enemy | n
 }
 
 export function updateDrones(world: World, weapon: WeaponState): void {
+  if (weapon.evolved === "aegis") return updateAegis(world, weapon);
   const { drones } = world;
   const stats = formStats(weapon);
   muster(world, Math.min(MAX_DRONES, stats.drones + world.stats.extraProjectiles));

@@ -85,6 +85,17 @@ const ICONS: Record<IconName, string> = {
     '<circle cx="12" cy="12" r="2.500"/><path d="M12 8l-2.500-6L12 3.500 14.500 2zM8.500 14L2 14.500l2.500 2L4 20zM15.500 14l6.500.500-2.500 2 .500 3.500z"/>',
   dragnet: '<path d="M4 4c0 10 6 16 16 16M4 4l16 16M4 10l10 10M4 4l3 3M10 4l10 10M16 4l4 4M4 16l4 4"/>',
   impaler: '<path d="M22 2l-7 2 5 5zM17.500 6.500L3 21"/><path d="M7 11l6 6M4.500 13.500l6 6"/>',
+  faraday: '<circle cx="12" cy="12" r="10" stroke-dasharray="4 2.500"/><path d="M13 6l-4 7h3.500L11 18l4.500-7H12z"/>',
+  boomerang: '<path d="M4 4c9 0 16 7 16 16l-4-1c0-7-5-12-11-12z"/><path d="M3 14a8 8 0 0 0 7 7M6 13l-3 1 0 3"/>',
+  aftershock:
+    '<circle cx="7" cy="16" r="2"/><circle cx="7" cy="16" r="5"/><circle cx="17" cy="7" r="1.5"/><circle cx="17" cy="7" r="4"/>',
+  prism: '<path d="M2 19 8 7l6 11 4-12 4 5"/><circle cx="8" cy="7" r="1.5"/><circle cx="14" cy="18" r="1.5"/>',
+  snare: '<path d="M14 15c6-1 8-9 2-11S3 6 4 12s9 8 12 2l2 7"/><path d="M11 8v3M11 13v.5"/>',
+  tripwire:
+    '<circle cx="4" cy="18" r="2.500"/><circle cx="12" cy="5" r="2.500"/><circle cx="20" cy="18" r="2.500"/><path d="M5.500 16l5-9M13.500 7l5 9M6.500 18h11"/>',
+  aegis: '<path d="M12 6l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V8z"/><path d="M3 4l3 2M21 4l-3 2M12 22v-1M2 14h2M20 14h2"/>',
+  wrecker:
+    '<circle cx="16" cy="16" r="5"/><path d="M3 3l3 3M7 7l2 2M10.500 10.500l2 2"/><path d="M16 9V7M23 16h-2M21 11l1-1"/>',
   // Weapon mods
   echo: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6" opacity="1"/><path d="M2 3v2M2 19v2"/>',
   cinders:
@@ -97,6 +108,16 @@ const ICONS: Record<IconName, string> = {
   cull: '<path d="M5 21 15 9M8 4c7-2 12 2 13 9-3-4-7-5-11-4z"/>',
   leech: '<path d="M12 3c4 6 6 8.500 6 12a6 6 0 0 1-12 0c0-3.500 2-6 6-12z"/><path d="M9.500 15h5M12 12.500v5"/>',
   opener: '<circle cx="12" cy="12" r="9"/><path d="M10 9l3-2v10M10 17h6"/>',
+  grounding: '<path d="M13 2 6 13h5l-1 5M4 18h16M7 21h10"/>',
+  parry: '<path d="M4 20 16 8M14 4l6 6M5 5l5 5M3 9h3M9 3v3"/>',
+  harvest: '<circle cx="12" cy="12" r="9" stroke-dasharray="6 4"/><path d="M12 8l3 4-3 4-3-4z"/>',
+  afterglow: '<path d="M4 17 18 3M6 21h2M11 21h2M16 21h2M8 17h2M13 17h2M18 17h2"/>',
+  rekindle:
+    '<path d="M12 4c1 3 4 4 4 8a4 4 0 0 1-8 0c0-3 3-4 4-8z"/><path d="M4 14a8 8 0 0 0 16 0M20 14l-2 2M20 14l2 2"/>',
+  lodestone: '<circle cx="12" cy="12" r="3"/><path d="M2 12h5M5 9l3 3-3 3M22 12h-5M19 9l-3 3 3 3M12 2v5M12 22v-5"/>',
+  payload:
+    '<path d="M12 3l4 8-4-2-4 2z"/><circle cx="12" cy="17" r="2"/><path d="M12 12v1M7 17h1M16 17h1M8.500 21l1-1M15.500 21l-1-1"/>',
+  keg: '<path d="M7 7h10c2 4 2 9 0 13H7C5 16 5 11 7 7zM6 11h12M6 16h12M12 7V4l3-2"/>',
   // Pickups
   heal: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
   surge: '<path d="M12 2l3 7h7l-6 4.500 2.500 8-6.500-5-6.500 5L8 13.500 2 9h7z"/>',

@@ -24,7 +24,7 @@ import type {
   World,
 } from "../../src/sim/types.ts";
 import { amplifyBonus } from "../../src/sim/upgrades/amplify.ts";
-import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../src/sim/upgrades/evolutions.ts";
+import { EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../../src/sim/upgrades/evolutions.ts";
 import { eliteDanger, lookAtElites } from "./elite-bot.ts";
 import { foundryDanger, lookAtFoundry } from "./foundry-bot.ts";
 import { lookAtReaver, reaverDanger, reaverOutOfReach } from "./reaver-bot.ts";
@@ -292,8 +292,9 @@ function formRank(world: World, id: EvolutionId, options: BotOptions): number {
   const { weapon } = EVOLUTIONS[id];
   const wanted = options.evolve.find((e) => EVOLUTIONS[e].weapon === weapon);
   if (wanted) return wanted === id ? 1000 : 900;
-  const even = world.seed.charCodeAt(world.seed.length - 1) % 2 === 0;
-  return (id === PATHS[weapon][0]) === even ? 1000 : 900;
+  const forms = formsOf(world.loadout, weapon);
+  const liked = forms[world.seed.charCodeAt(world.seed.length - 1) % forms.length];
+  return id === liked ? 1000 : 900;
 }
 
 function weaponRank(world: World, offer: Offer, main: WeaponId): number {
@@ -334,6 +335,14 @@ const MOD_WORTH: Record<ModId, number> = {
   opener: 0.8,
   splinter: 0.8,
   repulsor: 0.75,
+  grounding: 0.9,
+  parry: 0.7,
+  harvest: 0.75,
+  afterglow: 0.95,
+  rekindle: 0.85,
+  lodestone: 0.9,
+  payload: 0.95,
+  keg: 0.95,
 };
 
 /** A good mod on the weapon doing the most work. */

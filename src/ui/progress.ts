@@ -1,6 +1,6 @@
 import type { WeaponId, WeaponState, World } from "../sim/types.ts";
 /** How far a weapon is from evolving, as the HUD words it. No DOM, so it can be tested in Node. */
-import { canEvolve, canReach, EVOLUTION_PASSIVE, EVOLUTIONS } from "../sim/upgrades/evolutions.ts";
+import { canEvolve, canReach, EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../sim/upgrades/evolutions.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 
@@ -41,10 +41,11 @@ export function weaponProgress(world: World, weapon: WeaponState): WeaponProgres
     note,
   });
   if (weapon.evolved) return row("evolved", `Evolved ${name}`, EVOLUTIONS[weapon.evolved].name);
-  if (canEvolve(world, weapon)) return row("ready", "★ Next level-up: choose 1 of 2 forms");
+  const forms = formsOf(world.loadout, weapon.id).length;
+  if (canEvolve(world, weapon)) return row("ready", `★ Next level-up: choose 1 of ${forms} forms`);
   const blocked = evolutionBlock(world, weapon.id);
   if (blocked) return row("blocked", `Can't evolve: ${blocked}`);
   if (level >= max) return row("maxed", `Needs ${needs} to evolve`);
-  if ((world.passives[passive] ?? 0) > 0) return row("passive", `✓ ${needs} · Lv ${max}: pick 1 of 2 forms`);
-  return row("locked", `Lv ${max} + ${needs}: pick 1 of 2 forms`);
+  if ((world.passives[passive] ?? 0) > 0) return row("passive", `✓ ${needs} · Lv ${max}: pick 1 of ${forms} forms`);
+  return row("locked", `Lv ${max} + ${needs}: pick 1 of ${forms} forms`);
 }

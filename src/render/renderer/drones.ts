@@ -23,11 +23,14 @@ interface Look {
   size: number;
   /** Width of the exhaust. */
   exhaust: number;
+  /** How bright a docked one is, if not dim: escorts are on duty. */
+  docked: number;
 }
 
-const PLAIN: Look = { texture: "body", size: 14, exhaust: 2.6 };
-const HIVE: Look = { texture: "body", size: 10.5, exhaust: 1.8 };
-const WOLF: Look = { texture: "wolf", size: 19, exhaust: 4 };
+const PLAIN: Look = { texture: "body", size: 14, exhaust: 2.6, docked: DOCKED_ALPHA };
+const HIVE: Look = { texture: "body", size: 10.5, exhaust: 1.8, docked: DOCKED_ALPHA };
+const WOLF: Look = { texture: "wolf", size: 19, exhaust: 4, docked: DOCKED_ALPHA };
+const ESCORT: Look = { texture: "body", size: 13, exhaust: 2.2, docked: 0.9 };
 
 /** What its "fire" events look like, by the event's `kind`. */
 export const DRONE_EVENTS: Record<string, Handler> = {
@@ -75,11 +78,12 @@ function drawDrone(scene: Scene, d: Drone, x: number, y: number, look: Look, glo
   }
   // Banking into a turn narrows it.
   const wings = scale * (1 - 0.4 * Math.abs(d.bank));
-  top.push(atlas.drones[look.texture], x, y, scale, wings, d.angle, WHITE, flying ? 1 : DOCKED_ALPHA);
+  top.push(atlas.drones[look.texture], x, y, scale, wings, d.angle, WHITE, flying ? 1 : look.docked);
 }
 
 function lookOf(form: EvolutionId | undefined): Look {
   if (form === "wolfpack") return WOLF;
+  if (form === "aegis") return ESCORT;
   return form === "hive" ? HIVE : PLAIN;
 }
 

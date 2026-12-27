@@ -1,0 +1,95 @@
+/* The Workshop's Mastery tab */
+.vs-mastery-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vs-mastery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(204px, 1fr));
+  gap: 8px;
+}
+
+.vs-mastery {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  font-size: 12px;
+  text-align: left;
+  border: 1px solid var(--vs-line);
+  border-radius: 9px;
+}
+
+.vs-mastery-head {
+  --vs-accent: var(--vs-lime);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.vs-mastery-head b {
+  flex: 1;
+}
+
+.vs-mastery-head .vs-pips i {
+  width: 14px;
+  height: 5px;
+}
+
+.vs-mastery-head .vs-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--vs-cyan);
+}
+
+.vs-tiers {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two short lines a rank, so every card is the same height. */
+.vs-tier {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+}
+
+.vs-tier .vs-icon {
+  grid-row: span 2;
+  width: 22px;
+  height: 22px;
+}
+
+.vs-tier b,
+.vs-tier small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vs-tier small {
+  font-size: 11px;
+  color: var(--vs-dim);
+}
+
+.vs-tier-unmet {
+  opacity: 0.55;
+}
+
+.vs-tier-owned .vs-icon,
+.vs-tier-owned small {
+  color: var(--vs-green);
+}
+
+#ui .vs-mastery .vs-buy {
+  padding: 5px 8px;
+}

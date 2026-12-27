@@ -1,4 +1,7 @@
 /** Weapon evolutions: a maxed weapon plus its matching passive turns into one of two new forms. */
+import { masteryRank, THIRD_RANK } from "../meta/mastery.ts";
+import type { Loadout } from "../meta/meta.ts";
+import { readyMade } from "../mods/choice.ts";
 import type { EvolutionId, Offer, PassiveId, WeaponId, WeaponState, World } from "../types.ts";
 import { obtainable } from "./slots.ts";
 import { WEAPON_INFO } from "./weapon-info.ts";
@@ -10,7 +13,7 @@ export interface Evolution {
   description: string;
 }
 
-/** Owning any level of this is what the maxed weapon needs, for either path. */
+/** Owning any level of this is what the maxed weapon needs, for any path. */
 export const EVOLUTION_PASSIVE: Record<WeaponId, PassiveId> = {
   arc: "capacitor",
   orbit: "magnet",
@@ -111,6 +114,29 @@ export const EVOLUTIONS: Record<EvolutionId, Evolution> = {
     "Impaler",
     "One great harpoon pins the toughest enemy and drives charge after charge into it, then takes the next. Lighter on the rest.",
   ),
+  faraday: path(
+    "arc",
+    "faraday",
+    "Faraday Cage",
+    "A cage of lightning around you strikes whatever enters and burns up shots. No reach.",
+  ),
+  boomerang: path("orbit", "boomerang", "Boomerang", "Blades fly out to a target and swing back, cutting both ways."),
+  aftershock: path(
+    "pulse",
+    "aftershock",
+    "Aftershock",
+    "Rings start where you were a moment ago and where strong enemies die.",
+  ),
+  prism: path("lance", "prism", "Prism", "The beam bounces from enemy to enemy. Lighter with every bounce."),
+  snare: path("wake", "snare", "Snare", "Close a loop with your trail and everything inside it detonates."),
+  tripwire: path("mines", "tripwire", "Tripwire", "Mines are linked by live wires that burn whatever crosses them."),
+  aegis: path("drones", "aegis", "Aegis", "Escorts stay close, ram what comes near and catch enemy shots."),
+  wrecker: path(
+    "harpoon",
+    "wrecker",
+    "Wrecking Ball",
+    "The hooked enemy is towed behind you, smashing all it swings into.",
+  ),
 };
 
 /** The two forms each weapon can take: the crowd path first, the focus path second. */
@@ -124,6 +150,23 @@ export const PATHS: Record<WeaponId, readonly [EvolutionId, EvolutionId]> = {
   drones: ["hive", "wolfpack"],
   harpoon: ["dragnet", "impaler"],
 };
+
+/** The third form of each weapon, which its mastery opens: a different way to play it. */
+export const THIRD: Record<WeaponId, EvolutionId> = {
+  arc: "faraday",
+  orbit: "boomerang",
+  pulse: "aftershock",
+  lance: "prism",
+  wake: "snare",
+  mines: "tripwire",
+  drones: "aegis",
+  harpoon: "wrecker",
+};
+
+/** The forms this run can give the weapon. */
+export function formsOf(loadout: Loadout, weapon: WeaponId): readonly EvolutionId[] {
+  return masteryRank({ loadout }, weapon) >= THIRD_RANK ? [...PATHS[weapon], THIRD[weapon]] : PATHS[weapon];
+}
 
 export function canEvolve(world: World, weapon: WeaponState): boolean {
   return (
@@ -143,9 +186,9 @@ export function canReach(world: World, id: WeaponId, coming: readonly Offer[] = 
   return obtainable(world, "weapon", id, coming) && obtainable(world, "passive", EVOLUTION_PASSIVE[id], coming);
 }
 
-function offersFor(weapon: WeaponState): Offer[] {
+function offersFor(world: World, weapon: WeaponState): Offer[] {
   const { level } = weapon;
-  return PATHS[weapon.id].map((id) => ({
+  return formsOf(world.loadout, weapon.id).map((id) => ({
     kind: "evolution",
     id,
     rarity: "legendary",
@@ -158,12 +201,12 @@ function offersFor(weapon: WeaponState): Offer[] {
 }
 
 /**
- * Both paths of the first weapon that is ready to evolve, or nothing.
+ * Every path of the first weapon that is ready to evolve, or nothing.
  * Picking one is the choice; another ready weapon gets its turn afterwards.
  */
 export function evolutionOffers(world: World): Offer[] {
   const weapon = world.weapons.find((w) => canEvolve(world, w));
-  return weapon ? offersFor(weapon) : [];
+  return weapon ? offersFor(world, weapon) : [];
 }
 
 /** Turns the weapon into this form if it is ready. */
@@ -173,5 +216,6 @@ export function evolve(world: World, id: EvolutionId): boolean {
   weapon.evolved = id;
   weapon.timer = 0;
   world.events.push("evolve", world.player.x, world.player.y, 0, id);
+  readyMade(world, weapon);
   return true;
 }

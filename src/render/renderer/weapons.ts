@@ -1,6 +1,7 @@
 /** The ship's weapons, drawn from their state. */
 import { cooldown } from "../../sim/combat.ts";
-import type { Ring, WeaponState, World } from "../../sim/types.ts";
+import type { Blade, Ring, WeaponState, World } from "../../sim/types.ts";
+import { BOOMERANG } from "../../sim/weapons/boomerang.ts";
 import { DAYBREAK, DAYBREAK_FADE, DAYBREAK_TURN, LENGTH as BEAM_LENGTH, RAILGUN } from "../../sim/weapons/lance.ts";
 import { GRINDER, MAELSTROM } from "../../sim/weapons/orbit.ts";
 import { NOVA, PULSE_CORE } from "../../sim/weapons/pulse.ts";
@@ -16,6 +17,8 @@ const GRINDER_COLOR = bgr(0xffa53d);
 const STORM_COLOR = bgr(0xd04bff);
 const RING_COLOR = bgr(0x4fc3ff);
 const UNDERTOW_COLOR = bgr(0x3dffd0);
+const BOOMERANG_COLOR = bgr(0x6dff8a);
+const AFTERSHOCK_COLOR = bgr(0x9a7dff);
 const DAY_COLOR = bgr(0xffc23d);
 const DAY_CORE = bgr(0xfff6d6);
 /** Fading copies behind each Daybreak beam. */
@@ -23,25 +26,31 @@ export const DAYBREAK_GHOSTS = 3;
 
 export function drawRings(scene: Scene, world: World, alpha: number): void {
   const { items, count } = world.rings;
+  const color = ringColor(world);
   for (let i = 0; i < count; i++) {
     const r = items[i];
     if (r.dead) continue;
     const radius = lerp(r.prevRadius, r.radius, alpha);
     if (radius <= 1) continue;
-    drawRing(scene, r, radius);
+    drawRing(scene, r, radius, color);
   }
 }
 
-function drawRing(scene: Scene, r: Ring, radius: number): void {
-  if (r.undertow) drawUndertow(scene, r, radius);
-  else drawPulse(scene, r, radius);
+/** Aftershock's rings don't start at the ship, so they have their own colour. */
+function ringColor(world: World): number {
+  return world.weapons.some((w) => w.evolved === "aftershock") ? AFTERSHOCK_COLOR : RING_COLOR;
 }
 
-function drawPulse(scene: Scene, r: Ring, radius: number): void {
+function drawRing(scene: Scene, r: Ring, radius: number, color: number): void {
+  if (r.undertow) drawUndertow(scene, r, radius);
+  else drawPulse(scene, r, radius, color);
+}
+
+function drawPulse(scene: Scene, r: Ring, radius: number, color: number): void {
   const fade = 1 - 0.65 * Math.min(1, radius / Math.max(1, r.maxRadius));
   // Thick while it hits at full strength, thin once it has spent itself.
   const near = radius <= r.maxRadius * PULSE_CORE;
-  scene.fx.circle(scene.atlas.line, r.x, r.y, radius, near ? 6 : 3, RING_COLOR, 0.75 * fade);
+  scene.fx.circle(scene.atlas.line, r.x, r.y, radius, near ? 6 : 3, color, 0.75 * fade);
 }
 
 /** A double crest, gold on the way back. */
@@ -152,7 +161,10 @@ const BLADE_LOOKS = {
   plain: { size: BLADE_RADIUS, texture: "blade", glow: null },
   maelstrom: { size: MAELSTROM.size, texture: "stormBlade", glow: STORM_COLOR },
   grinder: { size: GRINDER.size, texture: "grinderBlade", glow: GRINDER_COLOR },
+  boomerang: { size: BOOMERANG.size, texture: "blade", glow: BOOMERANG_COLOR },
 } as const;
+/** A Boomerang blade waiting at home is drawn this much smaller, and without its glow. */
+const RESTING = 0.6;
 
 function bladeForm(world: World): keyof typeof BLADE_LOOKS {
   let form: WeaponState["evolved"];
@@ -160,25 +172,30 @@ function bladeForm(world: World): keyof typeof BLADE_LOOKS {
   return evolvedBlade(form) ? form : "plain";
 }
 
-function evolvedBlade(form: WeaponState["evolved"]): form is "maelstrom" | "grinder" {
-  return form === "maelstrom" || form === "grinder";
+function evolvedBlade(form: WeaponState["evolved"]): form is Exclude<keyof typeof BLADE_LOOKS, "plain"> {
+  return form !== undefined && form in BLADE_LOOKS;
+}
+
+/** Whether blade `i` is riding at home, waiting to be thrown. */
+function resting(world: World, form: keyof typeof BLADE_LOOKS, i: number): boolean {
+  return form === "boomerang" && !world.rigs.orbit.flights[i]?.ticks;
 }
 
 export function drawBlades(scene: Scene, world: World, alpha: number): void {
   const { items, count } = world.blades;
   const form = bladeForm(world);
-  const blade = BLADE_LOOKS[form];
   if (form === "grinder") drawGrinderEdge(scene, world, alpha, count);
-  const scale = blade.size / BASE.blade;
-  const texture = scene.atlas[blade.texture];
+  for (let i = 0; i < count; i++) drawBlade(scene, items[i], form, resting(world, form, i), alpha);
+}
+
+function drawBlade(scene: Scene, b: Blade, form: keyof typeof BLADE_LOOKS, idle: boolean, alpha: number): void {
+  const blade = BLADE_LOOKS[form];
+  const x = lerp(b.px, b.x, alpha);
+  const y = lerp(b.py, b.y, alpha);
+  const scale = (blade.size / BASE.blade) * (idle ? RESTING : 1);
   const glow = 44 / BASE.glow;
-  for (let i = 0; i < count; i++) {
-    const b = items[i];
-    const x = lerp(b.px, b.x, alpha);
-    const y = lerp(b.py, b.y, alpha);
-    if (blade.glow !== null) scene.fx.push(scene.atlas.glow, x, y, glow, glow, 0, blade.glow, glowAlpha(form));
-    scene.top.push(texture, x, y, scale, scale, b.angle + Math.PI / 2, WHITE, 1);
-  }
+  if (blade.glow !== null && !idle) scene.fx.push(scene.atlas.glow, x, y, glow, glow, 0, blade.glow, glowAlpha(form));
+  scene.top.push(scene.atlas[blade.texture], x, y, scale, scale, b.angle + Math.PI / 2, WHITE, 1);
 }
 
 function glowAlpha(form: keyof typeof BLADE_LOOKS): number {
