@@ -104,6 +104,18 @@ describe("cover", () => {
     expect(e.x).toBeLessThanOrEqual(100);
   });
 
+  test("an enemy far faster than its kind is still kept out", () => {
+    const w = arena([block(150, 0)]);
+    w.godMode = true;
+    const e = addEnemy(w, "drifter", 400, 0)!;
+    e.speed = 900;
+    for (let i = 0; i < 60; i++) {
+      step(w, still);
+      expect(coverAt(w.terrain, e.x, e.y, e.radius - 1)).toBeFalsy();
+    }
+    expect(e.x).toBeLessThan(90);
+  });
+
   test.each(["spark", "wisp", "bastion"] as ShipId[])("%s's ability passes over it and lands outside", (ship) => {
     const inTheWay = arena([block(100, 0)], [], ship);
     step(inTheWay, { x: 0, y: 0, dash: true });
@@ -172,7 +184,7 @@ describe("a reactor", () => {
     const e = addEnemy(w, "drifter", 600, 0)!;
     e.speed = 0;
     wait(w, 1);
-    expect(e.x).toBeLessThan(450);
+    expect(e.x).toBeLessThan(500);
   });
 
   test("hurts the ship that stays, not the one that left", () => {
@@ -186,6 +198,18 @@ describe("a reactor", () => {
     left.player.x = left.player.px = BLAST_RADIUS + 100;
     wait(left, FUSE_SECONDS + 0.1);
     expect(left.player.hp).toBe(left.player.maxHp);
+  });
+
+  test("sends the gems inside the blast to the ship, and no others", () => {
+    const w = arena([], [reactor("ready")]);
+    w.godMode = true;
+    step(w, still);
+    w.player.x = w.player.px = 250;
+    dropGem(w, -200, 0, 1);
+    dropGem(w, 0, BLAST_RADIUS + 100, 1);
+    wait(w, FUSE_SECONDS + 1);
+    expect(w.gems.count).toBe(1);
+    expect(w.gems.items[0].y).toBeGreaterThan(BLAST_RADIUS);
   });
 
   test("is set off by dashing through it", () => {

@@ -23,11 +23,11 @@ const SECONDS_PER_KILL = 8;
 export const RECOVER_SECONDS = 20;
 /** While the fuse burns, enemies this close are drawn in this fast, and stop short of the middle. */
 const PULL_RADIUS = 750;
-const PULL_SPEED = 230;
+const PULL_SPEED = 130;
 const PULL_STOP = 60;
 /** Shares of full health. A boss and the Reaver take theirs through their own limits. */
 const SHARES = { swarm: 0.9, elite: 0.12, boss: 0.03, reaver: 0.06 };
-const BLAST_DAMAGE = 24;
+const BLAST_DAMAGE = 16;
 
 const share = (e: Enemy): number => {
   if (e.kind === "boss" || e.kind === "reaver") return SHARES[e.kind];
@@ -62,6 +62,15 @@ function pull(world: World, r: Reactor): void {
   });
 }
 
+/** What the blast killed, and what died while it drew the swarm in, sends its gems to the ship. */
+function gather(world: World, r: Reactor): void {
+  const { gems } = world;
+  for (let i = 0; i < gems.count; i++) {
+    const g = gems.items[i];
+    if (Math.hypot(g.x - r.x, g.y - r.y) < BLAST_RADIUS) g.pulled = true;
+  }
+}
+
 function blow(world: World, r: Reactor): void {
   r.phase = "spent";
   r.timer = RECOVER_SECONDS;
@@ -71,6 +80,7 @@ function blow(world: World, r: Reactor): void {
     if (e.dead || Math.hypot(e.x - r.x, e.y - r.y) > BLAST_RADIUS + e.radius) return;
     damageEnemy(world, e, e.maxHp * share(e), "reactor", 0, 0, false);
   });
+  gather(world, r);
   const p = world.player;
   if (!airborne(world) && Math.hypot(p.x - r.x, p.y - r.y) < BLAST_RADIUS)
     hurtPlayer(world, BLAST_DAMAGE * damageScale(world.time) * ruleNow(world, "enemyDamage"), "reactor blast");

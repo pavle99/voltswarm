@@ -28,7 +28,7 @@ import { EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../../src/sim/upgrades/e
 import { eliteDanger, lookAtElites } from "./elite-bot.ts";
 import { foundryDanger, lookAtFoundry } from "./foundry-bot.ts";
 import { lookAtReaver, reaverDanger, reaverOutOfReach } from "./reaver-bot.ts";
-import { aroundCover, offerReactors, terrainDanger } from "./terrain-bot.ts";
+import { aroundCover, endsAt, offerReactors, terrainDanger } from "./terrain-bot.ts";
 import { attack, boldness, traitPull } from "./trait-bot.ts";
 
 export interface BotOptions {
@@ -217,8 +217,10 @@ function lookAround(world: World): void {
 function riskOf(world: World, move: { x: number; y: number }): number {
   const { player: p, stats } = world;
   let risk = 0;
-  for (const t of HORIZONS)
-    risk += danger(world, p.x + move.x * stats.moveSpeed * t, p.y + move.y * stats.moveSpeed * t, t);
+  for (const t of HORIZONS) {
+    const at = endsAt(world, p.x + move.x * stats.moveSpeed * t, p.y + move.y * stats.moveSpeed * t);
+    risk += danger(world, at.x, at.y, t);
+  }
   return risk;
 }
 
