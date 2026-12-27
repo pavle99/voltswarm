@@ -1,4 +1,5 @@
 import { BOSS_SECONDS } from "../constants.ts";
+import { MOD_IDS, type ModId } from "../mods/info.ts";
 import type { StageId, WeaponId, World } from "../types.ts";
 /**
  * Progress kept between runs: currency, permanent upgrades, unlocks and records.
@@ -39,6 +40,8 @@ export interface Loadout {
   stage: StageId;
   /** 0 is the unchanged game. */
   threat: number;
+  /** The weapon mods the run may be offered. */
+  mods: ModId[];
 }
 
 export interface Records {
@@ -168,6 +171,7 @@ export const defaultLoadout = (): Loadout => ({
   lance: false,
   stage: "grid",
   threat: 0,
+  mods: [...MOD_IDS],
 });
 
 export const emptyProfile = (): Profile => ({
@@ -296,6 +300,7 @@ export function loadoutFor(p: Profile): Loadout {
     lance: p.unlocked.includes("lance"),
     stage: p.stage,
     threat: Math.min(p.threat, p.threats[p.stage]),
+    mods: [...MOD_IDS],
   };
 }
 

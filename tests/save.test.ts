@@ -8,7 +8,8 @@ import { tearRift } from "../src/sim/mythics/slipstream.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { step } from "../src/sim/step.ts";
 import type { MythicId, World } from "../src/sim/types.ts";
-import { chooseUpgrade, claimChest, grantMythic, openPending, toggleLock } from "../src/sim/upgrades/upgrades.ts";
+import { grantMythic } from "../src/sim/upgrades/apply.ts";
+import { chooseUpgrade, claimChest, openPending, toggleLock } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 afterEach(() => vi.unstubAllGlobals());

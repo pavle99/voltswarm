@@ -1,31 +1,16 @@
 import { expect, test } from "vitest";
 
-import type { PassiveId, World } from "../src/sim/types.ts";
+import type { World } from "../src/sim/types.ts";
 import { amplifyBonus } from "../src/sim/upgrades/amplify.ts";
 import {
   banishOffer,
   chestReward,
   chooseUpgrade,
   openLevelUp,
-  PASSIVE_INFO,
   rerollOffers,
   toggleLock,
 } from "../src/sim/upgrades/upgrades.ts";
-import { createWorld } from "../src/sim/world.ts";
-
-/** Every slot full and every upgrade taken. */
-function finished(seed = "amp"): World {
-  const w = createWorld(seed);
-  w.weapons = [
-    { id: "arc", level: 5, boost: 1, timer: 0, evolved: "stormweb" },
-    { id: "orbit", level: 5, boost: 1, timer: 0, evolved: "grinder" },
-    { id: "pulse", level: 5, boost: 1, timer: 0, evolved: "nova" },
-  ];
-  for (const id of ["capacitor", "magnet", "plating", "overcharge", "breaker"] as PassiveId[])
-    w.passives[id] = PASSIVE_INFO[id].maxLevel;
-  w.pendingLevels = 1;
-  return w;
-}
+import { finished } from "./build-world.ts";
 
 const amplified = (w: World) => w.offers.filter((o) => o.kind === "amplify");
 

@@ -19,8 +19,9 @@ import {
 } from "../src/sim/sites.ts";
 import { step } from "../src/sim/step.ts";
 import type { MythicId, Site, StageId, World } from "../src/sim/types.ts";
+import { grantMythic } from "../src/sim/upgrades/apply.ts";
 import { MYTHIC_IDS, MYTHIC_INFO } from "../src/sim/upgrades/mythics.ts";
-import { chestReward, claimChest, grantMythic } from "../src/sim/upgrades/upgrades.ts";
+import { chestReward, claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 import { seen } from "./mythic-world.ts";
 

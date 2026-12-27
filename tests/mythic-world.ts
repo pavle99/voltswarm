@@ -3,7 +3,7 @@ import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
 import { defaultLoadout, type Loadout } from "../src/sim/meta/meta.ts";
 import { step } from "../src/sim/step.ts";
 import type { Enemy, EnemyKind, Input, MythicId, World } from "../src/sim/types.ts";
-import { grantMythic } from "../src/sim/upgrades/upgrades.ts";
+import { grantMythic } from "../src/sim/upgrades/apply.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 /** An empty arena: no weapons, no crits, no level-ups, and nothing arrives by itself. */

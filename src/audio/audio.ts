@@ -94,6 +94,7 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   chest: SFX.levelup,
   evolve: SFX.levelup,
   mythicOffer: SFX.mythicOffer,
+  modOffer: SFX.mythicOffer,
   mythic: SFX.mythic,
   crit: SFX.crit,
   hurt: SFX.hurt,

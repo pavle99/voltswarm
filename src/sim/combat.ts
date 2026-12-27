@@ -4,9 +4,11 @@ import { splitCluster } from "./enemies/foes.ts";
 import { dropChest } from "./loot/chests.ts";
 import { maybeDrop } from "./loot/drops.ts";
 import { dropGem } from "./loot/gems.ts";
+import { modded, modHit, modPower, shove } from "./mods/hits.ts";
+import { CULL } from "./mods/tuning.ts";
 import { damageAgainst, fireRate } from "./mythics/bonus.ts";
 import { mythicHit, mythicKill } from "./mythics/triggers.ts";
-import type { DamageSource, Enemy, World } from "./types.ts";
+import type { DamageSource, Enemy, WeaponState, World } from "./types.ts";
 
 const HIT_FLASH = 0.09;
 
@@ -42,6 +44,30 @@ function kill(world: World, e: Enemy): void {
 const bonusAgainst = (world: World, e: Enemy): number =>
   world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * damageAgainst(world, e);
 
+/** Takes health off and counts it. The part of every hit that nothing can multiply. */
+function wound(world: World, e: Enemy, amount: number, source: DamageSource): void {
+  // Overkill doesn't count.
+  world.damageBy[source] = (world.damageBy[source] ?? 0) + Math.min(amount, Math.max(e.hp, 0));
+  e.hp -= amount;
+  e.flash = HIT_FLASH;
+}
+
+/** Repulsor's push, straight away from the player. */
+function repel(world: World, weapon: WeaponState, e: Enemy): void {
+  const push = shove(world, weapon, e);
+  if (push === 0) return;
+  const dx = e.x - world.player.x;
+  const dy = e.y - world.player.y;
+  const d = Math.hypot(dx, dy) || 1;
+  knockBack(e, (dx / d) * push, (dy / d) * push);
+}
+
+/** Cull takes what little is left of an enemy that has one of those mods' weapons on it. */
+function cull(world: World, e: Enemy, source: DamageSource): void {
+  if (e.kind === "boss" || e.hp <= 0 || e.hp > e.maxHp * (e.elite ? CULL.elite : CULL.below)) return;
+  wound(world, e, e.hp, source);
+}
+
 /** All player damage goes through here: flash, events, death and drops. */
 export function damageEnemy(
   world: World,
@@ -57,18 +83,30 @@ export function damageEnemy(
   const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
   // Chain blasts and the floor take a share of an enemy's health. Boosted, one death would clear everything like it nearby.
   const bonus = source === "chain" || source === "floor" ? 1 : bonusAgainst(world, e);
-  let amount = baseDamage * bonus * (crit ? world.stats.critMul : 1);
+  const weapon = modded(world, source);
+  const base = weapon ? baseDamage * modPower(weapon, e) : baseDamage;
+  let amount = base * bonus * (crit ? world.stats.critMul : 1);
   if (e.kind === "boss") {
     amount = guardHit(world, e, amount, source);
     if (amount <= 0) return;
   }
-  // Overkill doesn't count.
-  world.damageBy[source] = (world.damageBy[source] ?? 0) + Math.min(amount, Math.max(e.hp, 0));
-  e.hp -= amount;
-  mythicHit(world, e, baseDamage, source, crit);
-  e.flash = HIT_FLASH;
+  wound(world, e, amount, source);
+  mythicHit(world, e, base, source, crit);
   world.events.push(crit ? "crit" : "hit", e.x, e.y, amount, e.kind);
   knockBack(e, knockX, knockY);
+  if (weapon) repel(world, weapon, e);
+  if (weapon?.mods!.includes("cull")) cull(world, e, source);
+  if (e.hp <= 0) kill(world, e);
+  if (weapon) modHit(world, weapon, e, amount);
+}
+
+/** What a mod does on top of a hit: no critical roll, no multipliers and no mods of its own. */
+export function modDamage(world: World, e: Enemy, damage: number, source: DamageSource): void {
+  if (e.dead) return;
+  const amount = e.kind === "boss" ? guardHit(world, e, damage, source) : damage;
+  if (amount <= 0) return;
+  wound(world, e, amount, source);
+  world.events.push("hit", e.x, e.y, amount, e.kind);
   if (e.hp <= 0) kill(world, e);
 }
 

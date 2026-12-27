@@ -20,6 +20,7 @@ import { xpForLevel } from "./loot/gems.ts";
 import { defaultLoadout, type Loadout } from "./meta/meta.ts";
 import { rulesFor } from "./meta/modifiers.ts";
 import { applyThreat } from "./meta/threat.ts";
+import { createModState } from "./mods/state.ts";
 import { createMythicState } from "./mythics/state.ts";
 import { Pool } from "./pool.ts";
 import { createRng } from "./rng.ts";
@@ -54,6 +55,11 @@ function createEnemy(): Enemy {
     elite: false,
     haste: 0,
     slow: 0,
+    modHits: 0,
+    shoveAt: 0,
+    echo: 0,
+    echoAt: 0,
+    echoFrom: "",
     dead: false,
   };
 }
@@ -84,6 +90,8 @@ export function createWorld(
     phoenixSpent: false,
     rebirth: false,
     mythicState: createMythicState(),
+    modState: createModState(),
+    quiet: null,
     blasts: [],
     sparks: [],
     cheated: false,
@@ -102,6 +110,7 @@ export function createWorld(
       chest: createRng(seed, "chest"),
       swarm: swarmRng,
       site: siteRng,
+      mods: createRng(seed, "mods"),
     },
     sites: new Pool(MAX_SITES, () => ({
       kind: "zone" as const,
@@ -182,6 +191,7 @@ export function createWorld(
     offers: [],
     held: [],
     pendingLevels: 0,
+    pendingMods: 0,
     chests: new Pool(MAX_CHESTS, () => ({ x: 0, y: 0, px: 0, py: 0, rich: false, size: 1, dead: false })),
     pendingChests: 0,
     chestSizes: [],

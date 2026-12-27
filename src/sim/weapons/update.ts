@@ -1,4 +1,5 @@
 import { DT } from "../constants.ts";
+import { OVERLOAD } from "../mods/tuning.ts";
 import type { World, WeaponId, WeaponState } from "../types.ts";
 import { updateArc } from "./arc.ts";
 import { updateDrones } from "./drones.ts";
@@ -22,7 +23,8 @@ const UPDATE: Record<WeaponId, (world: World, weapon: WeaponState) => void> = {
 
 export function updateWeapons(world: World): void {
   for (const weapon of world.weapons) {
-    weapon.timer -= DT;
+    // Overload stretches every recharge the weapon waits out.
+    weapon.timer -= weapon.mods?.includes("overload") ? DT * OVERLOAD.rate : DT;
     UPDATE[weapon.id](world, weapon);
   }
   updateRings(world);

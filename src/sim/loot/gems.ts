@@ -1,5 +1,6 @@
 import { DT } from "../constants.ts";
 import { levelCost } from "../endless.ts";
+import { isModLevel, modPairs } from "../mods/choice.ts";
 import { mythicGem } from "../mythics/triggers.ts";
 import type { Gem, World } from "../types.ts";
 
@@ -58,6 +59,8 @@ export function gainXp(world: World, amount: number): void {
     p.level++;
     p.xpToNext = xpForLevel(p.level) * levelCost(world);
     world.pendingLevels++;
+    // Once every weapon is full, levels stop owing a mod.
+    if (isModLevel(p.level) && modPairs(world).length > 0) world.pendingMods++;
     world.events.push("levelup", p.x, p.y);
   }
 }

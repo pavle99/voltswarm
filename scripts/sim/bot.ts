@@ -7,6 +7,7 @@ import { CLEAVE_HALF_WIDTH, cleaveSpokes, COLLAPSE_RADIUS } from "../../src/sim/
 import { ARENA_HALF, DT, WEAPON_SLOTS } from "../../src/sim/constants.ts";
 import { dashCooldown } from "../../src/sim/dash.ts";
 import { burstRadius, FUSE_SECONDS } from "../../src/sim/enemies/rift.ts";
+import type { ModId } from "../../src/sim/mods/info.ts";
 import { SIEGE } from "../../src/sim/mythics/tuning.ts";
 import { canPay } from "../../src/sim/sites.ts";
 import type {
@@ -301,6 +302,27 @@ function mythicRank(world: World, id: MythicId, options: BotOptions): number {
   return 500 + (hash % 100) / 100;
 }
 
+/** What the bot thinks each mod is worth. */
+const MOD_WORTH: Record<ModId, number> = {
+  overload: 1,
+  echo: 1,
+  splinter: 0.95,
+  fracture: 0.95,
+  opener: 0.9,
+  cinders: 0.9,
+  cull: 0.85,
+  chill: 0.8,
+  repulsor: 0.75,
+  leech: 0.7,
+};
+
+/** A good mod on the weapon doing the most work. */
+function modRank(world: World, offer: Offer): number {
+  const total = world.weapons.reduce((sum, w) => sum + (world.damageBy[w.id] ?? 0), 0);
+  const share = (world.damageBy[offer.weapon!] ?? 0) / Math.max(1, total);
+  return MOD_WORTH[offer.id as ModId] * (0.6 + share);
+}
+
 function rank(world: World, offer: Offer, options: BotOptions): number {
   const main = mainWeapon(world, options);
   switch (offer.kind) {
@@ -314,6 +336,8 @@ function rank(world: World, offer: Offer, options: BotOptions): number {
       return passiveRank(offer, main);
     case "amplify":
       return amplifyRank(offer, main);
+    case "mod":
+      return modRank(world, offer);
     default:
       return 0;
   }

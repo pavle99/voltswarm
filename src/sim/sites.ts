@@ -14,9 +14,9 @@ import { ruleNow } from "./meta/threat.ts";
 import type { Rng } from "./rng.ts";
 import { hpScale } from "./scaling.ts";
 import type { MythicId, Site, SiteKind, SiteSchedule, World } from "./types.ts";
+import { grantMythic } from "./upgrades/apply.ts";
 import { mythicSlotsFull, mythicToSwap, usefulMythics } from "./upgrades/mythic-offer.ts";
 import { MYTHIC_INFO } from "./upgrades/mythics.ts";
-import { grantMythic } from "./upgrades/upgrades.ts";
 
 /** Seconds into the run, before jitter. All of them are over well ahead of the boss. */
 export const SITE_SCHEDULE: readonly { kind: "shrine" | "zone" | "split"; at: number }[] = [
