@@ -79,28 +79,33 @@ export interface Profile {
 
 interface UpgradeInfo {
   name: string;
-  description: string;
+  /** What each rank adds: `step` of `unit`, then what it is added to. */
+  step: number;
+  unit: "%" | "";
+  effect: string;
   max: number;
   /** Rank n costs n times this. */
   cost: number;
 }
 
 export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
-  hull: { name: "Hull", description: "+5% max HP", max: 5, cost: 15 },
-  coils: { name: "Coils", description: "+3% damage", max: 5, cost: 20 },
-  drive: { name: "Drive", description: "+2% move speed", max: 5, cost: 15 },
-  collector: { name: "Collector", description: "+10% pickup radius", max: 3, cost: 10 },
-  optics: { name: "Optics", description: "+2% critical hit chance", max: 5, cost: 20 },
+  hull: { name: "Hull", step: 5, unit: "%", effect: "max HP", max: 5, cost: 15 },
+  coils: { name: "Coils", step: 3, unit: "%", effect: "damage", max: 5, cost: 20 },
+  drive: { name: "Drive", step: 2, unit: "%", effect: "move speed", max: 5, cost: 15 },
+  collector: { name: "Collector", step: 10, unit: "%", effect: "pickup radius", max: 3, cost: 10 },
+  optics: { name: "Optics", step: 2, unit: "%", effect: "critical hit chance", max: 5, cost: 20 },
   luck: {
     name: "Luck",
-    description: "+15% odds of better rarities, +20% chance of a fourth Mythic to choose from",
+    step: 15,
+    unit: "%",
+    effect: "odds of better rarities, +20% chance of a fourth Mythic to choose from",
     max: 5,
     cost: 25,
   },
-  reflex: { name: "Reflex", description: "-7% dash, blink and leap cooldown", max: 3, cost: 25 },
-  reroll: { name: "Reroll", description: "+1 reroll of level-up cards per run", max: 3, cost: 40 },
-  banish: { name: "Banish", description: "+1 upgrade removed from the run", max: 3, cost: 40 },
-  lock: { name: "Lock", description: "+1 card lock per run", max: 2, cost: 30 },
+  reflex: { name: "Reflex", step: -7, unit: "%", effect: "ability cooldown", max: 3, cost: 25 },
+  reroll: { name: "Reroll", step: 1, unit: "", effect: "card reroll per run", max: 3, cost: 40 },
+  banish: { name: "Banish", step: 1, unit: "", effect: "card removed per run", max: 3, cost: 40 },
+  lock: { name: "Lock", step: 1, unit: "", effect: "card lock per run", max: 2, cost: 30 },
 };
 export const UPGRADE_IDS = Object.keys(UPGRADES) as UpgradeId[];
 

@@ -233,19 +233,48 @@ function sellButton(profile: Profile, id: UpgradeId, onSell: () => void): HTMLBu
   return sell;
 }
 
+/** What that many ranks add up to, such as +15%, -7% or +2. */
+function gain(id: UpgradeId, ranks: number): string {
+  const { step, unit } = UPGRADES[id];
+  const total = step * ranks;
+  return `${total > 0 ? "+" : ""}${total || 0}${unit}`;
+}
+
+const perRank = (id: UpgradeId): string => `${gain(id, 1)} ${UPGRADES[id].effect}`;
+
+/** Luck changes odds nobody can see, so say where they stand and what the next rank makes them. */
+function luckOdds(rank: number, chance: (rank: number) => number): string {
+  const ranks = rank < UPGRADES.luck.max ? [rank, rank + 1] : [rank];
+  return ranks.map((r) => `${Math.round(100 * chance(r))}%`).join(" → ");
+}
+
+/** The two lines of a card. Each has to fit its line, or the cards stop being the same height. */
+function upgradeLines(id: UpgradeId, rank: number): HTMLElement[] {
+  if (id === "luck") {
+    return [
+      el("span", "", "Uncommon+ ", el("strong", "", luckOdds(rank, aboveCommon))),
+      el(
+        "span",
+        "",
+        "4th Mythic ",
+        el(
+          "strong",
+          "",
+          luckOdds(rank, (r) => LUCK_FOURTH * r),
+        ),
+      ),
+    ];
+  }
+  return [el("span", "", perRank(id)), el("span", "", "Now ", el("strong", "", gain(id, rank)))];
+}
+
 function upgradeRow(profile: Profile, id: UpgradeId, callbacks: WorkshopCallbacks): HTMLElement {
   const info = UPGRADES[id];
   const rank = profile.ranks[id];
   const buy = buyButton(profile, id, () => callbacks.onBuy(id));
   const sell = sellButton(profile, id, () => callbacks.onSell(id));
-  const text = el("span", "", info.description);
-  // Luck changes odds nobody can see, so say where they stand.
-  if (id === "luck") {
-    text.append(
-      el("small", "", `Above Common now: ${Math.round(100 * aboveCommon(rank))}%`),
-      el("small", "", `Fourth Mythic now: ${Math.round(100 * LUCK_FOURTH * rank)}%`),
-    );
-  }
+  const text = el("div", "vs-effect", ...upgradeLines(id, rank));
+  if (id === "luck") text.title = `Each rank: ${perRank(id)}`;
   return el("div", "vs-upgrade", el("b", "", info.name), text, pips(rank, info.max), el("div", "vs-trade", buy, sell));
 }
 

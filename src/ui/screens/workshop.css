@@ -140,7 +140,8 @@
 
 .vs-upgrades {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  /* The narrowest that keeps Luck's odds on one line each. */
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
   gap: 8px;
   width: 100%;
 }
@@ -157,13 +158,15 @@
   border-radius: 9px;
 }
 
-.vs-upgrade > span:not(.vs-pips) {
+/* Two short lines on every card, so all of them are the same height. */
+.vs-effect {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   color: var(--vs-dim);
 }
 
-.vs-upgrade small {
-  display: block;
+.vs-effect strong {
   color: var(--vs-text);
 }
 
