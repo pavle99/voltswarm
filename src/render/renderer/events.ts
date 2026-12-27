@@ -32,6 +32,7 @@ import {
 } from "./palette.ts";
 import type { Handler, Scene } from "./scene.ts";
 import { GHOST_LIFE } from "./state.ts";
+import { TERRAIN_EVENTS } from "./terrain.ts";
 import { TRAIT_EVENTS } from "./traits.ts";
 import { TURBINE_EVENTS } from "./turbine.ts";
 
@@ -68,6 +69,7 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
   ...FOUNDRY_EVENTS,
   ...TURBINE_EVENTS,
   ...TRAIT_EVENTS,
+  ...TERRAIN_EVENTS,
   arc: (scene, e, world) => {
     (ARCS[e.kind] ?? lightning)(scene, e, world);
   },

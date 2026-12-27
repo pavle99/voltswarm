@@ -41,6 +41,17 @@ function pickupLegend(): HTMLElement {
   return list;
 }
 
+const MAP_THINGS: readonly (readonly [name: string, text: string])[] = [
+  ["Cover", "stops enemy shots. You and the swarm go round it, and your ability carries you over."],
+  ["Reactors", "charge as enemies die near them. Touch a full one, then get clear of the blast."],
+];
+
+function mapLegend(): HTMLElement {
+  const list = el("ul", "vs-legend");
+  for (const [name, text] of MAP_THINGS) list.append(el("li", "", el("span", "", el("b", "", name), ` ${text}`)));
+  return list;
+}
+
 export function helpPanel(back: HTMLElement): HTMLElement {
   return el(
     "div",
@@ -51,7 +62,15 @@ export function helpPanel(back: HTMLElement): HTMLElement {
       "vs-muted",
       "Move and let your weapons fire. Take gems to level up and pick upgrades. A level 5 weapon with its matching passive can evolve.",
     ),
-    scroller(el("div", "vs-columns vs-info", section("Controls", controlsList()), section("Pickups", pickupLegend()))),
+    scroller(
+      el(
+        "div",
+        "vs-columns vs-info",
+        section("Controls", controlsList()),
+        section("Pickups", pickupLegend()),
+        section("On the map", mapLegend()),
+      ),
+    ),
     back,
   );
 }

@@ -56,7 +56,7 @@ export type EvolutionId =
   | "dragnet"
   | "impaler";
 /** What dealt a hit, for the damage breakdown on the summary. */
-export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "trait";
+export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "reactor" | "trait";
 export type EnemyKind =
   | "drifter"
   | "dart"
@@ -539,6 +539,7 @@ export interface World {
   guard: BossGuard;
   /** Only the Foundry has one. */
   floor: Floor | null;
+  terrain: import("./terrain/terrain-state.ts").Terrain;
   bossSpawned: boolean;
   /** The boss alternates attacks: true when a ring of shots is due. */
   bossNova: boolean;

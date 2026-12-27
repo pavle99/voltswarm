@@ -27,6 +27,7 @@ import { Pool } from "./pool.ts";
 import { createRng } from "./rng.ts";
 import { createSchedule } from "./sites.ts";
 import { computeStats } from "./stats.ts";
+import { createTerrain } from "./terrain/layout.ts";
 import type { Enemy, ModifierId, World } from "./types.ts";
 import { createBoonState } from "./upgrades/boon-info.ts";
 import { createDrone, MAX_DRONES } from "./weapons/drone-state.ts";
@@ -214,6 +215,7 @@ export function createWorld(
     boss: null,
     guard: createGuard(),
     floor: createFloor(loadout.stage),
+    terrain: createTerrain(seed, loadout.stage),
     bossSpawned: false,
     bossNova: false,
     spawnBudget: 0,

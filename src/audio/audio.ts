@@ -144,6 +144,9 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   site: SFX.site,
   siteStart: SFX.siteStart,
   siteDone: SFX.siteDone,
+  reactorReady: SFX.siteStart,
+  reactorArm: SFX.fuse,
+  reactorBlast: SFX.mineBlast,
   win: SFX.win,
 };
 

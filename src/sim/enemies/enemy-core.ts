@@ -3,6 +3,7 @@ import { clampToArena } from "../arena.ts";
 import { DT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale, speedScale } from "../scaling.ts";
+import { pushOut } from "../terrain/cover.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
 
 interface KindInfo {
@@ -58,6 +59,12 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.y = e.py = clampToArena(y, info.radius);
   e.radius = info.radius;
   const boss = kind === "boss";
+  // Nothing but a boss or the Reaver arrives inside cover.
+  if (!anchored(e)) {
+    pushOut(world.terrain, e, e.radius);
+    e.px = e.x;
+    e.py = e.y;
+  }
   const { rules } = world;
   // The boss fight has a time limit, so it gets only half the flat extra health and none of a threat level's late part.
   e.hp = e.maxHp = info.hp * hpScale * (boss ? 1 + (rules.enemyHp - 1) / 2 : ruleNow(world, "enemyHp"));

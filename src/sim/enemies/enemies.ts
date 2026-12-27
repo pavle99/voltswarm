@@ -3,6 +3,7 @@ import { DT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
 import { speedScale } from "../scaling.ts";
+import { blockCrowd } from "../terrain/crowd.ts";
 import type { Enemy, World } from "../types.ts";
 import { anchored, ENEMY_KINDS, MAX_ENEMY_RADIUS, moveAlong, setPhase, touches } from "./enemy-core.ts";
 import { HASTE_SPEED, spreadHaste, updateHerald, updateSpitter } from "./foes.ts";
@@ -54,6 +55,7 @@ export function updateEnemies(world: World): void {
   rebuildGrid(world);
   if (frozen) return;
   separate(world);
+  blockCrowd(world);
   rebuildGrid(world);
   spreadHaste(world);
 }

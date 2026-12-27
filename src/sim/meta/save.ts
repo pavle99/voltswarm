@@ -4,6 +4,7 @@
  */
 import type { Pool } from "../pool.ts";
 import { computeStats } from "../stats.ts";
+import { emptyTerrain } from "../terrain/terrain-state.ts";
 import type { World } from "../types.ts";
 import { createWorld } from "../world.ts";
 
@@ -98,7 +99,8 @@ export function restoreRun(text: string): World | null {
     if (data?.version !== VERSION) return null;
     const { plain } = data;
     const world = createWorld(plain.seed, plain.modifiers, plain.loadout);
-    Object.assign(world, plain);
+    // A run saved before the map had anything on it goes on without: a chest could lie where cover would be.
+    Object.assign(world, { terrain: emptyTerrain() }, plain);
     // A stream added since the save was made keeps its starting state.
     STREAMS.forEach((name, i) => {
       if (data.rng[i] !== undefined) world.rng[name].state = data.rng[i];

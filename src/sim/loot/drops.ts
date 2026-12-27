@@ -1,6 +1,7 @@
 /** Which pickup appears, and putting it on the ground. */
 import { clampToArena } from "../arena.ts";
 import { PICKUP_LIFE } from "../constants.ts";
+import { pushOut } from "../terrain/cover.ts";
 import type { Enemy, PickupKind, World } from "../types.ts";
 
 const WEIGHTS: Record<PickupKind, number> = { heal: 30, magnet: 20, surge: 22, bomb: 14, stasis: 14 };
@@ -27,8 +28,11 @@ export function addPickup(world: World, kind: PickupKind, x: number, y: number):
   }
   const p = world.pickups.acquire()!;
   p.kind = kind;
-  p.x = p.px = clampToArena(x, 20);
-  p.y = p.py = clampToArena(y, 20);
+  p.x = clampToArena(x, 20);
+  p.y = clampToArena(y, 20);
+  pushOut(world.terrain, p, 20);
+  p.px = p.x;
+  p.py = p.y;
   p.life = PICKUP_LIFE;
   p.dead = false;
   world.events.push("drop", p.x, p.y, 0, kind);

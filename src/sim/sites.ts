@@ -13,6 +13,7 @@ import { applyPickup } from "./loot/pickups.ts";
 import { ruleNow } from "./meta/threat.ts";
 import type { Rng } from "./rng.ts";
 import { hpScale } from "./scaling.ts";
+import { pushOut } from "./terrain/cover.ts";
 import type { MythicId, Site, SiteKind, SiteSchedule, World } from "./types.ts";
 import { grantMythic } from "./upgrades/apply.ts";
 import { mythicSlotsFull, mythicToSwap, usefulMythics } from "./upgrades/mythic-offer.ts";
@@ -103,6 +104,8 @@ export function addSite(world: World, kind: SiteKind, x: number, y: number): Sit
   s.kind = kind;
   s.x = clampToArena(x, info.radius);
   s.y = clampToArena(y, info.radius);
+  // Its middle stays reachable. A wide zone may still take cover in.
+  pushOut(world.terrain, s, Math.min(info.radius, SITE_INFO.shrine.radius));
   s.radius = info.radius;
   s.need = info.need;
   s.life = info.life;

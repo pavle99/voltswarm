@@ -131,6 +131,21 @@ A few times a run something appears on the map. None of them is required: walk p
 
 A shrine or zone fades after 45 seconds away from it, the beacons after 22.
 
+## Cover and reactors
+
+Every map has a few solid blocks and three reactors. Where they stand comes from the run's seed, so the same seed, and the daily run, always give the same map. Nothing stands near the start or the wall, and the ways between are wide.
+
+- **Cover** stops enemy shots, the bosses' too. Neither you nor ordinary enemies can walk through it; both slide round. Your weapons are not blocked. Your ability passes over it and always lands outside. Bosses and the Reaver ride over it. A swarm ring's gap, and the Reaver's noose's, turn away from it.
+- **Reactors** charge as enemies are destroyed within about 700 of them, shown by the ring filling round them (roughly 30 kills at first, more as the run goes on). A full one pulses, and off screen a quiet arrow points to it. Touch it, or dash through it, to light a 2.2 second fuse: the circle shows how far the blast will reach, and ordinary enemies nearby are drawn in. The blast takes 90% of an ordinary enemy's full health, 12% of an elite's, 3% of a boss's and 6% of the Reaver's (within their usual limits), and hurts you if you are still inside and not mid-dash. The reactor then recovers for 20 seconds before it charges again.
+
+How each stage lays them out:
+
+| Stage       | Cover                                                            |
+| ----------- | ---------------------------------------------------------------- |
+| The Grid    | 9 square-set blocks of one size, on the floor's main lines       |
+| The Rift    | 11 torn rocks of different sizes, scattered                      |
+| The Foundry | 5 small tanks on plate corners, so no way off a plate is blocked |
+
 ## The Reaver
 
 A mini-boss that hunts you about halfway through every normal run. A warning shows at about 4:54 (give or take four seconds, set by the seed), and it arrives three seconds later, once no swarm event, elite or Onslaught is in the way; half past four belongs to the second swarm event and the split path before it. It has its own health bar, an arrow points to it off screen, and the swarm eases off a little while it is there.

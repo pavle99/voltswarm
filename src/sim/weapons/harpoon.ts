@@ -3,6 +3,7 @@ import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 /** Harpoon: hooks the toughest enemy in reach and swings it round the ship, through the others. */
 import { anchored } from "../enemies/enemy-core.ts";
+import { pushOut } from "../terrain/cover.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
 import { catchOf, claim, daze, findCatches, nextTarget, plough, splash, type Search } from "./harpoon-hits.ts";
 import { keepOff, swingOn } from "./harpoon-swing.ts";
@@ -184,9 +185,11 @@ function fly(world: World, h: Hook, shot: Shot): void {
 }
 
 /** Puts the catch where the hook is, whatever it did by itself this tick. */
-function carry(h: Hook, e: Enemy): void {
+function carry(world: World, h: Hook, e: Enemy): void {
   e.x = h.x;
   e.y = h.y;
+  // The hook swings over cover; what hangs on it goes round.
+  pushOut(world.terrain, e, e.radius);
   e.px = h.px;
   e.py = h.py;
   daze(e);
@@ -238,7 +241,7 @@ function swingBare(world: World, h: Hook, shot: Shot): void {
 
 function swingCatch(world: World, h: Hook, e: Enemy, shot: Shot): void {
   swingOn(world, h, shot.stats.length, shot.stats.spin);
-  carry(h, e);
+  carry(world, h, e);
   plough(world, h, shot.damage);
   if (charged(world, h, shot.stats.pace)) damageEnemy(world, e, shot.damage * h.share, "harpoon");
 }
@@ -259,7 +262,7 @@ function fling(world: World, h: Hook, shot: Shot): void {
   h.x = clampToArena(h.x + h.vx * DT, h.size);
   h.y = clampToArena(h.y + h.vy * DT, h.size);
   keepOff(world, h);
-  carry(h, e);
+  carry(world, h, e);
   plough(world, h, shot.damage * FLING_PLOUGH);
   if (h.clock > 0) return;
   bite(world, h, e.radius);
