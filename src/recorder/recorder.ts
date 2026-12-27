@@ -179,7 +179,9 @@ export class RunRecorder {
 
   private event({ type, kind }: GameEvent): void {
     const field = LOGGED[type];
-    if (field !== undefined) this.log(type, field ? { [field]: kind } : {});
+    // "mythic" is the line of a choice; this is one arriving, by a choice or a shrine.
+    const name = type === "mythic" ? "mythicGained" : type;
+    if (field !== undefined) this.log(name, field ? { [field]: kind } : {});
   }
 
   private watchStatus(run: Tracked): void {
