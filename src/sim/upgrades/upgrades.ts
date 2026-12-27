@@ -179,8 +179,8 @@ export function banishOffer(world: World, index: number): void {
   }
   const others = world.offers.filter((_, i) => i !== index);
   const card = choosingMythic(world) ? spareMythic(world, others) : spareCard(world, others);
-  if (card) world.offers[index] = card;
-  else world.offers = others;
+  // A new array, never a write into the old one: that is how the screen sees the cards changed.
+  world.offers = card ? world.offers.map((o, i) => (i === index ? card : o)) : others;
   if (world.offers.length === 0) openCards(world);
 }
 

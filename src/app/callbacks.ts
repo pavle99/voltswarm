@@ -47,6 +47,8 @@ const choiceCallbacks = (game: Game): ChoiceCallbacks => ({
   onBanish: (index) => {
     banishOffer(game.world, index);
     game.persist();
+    // The last mod on the table can be banished, which leaves nothing to choose.
+    game.closeChoice();
   },
   onLock: (index) => {
     toggleLock(game.world, index);

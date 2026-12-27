@@ -55,6 +55,8 @@ type Tool = "banish" | "lock";
 /** An evolution or a locked card stays through a reroll. */
 const stays = (offer: Offer): boolean => !!offer.locked || offer.kind === "evolution";
 
+const healOnly = (offers: readonly Offer[]): boolean => offers[0]?.kind === "heal";
+
 /** Space or Enter on a card or on nothing; other buttons (Reroll, Collect) handle these keys themselves. */
 function takesCard(e: KeyboardEvent, at: number): boolean {
   return CONFIRM_KEYS.has(e.code) && !(at < 0 && e.target instanceof HTMLButtonElement);
@@ -81,7 +83,8 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
   const anyLocked = (): boolean => offered.some((o) => o.locked);
 
   const usable = {
-    reroll: (): boolean => charges.rerolls > 0 && !offered.every(stays),
+    // A Repair card is all there is: a reroll would be refused, after the screen had stopped listening.
+    reroll: (): boolean => charges.rerolls > 0 && !healOnly(offered) && !offered.every(stays),
     banish: (): boolean => charges.banishes > 0 && offered.some(canBanish),
     lock: (): boolean => offered.some(canLock) && (charges.locks > 0 || anyLocked()),
   };
@@ -196,8 +199,6 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     });
     return true;
   }
-
-  const healOnly = (offers: Offer[]): boolean => offers[0]?.kind === "heal";
 
   function openLevelUp(offers: Offer[]): void {
     offered = offers;
