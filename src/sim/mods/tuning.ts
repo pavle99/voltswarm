@@ -1,7 +1,7 @@
 /** The numbers behind the mods. Damage shares are of the hit that set them off. */
 export const ECHO = { share: 0.12, delayTicks: 15 };
 export const CINDERS = { radius: 42, share: 0.08, pulses: 4, everyTicks: 30, most: 24 };
-export const OVERLOAD = { power: 1.45, rate: 0.8 };
+export const OVERLOAD = { power: 1.45, rate: 0.85 };
 export const REPULSOR = { push: 22, everyTicks: 21, within: 170 };
 export const FRACTURE = { every: 6, radius: 65, share: 0.6 };
 export const CHILL = { seconds: 0.35 };

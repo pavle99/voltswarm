@@ -16,7 +16,7 @@ export type ModId =
 export const MOD_INFO: Record<ModId, { name: string; description: string }> = {
   echo: { name: "Echo", description: "Hits land again a moment later for 12%." },
   cinders: { name: "Cinders", description: "Kills leave a burning spot for 2 s." },
-  overload: { name: "Overload", description: "Hits 45% harder, fires 20% slower." },
+  overload: { name: "Overload", description: "Hits 45% harder, fires 15% slower." },
   repulsor: { name: "Repulsor", description: "Hits shove back enemies that get close." },
   fracture: { name: "Fracture", description: "Every 6th hit on an enemy bursts around it." },
   chill: { name: "Chill", description: "Hits slow enemies down." },

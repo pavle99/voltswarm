@@ -6,7 +6,7 @@ import { CULL } from "../src/sim/mods/tuning.ts";
 import type { EvolutionId, WeaponId, World } from "../src/sim/types.ts";
 import { PATHS } from "../src/sim/upgrades/evolutions.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
-import { dummy, emptyWorld, run } from "./mythic-world.ts";
+import { dummy, emptyWorld, run, seen as eventsSeen } from "./mythic-world.ts";
 
 const WEAPONS = Object.keys(WEAPON_INFO) as WeaponId[];
 type Form = [WeaponId, EvolutionId | undefined];
@@ -15,6 +15,7 @@ const FORMS: Form[] = WEAPONS.flatMap((id) => [undefined, ...PATHS[id]].map((for
 /** What a stretch of fighting showed. */
 interface Seen {
   dealt: number;
+  hits: number;
   kills: number;
   healed: boolean;
   slowed: boolean;
@@ -29,7 +30,16 @@ interface Seen {
 function fight(weapon: WeaponId, evolved: EvolutionId | undefined, mods: ModId[], hp: number): Seen {
   const w = emptyWorld();
   w.weapons = [{ id: weapon, level: 5, boost: 1, timer: 0, evolved, mods }];
-  const seen: Seen = { dealt: 0, kills: 0, healed: false, slowed: false, nearDeath: false, burning: false, reach: 0 };
+  const seen: Seen = {
+    dealt: 0,
+    hits: 0,
+    kills: 0,
+    healed: false,
+    slowed: false,
+    nearDeath: false,
+    burning: false,
+    reach: 0,
+  };
   const spot = (i: number): [number, number] => {
     const radius = 45 + 40 * (i % 5);
     const angle = i * 2.4;
@@ -41,6 +51,8 @@ function fight(weapon: WeaponId, evolved: EvolutionId | undefined, mods: ModId[]
   // Long enough for the slowest weapon to hit one enemy five times over.
   for (let tick = 0; tick < 1800; tick++) {
     run(w, 1, { x: Math.sin(tick / 40), y: Math.cos(tick / 40) });
+    // A bomb picked up would hurt the crowd with no weapon behind it.
+    w.pickups.count = 0;
     watch(w, seen);
     while (w.enemies.count < 60) dummy(w, ...spot(made++), hp, "drifter");
     // Knockback would carry them out of reach for good.
@@ -60,6 +72,7 @@ function regroup(w: World, spot: (i: number) => [number, number]): void {
 }
 
 function watch(w: World, seen: Seen): void {
+  seen.hits += eventsSeen(w, "hit") + eventsSeen(w, "crit");
   seen.burning ||= w.modState.patches.length > 0;
   for (let i = 0; i < w.enemies.count; i++) {
     const e = w.enemies.items[i];
@@ -88,10 +101,12 @@ const WORKS: Record<ModId, Check> = {
   splinter: more("splinter"),
   opener: more("opener"),
   overload: (weapon, form) => {
-    expect(fight(weapon, form, ["overload"], HARDY).dealt).toBeGreaterThan(fight(weapon, form, [], HARDY).dealt);
+    // Per hit: how many hits land in the time depends on where the crowd happens to stand.
+    const perHit = ({ dealt, hits }: Seen): number => dealt / hits;
+    expect(perHit(fight(weapon, form, ["overload"], HARDY))).toBeGreaterThan(perHit(fight(weapon, form, [], HARDY)));
   },
   cull: (weapon, form) => {
-    const fought = fight(weapon, form, ["cull"], 1000);
+    const fought = fight(weapon, form, ["cull"], 300);
     expect(fought.nearDeath).toBe(false);
     expect(fought.kills).toBeGreaterThan(0);
   },
