@@ -11,6 +11,7 @@ import { drawArrowHead } from "./arrows.ts";
 import { drawBoss, progress, type Telegraph } from "./boss.ts";
 import { drawCharged, drawHeat, drawStoke, drawVent, drawWire } from "./foundry.ts";
 import { BAR_BACK, ELITE_COLOR, KILL_COLORS, TAU, WARN_HOT } from "./palette.ts";
+import { drawReaver } from "./reaver.ts";
 import type { Scene } from "./scene.ts";
 import { lerp } from "./view.ts";
 
@@ -43,10 +44,14 @@ export function drawEnemies(scene: Scene, world: World, alpha: number): void {
     if (e.dead) continue;
     const x = lerp(e.px, e.x, alpha);
     const y = lerp(e.py, e.y, alpha);
-    if (e.kind === "boss") drawBoss(scene, world, e, x, y);
+    const special = SPECIAL[e.kind];
+    if (special) special(scene, world, e, x, y, alpha);
     else drawEnemy(scene, world, e, x, y);
   }
 }
+
+/** Those with a module of their own. */
+const SPECIAL: Partial<Record<EnemyKind, typeof drawReaver>> = { boss: drawBoss, reaver: drawReaver };
 
 function drawEnemy(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
   markEliteOffscreen(scene, e, x, y);
@@ -91,7 +96,7 @@ function markEliteOffscreen(scene: Scene, e: Enemy, x: number, y: number): void 
 }
 
 function drawBody(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
-  const kind = e.kind as Exclude<EnemyKind, "boss">;
+  const kind = e.kind as Exclude<EnemyKind, "boss" | "reaver">;
   look.rotation = 0;
   look.scale = e.radius / BASE.enemy;
   STANCES[kind](scene, world, e, x, y);
@@ -104,7 +109,7 @@ function drawBody(scene: Scene, world: World, e: Enemy, x: number, y: number): v
 /** Sets the look of one kind and draws whatever warns of its attack. */
 type Stance = (scene: Scene, world: World, e: Enemy, x: number, y: number) => void;
 
-const STANCES: Record<Exclude<EnemyKind, "boss">, Stance> = {
+const STANCES: Record<Exclude<EnemyKind, "boss" | "reaver">, Stance> = {
   drifter: ({ view }, _world, e) => {
     look.rotation = view.spin * 1.2 + e.id;
   },

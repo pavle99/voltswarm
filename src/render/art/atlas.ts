@@ -12,6 +12,7 @@ import { bakeHarpoons } from "./harpoon-textures.ts";
 import { bakeChests, bakeItems } from "./item-textures.ts";
 import { bakeMines } from "./mine-textures.ts";
 import { bakeMythics } from "./mythic-textures.ts";
+import { bakeReaver } from "./reaver-textures.ts";
 import { bakeShips } from "./ship-textures.ts";
 import { bakeTurbine } from "./turbine-textures.ts";
 
@@ -35,6 +36,9 @@ export interface Atlas {
   stoker: EnemyTextures;
   turbine: EnemyTextures;
   turbineCore: Texture;
+  /** White over dark, tinted per stage; and the saw it throws. */
+  reaver: EnemyTextures;
+  reaverSaw: Texture;
   /** Turns against the boss hull. */
   bossCore: Texture;
   matriarch: EnemyTextures;
@@ -100,6 +104,7 @@ export function createAtlas(): Atlas {
   const weapons = { mines: bakeMines(bake), drones: bakeDrones(bake), harpoons: bakeHarpoons(bake) };
 
   const mythics = bakeMythics(bake);
+  const reaver = bakeReaver(bake);
 
   source.update();
   return {
@@ -116,6 +121,7 @@ export function createAtlas(): Atlas {
     ...effects,
     chests,
     ...weapons,
+    ...reaver,
     mythics,
   };
 }

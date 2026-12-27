@@ -15,6 +15,8 @@ export interface BossCard {
 /** Shown when a won run goes on. */
 export const ENDLESS_CARD: BossCard = { name: "Endless", title: "Hold on as long as you can" };
 
+export const REAVER_CARD: BossCard = { name: "The Reaver", title: "Hunter of the swarm" };
+
 const TITLES: Record<BossId, string> = { core: "Heart of the Grid", matriarch: "Mother of the swarm" };
 
 export function bossCard(world: World): BossCard {

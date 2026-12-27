@@ -11,6 +11,7 @@ import { threatList } from "../meta.ts";
 import { runLabel } from "../threat.ts";
 import { bossCard } from "./announce.ts";
 import { hudBuild } from "./hud-build.ts";
+import { miniBossHud } from "./miniboss.ts";
 
 function bar(className: string) {
   const fill = el("div", "vs-fill");
@@ -136,6 +137,7 @@ export function createHud(onCycleSpeed: () => void) {
   const stasis = buff("stasis", STASIS_SECONDS);
   const swarm = swarmBanner();
   const onslaught = onslaughtBanner();
+  const reaver = miniBossHud();
   const clock = lettering("00:00");
   const endless = el("span", "vs-endless", "Endless");
   endless.hidden = true;
@@ -162,7 +164,17 @@ export function createHud(onCycleSpeed: () => void) {
     timer,
     kills,
     speed,
-    el("div", "vs-hud-center", boss.root, surge.root, stasis.root, swarm.root, onslaught.root),
+    el(
+      "div",
+      "vs-hud-center",
+      boss.root,
+      reaver.bar,
+      surge.root,
+      stasis.root,
+      swarm.root,
+      onslaught.root,
+      reaver.banner,
+    ),
     build,
     mods,
   );
@@ -234,6 +246,7 @@ export function createHud(onCycleSpeed: () => void) {
     stasis.update(world.buffs.stasis);
     swarm.update(world.swarm);
     onslaught.update(world.sites);
+    reaver.update(world);
   }
 
   return { root, update, setSpeed };

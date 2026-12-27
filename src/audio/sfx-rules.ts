@@ -62,6 +62,15 @@ export const SFX = {
   wire: 57,
   stoke: 58,
   arms: 59,
+  reaverWarn: 60,
+  reaverEnter: 61,
+  reaverWindup: 62,
+  reaverSaws: 63,
+  reaverWire: 64,
+  reaverLeap: 65,
+  reaverSlam: 66,
+  reaverDown: 67,
+  reaverGone: 68,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -132,6 +141,15 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.2, duration: 0.45, priority: 1 }, // wire
   { interval: 0.2, duration: 0.6, priority: 2 }, // stoke
   { interval: 1, duration: 1.4, priority: 2 }, // arms
+  { interval: 1, duration: 1, priority: 2 }, // reaverWarn
+  { interval: 1, duration: 1.3, priority: 2 }, // reaverEnter
+  { interval: 0.2, duration: 0.6, priority: 2 }, // reaverWindup
+  { interval: 0.2, duration: 0.9, priority: 2 }, // reaverSaws
+  { interval: 0.3, duration: 1.1, priority: 2 }, // reaverWire
+  { interval: 0.2, duration: 0.4, priority: 2 }, // reaverLeap
+  { interval: 0.2, duration: 0.6, priority: 2 }, // reaverSlam
+  { interval: 0.5, duration: 1.3, priority: 2 }, // reaverDown
+  { interval: 0.5, duration: 0.9, priority: 2 }, // reaverGone
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */

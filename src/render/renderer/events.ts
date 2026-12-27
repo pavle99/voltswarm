@@ -20,6 +20,7 @@ import {
   PICKUP_BGR,
   PLAYER_COLOR,
   RAIL_COLOR,
+  REAVER_COLORS,
   RIFT_COLOR,
   SHIELD_COLOR,
   SLAM_COLOR,
@@ -127,6 +128,21 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
   kill: (scene, e, world) => {
     if (e.kind === "boss") bossDown(scene, e.x, e.y);
     else enemyKilled(scene, world, e.x, e.y, e.kind as KillKind);
+    if (e.kind === "reaver") reaverDown(scene, e, world);
+  },
+  miniSpawn: ({ effects: fx, view }, e, world) => {
+    const color = REAVER_COLORS[world.loadout.stage];
+    fx.burst(e.x, e.y, 60, 440, 0.8, 5, color, true);
+    fx.wave(e.x, e.y, 360, 50, 0.6, 8, color);
+    fx.wave(e.x, e.y, 40, 260, 0.7, 4, WHITE);
+    fx.pop(e.x, e.y, 170, 0.5, color, view.flashed(0.8, 0.3));
+    view.jolt(0.35);
+  },
+  miniStrike: miniStrike,
+  miniGone: ({ effects: fx }, e, world) => {
+    const color = REAVER_COLORS[world.loadout.stage];
+    fx.wave(e.x, e.y, e.value * 3, 4, 0.5, 6, color);
+    fx.burst(e.x, e.y, 30, 220, 0.6, 4, color);
   },
   elite: ({ view }) => {
     view.jolt(0.25);
@@ -198,6 +214,25 @@ function enemyHit(scene: Scene, e: GameEvent, world: World): void {
   const heading = Math.atan2(e.y - world.player.y, e.x - world.player.x);
   scene.effects.spray(e.x, e.y, 3, heading, 340, 0.18, 3, HIT_COLOR);
   scene.effects.pop(e.x, e.y, 13, 0.08, HIT_COLOR, scene.view.flashed(0.8, 0.3));
+}
+
+/** A landing shakes the ground; the other attacks only need their sound. */
+function miniStrike({ effects: fx, view }: Scene, e: GameEvent, world: World): void {
+  if (e.kind !== "slam") return;
+  const color = REAVER_COLORS[world.loadout.stage];
+  fx.wave(e.x, e.y, 20, e.value, 0.3, 11, color);
+  fx.burst(e.x, e.y, 40, 420, 0.45, 4.5, color, true);
+  fx.pop(e.x, e.y, e.value, 0.2, color, view.flashed(0.7, 0.25));
+  view.jolt(0.4);
+}
+
+/** Its own colour on top of the ordinary break-up. */
+function reaverDown({ effects: fx, view }: Scene, e: GameEvent, world: World): void {
+  const color = REAVER_COLORS[world.loadout.stage];
+  fx.burst(e.x, e.y, 110, 520, 1.1, 6, color, true);
+  fx.wave(e.x, e.y, 30, 340, 0.7, 10, color);
+  fx.pop(e.x, e.y, 220, 0.5, color, view.flashed(0.9, 0.35));
+  view.jolt(0.6);
 }
 
 function shieldRaised(scene: Scene, e: GameEvent, world: World): void {

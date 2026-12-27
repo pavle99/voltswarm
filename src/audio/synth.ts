@@ -1,5 +1,16 @@
 /** One-shot building blocks. Nodes are collected once their source has stopped. */
 
+/** What every sound builds with. `jitter` detunes each play a little. */
+export interface Voice {
+  ctx: AudioContext;
+  out: AudioNode;
+  buf: AudioBuffer;
+  t: number;
+  jitter: number;
+  step: number;
+  heavy: boolean;
+}
+
 /** Gain envelope: linear attack, then exponential fall to silence at t + duration. */
 function envelope(
   ctx: AudioContext,

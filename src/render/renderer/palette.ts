@@ -20,6 +20,7 @@ export const KILL_COLORS = {
   dynamo: bgr(0x9fb4d8),
   pylon: bgr(0xb07bff),
   stoker: bgr(0xff4fd8),
+  reaver: bgr(0xf2f6ff),
 };
 
 export type KillKind = keyof typeof KILL_COLORS;
@@ -39,6 +40,12 @@ export const ENRAGED_COLORS: Record<StageId, number> = {
   foundry: FOUNDRY_COLOR,
 };
 export const WARN_HOT = bgr(0xffb13d);
+/** The mini-boss and its warnings, per stage. */
+export const REAVER_COLORS: Record<StageId, number> = {
+  grid: bgr(0xc6ff3d),
+  rift: RIFT_COLOR,
+  foundry: FOUNDRY_COLOR,
+};
 export const MYTHIC_COLOR = bgr(0xff4d5e);
 export const SHIELD_COLOR = bgr(0x9fdcff);
 export const SLAM_COLOR = bgr(0xffb13d);

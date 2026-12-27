@@ -15,10 +15,12 @@ const AFTERSHOCK_GAP = 0.13;
 const DEBRIS_MAX_LOAD = 1100;
 
 /** A regular enemy came apart: its shape flashes outwards, then breaks into pieces. */
+const HEAVY: ReadonlySet<KillKind> = new Set(["bulwark", "reaver"]);
+
 export function enemyKilled(scene: Scene, world: World, x: number, y: number, kind: KillKind): void {
   if (!scene.view.visible(x, y, 60)) return;
   const color = killColor(kind);
-  const heavy = kind === "bulwark";
+  const heavy = HEAVY.has(kind);
   echoShape(scene, x, y, kind);
   // Over budget, the echo alone says it died.
   if (!heavy && !scene.deaths.take()) return;
