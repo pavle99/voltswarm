@@ -345,7 +345,7 @@
 
 .vs-legend li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
   color: var(--vs-dim);
 }
@@ -358,4 +358,6 @@
 .vs-legend .vs-icon {
   width: 16px;
   height: 16px;
+  /* Centres the icon on the text's first line, however many lines it wraps to. */
+  margin-top: calc((1lh - 16px) / 2);
 }
