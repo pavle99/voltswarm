@@ -22,6 +22,7 @@ export type EventType =
   | "collect" // a pickup was collected at (x, y); kind = pickup kind
   | "blast" // a mythic explosion at (x, y); value = radius, kind = mythic id
   | "mythicOffer" // a choice of Mythics opened
+  | "modOffer" // a choice of weapon mods opened
   | "mythic" // one was taken; kind = mythic id
   | "revive" // the Phoenix Core went off
   | "dash" // the Space ability, from (x, y) towards (x2, y2); kind = ship id

@@ -41,21 +41,24 @@ test("the same seed and picks give the same offers", () => {
   expect(run()).toStrictEqual(run());
 });
 
-test("everything that fits can be maxed, after which only Amplify cards are offered", () => {
+test("everything that fits can be maxed, after which the levels left go by quietly", () => {
   const w = createWorld("max");
   // The levels on the way bring Mythics too. This one would change the max HP checked below.
   w.banished.add("reactor");
   gainXp(w, 1e6);
   step(w, still);
   let picks = 0;
-  while (w.offers.some((o) => o.kind !== "amplify") && picks++ < 100) chooseUpgrade(w, 0);
+  while (w.status === "levelup" && picks++ < 200) chooseUpgrade(w, 0);
+  expect(w.status).toBe("playing");
+  expect(w.pendingLevels).toBe(0);
+  expect(w.pendingMods).toBe(0);
   expect(w.weapons).toHaveLength(WEAPON_SLOTS);
   expect(w.weapons.every((weapon) => weapon.level === WEAPON_INFO[weapon.id].maxLevel)).toBe(true);
   const passives = Object.entries(w.passives) as [PassiveId, number][];
   expect(passives).toHaveLength(PASSIVE_SLOTS);
   expect(passives.every(([id, level]) => level === PASSIVE_INFO[id].maxLevel)).toBe(true);
   expect(w.mythics).toHaveLength(MYTHIC_SLOTS);
-  expect(w.offers).toHaveLength(WEAPON_SLOTS);
+  expect(w.quiet).not.toBeNull();
   expect(w.player.maxHp).toBe(100 + 20 * (w.power.plating ?? 0));
 });
 

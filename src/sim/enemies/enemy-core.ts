@@ -74,6 +74,11 @@ export function addEnemy(world: World, kind: EnemyKind, x: number, y: number, hp
   e.elite = false;
   e.haste = 0;
   e.slow = 0;
+  e.modHits = 0;
+  e.shoveAt = 0;
+  e.echo = 0;
+  e.echoAt = 0;
+  e.echoFrom = "";
   e.dead = false;
   return e;
 }

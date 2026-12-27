@@ -1,4 +1,5 @@
 /** The build in the corner of the HUD: weapons, passives and mythics as icons with hover cards. */
+import { MOD_INFO } from "../../sim/mods/info.ts";
 import type { MythicId, PassiveId, WeaponId, WeaponState, World } from "../../sim/types.ts";
 import { MYTHIC_INFO } from "../../sim/upgrades/mythics.ts";
 import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
@@ -25,10 +26,23 @@ function weaponMarks(state: EvolveState, level: number, max: number): Node[] {
   return [pips(level, max), ...(state === "ready" ? [el("b", "", "●")] : [])];
 }
 
+const modNames = ({ mods = [] }: WeaponState): string =>
+  mods.length ? `. Mods: ${mods.map((id) => MOD_INFO[id].name).join(", ")}` : "";
+
+/** A small mark for each mod, down the tile's other corner. */
+function modMarks({ mods = [] }: WeaponState): Node[] {
+  return mods.length ? [el("span", "vs-hud-weapon-mods", ...mods.map((id) => icon(id)))] : [];
+}
+
 function hudWeapon(world: World, w: WeaponState): HTMLElement {
   const { state, name, level, max, note } = weaponProgress(world, w);
-  const tile = hudTile(world, w.id, `vs-hud-weapon vs-weapon vs-state-${state}`, `${name}, level ${level}. ${note}`);
-  tile.prepend(icon(w.evolved ?? w.id), ...weaponMarks(state, level, max));
+  const tile = hudTile(
+    world,
+    w.id,
+    `vs-hud-weapon vs-weapon vs-state-${state}`,
+    `${name}, level ${level}. ${note}${modNames(w)}`,
+  );
+  tile.prepend(icon(w.evolved ?? w.id), ...weaponMarks(state, level, max), ...modMarks(w));
   return tile;
 }
 

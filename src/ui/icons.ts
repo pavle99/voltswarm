@@ -1,7 +1,17 @@
 /** Inline icons on a 24×24 grid, drawn with the current text colour. */
+import type { ModId } from "../sim/mods/info.ts";
 import type { EvolutionId, ModifierId, MythicId, PassiveId, PickupKind, WeaponId } from "../sim/types.ts";
 
-export type IconName = WeaponId | PassiveId | PickupKind | ModifierId | MythicId | EvolutionId | "copy" | "lock";
+export type IconName =
+  | WeaponId
+  | PassiveId
+  | PickupKind
+  | ModifierId
+  | MythicId
+  | EvolutionId
+  | ModId
+  | "copy"
+  | "lock";
 
 // Passive "magnet" and pickup "magnet" share a name, and a drawing.
 const ICONS: Record<IconName, string> = {
@@ -66,6 +76,18 @@ const ICONS: Record<IconName, string> = {
     '<circle cx="12" cy="12" r="2.500"/><path d="M12 8l-2.500-6L12 3.500 14.500 2zM8.500 14L2 14.500l2.500 2L4 20zM15.500 14l6.500.500-2.500 2 .500 3.500z"/>',
   dragnet: '<path d="M4 4c0 10 6 16 16 16M4 4l16 16M4 10l10 10M4 4l3 3M10 4l10 10M16 4l4 4M4 16l4 4"/>',
   impaler: '<path d="M22 2l-7 2 5 5zM17.500 6.500L3 21"/><path d="M7 11l6 6M4.500 13.500l6 6"/>',
+  // Weapon mods
+  echo: '<path d="M5 6l6 6-6 6M13 6l6 6-6 6" opacity="1"/><path d="M2 3v2M2 19v2"/>',
+  cinders:
+    '<path d="M12 3c1 4 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/><path d="M4 21h16M6 18h1M17 18h1"/>',
+  overload: '<path d="M5 9h14l2 11H3z"/><circle cx="12" cy="5.500" r="2.500"/><path d="M13 11l-3 4h4l-3 4"/>',
+  repulsor: '<circle cx="6" cy="12" r="3"/><path d="M11 6c3 3 3 9 0 12M15 4c4 4 4 12 0 16M19 2c5 6 5 14 0 20"/>',
+  fracture: '<path d="M12 2v6l-3 3 4 3-2 8M9 11l-6-2M13 14l7 3M12 8l7-4M11 22l0 0M4 18l5-4"/>',
+  chill: '<path d="M12 3v18M4.500 7.500l15 9M19.500 7.500l-15 9M9.500 5l2.500 2 2.500-2M9.500 19l2.500-2 2.500 2"/>',
+  splinter: '<path d="M3 12h7l5-7h6M10 12l5 7h6M18 2l3 3-3 3M18 16l3 3-3 3"/>',
+  cull: '<path d="M5 21 15 9M8 4c7-2 12 2 13 9-3-4-7-5-11-4z"/>',
+  leech: '<path d="M12 3c4 6 6 8.500 6 12a6 6 0 0 1-12 0c0-3.500 2-6 6-12z"/><path d="M9.500 15h5M12 12.500v5"/>',
+  opener: '<circle cx="12" cy="12" r="9"/><path d="M10 9l3-2v10M10 17h6"/>',
   // Pickups
   heal: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
   surge: '<path d="M12 2l3 7h7l-6 4.500 2.500 8-6.500-5-6.500 5L8 13.500 2 9h7z"/>',

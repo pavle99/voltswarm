@@ -1,8 +1,11 @@
-import { computeStats, hpMultiplier } from "../stats.ts";
-import type { EvolutionId, MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
-import { amplifiable, amplifyBonus, amplifyOffer } from "./amplify.ts";
-import { evolutionOffers, evolve } from "./evolutions.ts";
+import { choosingMod, drawMods, spareMod } from "../mods/choice.ts";
+import type { ModId } from "../mods/info.ts";
+import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
+import { amplifiable, amplifyOffer } from "./amplify.ts";
+import { applyHeal, applyOffer, HEAL } from "./apply.ts";
+import { evolutionOffers } from "./evolutions.ts";
 import { choosingMythic, drawMythics, mythicMoment, mythicOffers } from "./mythic-offer.ts";
+import { quietAmplify } from "./quiet.ts";
 import { RARITIES, rarityFor } from "./rarity.ts";
 import { fits, type SlotKind, unlocked } from "./slots.ts";
 import { type Info, WEAPON_INFO } from "./weapon-info.ts";
@@ -28,13 +31,6 @@ export const PASSIVE_INFO: Record<PassiveId, Info> = {
 
 /** Splitter adds whole projectiles, so it can't scale: every copy is this rarity. */
 const SPLITTER_RARITY: Rarity = "epic";
-
-const HEAL = 30;
-
-function recomputeStats(world: World): void {
-  world.stats = computeStats(world);
-  world.player.maxHp = world.stats.maxHp;
-}
 
 function levelOf(world: World, kind: SlotKind, id: WeaponId | PassiveId): number {
   return kind === "weapon"
@@ -137,18 +133,25 @@ function makeOffers(world: World): Offer[] {
 
 /** An evolution comes back by itself, and Amplify is only there when nothing better is: banishing either gains nothing. */
 export const canBanish = (offer: Offer): boolean =>
-  offer.kind === "weapon" || offer.kind === "passive" || offer.kind === "mythic";
+  offer.kind === "weapon" || offer.kind === "passive" || offer.kind === "mythic" || offer.kind === "mod";
 
-/** A lock would be wasted on an evolution or a Mythic. A rare Amplify card can be worth one. */
+/** A lock would be wasted on an evolution, a Mythic or a mod. A rare Amplify card can be worth one. */
 export const canLock = (offer: Offer): boolean =>
-  offer.kind !== "evolution" && offer.kind !== "heal" && offer.kind !== "mythic";
+  offer.kind !== "evolution" && offer.kind !== "heal" && offer.kind !== "mythic" && offer.kind !== "mod";
 
 /** Throws the unlocked cards away for new ones. Amplify cards come back with a new rarity. */
 export function rerollOffers(world: World): void {
   if (world.status !== "levelup" || world.rerolls <= 0 || world.offers[0]?.kind === "heal") return;
   if (world.offers.every((o) => o.locked || o.kind === "evolution")) return;
   world.rerolls--;
-  world.offers = choosingMythic(world) ? drawMythics(world, world.offers.length, world.offers) : makeOffers(world);
+  world.offers = redraw(world);
+}
+
+/** New cards of the same sort as the ones on the table. */
+function redraw(world: World): Offer[] {
+  const { offers } = world;
+  if (choosingMod(world)) return drawMods(world, offers.length, offers);
+  return choosingMythic(world) ? drawMythics(world, offers.length, offers) : makeOffers(world);
 }
 
 /** Keeps a card through rerolls and later level-ups until it is taken or unlocked. */
@@ -169,12 +172,31 @@ export function banishOffer(world: World, index: number): void {
   const offer = world.offers[index];
   if (world.status !== "levelup" || world.banishes <= 0 || !offer || !canBanish(offer)) return;
   world.banishes--;
-  world.banished.add(offer.id as WeaponId | PassiveId | MythicId);
+  world.banished.add(offer.id as WeaponId | PassiveId | MythicId | ModId);
+  if (offer.kind === "mod") {
+    banishMod(world, index);
+    return;
+  }
   const others = world.offers.filter((_, i) => i !== index);
   const card = choosingMythic(world) ? spareMythic(world, others) : spareCard(world, others);
   if (card) world.offers[index] = card;
   else world.offers = others;
   if (world.offers.length === 0) openCards(world);
+}
+
+/** A banished mod goes from every card. With none left to show, what was owed is paid another way. */
+function banishMod(world: World, index: number): void {
+  const gone = world.offers[index].id;
+  const others = world.offers.filter((o) => o.id !== gone);
+  for (let i = others.length; i < world.offers.length; i++) {
+    const card = spareMod(world, others);
+    if (card) others.splice(Math.min(index, others.length), 0, card);
+  }
+  world.offers = others;
+  if (others.length > 0) return;
+  returnHeld(world);
+  world.status = "playing";
+  openPending(world);
 }
 
 /** Another card for one that was banished from among `others`. */
@@ -189,7 +211,7 @@ function spareMythic(world: World, others: Offer[]): Offer | null {
   return card && others.every((o) => o.id !== card.id) ? card : null;
 }
 
-/** Brings back the locked cards a choice of Mythics put aside. */
+/** Brings back the locked cards a choice of Mythics or mods put aside. */
 function returnHeld(world: World): void {
   world.offers.push(...world.held);
   world.held = [];
@@ -201,85 +223,60 @@ function openCards(world: World): void {
   world.offers = makeOffers(world);
 }
 
+/** Sets the locked cards aside and shows these instead. */
+function openAside(world: World, offers: Offer[], event: "mythicOffer" | "modOffer"): void {
+  world.status = "levelup";
+  world.held = world.offers;
+  world.offers = offers;
+  world.events.push(event, world.player.x, world.player.y);
+}
+
+/** Opens a choice of mods if one is owed and any mod still fits. One that can't be made is paid in damage or health. */
+function openModChoice(world: World): boolean {
+  while (world.pendingMods > 0) {
+    const offers = drawMods(world);
+    if (offers.length > 0) {
+      openAside(world, offers, "modOffer");
+      return true;
+    }
+    world.pendingMods--;
+    if (!quietAmplify(world, "legendary")) applyHeal(world);
+  }
+  return false;
+}
+
+/** Nothing but Amplify cards could be dealt for the level that is waiting. */
+const onlyAmplifyLeft = (world: World): boolean =>
+  !mythicMoment(world) &&
+  world.offers.every((o) => o.kind === "amplify") &&
+  candidatesFor(world).length === 0 &&
+  evolutionOffers(world).length === 0;
+
+/** Takes the pending levels that leave nothing to choose, then offers the next that does. */
+function openLevels(world: World): void {
+  while (world.pendingLevels > 0 && onlyAmplifyLeft(world) && quietAmplify(world)) world.pendingLevels--;
+  if (world.pendingLevels > 0) openLevelUp(world);
+}
+
 export function openLevelUp(world: World): void {
   world.status = "levelup";
   if (!mythicMoment(world)) {
     openCards(world);
     return;
   }
-  world.held = world.offers;
-  world.offers = mythicOffers(world);
-  world.events.push("mythicOffer", world.player.x, world.player.y);
+  openAside(world, mythicOffers(world), "mythicOffer");
 }
 
-/** Adds a Mythic, in the place of `swap` if one has to go. */
-export function grantMythic(world: World, id: MythicId, swap: MythicId | null = null): void {
-  const at = swap ? world.mythics.indexOf(swap) : -1;
-  if (at >= 0) world.mythics[at] = id;
-  else world.mythics.push(id);
-  const { x, y } = world.player;
-  if (id === "siege") world.mythicState.siege = { x, y, charge: 0 };
-  world.events.push("mythic", x, y, 0, id);
-  recomputeStats(world);
-  world.player.hp = Math.min(world.player.hp, world.player.maxHp);
-}
-
-/** A new weapon, or a level and a damage boost for an owned one. */
-function applyWeapon(world: World, offer: Offer): void {
-  const { weapon } = RARITIES[offer.rarity];
-  const id = offer.id as WeaponId;
-  const owned = world.weapons.find((w) => w.id === id);
-  if (owned) {
-    owned.level = offer.level;
-    owned.boost += weapon;
-  } else world.weapons.push({ id, level: 1, boost: 1 + weapon, timer: 0 });
-}
-
-function applyPassive(world: World, offer: Offer): void {
-  const p = world.player;
-  const { passive } = RARITIES[offer.rarity];
-  const id = offer.id as PassiveId;
-  world.passives[id] = offer.level;
-  world.power[id] = (world.power[id] ?? 0) + passive;
-  recomputeStats(world);
-  if (id === "plating")
-    p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * passive * hpMultiplier(world.loadout, world.rules)));
-}
-
-function applyAmplify(world: World, offer: Offer): void {
-  const weapon = world.weapons.find((w) => w.id === offer.id);
-  if (weapon) weapon.boost += amplifyBonus(offer.rarity);
-}
-
-function applyHeal({ player }: World): void {
-  player.hp = Math.min(player.maxHp, player.hp + HEAL);
-}
-
-const APPLY: Record<Offer["kind"], (world: World, offer: Offer) => void> = {
-  weapon: applyWeapon,
-  passive: applyPassive,
-  mythic: (world, offer) => grantMythic(world, offer.id as MythicId),
-  evolution: (world, offer) => evolve(world, offer.id as EvolutionId),
-  amplify: applyAmplify,
-  heal: applyHeal,
-};
-
-/** Gives the player what one card says. */
-function applyOffer(world: World, offer: Offer): void {
-  // Only levels go into the history: the build cards show one line for each.
-  if (offer.kind === "weapon" || offer.kind === "passive") {
-    (world.history[offer.id as WeaponId | PassiveId] ??= [])[offer.level - 1] = offer.rarity;
-  }
-  APPLY[offer.kind](world, offer);
-}
-
-/** Opens what is waiting: a risen Phoenix's successor, then chests, then level-ups. Does nothing when there is none. */
+/**
+ * Opens what is waiting: a risen Phoenix's successor, then chests, then mods, then level-ups. Does
+ * nothing when there is none.
+ */
 export function openPending(world: World): void {
   if (world.rebirth) openLevelUp(world);
   else if (world.pendingChests > 0) {
     world.reward = chestReward(world);
     world.status = "chest";
-  } else if (world.pendingLevels > 0) openLevelUp(world);
+  } else if (!openModChoice(world)) openLevels(world);
 }
 
 /** Applies the picked offer, then either offers the next pending level or resumes. */
@@ -289,8 +286,9 @@ export function chooseUpgrade(world: World, index: number): void {
   if (!offer) return;
   applyOffer(world, offer);
   world.events.push("choose", world.player.x, world.player.y);
-  // The Phoenix's successor is no level-up.
-  if (world.rebirth) world.rebirth = false;
+  // Neither a mod nor the Phoenix's successor is a level-up.
+  if (offer.kind === "mod") world.pendingMods--;
+  else if (world.rebirth) world.rebirth = false;
   else world.pendingLevels--;
   // Locked cards wait for the next level-up.
   world.offers = world.offers.flatMap((o, slot) => (o !== offer && o.locked ? [{ ...o, locked: "held", slot }] : []));

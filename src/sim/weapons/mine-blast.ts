@@ -3,6 +3,7 @@ import { clampToArena } from "../arena.ts";
 import { damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
+import { eachNear } from "../near.ts";
 import type { Enemy, World } from "../types.ts";
 import { falloff } from "./falloff.ts";
 import { enterPhase, type Mine } from "./mine-state.ts";
@@ -39,14 +40,9 @@ function strike(world: World, e: Enemy, x: number, y: number, radius: number, da
 
 /** Hurts everything in the radius but `spare`, an enemy's id. */
 export function blastAt(world: World, x: number, y: number, radius: number, damage: number, spare = -1): void {
-  const { grid, enemies, boss } = world;
-  const n = grid.query(x, y, radius + MAX_ENEMY_RADIUS);
-  for (let k = 0; k < n; k++) {
-    const e = enemies.items[grid.found[k]];
-    if (e.kind !== "boss" && e.id !== spare) strike(world, e, x, y, radius, damage);
-  }
-  // The boss is too big for the grid query.
-  if (boss && boss.id !== spare) strike(world, boss, x, y, radius, damage);
+  eachNear(world, x, y, radius, (e) => {
+    if (e.id !== spare) strike(world, e, x, y, radius, damage);
+  });
 }
 
 /** Turns a mine into the mark of its own blast. */

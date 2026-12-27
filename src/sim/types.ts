@@ -1,6 +1,8 @@
 import type { EventQueue } from "./events.ts";
 import type { SpatialGrid } from "./grid.ts";
 import type { Loadout } from "./meta/meta.ts";
+import type { ModId } from "./mods/info.ts";
+import type { ModState } from "./mods/state.ts";
 import type { MythicState } from "./mythics/state.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
@@ -155,6 +157,12 @@ export interface Enemy extends Body {
   haste: number;
   /** Seconds left crawling after a Stormweb strike. */
   slow: number;
+  /** Mods: hits counted towards a Fracture, the tick Repulsor can push again, and the Echo still to land. */
+  modHits: number;
+  shoveAt: number;
+  echo: number;
+  echoAt: number;
+  echoFrom: WeaponId | "";
   dead: boolean;
 }
 
@@ -299,6 +307,8 @@ export interface WeaponState {
   trailX?: number;
   trailY?: number;
   turn?: number;
+  /** The mods it has taken, in the order they came. */
+  mods?: ModId[];
 }
 
 export interface Player extends Body {
@@ -332,9 +342,11 @@ export interface Stats {
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
 
 export interface Offer {
-  kind: "weapon" | "passive" | "mythic" | "evolution" | "amplify" | "heal";
+  kind: "weapon" | "passive" | "mythic" | "evolution" | "amplify" | "heal" | "mod";
   rarity: Rarity;
-  id: EvolutionId | WeaponId | PassiveId | MythicId | "heal";
+  id: EvolutionId | WeaponId | PassiveId | MythicId | ModId | "heal";
+  /** The weapon a mod goes on. */
+  weapon?: WeaponId;
   name: string;
   description: string;
   /** Level the player will have after picking it. */
@@ -442,6 +454,7 @@ export interface World {
     chest: Rng;
     swarm: Rng;
     site: Rng;
+    mods: Rng;
   };
   swarm: SwarmState;
   sites: Pool<Site>;
@@ -453,7 +466,7 @@ export interface World {
   rerolls: number;
   banishes: number;
   locks: number;
-  banished: Set<WeaponId | PassiveId | MythicId>;
+  banished: Set<WeaponId | PassiveId | MythicId | ModId>;
   mythics: MythicId[];
   /** The Phoenix Core went off. It is gone from `mythics` and can't come up again. */
   phoenixSpent: boolean;
@@ -500,6 +513,11 @@ export interface World {
   /** Locked cards put aside while a Mythic choice is open. */
   held: Offer[];
   pendingLevels: number;
+  /** Mod choices owed. */
+  pendingMods: number;
+  modState: ModState;
+  /** The last Amplify given without asking, for the HUD to say so. */
+  quiet: { id: WeaponId; bonus: number; tick: number } | null;
   chests: Pool<Chest>;
   /** Chests touched but not yet collected from. */
   pendingChests: number;
