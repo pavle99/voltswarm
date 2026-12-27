@@ -59,7 +59,18 @@ interface Tracked {
 
 const isChoice = (status: World["status"]): boolean => status === "levelup" || status === "chest";
 
-const stamp = (date: Date): string => date.toISOString().slice(0, 19).replace("T", "_").replaceAll(":", "-");
+const two = (n: number): string => String(n).padStart(2, "0");
+
+/** The time on this computer's clock with its offset from UTC, as 2026-12-27T12:24:37.604+01:00. */
+function localIso(ms: number): string {
+  const ahead = -new Date(ms).getTimezoneOffset();
+  const clock = new Date(ms + ahead * 60_000).toISOString().slice(0, -1);
+  const offset = `${two(Math.floor(Math.abs(ahead) / 60))}:${two(Math.abs(ahead) % 60)}`;
+  return `${clock}${ahead < 0 ? "-" : "+"}${offset}`;
+}
+
+/** The date and time of a localIso(), as a file name takes them. */
+const stamp = (at: string): string => at.slice(0, 19).replace("T", "_").replaceAll(":", "-");
 
 export class RunRecorder {
   private run: Tracked | null = null;
@@ -132,7 +143,8 @@ export class RunRecorder {
     const key = runKey(world);
     const last = this.sink.recall();
     const resumed = world.tick > 0 && last?.key === key;
-    const file = resumed ? last.file : `${stamp(new Date(this.now()))}_${world.seed.replaceAll(/[^\w-]/g, "")}.jsonl`;
+    const at = localIso(this.now());
+    const file = resumed ? last.file : `${stamp(at)}_${world.seed.replaceAll(/[^\w-]/g, "")}.jsonl`;
     this.sink.remember(key, file);
     this.run = {
       world,
@@ -150,7 +162,6 @@ export class RunRecorder {
       pausedAt: null,
       choosingAt: null,
     };
-    const at = new Date(this.now()).toISOString();
     if (resumed) this.log("resume", { at, commit: this.commit });
     // A run first seen part way through was started before it could be recorded.
     else this.log("run", { v: 1, at, commit: this.commit, midway: world.tick > 0, ...header(world) });

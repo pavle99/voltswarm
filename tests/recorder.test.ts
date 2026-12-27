@@ -18,10 +18,10 @@ import type { UiCallbacks } from "../src/ui/types.ts";
 
 type Line = Record<string, unknown> & { e: string; t: number; file: string };
 
-function setup() {
+function setup(start = Date.UTC(2026, 0, 1)) {
   const lines: Line[] = [];
   let last: ReturnType<Sink["recall"]> = null;
-  let clock = Date.UTC(2026, 0, 1);
+  let clock = start;
   const sink: Sink = {
     write: (file, line) => lines.push({ file, ...(JSON.parse(line) as Omit<Line, "file">) } as Line),
     recall: () => last,
@@ -34,6 +34,8 @@ function setup() {
     recorder,
     game,
     wait: (seconds: number) => (clock += seconds * 1000),
+    /** As if the run on record had been filed under this name. */
+    keptAs: (file: string) => (last = { key: last!.key, file }),
     /** One tick as the main loop would run it, with a frame after it. */
     tick: () => {
       step(game.world, { x: 0, y: 0, dash: false });
@@ -131,6 +133,36 @@ test("a saved run that is continued stays in its file, and another run gets its 
   recorder.observe(game);
   expect(of("run")).toHaveLength(2);
   expect(new Set(lines.map((l) => l.file)).size).toBe(2);
+});
+
+// Built from local parts, so what is expected holds in every time zone.
+test.each([
+  ["in winter", new Date(2026, 11, 27, 12, 24, 37, 604), "2026-12-27", "12:24:37.604"],
+  ["in summer time", new Date(2026, 6, 15, 18, 5, 9, 7), "2026-07-15", "18:05:09.007"],
+  ["just after midnight", new Date(2027, 0, 1, 0, 0, 5), "2027-01-01", "00:00:05.000"],
+])("names and stamps a run by the clock of the computer, %s", (_, start, day, time) => {
+  const { game, recorder, of } = setup(start.getTime());
+  recorder.observe(game);
+  const [line] = of("run");
+  const at = line.at as string;
+  expect(line.file).toBe(`${day}_${time.slice(0, 8).replaceAll(":", "-")}_rec.jsonl`);
+  expect(at.slice(0, -6)).toBe(`${day}T${time}`);
+  expect(at.slice(-6)).toMatch(/^[+-]\d\d:\d\d$/);
+  // The offset keeps it exact.
+  expect(new Date(at).getTime()).toBe(start.getTime());
+});
+
+test("a run filed under an old name in UTC is carried on there", () => {
+  const { game, recorder, tick, keptAs, of } = setup();
+  recorder.observe(game);
+  for (let i = 0; i < 30; i++) tick();
+  const saved = serializeRun(game.world);
+  Object.assign(game, { screen: "start", world: createWorld("menu") });
+  recorder.observe(game);
+  keptAs("2025-12-31_23-00-00_rec.jsonl");
+  Object.assign(game, { screen: "run", world: restoreRun(saved)! });
+  recorder.observe(game);
+  expect(of("resume")[0].file).toBe("2025-12-31_23-00-00_rec.jsonl");
 });
 
 test("only takes plain file names, and keeps runs in the main checkout", () => {
