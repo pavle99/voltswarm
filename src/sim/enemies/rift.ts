@@ -13,7 +13,7 @@ import { moveAlong, setPhase } from "./enemy-core.ts";
 /** Bursters join after 45 seconds, then blinkers (1:30), darts (2:00), bulwarks (3:00) and siphons (3:30). */
 export function pickRiftKind(time: number, roll: number): EnemyKind {
   const late = lateShare(time);
-  const burster = time < 45 ? 0 : Math.min(0.08, 0.03 + (time - 45) / 9000) + 0.05 * late;
+  const burster = time < 45 ? 0 : Math.min(0.065, 0.025 + (time - 45) / 9000) + 0.02 * late;
   const blinker = time < 90 ? 0 : Math.min(0.035, 0.008 + (time - 90) / 9000);
   const dart = time < 120 ? 0 : Math.min(0.2, 0.08 + (time - 120) / 2000) + 0.07 * late;
   const bulwark = time < 180 ? 0 : Math.min(0.1, 0.03 + (time - 180) / 3500) + 0.03 * late;
@@ -74,7 +74,7 @@ const FUSE_RANGE = 70;
 export const BURST_RADIUS = 115;
 const ELITE_BURST_RADIUS = 180;
 /** Times its contact damage. */
-const BURST_DAMAGE = 1.6;
+const BURST_DAMAGE = 1.1;
 
 export function burstRadius(e: Enemy): number {
   return e.elite ? ELITE_BURST_RADIUS : BURST_RADIUS;
@@ -115,7 +115,7 @@ export function updateBurster(world: World, e: Enemy, dx: number, dy: number, di
 export const PULL_RADIUS = 330;
 const PULL_WINDUP = 0.8;
 const PULL_SECONDS = 2.2;
-const PULL_SPEED = 65;
+const PULL_SPEED = 52;
 const PULL_PAUSE = 3.6;
 /** It hangs back and lets the swarm do the hurting. */
 const SIPHON_KEEP = 210;

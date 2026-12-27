@@ -13,9 +13,9 @@ import { chargePlate, CIRCUITS, circuitOf, floorTaken, plateAt, plateX, plateY }
 /** Seconds from one circuit starting to charge to the next one, and how long each charges. */
 export const BEAT_SECONDS = 4.2;
 export const CHARGE_SECONDS = 1.8;
-const FLOOR_DAMAGE = 12;
+const FLOOR_DAMAGE = 15;
 /** Shares of an enemy's full health a discharge takes. The boss runs on the same current: none. */
-const SWARM_SHARE = 0.3;
+const SWARM_SHARE = 0.22;
 const ELITE_SHARE = 0.04;
 
 /** Charges the circuits one after another, the same order all run long. */

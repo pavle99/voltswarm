@@ -5,7 +5,7 @@ import { BOSS_SECONDS } from "./constants.ts";
 /** From here to the boss the swarm steps up beyond its steady growth. */
 export const LATE_FROM = 240;
 /** What that adds by the time the boss arrives, on top of the steady growth. */
-const LATE_HP = 1.95;
+const LATE_HP = 2.25;
 const LATE_SPEED = 0.52;
 const LATE_DAMAGE = 0.4;
 

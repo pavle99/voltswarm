@@ -20,7 +20,7 @@ const CLEAVE_WINDUP_ENRAGED = 1;
 const CLEAVE_ECHO = 0.75;
 const CLEAVE_SPOKES = 4;
 const CLEAVE_SPOKES_ENRAGED = 6;
-const CLEAVE_DAMAGE = 22;
+const CLEAVE_DAMAGE = 19;
 
 export const COLLAPSE_RADIUS = 125;
 /** Ticks each circle is shown before it goes off, and how many come in a row. */
@@ -28,7 +28,7 @@ const STEP_TICKS = 54;
 const STEP_TICKS_ENRAGED = 44;
 const COLLAPSES = 3;
 const COLLAPSES_ENRAGED = 5;
-const COLLAPSE_DAMAGE = 20;
+const COLLAPSE_DAMAGE = 17;
 const SHARDS = 8;
 const SHOT_SPEED = 190;
 const SHOT_DAMAGE = 11;

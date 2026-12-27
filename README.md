@@ -381,7 +381,7 @@ The second stage, opened by winning a run. It has a teal floor of hexagons and c
 
 ## The Foundry
 
-The third stage, opened by winning a run on The Rift. Its floor is live. The rusty plates are wired to four circuits, numbered with dots, and every 4 seconds the next circuit charges for almost 2 seconds and then discharges: 1, 2, 3, 4, and round again. A discharge hurts you and takes nearly a third of the health of any ordinary enemy on the plate, so step off late and leave the swarm standing on it. Plates of one circuit never touch, so there is always a way off. Whatever is violet is live or about to be.
+The third stage, opened by winning a run on The Rift. Its floor is live. The rusty plates are wired to four circuits, numbered with dots, and every 4 seconds the next circuit charges for almost 2 seconds and then discharges: 1, 2, 3, 4, and round again. A discharge hurts you and takes about a fifth of the health of any ordinary enemy on the plate, so step off late and leave the swarm standing on it. Plates of one circuit never touch, so there is always a way off. Whatever is violet is live or about to be.
 
 Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pickups carry over. From 4:00 its own enemies, Darts and Bulwarks steadily replace Drifters.
 
