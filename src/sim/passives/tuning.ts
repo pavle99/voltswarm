@@ -1,7 +1,7 @@
 /** Numbers for what Thrusters, Magnet and Breaker do beyond their plain stat. Per summed level. */
 export const MOMENTUM = {
   /** Damage at full momentum. */
-  damage: 0.06,
+  damage: 0.1,
   /** Seconds of moving to fill it, and of standing to lose it all. */
   build: 3,
   drain: 0.75,
@@ -16,7 +16,7 @@ export const CRACK = {
 export const SHOCKWAVE = {
   radius: 190,
   /** Before time and difficulty scaling. */
-  damage: 14,
+  damage: 24,
   knockback: 60,
   /** Share of a level's XP that fills one charge, and the least it takes. */
   share: 1 / 4,
