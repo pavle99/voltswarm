@@ -104,7 +104,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
 - **Late-run enemies.** From 3:00, Spitters hang back near the edge of the screen and fire a shot after showing its path, so step aside. They never fire from off screen. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
 - **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
-- **XP gems.** Destroyed enemies drop gems that give XP. Past 200 on the floor, ones lying close together combine into a bigger one worth the same total.
+- **XP gems.** Destroyed enemies drop gems that give XP. Past 200 on the floor, ones lying close together combine into a bigger one worth the same total. Small gems well beyond your pickup range are drawn dimmer, so they don't hide enemies and shots. Big ones and gems flying to you stay bright.
 - **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold aura and a health bar. A gold arrow points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside.
 - **Boss**: a telegraphed dash and a telegraphed ring of shots.
 - **Mini-boss**: [the Reaver](#the-reaver), about halfway through.

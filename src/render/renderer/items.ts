@@ -1,6 +1,7 @@
 /** What lies in the arena: motes, gems, pickups, chests, sites and enemy shots. */
 import type { Gem, Pickup, Shot, World } from "../../sim/types.ts";
 import { BASE } from "../art/metrics.ts";
+import { BIG_GEM, gemFade } from "../clarity.ts";
 import { bgr, WHITE } from "../layer.ts";
 import type { SiteView } from "../sites.ts";
 import { drawArrowHead } from "./arrows.ts";
@@ -68,18 +69,21 @@ export function drawMotes(scene: Scene, world: World, m: Float32Array): void {
 
 export function drawGems(scene: Scene, world: World, alpha: number): void {
   const { items, count } = world.gems;
+  const { x: shipX, y: shipY } = world.player;
+  const { pickupRadius } = world.stats;
   for (let i = 0; i < count; i++) {
     const g = items[i];
     if (g.dead) continue;
     const x = lerp(g.px, g.x, alpha);
     const y = lerp(g.py, g.y, alpha);
     if (!scene.view.visible(x, y, 40)) continue;
-    drawGem(scene, g, x, y);
+    const bright = g.pulled || g.value >= BIG_GEM;
+    drawGem(scene, g, x, y, bright ? 1 : gemFade(x - shipX, y - shipY, pickupRadius));
   }
 }
 
-function drawGem(scene: Scene, g: Gem, x: number, y: number): void {
-  const texture = g.value >= 5 ? scene.atlas.gemBig : scene.atlas.gem;
+function drawGem(scene: Scene, g: Gem, x: number, y: number, opacity: number): void {
+  const texture = g.value >= BIG_GEM ? scene.atlas.gemBig : scene.atlas.gem;
   const scale = Math.min(11, 4 + Math.log2(1 + g.value) * 1.5) / BASE.gem;
   const mx = g.x - g.px;
   const my = g.y - g.py;
@@ -90,7 +94,7 @@ function drawGem(scene: Scene, g: Gem, x: number, y: number): void {
   }
   // Phase from position, so neighbours don't pulse in step.
   const pulse = scale * (1 + 0.12 * Math.sin(scene.view.clock * 4 + g.x * 0.13 + g.y * 0.07));
-  scene.gems.push(texture, x, y, pulse, pulse, 0, WHITE, 1);
+  scene.gems.push(texture, x, y, pulse, pulse, 0, WHITE, opacity);
 }
 
 export function drawPickups(scene: Scene, world: World, alpha: number): void {
