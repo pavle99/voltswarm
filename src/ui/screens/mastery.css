@@ -23,6 +23,7 @@
 }
 
 .vs-mastery-head {
+  --vs-accent: var(--vs-lime);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -33,13 +34,18 @@
   flex: 1;
 }
 
+.vs-mastery-head .vs-pips i {
+  width: 14px;
+  height: 5px;
+}
+
 .vs-mastery-head .vs-icon {
   width: 24px;
   height: 24px;
   color: var(--vs-cyan);
 }
 
-.vs-ranks {
+.vs-tiers {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -50,37 +56,37 @@
 }
 
 /* Two short lines a rank, so every card is the same height. */
-.vs-rank {
+.vs-tier {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   column-gap: 8px;
 }
 
-.vs-rank .vs-icon {
+.vs-tier .vs-icon {
   grid-row: span 2;
   width: 22px;
   height: 22px;
 }
 
-.vs-rank b,
-.vs-rank small {
+.vs-tier b,
+.vs-tier small {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.vs-rank small {
+.vs-tier small {
   font-size: 11px;
   color: var(--vs-dim);
 }
 
-.vs-rank-unmet {
+.vs-tier-unmet {
   opacity: 0.55;
 }
 
-.vs-rank-owned .vs-icon,
-.vs-rank-owned small {
+.vs-tier-owned .vs-icon,
+.vs-tier-owned small {
   color: var(--vs-green);
 }
 

@@ -6,7 +6,8 @@ import { step } from "../src/sim/step.ts";
 import type { EnemyKind, EvolutionId, WeaponId, World } from "../src/sim/types.ts";
 import { EVOLUTION_PASSIVE, evolve } from "../src/sim/upgrades/evolutions.ts";
 import { DAYBREAK, DAYBREAK_FADE, RAILGUN } from "../src/sim/weapons/lance.ts";
-import { ECHO_SHARE, NOVA, pulseStats, UNDERTOW } from "../src/sim/weapons/pulse.ts";
+import { ECHO_SHARE } from "../src/sim/weapons/pulse-ring.ts";
+import { NOVA, pulseStats, UNDERTOW } from "../src/sim/weapons/pulse.ts";
 import { updateWeapons } from "../src/sim/weapons/update.ts";
 import { createWorld } from "../src/sim/world.ts";
 

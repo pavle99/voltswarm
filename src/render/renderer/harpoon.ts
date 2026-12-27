@@ -28,7 +28,7 @@ const SHIP_EDGE = 16;
 const HEAVY_IMPACT = 50;
 
 /** How large the head is, by form. */
-const HEAD_SCALE: Partial<Record<EvolutionId, number>> = { dragnet: 0.55, impaler: 0.95 };
+const HEAD_SCALE: Partial<Record<EvolutionId, number>> = { dragnet: 0.55, impaler: 0.95, wrecker: 0.9 };
 const PLAIN_HEAD = 0.65;
 /** The Impaler's side harpoons. */
 const SIDE_HEAD = 0.5;
@@ -143,15 +143,21 @@ const headingOf = (h: Hook): number => (h.phase === "fly" ? h.angle : pose.angle
 /** It sits in the near side of a catch, not on top of it. One that is stuck already does. */
 const depthOf = (h: Hook): number => (h.phase === "stick" ? 0 : h.size * 0.7);
 
-function drawHook(scene: Scene, h: Hook, scale: number): void {
+/** What a swinging harpoon sweeps, and the charge on its way down a stuck one. */
+function drawPower(scene: Scene, h: Hook, x: number, y: number, scale: number): void {
+  if (h.phase === "swing") drawSweep(scene, h);
+  if (h.phase === "stick") drawCharge(scene, h, x, y, scale);
+}
+
+/** The Wrecking Ball's line is all one: it has a look of its own around the ball, and no charges. */
+function drawHook(scene: Scene, h: Hook, scale: number, towed: boolean): void {
   const angle = headingOf(h);
   const depth = depthOf(h);
   const x = pose.x - Math.cos(angle) * depth;
   const y = pose.y - Math.sin(angle) * depth;
   const tail = HEAD_LENGTH * scale * 0.9;
-  if (h.phase === "swing") drawSweep(scene, h);
   drawCable(scene, h, x - Math.cos(angle) * tail, y - Math.sin(angle) * tail, scale);
-  if (h.phase === "stick") drawCharge(scene, h, x, y, scale);
+  if (!towed) drawPower(scene, h, x, y, scale);
   scene.top.push(scene.atlas.harpoons.head, x, y, scale, scale, angle, WHITE, 1);
 }
 
@@ -159,10 +165,11 @@ export function drawHarpoons(scene: Scene, world: World, alpha: number): void {
   if (world.status === "lost") return;
   const { items, count } = world.hooks;
   const scale = formScale(world);
+  const towed = world.weapons.some((w) => w.id === "harpoon" && w.evolved === "wrecker");
   for (let i = 0; i < count; i++) {
     const h = items[i];
     takePose(world, h, alpha);
-    drawHook(scene, h, h.share < 1 ? SIDE_HEAD : scale);
+    drawHook(scene, h, h.share < 1 ? SIDE_HEAD : scale, towed);
   }
 }
 

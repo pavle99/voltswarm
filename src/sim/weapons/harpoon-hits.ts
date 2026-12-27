@@ -12,7 +12,7 @@ const PLOUGH_PER_SIZE = 0.95;
 const BARE_WEIGHT = 0.75;
 const WEIGHT_PER_SIZE = 0.02;
 /** Ticks between two hits on one enemy: about as long as a catch takes to pass over it. */
-const GAP = 7;
+export const GAP = 7;
 /** World units a light enemy is thrown away from the ship. */
 const KNOCK = 22;
 /** A bare hook leaves anything closer to the ship than this alone: it could not swing it safely at once. */
@@ -62,6 +62,8 @@ export interface Search {
   /** Only this far, in radians, to either side of `angle`. */
   within: number;
   angle: number;
+  /** Pass over bosses and the mini-boss. */
+  loose?: boolean;
 }
 
 const inSector = (dx: number, dy: number, s: Search): boolean =>
@@ -84,7 +86,7 @@ export function nextTarget(world: World, search: Search): Enemy | null {
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
     const d = distanceInReach(e, x, y, search.reach);
-    if (d < 0 || !inSector(e.x - x, e.y - y, search)) continue;
+    if (d < 0 || (search.loose && anchored(e)) || !inSector(e.x - x, e.y - y, search)) continue;
     if (held.has(e.id) && search.taken === "never" && e.kind !== "boss") continue;
     if (best && !outranks(e, best, freeFirst) && (d >= distance || outranks(best, e, freeFirst))) continue;
     best = e;
@@ -97,24 +99,25 @@ export const ploughRadius = (size: number): number => BARE_PLOUGH + size * PLOUG
 const ploughWeight = (size: number): number => BARE_WEIGHT + size * WEIGHT_PER_SIZE;
 
 /** Every enemy has its own tick in turn, so one hook hits it at most once per GAP and usually once a pass. */
-const due = (world: World, e: Enemy): boolean => (e.id + world.tick) % GAP === 0 && !e.dead && !held.has(e.id);
+const due = (world: World, e: Enemy, every: number): boolean =>
+  (e.id + world.tick) % every === 0 && !e.dead && !held.has(e.id);
 
 /** Runs over everything the hook and its catch touch. Returns the toughest survivor that could be caught. */
-export function plough(world: World, h: Hook, damage: number): Enemy | null {
+export function plough(world: World, h: Hook, damage: number, every = GAP, wide = 0): Enemy | null {
   const { enemies, grid, player, boss } = world;
-  const radius = ploughRadius(h.size);
+  const radius = ploughRadius(h.size) + wide;
   const amount = damage * h.share * ploughWeight(h.size);
   let best: Enemy | null = null;
   const n = grid.query(h.x, h.y, radius + MAX_ENEMY_RADIUS + GRID_MARGIN);
   for (let k = 0; k < n; k++) {
     const e = enemies.items[grid.found[k]];
-    if (e.kind === "boss" || !due(world, e) || !touches(e, h.x, h.y, radius)) continue;
+    if (e.kind === "boss" || !due(world, e, every) || !touches(e, h.x, h.y, radius)) continue;
     // Always away from the ship, never at it.
     const d = Math.hypot(e.x - player.x, e.y - player.y) || 1;
     damageEnemy(world, e, amount, "harpoon", ((e.x - player.x) / d) * KNOCK, ((e.y - player.y) / d) * KNOCK);
     if (!e.dead && d >= CATCH_FROM && (!best || e.maxHp > best.maxHp)) best = e;
   }
-  if (boss && due(world, boss) && touches(boss, h.x, h.y, radius)) damageEnemy(world, boss, amount, "harpoon");
+  if (boss && due(world, boss, every) && touches(boss, h.x, h.y, radius)) damageEnemy(world, boss, amount, "harpoon");
   return best;
 }
 

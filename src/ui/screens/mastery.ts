@@ -58,7 +58,7 @@ function rankRow(profile: Profile, weapon: WeaponId, rank: number): HTMLElement 
   const state = rankState(profile, weapon, rank);
   const { name, art, about } = rankInfo(weapon, rank);
   const note = state === "owned" ? "✓ Owned" : needLine(profile, weapon, rank);
-  const row = el("li", `vs-rank vs-rank-${state}`, icon(art), el("b", "", name), el("small", "", note));
+  const row = el("li", `vs-tier vs-tier-${state}`, icon(art), el("b", "", name), el("small", "", note));
   row.title = about;
   return row;
 }
@@ -90,7 +90,7 @@ function card(profile: Profile, weapon: WeaponId, onMaster: (weapon: WeaponId) =
       el("b", "", WEAPON_INFO[weapon].name),
       pips(profile.mastery.ranks[weapon] ?? 0, MASTERY_MAX),
     ),
-    el("ol", "vs-ranks", ...ranks.map((rank) => rankRow(profile, weapon, rank))),
+    el("ol", "vs-tiers", ...ranks.map((rank) => rankRow(profile, weapon, rank))),
     buyButton(profile, weapon, onMaster),
   );
 }

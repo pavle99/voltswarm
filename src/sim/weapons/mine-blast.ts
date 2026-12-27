@@ -54,21 +54,21 @@ export function leaveBlast(world: World, m: Mine, radius: number): void {
 }
 
 /** Lights the armed mines within `chain` that have an enemy to hit; the others are saved for later. */
-function lightOthers(world: World, from: Mine, chain: number): void {
+function lightOthers(world: World, from: Mine, chain: number, wait: number): void {
   const { items, count } = world.mines;
   for (let i = 0; i < count; i++) {
     const m = items[i];
     if (m.phase !== "live" || !m.hunting) continue;
     const d = Math.hypot(m.x - from.x, m.y - from.y);
-    if (d <= chain) enterPhase(m, "lit", CHAIN_DELAY + d * CHAIN_PACE);
+    if (d <= chain) enterPhase(m, "lit", wait + CHAIN_DELAY + d * CHAIN_PACE);
   }
 }
 
-/** Blows a mine up where it is. `chain` is how far it sets off others, 0 for not at all. */
-export function goOff(world: World, m: Mine, chain: number): void {
+/** Blows a mine up where it is. `chain` is how far it sets off others, 0 for not at all; they then wait `wait` too. */
+export function goOff(world: World, m: Mine, chain: number, wait = 0): void {
   leaveBlast(world, m, m.blast);
   blastAt(world, m.x, m.y, m.blast, m.damage);
-  if (chain > 0) lightOthers(world, m, chain);
+  if (chain > 0) lightOthers(world, m, chain, wait);
 }
 
 /** Heads for the closest enemy in range. True when one is close enough to go off. */
@@ -100,13 +100,19 @@ function creep(m: Mine): void {
   m.y = clampToArena(m.y + (dy / d) * step, MINE_RADIUS);
 }
 
+/** A due mine blows at once, or first lies lit for `wait` seconds. */
+export function setOff(world: World, m: Mine, chain: number, wait: number): void {
+  if (wait > 0) enterPhase(m, "lit", wait);
+  else goOff(world, m, chain);
+}
+
 /** One tick of an armed mine. Out of time, it goes off anyway. */
-export function hunt(world: World, m: Mine, chain: number): void {
+export function hunt(world: World, m: Mine, chain: number, wait: number): void {
   if (m.hunting) creep(m);
   let due = m.t <= 0;
   if (--m.look <= 0) {
     m.look = LOOK_EVERY;
     due = senses(world, m) || due;
   }
-  if (due) goOff(world, m, chain);
+  if (due) setOff(world, m, chain, wait);
 }

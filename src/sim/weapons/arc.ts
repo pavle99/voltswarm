@@ -1,5 +1,7 @@
 import { cooldown, damageEnemy } from "../combat.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
+import { ground, holdGrounded } from "./arc-grounding.ts";
+import { updateFaraday } from "./faraday.ts";
 
 const RANGE = 340;
 const JUMP = 185;
@@ -43,6 +45,17 @@ const hit = new Set<number>();
 const WEB = { damage: 20, targets: 56, forks: 3, cooldown: 0.56, slow: 0.3 };
 /** Struck enemies still waiting to fork. */
 const web: Enemy[] = [];
+/** For each of them, which of the first enemy's forks it hangs from; -1 for that one itself. */
+const branch: number[] = [];
+
+/** The chain ends once on each of the web's main branches: on the last enemy left standing there. */
+function groundTips(world: World, weapon: WeaponState): void {
+  const tips: Enemy[] = [];
+  web.forEach((e, i) => {
+    if (i > 0 && !e.dead) tips[branch[i]] = e;
+  });
+  for (const tip of tips) ground(world, weapon, tip);
+}
 
 /** Every struck enemy passes the charge on, so the bolt spreads as a tree. */
 function updateWeb(world: World, weapon: WeaponState): void {
@@ -51,6 +64,7 @@ function updateWeb(world: World, weapon: WeaponState): void {
   const { x, y } = world.player;
   hit.clear();
   web.length = 0;
+  branch.length = 0;
   const strike = (fromX: number, fromY: number, e: Enemy) => {
     world.events.push("arc", fromX, fromY, 0, "stormweb", e.x, e.y);
     hit.add(e.id);
@@ -62,6 +76,7 @@ function updateWeb(world: World, weapon: WeaponState): void {
   if (first) {
     world.events.push("fire", x, y, 0, "arc");
     strike(x, y, first);
+    branch.push(-1);
   }
   for (let i = 0; i < web.length; i++) {
     const from = web[i];
@@ -69,8 +84,10 @@ function updateWeb(world: World, weapon: WeaponState): void {
       const e = nearest(world, from.x, from.y, JUMP, hit);
       if (!e) break;
       strike(from.x, from.y, e);
+      branch.push(i === 0 ? f : branch[i]);
     }
   }
+  groundTips(world, weapon);
   weapon.timer = first ? cooldown(world, WEB.cooldown) : 0.1;
 }
 
@@ -138,18 +155,24 @@ function updateThunderhead(world: World, weapon: WeaponState): void {
   hit.clear();
   hit.add(e.id);
   damageEnemy(world, e, damage, "arc");
+  // The chain ends on the last spark, or on the hammered enemy if it has no neighbours.
+  let last = e;
   for (let i = 0; i < STORM.splash + world.stats.extraProjectiles; i++) {
     const near = nearest(world, e.x, e.y, JUMP, hit);
     if (!near) break;
     hit.add(near.id);
     world.events.push("arc", e.x, e.y, 0, "arc", near.x, near.y);
     damageEnemy(world, near, STORM.splashDamage * weapon.boost, "arc");
+    if (!near.dead) last = near;
   }
+  ground(world, weapon, last);
   weapon.timer = cooldown(world, STORM.cooldown);
 }
 
 /** Chain lightning: strikes the nearest enemy, then jumps between neighbours. */
 export function updateArc(world: World, weapon: WeaponState): void {
+  holdGrounded(world);
+  if (weapon.evolved === "faraday") return updateFaraday(world, weapon);
   if (weapon.timer > 0) return;
   if (weapon.evolved === "stormweb") return updateWeb(world, weapon);
   if (weapon.evolved === "thunderhead") return updateThunderhead(world, weapon);
@@ -159,6 +182,7 @@ export function updateArc(world: World, weapon: WeaponState): void {
   let x = world.player.x;
   let y = world.player.y;
   let range = RANGE;
+  let last: Enemy | null = null;
   for (let i = 0; i < targets; i++) {
     const e = nearest(world, x, y, range, hit);
     if (!e) break;
@@ -169,7 +193,9 @@ export function updateArc(world: World, weapon: WeaponState): void {
     y = e.y;
     range = JUMP;
     damageEnemy(world, e, stats.damage * weapon.boost, "arc");
+    if (!e.dead) last = e;
   }
+  ground(world, weapon, last);
   // Nothing in range: look again shortly.
   weapon.timer = hit.size > 0 ? cooldown(world, stats.cooldown) : 0.1;
 }

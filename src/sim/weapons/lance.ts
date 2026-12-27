@@ -3,6 +3,8 @@ import { DT } from "../constants.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
 import { falloff } from "./falloff.ts";
 import { distanceInReach, toughest } from "./focus.ts";
+import { layBurn, updateBurns } from "./lance-afterglow.ts";
+import { updatePrism } from "./prism.ts";
 
 export const LENGTH = 620;
 /** Angle between the extra beams Splitter adds. */
@@ -30,7 +32,7 @@ function aim(world: World): number | null {
 }
 
 /** A straight beam that goes through everything on its line. */
-function fire(world: World, angle: number, damage: number, width: number): void {
+function fire(world: World, weapon: WeaponState, angle: number, damage: number, width: number): void {
   const { x, y } = world.player;
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
@@ -42,6 +44,19 @@ function fire(world: World, angle: number, damage: number, width: number): void 
     if (Math.hypot(e.x - x - dx * along, e.y - y - dy * along) > e.radius + width) continue;
     damageEnemy(world, e, damage, "lance", dx * 12, dy * 12);
   }
+  layBurn(world, weapon, x, y, x + dx * LENGTH, y + dy * LENGTH, width, damage);
+}
+
+/** While it sweeps, Afterglow sets a spoke alight every so often. */
+function scorchSpokes(world: World, weapon: WeaponState, from: number, beams: number, damage: number): void {
+  if (weapon.sweep! % AFTERGLOW_SPOKE !== 0) return;
+  const { x, y } = world.player;
+  for (let i = 0; i < beams; i++) {
+    const angle = from + (i / beams) * Math.PI * 2;
+    const ex = x + Math.cos(angle) * DAYBREAK_FADE.far;
+    const ey = y + Math.sin(angle) * DAYBREAK_FADE.far;
+    layBurn(world, weapon, x, y, ex, ey, DAYBREAK.width, damage);
+  }
 }
 
 /** Daybreak: one full turn takes `ticks`; the cooldown runs from the start of a sweep. */
@@ -50,6 +65,8 @@ export const DAYBREAK = { damage: 66, width: 22, cooldown: 1.9, ticks: 48 };
 export const DAYBREAK_FADE = { core: 170, far: 400, edge: 0.25 };
 /** Radians the beam turns per tick. */
 export const DAYBREAK_TURN = (Math.PI * 2) / DAYBREAK.ticks;
+/** Ticks of a sweep between two spokes Afterglow leaves burning. */
+const AFTERGLOW_SPOKE = 12;
 
 /**
  * A beam turning around the player, striking each enemy as it passes over its centre.
@@ -87,6 +104,7 @@ function sweep(world: World, weapon: WeaponState): void {
     const share = falloff(d, DAYBREAK_FADE.core, DAYBREAK_FADE.far, DAYBREAK_FADE.edge);
     damageEnemy(world, e, damage * share, "lance", dx * k, dy * k);
   }
+  scorchSpokes(world, weapon, from, beams, damage);
   weapon.sweepAngle = from + DAYBREAK_TURN;
   weapon.sweep--;
 }
@@ -98,7 +116,7 @@ function sweep(world: World, weapon: WeaponState): void {
 export const RAILGUN = { damage: 640, width: 44, range: 900, cooldown: 2.2, charge: 30, pierce: 1, side: 0.45 };
 
 /** One shot along `angle`; `target` takes the full damage. */
-function slug(world: World, angle: number, damage: number, target: Enemy | null): void {
+function slug(world: World, weapon: WeaponState, angle: number, damage: number, target: Enemy | null): void {
   const { x, y } = world.player;
   const dx = Math.cos(angle);
   const dy = Math.sin(angle);
@@ -111,6 +129,7 @@ function slug(world: World, angle: number, damage: number, target: Enemy | null)
     if (e !== target && Math.hypot(e.x - x - dx * along, e.y - y - dy * along) > e.radius + width) continue;
     damageEnemy(world, e, e === target ? damage : damage * pierce, "lance", dx * 24, dy * 24);
   }
+  layBurn(world, weapon, x, y, x + dx * range, y + dy * range, width, damage);
 }
 
 /** While charging, `sweep` counts the ticks left and `sweepAngle` is where the shot will go. */
@@ -131,14 +150,16 @@ function railgun(world: World, weapon: WeaponState): void {
   if (--weapon.sweep > 0) return;
   const angle = weapon.sweepAngle!;
   const damage = RAILGUN.damage * weapon.boost;
-  slug(world, angle, damage, target);
+  slug(world, weapon, angle, damage, target);
   for (let i = 1; i <= world.stats.extraProjectiles; i++) {
     const side = i % 2 === 1 ? (i + 1) / 2 : -i / 2;
-    slug(world, angle + side * FAN, damage * RAILGUN.side, null);
+    slug(world, weapon, angle + side * FAN, damage * RAILGUN.side, null);
   }
 }
 
 export function updateLance(world: World, weapon: WeaponState): void {
+  updateBurns(world);
+  if (weapon.evolved === "prism") return updatePrism(world, weapon);
   if (weapon.evolved === "daybreak") return sweep(world, weapon);
   if (weapon.evolved === "railgun") return railgun(world, weapon);
   if (weapon.timer > 0) return;
@@ -152,7 +173,7 @@ export function updateLance(world: World, weapon: WeaponState): void {
   // Alternate either side of the aimed beam: 0, +1, -1, +2.
   for (let i = 0; i < beams; i++) {
     const side = i % 2 === 1 ? (i + 1) / 2 : -i / 2;
-    fire(world, angle + side * FAN, stats.damage * weapon.boost, stats.width);
+    fire(world, weapon, angle + side * FAN, stats.damage * weapon.boost, stats.width);
   }
   world.events.push("fire", world.player.x, world.player.y, 0, "lance");
   weapon.timer = cooldown(world, stats.cooldown);

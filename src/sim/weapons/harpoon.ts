@@ -1,20 +1,18 @@
+/** Harpoon: hooks the toughest enemy in reach and swings it round the ship, through the others. */
 import { clampToArena } from "../arena.ts";
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
-/** Harpoon: hooks the toughest enemy in reach and swings it round the ship, through the others. */
 import { anchored } from "../enemies/enemy-core.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
 import { catchOf, claim, daze, findCatches, nextTarget, plough, splash, type Search } from "./harpoon-hits.ts";
+import { age, approach, bite, carry, enter, FLY_SECONDS, home, measure, reelIn, takeAt } from "./harpoon-line.ts";
 import { keepOff, swingOn } from "./harpoon-swing.ts";
 import { MAX_HOOKS, type Hook } from "./hook-state.ts";
+import { letGo } from "./keg.ts";
+import { updateWrecker } from "./wrecker.ts";
 
-/** Units a second. */
-const FLY_SPEED = 1150;
-const HOME_SPEED = 2000;
+/** Units a second, and the seconds it takes. */
 const FLING_SPEED = 950;
-/** Seconds each of those takes at most. */
-const FLY_SECONDS = 0.7;
-const HOME_SECONDS = 0.3;
 const FLING_SECONDS = 0.2;
 /** Damage of the fling to the catch, and to what it is flung through, in hits. */
 const FLING_HIT = 2;
@@ -76,6 +74,9 @@ export const IMPALER = {
   sideOnBoss: 0.1,
 };
 
+/** The Impaler's hits are so heavy that its keg takes only this share of one. */
+const IMPALER_KEG = 0.4;
+
 type HookStats = ReturnType<typeof harpoonStats>;
 
 function formStats(weapon: WeaponState): HookStats {
@@ -89,28 +90,15 @@ interface Shot {
   /** With the weapon's boost. */
   damage: number;
   impaler: boolean;
+  weapon: WeaponState;
 }
 
-/** The metal hits something. `size` is how big that looks, in world units. */
-const bite = (world: World, h: Hook, size: number): void =>
-  world.events.push("fire", h.x, h.y, size, "harpoonbite", world.player.x, world.player.y);
-
-function enter(h: Hook, phase: Hook["phase"], seconds: number): void {
-  h.phase = phase;
-  h.clock = seconds;
-}
-
-function reelIn(h: Hook): void {
-  h.target = -1;
-  h.size = 0;
-  enter(h, "home", HOME_SECONDS);
-}
+const keg = (world: World, h: Hook, shot: Shot): void =>
+  letGo(world, shot.weapon, h, shot.damage * (shot.impaler ? IMPALER_KEG : 1));
 
 /** Starts circling from wherever the hook is. */
 function startSwing(world: World, h: Hook): void {
-  const { x, y } = world.player;
-  h.angle = Math.atan2(h.y - y, h.x - x);
-  h.length = Math.hypot(h.x - x, h.y - y);
+  measure(world, h);
   h.turned = 0;
   enter(h, "swing", 0);
 }
@@ -141,13 +129,6 @@ function moveOn(world: World, h: Hook, shot: Shot): void {
   enter(h, "fly", FLY_SECONDS);
 }
 
-/** Moves the hook to an enemy, which a knock can have thrown over the arena's edge. */
-function takeAt(h: Hook, e: Enemy): void {
-  h.size = e.radius;
-  h.x = clampToArena(e.x, e.radius);
-  h.y = clampToArena(e.y, e.radius);
-}
-
 /** It reached its enemy. The boss can't be swung, and the Impaler doesn't want to. */
 function hookUp(world: World, h: Hook, e: Enemy, shot: Shot): void {
   takeAt(h, e);
@@ -170,26 +151,11 @@ function fly(world: World, h: Hook, shot: Shot): void {
     miss(world, h, shot);
     return;
   }
-  const dx = e.x - h.x;
-  const dy = e.y - h.y;
-  const d = Math.hypot(dx, dy);
-  h.angle = Math.atan2(dy, dx);
-  if (d <= FLY_SPEED * DT + e.radius) {
+  if (approach(h, e)) {
     hookUp(world, h, e, shot);
     return;
   }
-  h.x += (dx / d) * FLY_SPEED * DT;
-  h.y += (dy / d) * FLY_SPEED * DT;
   plough(world, h, shot.impaler ? shot.damage * IMPALER.splash : shot.damage);
-}
-
-/** Puts the catch where the hook is, whatever it did by itself this tick. */
-function carry(h: Hook, e: Enemy): void {
-  e.x = h.x;
-  e.y = h.y;
-  e.px = h.px;
-  e.py = h.py;
-  daze(e);
 }
 
 /** Counts down to the next charge. True when it arrives. */
@@ -213,9 +179,13 @@ function release(world: World, h: Hook): void {
 }
 
 /** The hold is over: a catch is flung away, a bare hook comes back. */
-function endSwing(world: World, h: Hook, e: Enemy | null): void {
-  if (e) release(world, h);
-  else reelIn(h);
+function endSwing(world: World, h: Hook, e: Enemy | null, shot: Shot): void {
+  if (e) {
+    release(world, h);
+    return;
+  }
+  keg(world, h, shot);
+  reelIn(h);
 }
 
 /** The bare hook takes an enemy it has just run into. */
@@ -228,7 +198,10 @@ function recatch(world: World, h: Hook, e: Enemy): void {
 
 function swingBare(world: World, h: Hook, shot: Shot): void {
   // It has just lost its catch.
-  if (h.size > 0) h.clock = RECATCH;
+  if (h.size > 0) {
+    keg(world, h, shot);
+    h.clock = RECATCH;
+  }
   h.target = -1;
   h.size = 0;
   swingOn(world, h, shot.stats.length, shot.stats.spin);
@@ -245,7 +218,7 @@ function swingCatch(world: World, h: Hook, e: Enemy, shot: Shot): void {
 
 function swing(world: World, h: Hook, shot: Shot): void {
   const e = catchOf(h);
-  if (h.life <= 0) endSwing(world, h, e);
+  if (h.life <= 0) endSwing(world, h, e, shot);
   else if (e) swingCatch(world, h, e, shot);
   else swingBare(world, h, shot);
 }
@@ -253,6 +226,7 @@ function swing(world: World, h: Hook, shot: Shot): void {
 function fling(world: World, h: Hook, shot: Shot): void {
   const e = catchOf(h);
   if (!e) {
+    keg(world, h, shot);
     reelIn(h);
     return;
   }
@@ -264,6 +238,7 @@ function fling(world: World, h: Hook, shot: Shot): void {
   if (h.clock > 0) return;
   bite(world, h, e.radius);
   damageEnemy(world, e, shot.damage * h.share * FLING_HIT, "harpoon");
+  keg(world, h, shot);
   reelIn(h);
 }
 
@@ -280,11 +255,13 @@ function stick(world: World, h: Hook, shot: Shot): void {
   const { player } = world;
   const e = catchOf(h);
   if (h.life <= 0) {
+    keg(world, h, shot);
     reelIn(h);
     return;
   }
   const d = e ? Math.hypot(e.x - player.x, e.y - player.y) || 1 : 0;
   if (!e || d > shot.stats.reach + SLACK + e.radius) {
+    keg(world, h, shot);
     moveOn(world, h, shot);
     return;
   }
@@ -301,26 +278,11 @@ function stick(world: World, h: Hook, shot: Shot): void {
   if (charged(world, h, shot.stats.pace)) charge(world, h, e, shot);
 }
 
-function home(world: World, h: Hook): void {
-  const dx = world.player.x - h.x;
-  const dy = world.player.y - h.y;
-  const d = Math.hypot(dx, dy);
-  const move = Math.min(d, HOME_SPEED * DT);
-  if (d <= move) h.clock = 0;
-  if (d > 0) {
-    h.x += (dx / d) * move;
-    h.y += (dy / d) * move;
-  }
-}
-
 const PHASES: Record<Hook["phase"], (world: World, h: Hook, shot: Shot) => void> = { fly, swing, stick, fling, home };
 
 /** Returns false once the hook is back at the ship. */
 function updateHook(world: World, h: Hook, shot: Shot): boolean {
-  h.px = h.x;
-  h.py = h.y;
-  h.clock -= DT;
-  if (h.phase === "swing" || h.phase === "stick") h.life -= DT;
+  age(h);
   PHASES[h.phase](world, h, shot);
   return h.phase !== "home" || h.clock > 0;
 }
@@ -373,9 +335,10 @@ function throwAll(world: World, weapon: WeaponState, shot: Shot): void {
 }
 
 export function updateHarpoon(world: World, weapon: WeaponState): void {
+  if (weapon.evolved === "wrecker") return updateWrecker(world, weapon);
   const { hooks } = world;
   const stats = formStats(weapon);
-  const shot = { stats, damage: stats.damage * weapon.boost, impaler: weapon.evolved === "impaler" };
+  const shot = { stats, damage: stats.damage * weapon.boost, impaler: weapon.evolved === "impaler", weapon };
   findCatches(world);
   for (let i = hooks.count - 1; i >= 0; i--) if (!updateHook(world, hooks.items[i], shot)) hooks.release(i);
   if (weapon.timer <= 0) throwAll(world, weapon, shot);

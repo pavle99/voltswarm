@@ -178,7 +178,7 @@ The weapon on the damage card is drawn by how much damage each has done this run
 
 ## Evolutions
 
-Take a weapon to level 5 while owning its matching passive and your next level-up offers its two evolutions. It's guaranteed, not a lucky draw.
+Take a weapon to level 5 while owning its matching passive and your next level-up offers its two evolutions, or three with [mastery](#weapon-mastery). It's guaranteed, not a lucky draw.
 
 | Weapon  | Passive    | Evolution                                                                                                           |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -200,6 +200,19 @@ Take a weapon to level 5 while owning its matching passive and your next level-u
 | Harpoon | Breaker    | **Impaler** (focus): pins the toughest enemy and drives charge after charge into it. Lighter on the rest            |
 
 Each weapon has two paths and you pick one. A plain Pulse ring hits hardest up close and weakens as it spreads.
+
+The third rank of a weapon's [mastery](#weapon-mastery) adds a third path: a different way to play the weapon, not a stronger one.
+
+| Weapon  | Third evolution                                                                             |
+| ------- | ------------------------------------------------------------------------------------------- |
+| Arc     | **Faraday Cage**: a cage of lightning around you strikes whatever enters and burns up shots |
+| Orbit   | **Boomerang**: blades fly out to a target and swing back, cutting both ways                 |
+| Pulse   | **Aftershock**: rings start where you were a moment ago and where strong enemies die        |
+| Lance   | **Prism**: the beam bounces from enemy to enemy, lighter with every bounce                  |
+| Wake    | **Snare**: close a loop with your trail and everything inside it detonates                  |
+| Mines   | **Tripwire**: mines are linked by live wires that burn whatever crosses them                |
+| Drones  | **Aegis**: escorts stay close, ram what comes near and catch enemy shots                    |
+| Harpoon | **Wrecking Ball**: the hooked enemy is towed behind you, smashing all it swings into        |
 
 A weapon's hover card in the HUD says what it needs to evolve, and the pause screen shows the recipes this run can still complete. If the matching passive was banished or has no slot left, both say so for the weapons you own.
 
@@ -238,6 +251,19 @@ A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (fro
 
 Four of them have to be earned first, each with an [achievement](#achievements): Fracture by winning on The Rift, Chill by winning on The Foundry, Overload by winning at Threat 3 or higher, and Echo by destroying three bosses in one endless run. The daily run has all ten.
 
+The first rank of a weapon's [mastery](#weapon-mastery) adds a signature mod that only that weapon can take:
+
+| Weapon  | Signature mod | What it does                                           |
+| ------- | ------------- | ------------------------------------------------------ |
+| Arc     | Grounding     | the last enemy a bolt reaches is stopped in its tracks |
+| Orbit   | Parry         | blades catch enemy shots and throw a spark for each    |
+| Pulse   | Harvest       | rings drag the XP gems they pass over towards you      |
+| Lance   | Afterglow     | the beam leaves the ground burning for a moment        |
+| Wake    | Rekindle      | a kill on the trail lights it up again                 |
+| Mines   | Lodestone     | a mine drags enemies in just before it blows           |
+| Drones  | Payload       | a drone's last bite before it returns bursts           |
+| Harpoon | Powder Keg    | a catch explodes when its harpoon lets go              |
+
 Orbit is never offered Overload or Repulsor. Marks on a weapon's HUD icon show its mods, and its hover card and the pause screen name them.
 
 ## Saved runs
@@ -252,7 +278,7 @@ Screen shake, flashing, damage numbers, health bars, mute, the two volumes, game
 
 ## Daily run
 
-**Daily run** on the start screen plays today's setup (by UTC date): the same seed and loadout for everyone. That's Spark, Arc, The Core, no Workshop ranks, and zero to two modifiers picked by the date. The button shows today's modifiers and your best score. Restarting or retrying replays the same day. A daily pays Charge and counts for unlocks, records and achievements like any other run.
+**Daily run** on the start screen plays today's setup (by UTC date): the same seed and loadout for everyone. That's Spark, Arc, The Core, no Workshop ranks or mastery, and zero to two modifiers picked by the date. The button shows today's modifiers and your best score. Restarting or retrying replays the same day. A daily pays Charge and counts for unlocks, records and achievements like any other run.
 
 ## Achievements
 
@@ -334,6 +360,18 @@ Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements
 
 **Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds, and a chance of a fourth Mythic to choose from), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Everything can be refunded at full price.
 
+### Weapon mastery
+
+The Workshop's **Mastery** tab sells three ranks for each weapon. They are bought in order and can't be refunded: a rank adds a choice, not damage.
+
+| Rank | Opens                                                                                   | Needs                                         | Charge |
+| ---- | --------------------------------------------------------------------------------------- | --------------------------------------------- | ------ |
+| 1    | the weapon's [signature mod](#weapon-mods)                                              | a run that took the weapon to level 5         | 150    |
+| 2    | **Ready-made**: when the weapon evolves you choose a mod for it at once, if it has room | a won run holding it evolved                  | 300    |
+| 3    | its [third evolution](#evolutions)                                                      | rank 2, and three won runs holding it evolved | 600    |
+
+A weapon already unlocked as a start counts as taken to level 5. Arc starts unlocked, so its first rank needs one more run that takes it there. Wins from before mastery weren't recorded and don't count.
+
 | Unlock                                   | How                              |
 | ---------------------------------------- | -------------------------------- |
 | Start with any weapon but Arc            | take that weapon to level 5      |
@@ -378,6 +416,8 @@ Pick any in **Run setup**. Each raises the score multiplier shown in the run sum
 ```sh
 pnpm sim                                     # 30 runs, Spark with Arc on the Grid
 pnpm sim --runs 200 --evolve nova,railgun    # aim for particular evolutions
+pnpm sim --weapon arc --evolve faraday       # a third form, which gives Arc its full mastery
+pnpm sim --upgrades --mastery                # every weapon at full mastery
 pnpm sim --stage rift --threat 2 --upgrades  # harder stage, maxed Workshop
 pnpm sim --help                              # every option
 ```

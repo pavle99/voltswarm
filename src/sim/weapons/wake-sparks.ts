@@ -38,7 +38,7 @@ export function closestEmber(world: World, e: Enemy): Ember {
 /** How far an enemy's edge is from the edge of the trail. Negative when it touches. */
 export const gapTo = (world: World, e: Enemy): number => gapBetween(e, closestEmber(world, e));
 
-function onTrail(world: World, e: Enemy): boolean {
+export function onTrail(world: World, e: Enemy): boolean {
   const { items, count } = world.embers;
   for (let i = 0; i < count; i++) if (onEmber(e, items[i])) return true;
   return false;

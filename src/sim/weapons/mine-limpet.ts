@@ -2,6 +2,7 @@
 import { damageEnemy } from "../combat.ts";
 import type { Enemy, World } from "../types.ts";
 import { distanceInReach } from "./focus.ts";
+import { pull } from "./lodestone.ts";
 import { blastAt, leaveBlast } from "./mine-blast.ts";
 import { fly, enterPhase, type Mine } from "./mine-state.ts";
 
@@ -120,8 +121,20 @@ function dropOff(world: World, stats: LimpetStats, m: Mine): void {
   blastAt(world, m.x, m.y, m.blast, m.damage * stats.splash);
 }
 
-/** One tick of a leaping or stuck charge. */
-export function ride(world: World, stats: LimpetStats, m: Mine): void {
+/** Lodestone on a stuck charge: it pulls as its fuse ends. One charge a host, or a stack would pull harder. */
+function drag(world: World, m: Mine, wait: number): void {
+  if (m.phase !== "stuck" || m.t > wait) return;
+  const { items, count } = world.mines;
+  for (let i = 0; i < count; i++) {
+    const other = items[i];
+    if (other === m) break;
+    if (other.phase === "stuck" && other.host === m.host && other.t <= wait) return;
+  }
+  pull(world, m.x, m.y, m.blast);
+}
+
+/** One tick of a leaping or stuck charge. `wait` is how long it pulls before it blows, 0 for not at all. */
+export function ride(world: World, stats: LimpetStats, m: Mine, wait: number): void {
   const host = hosts.get(m.host);
   if (!host || host.dead) {
     dropOff(world, stats, m);
@@ -136,5 +149,6 @@ export function ride(world: World, stats: LimpetStats, m: Mine): void {
   }
   m.x = x;
   m.y = y;
+  drag(world, m, wait);
   if (m.t <= 0) setOffCharges(world, stats, m);
 }

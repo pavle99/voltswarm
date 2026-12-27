@@ -11,7 +11,7 @@ import { lerp } from "./view.ts";
 export const MINE_PARTICLES = { fx: MAX_MINES * 4, ground: MAX_MINES * 2 };
 
 /** Cobalt: green belongs to the gems lying between the mines, warm colours to enemies and warnings. */
-const MINE_COLOR = bgr(0x4a70ff);
+export const MINE_COLOR = bgr(0x4a70ff);
 /** The heart of an armed mine, and a charge's outline, which has to show on a red enemy. */
 const HOT_COLOR = bgr(0xdce6ff);
 /** Tint of a shell that isn't armed yet: unlit, but still there to see. */
