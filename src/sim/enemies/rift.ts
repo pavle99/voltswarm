@@ -87,7 +87,7 @@ function detonate(world: World, e: Enemy): void {
   world.events.push("burst", e.x, e.y, radius, e.kind);
   const reach = radius + p.radius;
   if (!airborne(world) && (p.x - e.x) ** 2 + (p.y - e.y) ** 2 < reach * reach)
-    hurtPlayer(world, e.damage * BURST_DAMAGE);
+    hurtPlayer(world, e.damage * BURST_DAMAGE, "burster blast");
   if (e.elite) setPhase(e, "recover", 1.5);
   else e.dead = true;
 }

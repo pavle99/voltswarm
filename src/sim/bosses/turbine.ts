@@ -107,7 +107,7 @@ function chase(world: World, boss: Enemy): void {
 function sweep(world: World, boss: Enemy): void {
   const p = world.player;
   if (!airborne(world) && fromArms(boss, p.x, p.y) < ARM_HALF_WIDTH + p.radius)
-    hurtPlayer(world, ARM_DAMAGE * ruleNow(world, "enemyDamage"));
+    hurtPlayer(world, ARM_DAMAGE * ruleNow(world, "enemyDamage"), "turbine arms");
 }
 
 /** Cycle: chase, then alternately the board and the arms, each shown first. */

@@ -43,7 +43,7 @@ test("shots and boss attacks hit as hard as the level does by now", () => {
     return w.shots.items[0].damage;
   };
   const bossShot = (w: World) => {
-    radialShot(w, 0, 0, 0, 0, 1, 14, 1);
+    radialShot(w, 0, 0, 0, 0, 1, 14, 1, "boss shot");
     return w.shots.items[0].damage;
   };
   expect(growth(spit)).toBeCloseTo(now("enemyDamage"));

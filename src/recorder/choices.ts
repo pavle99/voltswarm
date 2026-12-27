@@ -1,0 +1,53 @@
+/** Records what was offered and picked, by standing between the UI and what it calls. */
+import type { Offer } from "../sim/types.ts";
+import type { UiCallbacks } from "../ui/types.ts";
+import type { RunRecorder, Watched } from "./recorder.ts";
+import { offerList } from "./snapshot.ts";
+
+const choiceName = (offer: Offer): string => (offer.kind === "mythic" || offer.kind === "mod" ? offer.kind : "levelup");
+
+export function recordChoices(inner: UiCallbacks, game: Watched, recorder: RunRecorder): UiCallbacks {
+  return {
+    ...inner,
+    onChoose: (index) => {
+      recorder.observe(game);
+      const { offers, player, status } = game.world;
+      const offer = offers[index];
+      if (status === "levelup" && offer) {
+        const data = { level: player.level, offers: offerList(offers), pick: offer.id, seconds: recorder.decided() };
+        recorder.log(choiceName(offer), data);
+      }
+      inner.onChoose(index);
+    },
+    onClaim: (pick) => {
+      recorder.observe(game);
+      const { reward, status } = game.world;
+      if (status === "chest") {
+        // Everything inside is granted, except the evolution passed over.
+        const evolution = reward[pick ?? 0]?.kind === "evolution" ? reward[pick ?? 0].id : undefined;
+        recorder.log("cache", { offers: offerList(reward), evolution, seconds: recorder.decided() });
+      }
+      inner.onClaim(pick);
+    },
+    onReroll: () => {
+      recorder.observe(game);
+      const { rerolls } = game.world;
+      const before = offerList(game.world.offers);
+      inner.onReroll();
+      if (game.world.rerolls < rerolls) recorder.log("reroll", { before, after: offerList(game.world.offers) });
+    },
+    onBanish: (index) => {
+      recorder.observe(game);
+      const { banishes } = game.world;
+      const banished = game.world.offers[index]?.id;
+      inner.onBanish(index);
+      if (game.world.banishes < banishes) recorder.log("banish", { banished, after: offerList(game.world.offers) });
+    },
+    onLock: (index) => {
+      recorder.observe(game);
+      inner.onLock(index);
+      const offer = game.world.offers[index];
+      if (offer) recorder.log("lock", { id: offer.id, locked: offer.locked !== undefined });
+    },
+  };
+}

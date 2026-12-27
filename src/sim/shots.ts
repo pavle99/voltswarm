@@ -1,6 +1,7 @@
 import { DT } from "./constants.ts";
 import { airborne } from "./dash.ts";
 import { hurtPlayer } from "./player.ts";
+import { shotSource } from "./shot-source.ts";
 import type { World } from "./types.ts";
 
 export function updateShots(world: World): void {
@@ -16,7 +17,7 @@ export function updateShots(world: World): void {
     s.life -= dt;
     const min = s.radius + player.radius;
     const hit = !airborne(world) && (s.x - player.x) ** 2 + (s.y - player.y) ** 2 < min * min;
-    if (hit) hurtPlayer(world, s.damage);
+    if (hit) hurtPlayer(world, s.damage, shotSource(s));
     if (hit || s.life <= 0) shots.release(i);
   }
 }

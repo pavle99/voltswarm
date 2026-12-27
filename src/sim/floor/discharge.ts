@@ -63,5 +63,5 @@ export function updateFloor(world: World): void {
     if (!e.dead && live.has(plateAt(e.x, e.y))) shock(world, e);
   }
   if (live.has(plateAt(player.x, player.y)) && !airborne(world))
-    hurtPlayer(world, FLOOR_DAMAGE * damageScale(world.time) * ruleNow(world, "enemyDamage"));
+    hurtPlayer(world, FLOOR_DAMAGE * damageScale(world.time) * ruleNow(world, "enemyDamage"), "floor");
 }

@@ -37,7 +37,7 @@ function volley(world: World, boss: Enemy): void {
   const turn = Math.round((boss.phaseDur - boss.phaseT) / DT / VOLLEY_TICKS) * TURN;
   for (let i = 0; i < arms; i++) {
     const a = turn + (i / arms) * Math.PI * 2;
-    if (!radialShot(world, boss.x, boss.y, boss.radius, a, SHOT_SPEED, SHOT_DAMAGE, 4.5)) return;
+    if (!radialShot(world, boss.x, boss.y, boss.radius, a, SHOT_SPEED, SHOT_DAMAGE, 4.5, "matriarch shot")) return;
   }
 }
 

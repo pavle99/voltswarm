@@ -1,0 +1,242 @@
+/**
+ * Watches the game and turns what happens into lines, one JSON object each (see README.md here).
+ * It only ever reads the world.
+ */
+import { RUN_SECONDS } from "../sim/constants.ts";
+import type { EventType, GameEvent } from "../sim/events.ts";
+import type { World } from "../sim/types.ts";
+import { build, header, runKey, sample, summary } from "./snapshot.ts";
+
+export type Screen = "start" | "run" | "paused" | "over";
+
+/** What the recorder looks at. Game has this shape. */
+export interface Watched {
+  screen: Screen;
+  world: World;
+  speed: number;
+}
+
+export interface Sink {
+  write(file: string, line: string): void;
+  /** The file of the run last recorded under this browser, to carry on in. */
+  recall(): { key: string; file: string } | null;
+  remember(key: string, file: string): void;
+}
+
+/** Events worth a line, and what their `kind` says. */
+const LOGGED: Partial<Record<EventType, string>> = {
+  evolve: "evolution",
+  mythic: "mythic",
+  elite: "enemy",
+  eliteDown: "",
+  swarm: "swarm",
+  revive: "",
+  site: "site",
+  siteStart: "site",
+  siteDone: "site",
+  siteGone: "site",
+  miniWindup: "attack",
+};
+
+interface Tracked {
+  world: World;
+  file: string;
+  /** Events of the queue already read. */
+  seen: number;
+  nextSample: number;
+  hp: number;
+  status: World["status"];
+  mini: World["miniBoss"]["status"];
+  bossSpawned: boolean;
+  bosses: number;
+  endless: boolean;
+  cheated: boolean;
+  lastHurt: string;
+  /** Clock time the open pause or choice began, in milliseconds. */
+  pausedAt: number | null;
+  choosingAt: number | null;
+}
+
+const isChoice = (status: World["status"]): boolean => status === "levelup" || status === "chest";
+
+const stamp = (date: Date): string => date.toISOString().slice(0, 19).replace("T", "_").replaceAll(":", "-");
+
+export class RunRecorder {
+  private run: Tracked | null = null;
+  private readonly sink: Sink;
+  private readonly commit: string;
+  private readonly now: () => number;
+
+  constructor(sink: Sink, commit: string, now: () => number = Date.now) {
+    this.sink = sink;
+    this.commit = commit;
+    this.now = now;
+  }
+
+  /** Call often: after every tick and around every frame. */
+  observe(game: Watched): void {
+    if (game.screen === "start") return this.leave();
+    if (this.run?.world !== game.world) this.begin(game.world);
+    const run = this.run!;
+    this.readEvents(run);
+    this.watchStatus(run);
+    this.watchPause(run, game.screen === "paused");
+    this.watchReaver(run);
+    this.watchBoss(run);
+    this.watchClock(run, game.speed);
+  }
+
+  /** The event queue has been emptied. */
+  cleared(): void {
+    if (this.run) this.run.seen = 0;
+  }
+
+  /** A line about the run on screen, stamped with its time. */
+  log(e: string, data: object = {}): void {
+    const { run } = this;
+    if (run) this.sink.write(run.file, JSON.stringify({ t: Math.round(run.world.time * 100) / 100, e, ...data }));
+  }
+
+  /** Real seconds the open choice has been up; the next one starts counting from now. */
+  decided(): number {
+    const { run } = this;
+    if (!run || run.choosingAt === null) return 0;
+    const seconds = this.since(run.choosingAt);
+    run.choosingAt = this.now();
+    return seconds;
+  }
+
+  /** The page is being left: says so, with a pause still open. */
+  unload(): void {
+    const { run } = this;
+    if (!run) return;
+    if (run.pausedAt !== null) this.log("pause", { seconds: this.since(run.pausedAt), open: true });
+    this.log("unload");
+    run.pausedAt = null;
+  }
+
+  private since(at: number): number {
+    return Math.round((this.now() - at) / 100) / 10;
+  }
+
+  private leave(): void {
+    const { run } = this;
+    if (!run) return;
+    if (run.pausedAt !== null) this.log("pause", { seconds: this.since(run.pausedAt) });
+    if (run.status !== "won" && run.status !== "lost") this.log("quit");
+    this.run = null;
+  }
+
+  private begin(world: World): void {
+    this.leave();
+    const key = runKey(world);
+    const last = this.sink.recall();
+    const resumed = world.tick > 0 && last?.key === key;
+    const file = resumed ? last.file : `${stamp(new Date(this.now()))}_${world.seed.replaceAll(/[^\w-]/g, "")}.jsonl`;
+    this.sink.remember(key, file);
+    this.run = {
+      world,
+      file,
+      seen: 0,
+      nextSample: Math.ceil(world.time),
+      hp: world.player.hp,
+      status: "playing",
+      mini: world.miniBoss.status,
+      bossSpawned: world.bossSpawned,
+      bosses: world.endless?.bosses ?? 0,
+      endless: world.endless !== null,
+      cheated: false,
+      lastHurt: "",
+      pausedAt: null,
+      choosingAt: null,
+    };
+    const at = new Date(this.now()).toISOString();
+    if (resumed) this.log("resume", { at, commit: this.commit });
+    // A run first seen part way through was started before it could be recorded.
+    else this.log("run", { v: 1, at, commit: this.commit, midway: world.tick > 0, ...header(world) });
+    if (world.tick > 0) this.log("build", build(world));
+  }
+
+  private readEvents(run: Tracked): void {
+    const { events, player } = run.world;
+    let hurt = false;
+    for (; run.seen < events.count; run.seen++) {
+      const event = events.items[run.seen];
+      if (event.type === "hurt") {
+        hurt = true;
+        this.hurt(run, event.value, event.kind);
+      } else this.event(event);
+    }
+    // A full queue drops events: health lost is never left out.
+    if (!hurt && player.hp < run.hp) this.hurt(run, run.hp - player.hp, "unknown");
+    run.hp = player.hp;
+  }
+
+  private hurt(run: Tracked, damage: number, source: string): void {
+    run.lastHurt = source;
+    this.log("hurt", { source, damage: Math.round(damage), hp: Math.round(run.world.player.hp) });
+  }
+
+  private event({ type, kind }: GameEvent): void {
+    const field = LOGGED[type];
+    if (field !== undefined) this.log(type, field ? { [field]: kind } : {});
+  }
+
+  private watchStatus(run: Tracked): void {
+    const { status } = run.world;
+    if (status === run.status) return;
+    run.choosingAt = isChoice(status) ? (run.choosingAt ?? this.now()) : null;
+    run.status = status;
+    if (status === "won" || status === "lost") this.end(run, status);
+  }
+
+  private end(run: Tracked, status: "won" | "lost"): void {
+    const { world } = run;
+    const timeout = status === "lost" && !world.endless && world.player.hp > 0 && world.time >= RUN_SECONDS;
+    const outcome = timeout ? "timeout" : status;
+    this.log("end", { outcome, lastHurt: run.lastHurt, ...summary(world) });
+  }
+
+  private watchPause(run: Tracked, paused: boolean): void {
+    if (paused) run.pausedAt ??= this.now();
+    else if (run.pausedAt !== null) {
+      this.log("pause", { seconds: this.since(run.pausedAt) });
+      run.pausedAt = null;
+    }
+  }
+
+  private watchReaver(run: Tracked): void {
+    const mini = run.world.miniBoss.status;
+    if (mini !== run.mini) {
+      // "done" after "here" means it left or was called off; after "beaten" it has only paid out.
+      if (mini === "warned") this.log("reaverWarned");
+      else if (mini === "here") this.log("reaverArrived");
+      else if (mini === "beaten") this.log("reaverBeaten");
+      else if (run.mini === "here") this.log("reaverLeft");
+      run.mini = mini;
+    }
+  }
+
+  private watchBoss(run: Tracked): void {
+    const { world } = run;
+    if (world.bossSpawned && !run.bossSpawned) this.log("bossArrived", { boss: world.loadout.boss });
+    run.bossSpawned = world.bossSpawned;
+    const bosses = world.endless?.bosses ?? 0;
+    // The winning kill of a normal run is the "end" line.
+    if (bosses > run.bosses) this.log("bossBeaten", { bosses });
+    run.bosses = bosses;
+    if (world.endless && !run.endless) this.log("endless");
+    run.endless = world.endless !== null;
+  }
+
+  private watchClock(run: Tracked, speed: number): void {
+    const { world } = run;
+    if (!run.cheated && (world.cheated || world.godMode)) {
+      run.cheated = true;
+      this.log("cheat");
+    }
+    if (world.time < run.nextSample) return;
+    this.log("sample", sample(world, speed));
+    run.nextSample = Math.floor(world.time) + 1;
+  }
+}

@@ -392,10 +392,11 @@ Drifters, Darts (from 2:00), Bulwarks (from 3:00), swarm events, elites and pick
 
 ## Layout
 
-| Path           | Contents                                                         |
-| -------------- | ---------------------------------------------------------------- |
-| `src/sim/`     | game logic: fixed 60 Hz step, no DOM or PixiJS, testable in Node |
-| `src/render/`  | PixiJS drawing, textures generated in code                       |
-| `scripts/sim/` | Headless runs played by a bot (`pnpm sim`)                       |
-| `src/audio/`   | Web Audio effects and music, no audio files                      |
-| `src/ui/`      | DOM HUD and screens                                              |
+| Path            | Contents                                                               |
+| --------------- | ---------------------------------------------------------------------- |
+| `src/sim/`      | game logic: fixed 60 Hz step, no DOM or PixiJS, testable in Node       |
+| `src/render/`   | PixiJS drawing, textures generated in code                             |
+| `scripts/sim/`  | Headless runs played by a bot (`pnpm sim`)                             |
+| `src/audio/`    | Web Audio effects and music, no audio files                            |
+| `src/ui/`       | DOM HUD and screens                                                    |
+| `src/recorder/` | Records runs played on the dev server ([more](src/recorder/README.md)) |

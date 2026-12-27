@@ -97,7 +97,7 @@ export function noose(e: Enemy, mini: MiniBoss): { radius: number; gap: number; 
 }
 
 function strike(world: World, e: Enemy, share: number): void {
-  if (!airborne(world)) hurtPlayer(world, e.damage * share);
+  if (!airborne(world)) hurtPlayer(world, e.damage * share, `reaver ${e.phase}`);
 }
 
 function aimSaws(world: World, e: Enemy): void {
@@ -247,7 +247,7 @@ function throwShots(world: World, e: Enemy): void {
     // Its damage already carries the threat level's, which radialShot adds again.
     const damage = (e.damage * SHOT_HURT) / ruleNow(world, "enemyDamage");
     // From the rim, so the landing itself is never a second hit.
-    if (!radialShot(world, e.x, e.y, POUNCE_RADIUS, a, SHOT_SPEED, damage, 3)) return;
+    if (!radialShot(world, e.x, e.y, POUNCE_RADIUS, a, SHOT_SPEED, damage, 3, "reaver shot")) return;
   }
 }
 

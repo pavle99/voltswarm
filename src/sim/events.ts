@@ -8,7 +8,7 @@ export type EventType =
   | "hit" // enemy damaged; value = damage, kind = enemy kind
   | "crit" // the same, for a critical hit (sent instead of 'hit')
   | "kill" // enemy died; kind = enemy kind
-  | "hurt" // player damaged; value = damage
+  | "hurt" // player damaged; value = damage, kind = what did it
   | "pickup" // gem collected; value = xp
   | "levelup"
   | "choose" // upgrade picked
