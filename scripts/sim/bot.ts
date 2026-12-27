@@ -271,10 +271,10 @@ const PASSIVES: Record<PassiveId, number> = {
   overcharge: 50,
   capacitor: 45,
   splitter: 44,
-  thrusters: 43,
-  breaker: 42,
-  magnet: 41,
   plating: 40,
+  thrusters: 36,
+  breaker: 34,
+  magnet: 32,
   targeting: 30,
 };
 
