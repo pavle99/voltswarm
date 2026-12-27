@@ -1,5 +1,7 @@
 import { guardHit } from "./bosses/guard.ts";
+import { reaverHit } from "./bosses/reaver-state.ts";
 import { DT } from "./constants.ts";
+import { anchored } from "./enemies/enemy-core.ts";
 import { splitCluster } from "./enemies/foes.ts";
 import { dropChest } from "./loot/chests.ts";
 import { maybeDrop } from "./loot/drops.ts";
@@ -20,7 +22,7 @@ function give(e: Enemy): number {
 }
 
 function knockBack(e: Enemy, knockX: number, knockY: number): void {
-  if (e.kind === "boss") return;
+  if (anchored(e)) return;
   const share = give(e);
   e.x += knockX * share;
   e.y += knockY * share;
@@ -44,6 +46,12 @@ function kill(world: World, e: Enemy): void {
 const bonusAgainst = (world: World, e: Enemy): number =>
   world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * damageAgainst(world, e);
 
+/** What a boss or the Reaver lets through of a hit. Anything else takes all of it. */
+function through(world: World, e: Enemy, amount: number, source: DamageSource): number {
+  if (e.kind === "boss") return guardHit(world, e, amount, source);
+  return e.kind === "reaver" ? reaverHit(world, amount) : amount;
+}
+
 /** Takes health off and counts it. The part of every hit that nothing can multiply. */
 function wound(world: World, e: Enemy, amount: number, source: DamageSource): void {
   // Overkill doesn't count.
@@ -64,7 +72,7 @@ function repel(world: World, weapon: WeaponState, e: Enemy): void {
 
 /** Cull takes what little is left of an enemy that has one of those mods' weapons on it. */
 function cull(world: World, e: Enemy, source: DamageSource): void {
-  if (e.kind === "boss" || e.hp <= 0 || e.hp > e.maxHp * (e.elite ? CULL.elite : CULL.below)) return;
+  if (anchored(e) || e.hp <= 0 || e.hp > e.maxHp * (e.elite ? CULL.elite : CULL.below)) return;
   wound(world, e, e.hp, source);
 }
 
@@ -86,10 +94,8 @@ export function damageEnemy(
   const weapon = modded(world, source);
   const base = weapon ? baseDamage * modPower(weapon, e) : baseDamage;
   let amount = base * bonus * (crit ? world.stats.critMul : 1);
-  if (e.kind === "boss") {
-    amount = guardHit(world, e, amount, source);
-    if (amount <= 0) return;
-  }
+  amount = through(world, e, amount, source);
+  if (amount <= 0) return;
   wound(world, e, amount, source);
   mythicHit(world, e, base, source, crit);
   world.events.push(crit ? "crit" : "hit", e.x, e.y, amount, e.kind);
@@ -103,7 +109,7 @@ export function damageEnemy(
 /** What a mod does on top of a hit: no critical roll, no multipliers and no mods of its own. */
 export function modDamage(world: World, e: Enemy, damage: number, source: DamageSource): void {
   if (e.dead) return;
-  const amount = e.kind === "boss" ? guardHit(world, e, damage, source) : damage;
+  const amount = through(world, e, damage, source);
   if (amount <= 0) return;
   wound(world, e, amount, source);
   world.events.push("hit", e.x, e.y, amount, e.kind);

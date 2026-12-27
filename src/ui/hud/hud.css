@@ -175,6 +175,31 @@
   box-shadow: 0 0 18px rgb(159 220 255 / 0.9);
 }
 
+/* The mini-boss: smaller than a boss's, in the colour it wears on this stage. */
+.vs-reaver {
+  --vs-accent: var(--vs-reaver);
+  width: min(calc(360 * var(--vs-u)), 46vw);
+  height: calc(20 * var(--vs-u));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--vs-accent) 45%, transparent);
+}
+
+.vs-reaver .vs-fill {
+  background: color-mix(in srgb, var(--vs-accent) 45%, #06101c);
+}
+
+.vs-reaver .vs-bar-label {
+  font-size: calc(12 * var(--vs-u));
+}
+
+.vs-swarm.vs-reaver-warning {
+  border-color: var(--vs-reaver);
+  background: rgb(6 10 20 / 0.78);
+}
+
+.vs-reaver-warning b {
+  color: var(--vs-reaver);
+}
+
 /* Where the shields go up. */
 .vs-boss::after {
   content: "";

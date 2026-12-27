@@ -1,4 +1,5 @@
 import { checkRunEnd, updateBoss } from "./bosses/boss.ts";
+import { settleMiniBoss, updateMiniBoss } from "./bosses/reaver.ts";
 import { removeDeadEnemies } from "./combat.ts";
 import { DT } from "./constants.ts";
 import { updateDash } from "./dash.ts";
@@ -32,6 +33,7 @@ export function step(world: World, input: Input): void {
   updateSites(world);
   updateEnemies(world);
   updateBoss(world);
+  updateMiniBoss(world);
   updateFloor(world);
   updateWeapons(world);
   updateDash(world);
@@ -43,6 +45,7 @@ export function step(world: World, input: Input): void {
   updateMythics(world);
   updateMods(world);
   checkRunEnd(world);
+  settleMiniBoss(world);
   // Last, because the grid holds indexes into the enemy pool.
   removeDeadEnemies(world);
   if (world.status === "playing") openPending(world);

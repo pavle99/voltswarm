@@ -27,6 +27,7 @@ export const ENEMY_KINDS: Record<EnemyKind, KindInfo> = {
   siphon: { radius: 20, hp: 70, speed: 52, damage: 10, xp: 6 },
   dynamo: { radius: 17, hp: 38, speed: 72, damage: 10, xp: 3 },
   pylon: { radius: 15, hp: 34, speed: 66, damage: 10, xp: 4 },
+  reaver: { radius: 40, hp: 2300, speed: 92, damage: 15, xp: 0 },
   stoker: { radius: 18, hp: 60, speed: 56, damage: 10, xp: 6 },
 };
 
@@ -97,6 +98,9 @@ export function makeElite(e: Enemy): void {
   e.speed *= ELITE_SPEED;
   e.xp = info.xp + ELITE_XP;
 }
+
+/** Bosses and the mini-boss: nothing shoves, drags, stuns or hastens them. */
+export const anchored = (e: Enemy): boolean => e.kind === "boss" || e.kind === "reaver";
 
 export function setPhase(e: Enemy, phase: Enemy["phase"], seconds: number): void {
   e.phase = phase;

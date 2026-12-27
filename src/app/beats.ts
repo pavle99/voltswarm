@@ -4,7 +4,7 @@ import { HIT_STOP, HitStop, PhaseWatch, warningDue } from "../feel.ts";
 import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
 import type { World } from "../sim/types.ts";
-import { bossCard, type createAnnouncer } from "../ui/hud/announce.ts";
+import { bossCard, type createAnnouncer, REAVER_CARD } from "../ui/hud/announce.ts";
 
 type Announcer = ReturnType<typeof createAnnouncer>;
 
@@ -45,9 +45,13 @@ export class Beats {
 
   private arrivals(world: World): void {
     for (let i = 0; i < world.events.count; i++) {
-      if (world.events.items[i].type !== "bossSpawn") continue;
-      this.announcer.arrive(bossCard(world));
-      this.audio.play(SFX.bossEnter);
+      const { type, kind } = world.events.items[i];
+      if (type === "bossSpawn") {
+        this.announcer.arrive(bossCard(world));
+        this.audio.play(SFX.bossEnter);
+      } else if (type === "miniSpawn") this.announcer.arrive(REAVER_CARD);
+      // On top of the ordinary kill, which also plays.
+      else if (type === "kill" && kind === "reaver") this.audio.play(SFX.reaverDown);
     }
   }
 

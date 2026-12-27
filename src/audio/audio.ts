@@ -74,6 +74,14 @@ const BLAST: ByKind = { halo: SFX.shardBreak };
 /** The rest are segments of a chain, whose 'fire' event already made the sound. */
 const ARC: ByKind = { entangle: SFX.thread };
 
+const REAVER_WINDUP: ByKind = {
+  sawWindup: SFX.reaverWindup,
+  nooseWindup: SFX.reaverWire,
+  pounceWindup: SFX.reaverWindup,
+};
+
+const REAVER_STRIKE: ByKind = { saws: SFX.reaverSaws, pounce: SFX.reaverLeap, slam: SFX.reaverSlam };
+
 /** -1 is silent. */
 const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   fire: FIRE,
@@ -121,6 +129,11 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   wire: SFX.wire,
   stoke: SFX.stoke,
   arms: SFX.arms,
+  miniWarn: SFX.reaverWarn,
+  miniSpawn: SFX.reaverEnter,
+  miniWindup: REAVER_WINDUP,
+  miniStrike: REAVER_STRIKE,
+  miniGone: SFX.reaverGone,
   site: SFX.site,
   siteStart: SFX.siteStart,
   siteDone: SFX.siteDone,
@@ -133,7 +146,7 @@ function soundFor(e: GameEvent): SfxId | -1 {
 }
 
 /** A big enemy, whose death sounds heavier. */
-const isHeavy = (kind: string): boolean => kind === "bulwark" || kind === "boss";
+const isHeavy = (kind: string): boolean => kind === "bulwark" || kind === "boss" || kind === "reaver";
 
 /** The Web Audio nodes, which all come into being together. */
 interface Graph {

@@ -1,7 +1,8 @@
 /** Sound effects and their limits. */
 import { streakNote } from "./limiter.ts";
+import { REAVER_SOUNDS } from "./reaver-sfx.ts";
 import { SFX, type SfxId } from "./sfx-rules.ts";
-import { noise, tone } from "./synth.ts";
+import { noise, tone, type Voice } from "./synth.ts";
 
 const LEVELUP_NOTES = [523.25, 659.25, 783.99, 1174.66];
 const WIN_NOTES = [440, 554.37, 659.25, 830.61, 880, 1318.51];
@@ -19,17 +20,6 @@ const MYTHIC_BELLS = [587.33, 739.99, 880, 1174.66, 1479.98];
 const HEAVY_KILL = { pitch: 160, thump: 0.18, cutoff: 1600, crunch: 0.18 };
 const LIGHT_KILL = { pitch: 420, thump: 0.1, cutoff: 3800, crunch: 0.09 };
 
-/** What every sound builds with. `jitter` detunes each play a little. */
-interface Voice {
-  ctx: AudioContext;
-  out: AudioNode;
-  buf: AudioBuffer;
-  t: number;
-  jitter: number;
-  step: number;
-  heavy: boolean;
-}
-
 /** The Foundry's struck metal: partials out of tune with each other, the higher ones dying first. */
 function clang({ ctx, out }: Voice, f: number, t: number, duration: number, peak: number): void {
   tone(ctx, out, "triangle", f, f, t, duration, peak, 0.002);
@@ -38,6 +28,7 @@ function clang({ ctx, out }: Voice, f: number, t: number, duration: number, peak
 }
 
 const SOUNDS: Record<SfxId, (voice: Voice) => void> = {
+  ...REAVER_SOUNDS,
   [SFX.fireArc]: ({ ctx, out, buf, t, jitter }) => {
     noise(ctx, out, buf, "bandpass", 5200 * jitter, 1400, t, 0.12, 0.13, 4);
     tone(ctx, out, "sawtooth", 1500 * jitter, 320, t, 0.09, 0.04);

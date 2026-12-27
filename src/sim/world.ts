@@ -1,4 +1,5 @@
 import { createGuard } from "./bosses/guard.ts";
+import { createMiniBoss } from "./bosses/reaver-state.ts";
 import {
   ARENA_HALF,
   FIRST_ELITE,
@@ -75,6 +76,7 @@ export function createWorld(
   const { maxHp } = stats;
   const swarmRng = createRng(seed, "swarm");
   const siteRng = createRng(seed, "site");
+  const miniRng = createRng(seed, "mini");
   return {
     seed,
     daily: null,
@@ -111,7 +113,9 @@ export function createWorld(
       swarm: swarmRng,
       site: siteRng,
       mods: createRng(seed, "mods"),
+      mini: miniRng,
     },
+    miniBoss: createMiniBoss(miniRng),
     sites: new Pool(MAX_SITES, () => ({
       kind: "zone" as const,
       x: 0,

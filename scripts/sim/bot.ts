@@ -24,6 +24,7 @@ import type {
 import { amplifyBonus } from "../../src/sim/upgrades/amplify.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, PATHS } from "../../src/sim/upgrades/evolutions.ts";
 import { foundryDanger, lookAtFoundry } from "./foundry-bot.ts";
+import { lookAtReaver, reaverDanger, reaverOutOfReach } from "./reaver-bot.ts";
 
 export interface BotOptions {
   /** Forms to aim for, one per weapon at most. Others get one of the two at random per seed. */
@@ -119,6 +120,7 @@ function danger(world: World, x: number, y: number, t: number): number {
   for (const e of near) total = addEnemy(total, e, x, y, t, r);
   total = addShots(total, world, x, y, t);
   total = addBoss(total, world, x, y);
+  total += reaverDanger(world, x, y, t);
   if (world.floor) total += foundryDanger(world, x, y, t);
   const wall = ARENA_HALF - 130 - Math.max(Math.abs(x), Math.abs(y));
   if (wall < 0) total += -wall / 6;
@@ -181,6 +183,8 @@ function goal(world: World, options: BotOptions): Goal | null {
   for (let i = 0; i < gems.count; i += 1 + Math.floor(gems.count / 40)) offer(gems.items[i].x, gems.items[i].y, 2);
   if (options.events) offerSites(world, offer);
   offerBoss(world, offer);
+  const reaver = reaverOutOfReach(world);
+  if (reaver) offer(reaver.x, reaver.y, 14);
   return best;
 }
 
@@ -193,6 +197,7 @@ function lookAround(world: World): void {
     if (e.kind !== "boss" && !e.dead && Math.abs(e.x - p.x) < SIGHT && Math.abs(e.y - p.y) < SIGHT) near.push(e);
   }
   lookAtFoundry(world);
+  lookAtReaver(world);
 }
 
 /** Danger of holding a move, summed over the horizons. */

@@ -38,6 +38,7 @@ const STREAMS = [
   "swarm",
   "site",
   "mods",
+  "mini",
 ] as const;
 
 /** The shape serializeRun writes. */

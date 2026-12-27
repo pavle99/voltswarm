@@ -95,6 +95,7 @@ A card for a new weapon or passive says which slot it would take. On level-up, â
 - **XP gems.** Destroyed enemies drop gems that give XP. Past 200 on the floor, ones lying close together combine into a bigger one worth the same total.
 - **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold aura and a health bar. A gold arrow points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside.
 - **Boss**: a telegraphed dash and a telegraphed ring of shots.
+- **Mini-boss**: [the Reaver](#the-reaver), about halfway through.
 - **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
   - Repair: 30% of max HP back.
   - Magnet: pulls in every gem.
@@ -119,6 +120,18 @@ A few times a run something appears on the map. None of them is required: walk p
 - **Split path.** Two beacons appear; stand in one for a second and the other vanishes. **Onslaught** throws 14 seconds of those enemies and Bulwarks at you, then leaves a rich cache: at least two upgrades. **Calm** repairs 20% of your max HP (with Famine it pulls in every gem instead).
 
 A shrine or zone fades after 45 seconds away from it, the beacons after 22.
+
+## The Reaver
+
+A mini-boss that hunts you about halfway through every normal run. A warning shows at about 4:54 (give or take four seconds, set by the seed), and it arrives three seconds later, once no swarm event, elite or Onslaught is in the way; half past four belongs to the second swarm event and the split path before it. It has its own health bar, an arrow points to it off screen, and the swarm eases off a little while it is there.
+
+It circles you, and takes turns with three attacks, each shown before it lands:
+
+- **Saws.** Two blades fly out along curved paths that cross where you stood, and come back. Step into the space between the paths, or out past them. Below half health a third goes straight.
+- **Noose.** A ring of wire closes around you. Leave through the gap between its two posts before it draws tight. Below half health the gap is narrower and creeps round.
+- **Pounce.** It leaps at where you are heading, so change course. It lands with a ring of shots; on The Foundry it charges the plates it lands on instead.
+
+Below half health it also attacks more often. It can't be pushed or pinned, and however strong your build, the fight takes about 20 seconds or more. Destroy it for a rich cache. If it is still alive at 8:30 it leaves, with no reward, so it never meets the boss. Endless mode has none.
 
 ## Bosses
 
