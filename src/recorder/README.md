@@ -6,7 +6,7 @@ Just play. Press **X** to mark a moment that felt wrong; nothing shows on screen
 
 ## Files
 
-One file per run, `2026-12-27_11-05-32_<seed>.jsonl` (start time in UTC). Each line is one JSON object, in the order things happened. Lines are sent every two seconds.
+One file per run, `2026-12-27_11-05-32_<seed>.jsonl` (start time on the clock of the computer the game is played on; older files are named in UTC). Each line is one JSON object, in the order things happened. Lines are sent every two seconds.
 
 Every line has `e`, what happened, and `t`, seconds of run time (the game clock: no pauses or choice screens).
 
@@ -16,7 +16,7 @@ A run that is saved and continued stays in its file, from a `resume` line on. **
 
 | `e`                                                                         | Fields                                                                                                                                                                                                                                                              |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `run`                                                                       | first line: `v` format version, `at` wall clock, `commit` (`+changes` if not committed), `seed`, `daily`, `ship`, `weapon`, `stage`, `threat`, `modifiers`, `loadout` (with Workshop `ranks`), `midway`                                                             |
+| `run`                                                                       | first line: `v` format version, `at` local time with its offset from UTC (`2026-12-27T12:24:37.604+01:00`), `commit` (`+changes` if not committed), `seed`, `daily`, `ship`, `weapon`, `stage`, `threat`, `modifiers`, `loadout` (with Workshop `ranks`), `midway`  |
 | `resume`                                                                    | `at`, `commit`                                                                                                                                                                                                                                                      |
 | `build`                                                                     | after a `resume`: `weapons`, `passives`, `mythics`                                                                                                                                                                                                                  |
 | `sample`                                                                    | once a second: `hp`, `maxHp`, `level`, `xp`, `kills`, `enemies` alive, `x`, `y`, `speed` (the game speed at that moment), `damageBy` (damage dealt so far, by weapon), `reaver` / `boss` health while one is out                                                    |
