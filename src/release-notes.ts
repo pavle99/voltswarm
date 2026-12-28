@@ -16,6 +16,15 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.10.1",
+    date: "2026-12-28",
+    title: "Safer reactors",
+    changed: [
+      "Reactors burn longer before they blow, so every ship has time to get clear.",
+      "Reactors sleep until 1:30, when there is more to blow up.",
+    ],
+  },
+  {
     version: "0.10.0",
     date: "2026-12-28",
     title: "What's new",
