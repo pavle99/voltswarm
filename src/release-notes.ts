@@ -16,6 +16,15 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.10.2",
+    date: "2026-12-28",
+    title: "Mastery refunds",
+    added: [
+      "Mastery ranks can be refunded at full price, one at a time or all at once. You keep your progress towards them.",
+      "Hover any mastery rank to see what it does.",
+    ],
+  },
+  {
     version: "0.10.1",
     date: "2026-12-28",
     title: "Safer reactors",
