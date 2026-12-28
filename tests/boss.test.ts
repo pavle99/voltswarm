@@ -90,6 +90,8 @@ function fightSeconds(perSecond: number, evolved: EvolutionId | undefined, stage
   const w = createWorld("fight", [], { ...defaultLoadout(), stage });
   w.weapons.length = 0;
   w.godMode = true;
+  // The hits are dealt by hand, so the usual swarm would only get in the way.
+  w.spawnBudget = -1e9;
   w.tick = Math.floor(BOSS_SECONDS / DT) - 1;
   step(w, still);
   step(w, still);

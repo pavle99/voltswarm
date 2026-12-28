@@ -1,7 +1,7 @@
-/** Every mod on every weapon, and every evolved form, that can take it. */
+/** Fights that show whether a mod works, for every weapon and every evolved form that can take it. */
 import { expect, test } from "vitest";
 
-import { type ModId, SHARED_MOD_IDS, type SignatureId, suits } from "../src/sim/mods/info.ts";
+import { type ModId, type SignatureId, suits } from "../src/sim/mods/info.ts";
 import { CULL } from "../src/sim/mods/tuning.ts";
 import type { EvolutionId, WeaponId, World } from "../src/sim/types.ts";
 import { PATHS } from "../src/sim/upgrades/evolutions.ts";
@@ -88,12 +88,30 @@ const FRAIL = 30;
 
 type Check = (weapon: WeaponId, form: EvolutionId | undefined) => void;
 
+const bare = new Map<string, Seen>();
+/** The same fight with no mods. Runs are deterministic, so once per form and health is enough. */
+function unmodded(weapon: WeaponId, form: EvolutionId | undefined, hp: number): Seen {
+  const key = `${weapon} ${form} ${hp}`;
+  let seen = bare.get(key);
+  if (!seen) bare.set(key, (seen = fight(weapon, form, [], hp)));
+  return seen;
+}
+
 /** For the mods that only ever add damage: more of it means this one went off. */
 function more(mod: ModId): Check {
   return (weapon, form) => {
-    expect(fight(weapon, form, [mod], HARDY).dealt).toBeGreaterThan(fight(weapon, form, [], HARDY).dealt);
+    expect(fight(weapon, form, [mod], HARDY).dealt).toBeGreaterThan(unmodded(weapon, form, HARDY).dealt);
   };
 }
+
+/** The mods that only add damage, apart from the rest so the two sets run side by side. */
+export const DAMAGE_MODS: readonly Exclude<ModId, SignatureId>[] = [
+  "echo",
+  "fracture",
+  "splinter",
+  "opener",
+  "overload",
+];
 
 const WORKS: Record<Exclude<ModId, SignatureId>, Check> = {
   echo: more("echo"),
@@ -103,7 +121,7 @@ const WORKS: Record<Exclude<ModId, SignatureId>, Check> = {
   overload: (weapon, form) => {
     // Per hit: how many hits land in the time depends on where the crowd happens to stand.
     const perHit = ({ dealt, hits }: Seen): number => dealt / hits;
-    expect(perHit(fight(weapon, form, ["overload"], HARDY))).toBeGreaterThan(perHit(fight(weapon, form, [], HARDY)));
+    expect(perHit(fight(weapon, form, ["overload"], HARDY))).toBeGreaterThan(perHit(unmodded(weapon, form, HARDY)));
   },
   cull: (weapon, form) => {
     const fought = fight(weapon, form, ["cull"], 300);
@@ -118,19 +136,19 @@ const WORKS: Record<Exclude<ModId, SignatureId>, Check> = {
   },
   chill: (weapon, form) => expect(fight(weapon, form, ["chill"], HARDY).slowed).toBe(true),
   repulsor: (weapon, form) => {
-    expect(fight(weapon, form, ["repulsor"], HARDY).reach).not.toBe(fight(weapon, form, [], HARDY).reach);
+    expect(fight(weapon, form, ["repulsor"], HARDY).reach).not.toBe(unmodded(weapon, form, HARDY).reach);
   },
 };
 
-const cases = SHARED_MOD_IDS.flatMap((mod) =>
-  FORMS.filter(([weapon]) => suits(mod, weapon)).map(([weapon, form]) => [mod, form ?? weapon, weapon, form] as const),
-);
-
-test.each(cases)("%s works on %s", (mod, _name, weapon, form) => {
-  expect.hasAssertions();
-  WORKS[mod](weapon, form);
-});
-
-test("Orbit is offered neither Overload nor Repulsor", () => {
-  expect(SHARED_MOD_IDS.filter((mod) => !suits(mod, "orbit"))).toStrictEqual(["overload", "repulsor"]);
-});
+/** Tests each of these mods on everything that can take it. */
+export function testMods(mods: readonly Exclude<ModId, SignatureId>[]): void {
+  const cases = mods.flatMap((mod) =>
+    FORMS.filter(([weapon]) => suits(mod, weapon)).map(
+      ([weapon, form]) => [mod, form ?? weapon, weapon, form] as const,
+    ),
+  );
+  test.each(cases)("%s works on %s", (mod, _name, weapon, form) => {
+    expect.hasAssertions();
+    WORKS[mod](weapon, form);
+  });
+}

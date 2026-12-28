@@ -6,6 +6,7 @@ import { damageEnemy, modDamage } from "../src/sim/combat.ts";
 import { BOSS_SECONDS, DT } from "../src/sim/constants.ts";
 import { swarmShare } from "../src/sim/endless.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
+import { addSite } from "../src/sim/sites.ts";
 import type { Enemy, StageId, World } from "../src/sim/types.ts";
 import { chooseUpgrade } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
@@ -67,7 +68,7 @@ test("it is announced about half past four to five and arrives three seconds lat
   expect(w.bossSpawned).toBe(false);
 });
 
-test("it never lands on top of a swarm event, an elite or a map event", { timeout: 60_000 }, () => {
+test("it never lands on top of a swarm event, an elite or a map event", () => {
   for (let seed = 0; seed < 6; seed++) {
     const w = createWorld(`reaver-${seed}`);
     w.weapons = [];
@@ -77,6 +78,8 @@ test("it never lands on top of a swarm event, an elite or a map event", { timeou
     let lastElite = -1e9;
     while (w.miniBoss.status === "waiting" && w.time < 360) {
       run(w, 1);
+      // Only the timing matters here, and nothing else would ever thin the crowd.
+      w.enemies.count = 0;
       if (seen(w, "swarm")) lastSwarm = w.time;
       if (seen(w, "elite")) lastElite = w.time;
     }
@@ -88,6 +91,36 @@ test("it never lands on top of a swarm event, an elite or a map event", { timeou
     expect(w.sites.items.slice(0, w.sites.count).filter((s) => s.kind === "onslaught")).toHaveLength(0);
     expect((w.siteSchedule.next - w.tick) * DT).toBeGreaterThan(9);
   }
+});
+
+test("it holds back for an elite that is due, and for a while after it came", () => {
+  const w = quiet();
+  w.nextElite = (w.tick + ticks(10)) * DT;
+  run(w, ticks(18));
+  expect(w.miniBoss.status).toBe("waiting");
+  run(w, ticks(2));
+  expect(w.miniBoss.status).toBe("warned");
+});
+
+test("it holds back while a map event is about to open", () => {
+  const w = quiet();
+  w.siteSchedule.count = 4;
+  w.siteSchedule.next = w.tick + ticks(5);
+  run(w, 1);
+  expect(w.miniBoss.status).toBe("waiting");
+  w.siteSchedule.next = w.tick + ticks(20);
+  run(w, 1);
+  expect(w.miniBoss.status).toBe("warned");
+});
+
+test.each(["onslaught", "calm"] as const)("it holds back while the %s beacon stands", (kind) => {
+  const w = quiet();
+  addSite(w, kind, 600, 0);
+  run(w, 1);
+  expect(w.miniBoss.status).toBe("waiting");
+  w.sites.clear();
+  run(w, 1);
+  expect(w.miniBoss.status).toBe("warned");
 });
 
 test("the swarm eases off while it is there", () => {

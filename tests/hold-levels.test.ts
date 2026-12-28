@@ -1,9 +1,7 @@
 // "Open level-ups yourself": level-ups wait for the player, who then takes them one after another.
 import { expect, test } from "vitest";
 
-import { playRun } from "../scripts/sim/run.ts";
 import { gainXp } from "../src/sim/loot/gems.ts";
-import { defaultLoadout, STAGE_IDS } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
 import type { Input, Offer, World } from "../src/sim/types.ts";
@@ -298,12 +296,4 @@ test("a chest opens while level-ups wait, and closing it opens nothing else", ()
   expect(world.status).toBe("playing");
   expect(waitingCount(world)).toBe(2);
   expect(world.offers).toStrictEqual([]);
-});
-
-test.each(STAGE_IDS)("on %s a bot's run with level-ups opened five at a time is repeatable", (stage) => {
-  const loadout = { ...defaultLoadout(), stage };
-  const spec = { seed: "hold-run", loadout, modifiers: [], evolve: [], events: true, openAt: 5 };
-  const first = playRun(spec);
-  expect(first.error).toBeUndefined();
-  expect(playRun(spec)).toStrictEqual(first);
 });

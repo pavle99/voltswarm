@@ -56,6 +56,8 @@ test("killing an elite leaves a chest that stays until touched", () => {
   for (let i = 0; i < 60 * 120; i++) {
     if (w.status === "playing") step(w, still);
     w.events.clear();
+    // A crowd piling up on an unarmed player only slows the test down.
+    w.enemies.count = 0;
   }
   expect(w.chests.count).toBe(1);
 });
