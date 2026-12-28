@@ -9,6 +9,8 @@ export interface Settings {
   muted: boolean;
   /** The Tab stats card. */
   stats: boolean;
+  /** Level-ups wait until the player opens them. */
+  holdLevels: boolean;
   speed: number;
   /** Volumes, 0..1. */
   music: number;
@@ -24,6 +26,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   bars: true,
   muted: false,
   stats: false,
+  holdLevels: false,
   speed: 1,
   music: 1,
   sfx: 1,
@@ -32,7 +35,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
 /** Anything missing or unreadable falls back to its default, one field at a time. */
 export function parseSettings(data: unknown): Settings {
   const raw = (typeof data === "object" && data !== null ? data : {}) as Record<string, unknown>;
-  const flag = (key: "shake" | "flash" | "numbers" | "bars" | "muted" | "stats"): boolean => {
+  const flag = (key: "shake" | "flash" | "numbers" | "bars" | "muted" | "stats" | "holdLevels"): boolean => {
     const value = raw[key];
     return typeof value === "boolean" ? value : DEFAULT_SETTINGS[key];
   };
@@ -49,6 +52,7 @@ export function parseSettings(data: unknown): Settings {
     bars: flag("bars"),
     muted: flag("muted"),
     stats: flag("stats"),
+    holdLevels: flag("holdLevels"),
     speed: SPEEDS.find((s) => s === raw.speed) ?? DEFAULT_SETTINGS.speed,
     music: volume("music"),
     sfx: volume("sfx"),

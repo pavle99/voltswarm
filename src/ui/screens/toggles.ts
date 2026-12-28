@@ -37,9 +37,10 @@ export function createToggles(callbacks: UiCallbacks) {
     };
   }
 
-  function toggle(name: string, key: string, onClick: () => void) {
+  function toggle(name: string, onClick: () => void, key?: string) {
     const state = el("b");
-    const b = button("vs-toggle", onClick, el("span", "", name), state, el("kbd", "", key));
+    const b = button("vs-toggle", onClick, el("span", "", name), state);
+    if (key) b.append(el("kbd", "", key));
     return {
       b,
       set(on: boolean) {
@@ -53,11 +54,12 @@ export function createToggles(callbacks: UiCallbacks) {
     /** Updates the controls built last. */
     refresh: (settings: Settings): void => refresh(settings),
     build(settings: Settings): HTMLElement {
-      const shake = toggle("Shake", "K", () => callbacks.onToggleShake());
-      const flash = toggle("Flashing", "L", () => callbacks.onToggleFlash());
-      const sound = toggle("Sound", "M", () => callbacks.onToggleMute());
-      const numbers = toggle("Damage numbers", "N", () => callbacks.onToggleNumbers());
-      const bars = toggle("Health bars", "H", () => callbacks.onToggleBars());
+      const shake = toggle("Shake", () => callbacks.onToggleShake(), "K");
+      const flash = toggle("Flashing", () => callbacks.onToggleFlash(), "L");
+      const sound = toggle("Sound", () => callbacks.onToggleMute(), "M");
+      const numbers = toggle("Damage numbers", () => callbacks.onToggleNumbers(), "N");
+      const bars = toggle("Health bars", () => callbacks.onToggleBars(), "H");
+      const hold = toggle("Open level-ups yourself", () => callbacks.onToggleHold());
       const music = volumeSlider("Music", "music");
       const effects = volumeSlider("Effects", "sfx");
       refresh = (s) => {
@@ -68,12 +70,14 @@ export function createToggles(callbacks: UiCallbacks) {
         shake.set(s.shake);
         flash.set(s.flash);
         sound.set(!s.muted);
+        hold.set(s.holdLevels);
       };
       refresh(settings);
       return el(
         "div",
         "vs-section",
         el("div", "vs-row", numbers.b, bars.b, shake.b, flash.b, sound.b),
+        el("div", "vs-row", hold.b),
         el("div", "vs-row", music.label, effects.label),
       );
     },

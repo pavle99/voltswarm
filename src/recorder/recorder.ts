@@ -7,6 +7,7 @@ import { RUN_SECONDS } from "../sim/constants.ts";
 import { affixOf } from "../sim/enemies/affix-info.ts";
 import type { EventType, GameEvent } from "../sim/events.ts";
 import type { World } from "../sim/types.ts";
+import { waitingCount } from "../sim/upgrades/upgrades.ts";
 import { build, header, runKey, sample, summary } from "./snapshot.ts";
 
 export type Screen = "start" | "run" | "paused" | "over";
@@ -54,6 +55,8 @@ interface Tracked {
   nextSample: number;
   hp: number;
   status: World["status"];
+  /** Whether level-ups wait to be opened. */
+  hold: boolean;
   mini: World["miniBoss"]["status"];
   bossSpawned: boolean;
   bosses: number;
@@ -98,6 +101,7 @@ export class RunRecorder {
     if (this.run?.world !== game.world) this.begin(game.world);
     const run = this.run!;
     this.readEvents(run);
+    this.watchSetting(run);
     this.watchStatus(run);
     this.watchPause(run, game.screen === "paused");
     this.watchReaver(run);
@@ -161,6 +165,7 @@ export class RunRecorder {
       nextSample: Math.ceil(world.time),
       hp: world.player.hp,
       status: "playing",
+      hold: world.queue.hold,
       mini: world.miniBoss.status,
       bossSpawned: world.bossSpawned,
       bosses: world.endless?.bosses ?? 0,
@@ -170,9 +175,13 @@ export class RunRecorder {
       pausedAt: null,
       choosingAt: null,
     };
-    if (resumed) this.log("resume", { at, version: VERSION, commit: this.commit });
+    const setting = { holdLevels: world.queue.hold };
+    if (resumed) this.log("resume", { at, version: VERSION, commit: this.commit, ...setting });
     // A run first seen part way through was started before it could be recorded.
-    else this.log("run", { v: 1, at, version: VERSION, commit: this.commit, midway: world.tick > 0, ...header(world) });
+    else {
+      const about = { v: 1, at, version: VERSION, commit: this.commit, midway: world.tick > 0 };
+      this.log("run", { ...about, ...setting, ...header(world) });
+    }
     if (world.tick > 0) this.log("build", build(world));
   }
 
@@ -204,11 +213,20 @@ export class RunRecorder {
     if (field !== undefined) this.log(name, { ...(field && { [field]: kind }), ...(affix && { affix }) });
   }
 
+  private watchSetting(run: Tracked): void {
+    const { hold } = run.world.queue;
+    if (hold === run.hold) return;
+    run.hold = hold;
+    this.log("holdLevels", { on: hold });
+  }
+
   private watchStatus(run: Tracked): void {
     const { status } = run.world;
     if (status === run.status) return;
     run.choosingAt = isChoice(status) ? (run.choosingAt ?? this.now()) : null;
     run.status = status;
+    // With level-ups opened by the player, the cards coming up is them asking. Picks in a row count once.
+    if (status === "levelup" && run.hold) this.log("open", { waiting: waitingCount(run.world) });
     if (status === "won" || status === "lost") this.end(run, status);
   }
 

@@ -26,6 +26,10 @@ export interface UiCallbacks {
   onReroll(): void;
   onBanish(index: number): void;
   onLock(index: number): void;
+  /** Asks for the level-ups that wait. */
+  onOpenWaiting(): void;
+  /** Closes the open choice, keeping it for later. */
+  onLater(): void;
   onBuy(id: UpgradeId): void;
   onSell(id: UpgradeId): void;
   onRefund(): void;
@@ -39,6 +43,7 @@ export interface UiCallbacks {
   onToggleMute(): void;
   onToggleNumbers(): void;
   onToggleBars(): void;
+  onToggleHold(): void;
   onVolume(kind: VolumeKind, value: number): void;
   onToggleStats(open: boolean): void;
   /** What's new was opened. */
@@ -75,6 +80,8 @@ export interface Ui {
   /** The version whose notes were last seen; null if that was never kept. */
   setSeenVersion(version: string | null): void;
   showStart(settings: Settings, profile: Profile): void;
+  /** Whether the HUD may pulse, as the Flashing setting says. */
+  setFlashing(on: boolean): void;
   /** Redraws the start screen or Workshop after the profile changed. */
   setProfile(profile: Profile): void;
   /** Calling again refreshes toggle labels. */

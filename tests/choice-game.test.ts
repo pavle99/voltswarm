@@ -15,7 +15,7 @@ import { DT } from "../src/sim/constants.ts";
 import { defaultLoadout } from "../src/sim/meta/meta.ts";
 import type { WeaponId, World } from "../src/sim/types.ts";
 import { PASSIVE_INFO } from "../src/sim/upgrades/passive-info.ts";
-import { openPending } from "../src/sim/upgrades/upgrades.ts";
+import { openPending, openWaiting, waitingCount } from "../src/sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
 import { type AmplifyTally, NOTE_SECONDS } from "../src/ui/hud/amplify-tally.ts";
 import type { createChoices } from "../src/ui/screens/choice.ts";
@@ -95,7 +95,8 @@ function openChoice(owe: (world: World) => void, seed = "banish") {
   const { world } = game;
   Object.assign(world, { banishes: 4, rerolls: 1 });
   owe(world);
-  openPending(world);
+  // With level-ups waiting, `owe` opens them itself.
+  if (world.status === "playing") openPending(world);
   // A Phoenix's blast has the screen to itself first.
   while (ui.mode() === "none") frame();
 
@@ -246,6 +247,70 @@ test("R on a Repair card does nothing, and the card can still be taken", () => {
   press("KeyR");
   press("Digit1");
   expect(world.status).toBe("playing");
+});
+
+/** Three level-ups that waited, opened by the player. */
+function openHeld() {
+  const screen = openChoice((w) => {
+    w.queue.hold = true;
+    w.pendingLevels = 3;
+    openWaiting(w);
+  });
+  screen.game.settings.holdLevels = true;
+  const note = (): string => ui.overlay.querySelector(".vs-left")!.textContent;
+  const later = (): FakeNode => ui.overlay.querySelector(".vs-later")!;
+  return { ...screen, note, later };
+}
+
+test("level-ups the player opened say how many are left, and follow one another", () => {
+  const { game, world, cards, note, click } = openHeld();
+  for (const left of [3, 2, 1]) {
+    expect(note()).toBe(`${left} left to choose`);
+    click(cards()[0]);
+  }
+  expect(world.status).toBe("playing");
+  expect(ui.mode()).toBe("none");
+  expect(game.playing).toBe(true);
+});
+
+test("Later keeps the cards, the lock and the banish for the next opening", () => {
+  const { game, world, cards, names, tool, left, later, click } = openHeld();
+  click(tool("banish"));
+  click(cards()[1]);
+  click(tool("lock"));
+  click(cards()[0]);
+  const kept = names();
+  const locks = world.locks;
+  click(later());
+  expect(ui.mode()).toBe("none");
+  expect(game.playing).toBe(true);
+  expect(waitingCount(world)).toBe(3);
+
+  openWaiting(world);
+  while (ui.mode() === "none") game.openScreens(DT);
+  expect(names()).toStrictEqual(kept);
+  expect(cards()[0].classList.contains("vs-locked")).toBe(true);
+  expect([left("banish"), world.locks]).toStrictEqual([3, locks]);
+});
+
+test("Escape leaves Banish first, and only then the screen, without pausing the run", () => {
+  const { game, world, tool, click, press } = openHeld();
+  click(tool("banish"));
+  press("Escape");
+  expect(tool("banish").getAttribute("aria-pressed")).toBe("false");
+  expect(ui.mode()).toBe("levelup");
+  press("Escape");
+  expect(ui.mode()).toBe("none");
+  expect(world.status).toBe("playing");
+  expect(game.screen).toBe("run");
+});
+
+test("with the setting off there is no Later, no count and Escape keeps the cards up", () => {
+  const { press } = openChoice(levelUp);
+  press("Escape");
+  expect(ui.mode()).toBe("levelup");
+  expect(ui.overlay.querySelector(".vs-later")).toBeNull();
+  expect(ui.overlay.querySelector(".vs-left")).toBeNull();
 });
 
 /** A run driven by the real main loop at 60 frames a second. */

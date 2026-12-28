@@ -34,7 +34,10 @@ const ENTER_DELAY_MS = 700;
 const modified = (e: KeyboardEvent): boolean => e.ctrlKey || e.metaKey || e.altKey;
 
 export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
-  const hud = createHud(() => callbacks.onCycleSpeed());
+  const hud = createHud(
+    () => callbacks.onCycleSpeed(),
+    () => callbacks.onOpenWaiting(),
+  );
   let latest: World | null = null;
   const stats = createStatCard(() => screen.overArena());
   const screen = createScreen(hud.root, () => stats.refresh(latest));
@@ -157,6 +160,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
       stats.refresh(latest);
     },
     setSpeed: hud.setSpeed,
+    setFlashing: hud.setFlashing,
 
     setDebug(text) {
       if (text === debugText) return;

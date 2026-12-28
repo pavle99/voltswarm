@@ -14,7 +14,7 @@ import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { updateShots } from "../src/sim/shots.ts";
 import { step } from "../src/sim/step.ts";
-import { chooseUpgrade, openLevelUp } from "../src/sim/upgrades/upgrades.ts";
+import { chooseUpgrade, closeWaiting, openLevelUp, openWaiting } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 import type { UiCallbacks } from "../src/ui/types.ts";
 
@@ -126,6 +126,33 @@ test("records what was offered, what was picked and how long it took", () => {
   const [line] = of("levelup");
   expect(line).toMatchObject({ pick: offered[1], seconds: 3 });
   expect((line.offers as { id: string }[]).map((o) => o.id)).toEqual(offered);
+});
+
+test("notes the setting, each opening with how many were waiting, and cards closed again", () => {
+  const { game, recorder, of } = setup();
+  const { world } = game;
+  world.queue.hold = true;
+  recorder.observe(game);
+  expect(of("run")[0]).toMatchObject({ holdLevels: true });
+  world.pendingLevels = 2;
+  openWaiting(world);
+  recorder.observe(game);
+  expect(of("open")).toMatchObject([{ waiting: 2 }]);
+  const callbacks = recordChoices(
+    { onChoose: (i) => chooseUpgrade(world, i), onLater: () => closeWaiting(world) } as UiCallbacks,
+    game,
+    recorder,
+  );
+  // Picks in a row are one opening.
+  callbacks.onChoose(0);
+  recorder.observe(game);
+  expect(of("open")).toHaveLength(1);
+  callbacks.onLater();
+  recorder.observe(game);
+  expect(of("later")).toMatchObject([{ waiting: 1 }]);
+  world.queue.hold = false;
+  recorder.observe(game);
+  expect(of("holdLevels")).toMatchObject([{ on: false }]);
 });
 
 test("a saved run that is continued stays in its file, and another run gets its own", () => {

@@ -20,6 +20,7 @@ import type { SiteSchedule } from "./sites.ts";
 import type { Terrain } from "./terrain/terrain-state.ts";
 import type { Near, TraitState } from "./traits/state.ts";
 import type { BoonId, BoonState } from "./upgrades/boon-info.ts";
+import type { QueueInput, QueueState } from "./upgrades/queue-state.ts";
 import type { Drone } from "./weapons/drone-state.ts";
 import type { Hook } from "./weapons/hook-state.ts";
 import type { Mine } from "./weapons/mine-state.ts";
@@ -393,7 +394,7 @@ export interface Offer {
 
 export type Status = "playing" | "levelup" | "chest" | "won" | "lost";
 
-export interface Input {
+export interface Input extends QueueInput {
   /** Each in [-1, 1]; the sim normalises diagonals. */
   x: number;
   y: number;
@@ -487,6 +488,7 @@ export interface World {
   pendingMods: number;
   /** Weapons owed one of those for having just evolved, which mastery gives. */
   readyMods: WeaponId[];
+  queue: QueueState;
   /** What weapon forms and signature mods have in flight. */
   rigs: Rigs;
   modState: ModState;

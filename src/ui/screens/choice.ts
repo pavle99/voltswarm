@@ -2,7 +2,7 @@
 import type { Offer, World } from "../../sim/types.ts";
 import { isBoon } from "../../sim/upgrades/boon-info.ts";
 import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
-import { canBanish, canLock } from "../../sim/upgrades/upgrades.ts";
+import { canBanish, canLock, waitingCount } from "../../sim/upgrades/upgrades.ts";
 import { arrowStep, button, el } from "../dom.ts";
 import { heading } from "../pieces.ts";
 import type { Screen } from "../screen.ts";
@@ -55,6 +55,11 @@ function levelUpHead(offers: readonly Offer[], world: World | null): HTMLElement
     ? ["Phoenix Core saved you", "It burned out. Choose a Mythic in its place"]
     : ["Choose a Mythic", mythicHint(world)];
   return [heading("h2", title), el("p", "vs-mythic-slot", hint)];
+}
+
+/** With level-ups opened by the player: how many this one and those behind it come to. */
+function leftNote(world: World | null): HTMLElement[] {
+  return world?.queue.hold ? [el("p", "vs-left", `${waitingCount(world)} left to choose`)] : [];
 }
 
 type Tool = "banish" | "lock";
@@ -142,6 +147,13 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     }
   }
 
+  function later(): void {
+    if (idle() && latest()?.queue.hold && settled()) {
+      picked = true;
+      callbacks.onLater();
+    }
+  }
+
   function paintTool(): void {
     const wrap = screen.overlay.querySelector(".vs-levelup-wrap");
     wrap?.classList.toggle("vs-banishing", tool === "banish");
@@ -180,18 +192,25 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     refreshTool("lock", charges.locks);
   }
 
-  function tools(): HTMLElement {
+  function chargeButtons(): HTMLElement[] {
+    if (healOnly(offered)) return [];
     const make = (name: string, label: string, key: string, onClick: () => void) =>
       button(`vs-toggle vs-tool-${name}`, onClick, el("span", "", label), el("b"), el("kbd", "", key));
-    return el(
-      "div",
-      "vs-row",
+    return [
       make("reroll", "Reroll", "R", reroll),
       make("banish", "Banish", "B", () => toggleTool("banish")),
       ...(sortOf(offered) === "level" || sortOf(offered) === "boon"
         ? [make("lock", "Lock", "C", () => toggleTool("lock"))]
         : []),
-    );
+    ];
+  }
+
+  /** The buttons under the cards, if there are any. */
+  function tools(): HTMLElement[] {
+    const buttons = chargeButtons();
+    if (latest()?.queue.hold)
+      buttons.push(button("vs-toggle vs-later", later, el("span", "", "Later"), el("kbd", "", "Esc")));
+    return buttons.length > 0 ? [el("div", "vs-row", ...buttons)] : [];
   }
 
   const cardFor = (offer: Offer, index: number): HTMLButtonElement => offerCard(latest(), offer, index, pick);
@@ -221,9 +240,10 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
         "div",
         WRAP[sortOf(offers)],
         ...levelUpHead(offers, latest()),
+        ...leftNote(latest()),
         cards,
         el("p", "vs-hint", HINTS.take),
-        ...(healOnly(offers) ? [] : [tools()]),
+        ...tools(),
       ),
     );
     refreshTools();
@@ -300,16 +320,19 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     ["KeyR", reroll],
     ["KeyB", () => toggleTool("banish")],
     ["KeyC", () => toggleTool("lock")],
-    [
-      "Escape",
-      () => {
-        if (tool) setTool(null);
-      },
-    ],
   ]);
+
+  /** Escape leaves Banish or Lock first, and only then the screen. */
+  function escape(e: KeyboardEvent): void {
+    // Spoken for, so it doesn't pause the run as the screen closes.
+    e.preventDefault();
+    if (tool) setTool(null);
+    else later();
+  }
 
   function levelUpKey(e: KeyboardEvent): void {
     const match = /^(?:Digit|Numpad)([1234])$/.exec(e.code);
+    if (e.code === "Escape") return escape(e);
     if (!match) return toolKeys.get(e.code)?.();
     e.preventDefault();
     pick(Number(match[1]) - 1);

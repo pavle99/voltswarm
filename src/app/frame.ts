@@ -12,6 +12,7 @@ function update(game: Game, meter: Meter): void {
   // Read even when frozen, so a dash pressed just before a pause doesn't fire after it.
   const controls = game.input.read();
   if (!game.playing) return;
+  controls.hold = game.settings.holdLevels;
   const t0 = performance.now();
   const fighting = bossFight(game.world);
   step(game.world, controls);
