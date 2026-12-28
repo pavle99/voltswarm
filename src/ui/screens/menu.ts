@@ -1,4 +1,5 @@
 /** The start screen and the screens opened from it. */
+import { VERSION } from "../../release-notes.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../../settings.ts";
 import type { Credit } from "../../sim/meta/credit.ts";
 import { dailyKey, dailyModifiers } from "../../sim/meta/daily.ts";
@@ -15,6 +16,7 @@ import { pickedThreat, runLabel } from "../threat.ts";
 import type { SavedRun, UiCallbacks } from "../types.ts";
 import { achievementsPanel, creditNote } from "./achievements.ts";
 import { helpPanel } from "./help.ts";
+import { newsLink, newsPanel } from "./news.ts";
 import type { Toggles } from "./toggles.ts";
 
 interface MenuState {
@@ -23,6 +25,8 @@ interface MenuState {
   lastSettings: Settings;
   /** Goals credited from the saved profile, until the note is closed. */
   credit: Credit | null;
+  /** The version whose notes were last seen; null if that was never kept. */
+  seen: string | null;
 }
 
 function runKind({ daily, endless }: SavedRun): string {
@@ -31,7 +35,7 @@ function runKind({ daily, endless }: SavedRun): string {
 }
 
 export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallbacks) {
-  const state: MenuState = { profile: null, saved: null, lastSettings: DEFAULT_SETTINGS, credit: null };
+  const state: MenuState = { profile: null, saved: null, lastSettings: DEFAULT_SETTINGS, credit: null, seen: VERSION };
   // Start screen choices, remembered while the page is open.
   const chosen = new Set<ModifierId>();
   let seedText = "";
@@ -120,6 +124,15 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
   function showHelp(): void {
     screen.open("help", helpPanel(backButton()));
     screen.focusChoice("back");
+  }
+
+  function showNews(): void {
+    const { panel, reveal } = newsPanel(state.seen, backButton());
+    screen.open("news", panel);
+    reveal();
+    screen.focusChoice("back");
+    state.seen = VERSION;
+    callbacks.onSeeNews();
   }
 
   const selectedModifiers = (): ModifierId[] => MODIFIER_IDS.filter((id) => chosen.has(id));
@@ -211,6 +224,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
         menuButton("How to play", "help", showHelp),
       ),
       toggles.build(settings),
+      newsLink(state.seen, showNews),
     );
   }
 

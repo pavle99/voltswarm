@@ -2,6 +2,7 @@
  * Watches the game and turns what happens into lines, one JSON object each (see README.md here).
  * It only ever reads the world.
  */
+import { VERSION } from "../release-notes.ts";
 import { RUN_SECONDS } from "../sim/constants.ts";
 import { affixOf } from "../sim/enemies/affix-info.ts";
 import type { EventType, GameEvent } from "../sim/events.ts";
@@ -163,9 +164,9 @@ export class RunRecorder {
       pausedAt: null,
       choosingAt: null,
     };
-    if (resumed) this.log("resume", { at, commit: this.commit });
+    if (resumed) this.log("resume", { at, version: VERSION, commit: this.commit });
     // A run first seen part way through was started before it could be recorded.
-    else this.log("run", { v: 1, at, commit: this.commit, midway: world.tick > 0, ...header(world) });
+    else this.log("run", { v: 1, at, version: VERSION, commit: this.commit, midway: world.tick > 0, ...header(world) });
     if (world.tick > 0) this.log("build", build(world));
   }
 

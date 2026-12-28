@@ -12,6 +12,7 @@ import "./screens/workshop.css";
 import "./screens/mastery.css";
 import "./screens/stats.css";
 import "./screens/achievements.css";
+import "./screens/news.css";
 import type { RunResult } from "../sim/meta/meta.ts";
 import type { World } from "../sim/types.ts";
 import { el } from "./dom.ts";
@@ -85,6 +86,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     help: submenuKey,
     workshop: submenuKey,
     achievements: submenuKey,
+    news: submenuKey,
     summary: summaryKey,
   };
 
@@ -103,6 +105,9 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     },
     setCredit(credit) {
       menu.state.credit = credit;
+    },
+    setSeenVersion(version) {
+      menu.state.seen = version;
     },
 
     showStart(settings, current) {

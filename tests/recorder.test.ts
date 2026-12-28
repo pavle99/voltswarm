@@ -7,6 +7,7 @@ import { expect, test } from "vitest";
 import { isRunFile, runsDir } from "../scripts/recorder/plugin.ts";
 import { recordChoices } from "../src/recorder/choices.ts";
 import { RunRecorder, type Sink, type Watched } from "../src/recorder/recorder.ts";
+import { VERSION } from "../src/release-notes.ts";
 import { radialShot } from "../src/sim/bosses/boss-shots.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
@@ -51,7 +52,7 @@ test("starts a run with its header and samples once a second", () => {
   const { game, recorder, tick, of } = setup();
   recorder.observe(game);
   for (let i = 0; i < 150; i++) tick();
-  expect(of("run")[0]).toMatchObject({ seed: "rec", commit: "abc123", weapon: "arc", midway: false });
+  expect(of("run")[0]).toMatchObject({ seed: "rec", version: VERSION, commit: "abc123", weapon: "arc", midway: false });
   expect(of("sample").map((s) => Math.floor(s.t))).toEqual([0, 1, 2]);
   expect(of("sample")[0]).toMatchObject({ hp: game.world.player.maxHp, level: 1, speed: 1 });
 });

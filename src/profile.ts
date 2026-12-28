@@ -1,4 +1,5 @@
 /** Saves progress in the browser. Storage can be blocked or full: the game then just forgets. */
+import { VERSION } from "./release-notes.ts";
 import { parseSettings, type Settings } from "./settings.ts";
 import { parseProfile, type Profile } from "./sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "./sim/meta/save.ts";
@@ -66,5 +67,33 @@ export function clearRun(): void {
     localStorage.removeItem(RUN_KEY);
   } catch {
     // Storage is blocked, so there is nothing saved either.
+  }
+}
+
+const SEEN_KEY = "voltswarm.seen";
+
+/**
+ * The version whose notes were last seen, or null for someone who played before this was kept. A new player has
+ * missed nothing, so they start at the current one. Ask before anything else is saved.
+ */
+export function loadSeenVersion(): string | null {
+  try {
+    const seen = localStorage.getItem(SEEN_KEY);
+    if (seen !== null) return seen;
+    if ([KEY, SETTINGS_KEY, RUN_KEY].some((key) => localStorage.getItem(key) !== null)) return null;
+  } catch {
+    // Storage is blocked: better no dot than one that comes back every visit.
+    return VERSION;
+  }
+  saveSeenVersion();
+  return VERSION;
+}
+
+/** The notes have been seen up to the current version. */
+export function saveSeenVersion(): void {
+  try {
+    localStorage.setItem(SEEN_KEY, VERSION);
+  } catch {
+    // They then show as unread again next visit.
   }
 }

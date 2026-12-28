@@ -39,6 +39,8 @@ export interface UiCallbacks {
   onToggleBars(): void;
   onVolume(kind: VolumeKind, value: number): void;
   onToggleStats(open: boolean): void;
+  /** What's new was opened. */
+  onSeeNews(): void;
 }
 
 export interface Point {
@@ -68,6 +70,8 @@ export interface Ui {
   setSaved(run: SavedRun | null): void;
   /** Goals the saved profile already proved, to be told on the start screen. */
   setCredit(credit: Credit): void;
+  /** The version whose notes were last seen; null if that was never kept. */
+  setSeenVersion(version: string | null): void;
   showStart(settings: Settings, profile: Profile): void;
   /** Redraws the start screen or Workshop after the profile changed. */
   setProfile(profile: Profile): void;

@@ -1,6 +1,6 @@
 {
   "name": "voltswarm",
-  "version": "0.1.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "format:fix": "oxfmt",
     "lint:check": "oxlint",
     "lint:fix": "oxlint --fix",
+    "release": "node scripts/release.ts",
     "sim": "node scripts/sim/cli.ts",
     "start": "vite preview",
     "test": "vitest run --dir tests",

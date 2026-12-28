@@ -1,7 +1,7 @@
 import type { GameAudio } from "../audio/audio.ts";
 import { bossFight } from "../feel.ts";
 import { createInput } from "../input.ts";
-import { clearRun, loadProfile, loadRun, saveProfile, saveRun, saveSettings } from "../profile.ts";
+import { clearRun, loadProfile, loadRun, loadSeenVersion, saveProfile, saveRun, saveSettings } from "../profile.ts";
 import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
 import { creditProfile } from "../sim/meta/credit.ts";
@@ -67,6 +67,8 @@ export class Game {
     this.beats = new Beats(renderer, audio, settings, createAnnouncer(uiEl));
     renderer.setOptions(settings);
     this.ui.setSpeed(this.speed);
+    // Before creditPast, which can save a profile.
+    this.ui.setSeenVersion(loadSeenVersion());
     this.creditPast();
     this.showStart();
   }

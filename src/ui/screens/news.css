@@ -1,0 +1,105 @@
+/* What's new */
+.vs-whats-new {
+  width: min(680px, 100%);
+}
+
+.vs-version {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 14px;
+  /* Where the list stops when it opens at this one. */
+  scroll-margin-top: 5px;
+  font-size: 13px;
+  text-align: left;
+  background: rgb(8 13 28 / 0.7);
+  border: 1px solid var(--vs-line);
+  border-radius: 9px;
+}
+
+.vs-version.vs-unread {
+  border-color: rgb(53 242 255 / 0.6);
+}
+
+.vs-version header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.vs-version header b {
+  color: var(--vs-cyan);
+}
+
+.vs-version header em {
+  padding: 0 7px;
+  font-size: 11px;
+  font-style: normal;
+  color: #031018;
+  background: var(--vs-gold);
+  border-radius: 9px;
+}
+
+.vs-version time {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--vs-dim);
+}
+
+#ui .vs-version ul {
+  padding-left: 16px;
+  list-style: disc;
+}
+
+.vs-version li::marker {
+  color: var(--vs-dim);
+}
+
+.vs-last-seen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  font-size: 12px;
+  color: var(--vs-dim);
+}
+
+.vs-last-seen::before,
+.vs-last-seen::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--vs-line);
+}
+
+/* Keeps its room, so the list doesn't jump. */
+.vs-newer.vs-gone {
+  visibility: hidden;
+}
+
+/* The start screen's link */
+#ui .vs-news-link {
+  align-self: center;
+  width: auto;
+  padding: 2px 10px;
+  font-size: 12px;
+  color: var(--vs-dim);
+  background: none;
+  border-color: transparent;
+}
+
+.vs-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 7px;
+  vertical-align: 1px;
+  background: var(--vs-gold);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--vs-gold);
+}

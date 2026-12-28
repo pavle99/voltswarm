@@ -18,20 +18,21 @@ Then open http://localhost:5173.
 
 For the optimized build, run `pnpm build`, then `pnpm start`. `dist/` is static and uses relative paths, so any web server can host it from any folder. It has to be served over HTTP: opening `index.html` as a file won't work.
 
-| Script              | What it does                                  |
-| ------------------- | --------------------------------------------- |
-| `pnpm dev`          | dev server                                    |
-| `pnpm typecheck`    | typecheck the game and the tests              |
-| `pnpm test`         | tests with Vitest                             |
-| `pnpm test:watch`   | rerun tests as files change                   |
-| `pnpm lint:check`   | lint with oxlint, type-aware                  |
-| `pnpm lint:fix`     | apply safe lint fixes                         |
-| `pnpm format:check` | check formatting with oxfmt                   |
-| `pnpm format:fix`   | format with oxfmt                             |
-| `pnpm fallow`       | dead code, duplication and complexity         |
-| `pnpm check`        | typecheck, lint, format, fallow and tests     |
-| `pnpm build`        | typecheck, then production build into `dist/` |
-| `pnpm start`        | serve the production build                    |
+| Script              | What it does                                    |
+| ------------------- | ----------------------------------------------- |
+| `pnpm dev`          | dev server                                      |
+| `pnpm typecheck`    | typecheck the game and the tests                |
+| `pnpm test`         | tests with Vitest                               |
+| `pnpm test:watch`   | rerun tests as files change                     |
+| `pnpm lint:check`   | lint with oxlint, type-aware                    |
+| `pnpm lint:fix`     | apply safe lint fixes                           |
+| `pnpm format:check` | check formatting with oxfmt                     |
+| `pnpm format:fix`   | format with oxfmt                               |
+| `pnpm fallow`       | dead code, duplication and complexity           |
+| `pnpm check`        | typecheck, lint, format, fallow and tests       |
+| `pnpm build`        | typecheck, then production build into `dist/`   |
+| `pnpm start`        | serve the production build                      |
+| `pnpm release`      | check, then tag the version ([more](#releases)) |
 
 ## Controls
 
@@ -66,9 +67,10 @@ Music and effects have their own volume sliders on the start and pause screens (
 
 ## Screens
 
-- **Start screen:** **Continue** (when a run is saved) and **New run**, one click each. Under them, a line saying what New run will start, with its score multiplier. Then **Run setup**, **Daily run**, **Workshop**, **Achievements** and **How to play**, and the settings.
+- **Start screen:** **Continue** (when a run is saved) and **New run**, one click each. Under them, a line saying what New run will start, with its score multiplier. Then **Run setup**, **Daily run**, **Workshop**, **Achievements** and **How to play**, the settings, and at the bottom the version, which opens **What's new**.
 - **Run setup:** stage, ship, weapon, boss, threat level, modifiers and seed, with its own **Start**. The picks also apply to **New run**.
 - **How to play:** the controls and the pickups.
+- **What's new:** what each version brought, newest first. It opens at the oldest version you haven't seen, with the newer ones above it. A dot on the start screen marks unread notes. A new player starts with none.
 
 Esc, **Back** or a click outside the panel returns to the start screen.
 
@@ -493,6 +495,17 @@ It has its own versions of the three common enemies too, in the same places. Swa
 - **Pylons** (from 1:45) string a live wire across the way ahead of you. Turn away while it is still dashed, dash through it, or destroy the Pylon to cut it.
 - **Stokers** (from 3:20) keep their distance and light the plate you are standing on. Step off and leave it to the swarm, or destroy them while they aim.
 - **The Turbine** is the boss. It plays the whole floor as a checkerboard, first the half you stand on, then the other, so cross over in between. Then it turns three live arms around itself: walk round with them. Below half health the board goes on for four halves, faster, and there are four arms, which slow down and swing back.
+
+## Releases
+
+Versions are `0.MINOR.PATCH`: minor for new content, patch for fixes, balance and polish. Each one is a git tag (`v0.9.0`). `package.json` in commits before 0.10.0 always says 0.1.0, so go by the tags there.
+
+Every push to `master` goes live, so anything a player can notice needs its version and notes before the push. Merges pushed together can share one. Docs and tooling need none.
+
+1. Merge the work into `master`.
+2. Add the version to the top of `src/release-notes.ts`, written for players, and set the same one in `package.json`. `git log $(git describe --tags --abbrev=0)..` lists what changed. If `VERSION` in `src/sim/meta/save.ts` went up, say that saved runs can't be continued.
+3. Commit, then run `pnpm release`. It runs every check and tags the commit, but doesn't push.
+4. Push with the command it prints, which sends the commit and the tag together.
 
 ## Layout
 

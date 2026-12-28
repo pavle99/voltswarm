@@ -1,5 +1,5 @@
 /** What each button and choice in the UI does. */
-import { saveSettings } from "../profile.ts";
+import { saveSeenVersion, saveSettings } from "../profile.ts";
 import { buyMastery } from "../sim/meta/mastery.ts";
 import { buy, refund, sell, type Profile } from "../sim/meta/meta.ts";
 import { banishOffer, chooseUpgrade, claimChest, rerollOffers, toggleLock } from "../sim/upgrades/upgrades.ts";
@@ -86,6 +86,7 @@ const settingCallbacks = (game: Game): SettingCallbacks => ({
     game.settings.stats = open;
     saveSettings(game.settings);
   },
+  onSeeNews: () => saveSeenVersion(),
 });
 
 export const uiCallbacks = (game: Game): UiCallbacks => ({

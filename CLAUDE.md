@@ -20,6 +20,11 @@ A neon survivors-like for the browser, in TypeScript with PixiJS and Vite. `READ
 
 Every run played on `pnpm dev` is saved to `runs/*.jsonl` (ignored by git). `src/recorder/README.md` explains the format.
 
+## Releases
+
+- Every push to `master` goes live. Before pushing anything a player can notice, follow "Releases" in `README.md`: notes, version, `pnpm release`, then push.
+- Write the notes on `master` at release time, not in feature branches, where they would conflict.
+
 ## Before calling a change done
 
 - `pnpm check` passes.
