@@ -1,7 +1,7 @@
 /** The Evolutions page: what each weapon needs, and the forms to choose from. */
 import type { EvolutionId, WeaponId, World } from "../sim/types.ts";
 import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../sim/upgrades/evolutions.ts";
-import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
+import { PASSIVE_INFO } from "../sim/upgrades/passive-info.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { el } from "./dom.ts";
 import { icon } from "./icons.ts";

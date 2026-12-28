@@ -1,6 +1,6 @@
 /** A run with nothing left to choose on a level up. */
 import type { PassiveId, World } from "../src/sim/types.ts";
-import { PASSIVE_INFO } from "../src/sim/upgrades/upgrades.ts";
+import { PASSIVE_INFO } from "../src/sim/upgrades/passive-info.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 /** Every slot full and every upgrade taken. */

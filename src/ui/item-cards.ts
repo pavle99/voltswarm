@@ -5,8 +5,8 @@ import type { EvolutionId, MythicId, PassiveId, Rarity, WeaponId, WeaponState, W
 import { BOON_INFO, type BoonId, BULKHEAD_HP } from "../sim/upgrades/boon-info.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../sim/upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
+import { PASSIVE_INFO } from "../sim/upgrades/passive-info.ts";
 import { RARITIES } from "../sim/upgrades/rarity.ts";
-import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { arcStats } from "../sim/weapons/arc.ts";
 import { droneStats } from "../sim/weapons/drones.ts";

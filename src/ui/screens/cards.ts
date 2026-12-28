@@ -2,9 +2,9 @@ import type { EvolutionId, Offer, PassiveId, WeaponId, World } from "../../sim/t
 import { BOON_INFO, type BoonId, isBoon } from "../../sim/upgrades/boon-info.ts";
 /** One upgrade on offer, as drawn on the level-up and chest screens. */
 import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../../sim/upgrades/evolutions.ts";
+import { PASSIVE_INFO } from "../../sim/upgrades/passive-info.ts";
 import { RARITIES } from "../../sim/upgrades/rarity.ts";
 import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
-import { PASSIVE_INFO } from "../../sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { pips } from "../build.ts";
 import { button, el } from "../dom.ts";

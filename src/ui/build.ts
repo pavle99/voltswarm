@@ -15,7 +15,7 @@ import type {
 import { BOON_INFO, type BoonId } from "../sim/upgrades/boon-info.ts";
 import { EVOLUTIONS } from "../sim/upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
-import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
+import { PASSIVE_INFO } from "../sim/upgrades/passive-info.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { el } from "./dom.ts";
 import { icon } from "./icons.ts";
