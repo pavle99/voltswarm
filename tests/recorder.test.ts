@@ -9,6 +9,7 @@ import { recordChoices } from "../src/recorder/choices.ts";
 import { RunRecorder, type Sink, type Watched } from "../src/recorder/recorder.ts";
 import { VERSION } from "../src/release-notes.ts";
 import { radialShot } from "../src/sim/bosses/boss-shots.ts";
+import { defaultLoadout } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { updateShots } from "../src/sim/shots.ts";
@@ -86,6 +87,19 @@ test("names who fired the shot that hit", () => {
   updateShots(world);
   recorder.observe(game);
   expect(of("hurt")).toMatchObject([{ source: "boss shot" }]);
+});
+
+test.each([
+  ["grid", "matriarch"],
+  ["rift", "sunderer"],
+  ["foundry", "turbine"],
+] as const)("names the boss that is there on the %s", (stage, boss) => {
+  const { game, recorder, of } = setup();
+  game.world = createWorld("rec", [], { ...defaultLoadout(), stage, boss: "matriarch" });
+  recorder.observe(game);
+  game.world.bossSpawned = true;
+  recorder.observe(game);
+  expect(of("bossArrived")).toMatchObject([{ boss }]);
 });
 
 test("times pauses", () => {

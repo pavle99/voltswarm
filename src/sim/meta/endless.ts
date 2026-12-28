@@ -1,5 +1,5 @@
 /** Going on after a won run: starting it, its bosses, and paying for it once it ends. */
-import { BOSS_GAP } from "../endless.ts";
+import { BOSS_CALM, BOSS_GAP } from "../endless.ts";
 import type { World } from "../types.ts";
 import { type AchievementId, newlyDone, rewardFor } from "./achievements.ts";
 import { BOSSES, type BossId, type Loadout, type Profile } from "./meta.ts";
@@ -84,6 +84,8 @@ export function keepGoing(world: World): boolean {
 export function endlessBossDown(world: World): void {
   world.endless!.bosses++;
   awaitBoss(world);
+  // Its timer ran on through the fight, so one would be due at once.
+  world.nextElite = Math.max(world.nextElite, world.time + BOSS_CALM);
 }
 
 /** The points made since the win, with the run's multiplier. */

@@ -40,6 +40,12 @@ const LOGGED: Partial<Record<EventType, string>> = {
   miniWindup: "attack",
 };
 
+/** The boss that is really there: the Rift and the Foundry bring their own, whatever was picked. */
+function bossOf({ loadout }: World): string {
+  if (loadout.stage === "rift") return "sunderer";
+  return loadout.stage === "foundry" ? "turbine" : loadout.boss;
+}
+
 interface Tracked {
   world: World;
   file: string;
@@ -235,7 +241,7 @@ export class RunRecorder {
 
   private watchBoss(run: Tracked): void {
     const { world } = run;
-    if (world.bossSpawned && !run.bossSpawned) this.log("bossArrived", { boss: world.loadout.boss });
+    if (world.bossSpawned && !run.bossSpawned) this.log("bossArrived", { boss: bossOf(world) });
     run.bossSpawned = world.bossSpawned;
     const bosses = world.endless?.bosses ?? 0;
     // The winning kill of a normal run is the "end" line.

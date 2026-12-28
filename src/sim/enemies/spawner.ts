@@ -1,5 +1,5 @@
 import { ARENA_HALF, DT } from "../constants.ts";
-import { crowdTime, mixRoll, swarmShare } from "../endless.ts";
+import { BOSS_CALM, crowdTime, mixRoll, swarmShare, ticksSinceBoss } from "../endless.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { createRng } from "../rng.ts";
 import { hpScale, lateShare } from "../scaling.ts";
@@ -71,12 +71,23 @@ export function updateSpawner(world: World): void {
     world.spawnBudget -= 1;
     spawnOne(world);
   }
-  if (isSurgeTick(world.tick) && !world.bossSpawned) surge(world);
+  if (surgeDue(world)) surge(world);
 }
 
 function isSurgeTick(tick: number): boolean {
   const since = tick - FIRST_SURGE / DT;
   return since >= 0 && since % (SURGE_EVERY / DT) === 0;
+}
+
+/** One that falls in the calm after a boss comes at the end of it instead. */
+function surgeDue(world: World): boolean {
+  if (world.bossSpawned) return false;
+  const since = ticksSinceBoss(world);
+  const calm = Math.round(BOSS_CALM / DT);
+  if (since === null || since > calm) return isSurgeTick(world.tick);
+  if (since < calm) return false;
+  for (let ago = 0; ago < calm; ago++) if (isSurgeTick(world.tick - ago)) return true;
+  return false;
 }
 
 /** The kind of the ring's enemy `i`. The golden ratio spreads the tough ones evenly around it. */

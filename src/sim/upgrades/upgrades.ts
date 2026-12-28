@@ -2,7 +2,7 @@ import { choosingMod, drawMods, spareMod } from "../mods/choice.ts";
 import type { ModId } from "../mods/info.ts";
 import { breakerText, magnetText, thrustersText } from "../passives/text.ts";
 import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
-import { amplifiable, amplifyOffer } from "./amplify.ts";
+import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
 import { applyHeal, applyOffer, HEAL } from "./apply.ts";
 import { isBoon } from "./boon-info.ts";
 import { boonDue, boonOffers, choosingBoon, countQuiet } from "./boon-offer.ts";
@@ -325,7 +325,7 @@ export function chooseUpgrade(world: World, index: number): void {
 /**
  * What a chest holds: one to three different upgrades, Rare or better, all of them
  * granted. They build on what the player already has, so none is unwanted. Amplify cards make up the
- * number once there are too few.
+ * number once there are too few, mostly for the weapons that do the most damage.
  * A ready evolution is always inside, as a card per path of which one is taken.
  * Every chest reward is decided here.
  */
@@ -351,7 +351,7 @@ export function chestReward(world: World): Offer[] {
   while (reward.length < size) {
     const weapons = amplifiable(world, reward);
     if (weapons.length === 0) break;
-    reward.push(amplifyOffer(weapons[rng.int(weapons.length)], roll()));
+    reward.push(amplifyOffer(weaponByDamage(world, weapons, rng.next()), roll()));
   }
   if (reward.length === 0) reward.push(repairOffer());
   return reward;

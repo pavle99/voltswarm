@@ -1,7 +1,7 @@
 /** The choice of three that endless opens in place of every third automatic Amplify. */
 import { isModLevel } from "../mods/choice.ts";
-import type { Offer, WeaponState, World } from "../types.ts";
-import { amplifiable, amplifyOffer } from "./amplify.ts";
+import type { Offer, World } from "../types.ts";
+import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
 import { BOON_IDS, BOON_INFO, type BoonId, type BoonRole, BULKHEAD_HP, isBoon } from "./boon-info.ts";
 
 /** Automatic Amplifies between two choices. */
@@ -35,18 +35,11 @@ function unseen<T>(list: readonly T[], idOf: (item: T) => string, seen: readonly
   return fresh.length > 0 ? fresh : list;
 }
 
-/** A weapon by the share of the damage it has done, so the card is rarely about one that hardly matters. */
-function weaponFor(world: World, weapons: readonly WeaponState[]): WeaponState {
-  const done = (w: WeaponState): number => 1 + (world.damageBy[w.id] ?? 0);
-  let at = world.rng.boons.next() * weapons.reduce((sum, w) => sum + done(w), 0);
-  return weapons.find((w) => (at -= done(w)) < 0) ?? weapons[0];
-}
-
 function damageCard(world: World, seen: readonly Offer[]): Offer[] {
   const weapons = unseen(amplifiable(world, []), (w) => w.id, seen);
   if (weapons.length === 0) return [];
   const rarity = world.rng.boons.next() < LEGENDARY_CHANCE ? "legendary" : "epic";
-  return [amplifyOffer(weaponFor(world, weapons), rarity, AMPLIFY_TIMES)];
+  return [amplifyOffer(weaponByDamage(world, weapons, world.rng.boons.next()), rarity, AMPLIFY_TIMES)];
 }
 
 function describe(world: World, id: BoonId): string {

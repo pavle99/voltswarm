@@ -103,6 +103,19 @@ test("a chest makes up its number with Rare or better Amplify cards", () => {
   expect(reward.every((o) => o.rarity !== "common" && o.rarity !== "uncommon")).toBe(true);
 });
 
+test("a chest's Amplify cards mostly go to the weapon that does the most damage", () => {
+  const w = finished();
+  w.damageBy = { arc: 20, orbit: 900, pulse: 80 };
+  w.chestSizes = [1];
+  const got: Record<string, number> = {};
+  for (let i = 0; i < 400; i++) {
+    const [{ id }] = chestReward(w);
+    got[id] = (got[id] ?? 0) + 1;
+  }
+  expect(got.orbit).toBeGreaterThan(320);
+  expect(got.pulse).toBeGreaterThan(got.arc ?? 0);
+});
+
 test("Repair is left only when no weapon can be amplified", () => {
   const w = finished();
   for (const { id } of w.weapons) w.banished.add(id);

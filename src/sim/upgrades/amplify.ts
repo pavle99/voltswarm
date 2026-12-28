@@ -21,6 +21,13 @@ export function amplifiable(world: World, shown: readonly Offer[]): WeaponState[
   return world.weapons.filter((w) => !taken.has(w.id) && !world.banished.has(w.id));
 }
 
+/** One of `weapons` by the share of the damage it has done, so the card is rarely about one that hardly matters. `roll` is from 0 to 1. */
+export function weaponByDamage(world: World, weapons: readonly WeaponState[], roll: number): WeaponState {
+  const done = (w: WeaponState): number => 1 + (world.damageBy[w.id] ?? 0);
+  let at = roll * weapons.reduce((sum, w) => sum + done(w), 0);
+  return weapons.find((w) => (at -= done(w)) < 0) ?? weapons[0];
+}
+
 export function amplifyOffer(weapon: WeaponState, rarity: Rarity, times?: number): Offer {
   const name = weapon.evolved ? EVOLUTIONS[weapon.evolved].name : WEAPON_INFO[weapon.id].name;
   return {
