@@ -4,12 +4,13 @@ import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../typ
 import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
 import { applyHeal, applyOffer } from "./apply.ts";
 import { isBoon } from "./boon-info.ts";
-import { boonDue, boonOffers, choosingBoon, countQuiet } from "./boon-offer.ts";
+import { boonDue, boonOffers, choosingBoon } from "./boon-offer.ts";
 import { candidatesFor, levelOf, makeOffers, offerFor, repairOffer, spareCard } from "./deal.ts";
 import { evolutionOffers } from "./evolutions.ts";
 import { refreshKept, refreshLocked } from "./kept.ts";
 import { choosingMythic, drawMythics, mythicMoment, mythicOffers } from "./mythic-offer.ts";
-import { quietAmplify } from "./quiet.ts";
+import { giveQuiet, onlyAmplifyLeft, takeQuietLevels } from "./quiet-levels.ts";
+import { noteGiven, quietAmplify } from "./quiet.ts";
 import { rarityFor } from "./rarity.ts";
 import { fits } from "./slots.ts";
 
@@ -116,7 +117,22 @@ function payMod(world: World): void {
   world.pendingMods--;
   // A weapon's ready-made mod is a bonus: with none left to give, nothing takes its place.
   if (world.readyMods.shift()) return;
+  // Its level counts towards the endless choice after all.
+  if (world.queue.counted > 0) {
+    world.queue.counted--;
+    world.boons.modLevels = Math.max(0, world.boons.modLevels - 1);
+  }
   if (!quietAmplify(world, "legendary")) applyHeal(world);
+}
+
+/**
+ * A level that opens a choice of mods doesn't count towards the endless one. With level-ups opened by the
+ * player it was noted as it was gained, since the level may be given before the mods are chosen.
+ */
+function noteModLevel(world: World): void {
+  if (world.readyMods.length > 0) return;
+  if (world.queue.counted > 0) world.queue.counted--;
+  else if (!world.queue.hold && world.endless && world.pendingLevels > 0) world.boons.modLevels++;
 }
 
 /** Opens a choice of mods if one is owed and any mod still fits. */
@@ -124,7 +140,7 @@ function openModChoice(world: World): boolean {
   while (world.pendingMods > 0) {
     const offers = drawMods(world);
     if (offers.length > 0) {
-      if (world.endless && world.pendingLevels > 0 && world.readyMods.length === 0) world.boons.modLevels++;
+      noteModLevel(world);
       openAside(world, offers, "modOffer");
       return true;
     }
@@ -139,25 +155,17 @@ function openBoonChoice(world: World): void {
   openAside(world, boonOffers(world), "boonOffer");
 }
 
-/** Nothing but Amplify cards could be dealt for the level that is waiting. */
-const onlyAmplifyLeft = (world: World): boolean =>
-  !mythicMoment(world) &&
-  world.offers.every((o) => o.kind === "amplify") &&
-  candidatesFor(world).length === 0 &&
-  evolutionOffers(world).length === 0;
-
-/** Takes the pending levels that leave nothing to choose. */
-function takeQuietLevels(world: World): void {
-  while (world.pendingLevels > 0 && onlyAmplifyLeft(world) && !boonDue(world) && quietAmplify(world)) {
-    countQuiet(world);
-    world.pendingLevels--;
-  }
+/** Opens an endless choice that was put by. */
+function openBanked(world: World): boolean {
+  if (world.queue.banked === 0) return false;
+  openAside(world, boonOffers(world), "boonOffer");
+  return true;
 }
 
 /** Takes the pending levels that leave nothing to choose, then offers the next that does. */
 function openLevels(world: World): void {
   takeQuietLevels(world);
-  if (world.pendingLevels === 0) return;
+  if (openBanked(world) || world.pendingLevels === 0) return;
   if (onlyAmplifyLeft(world) && boonDue(world)) openBoonChoice(world);
   else openLevelUp(world);
 }
@@ -171,9 +179,33 @@ export function openLevelUp(world: World): void {
   openAside(world, mythicOffers(world), "mythicOffer");
 }
 
-function openChest(world: World): void {
-  world.reward = chestReward(world);
-  world.status = "chest";
+/** Grants what a chest held. Of the evolution cards only the one at `pick` is taken. */
+function takeReward(world: World, reward: readonly Offer[], pick: number): void {
+  const chosen = reward[pick]?.kind === "evolution" ? reward[pick] : null;
+  for (const offer of reward) {
+    if (offer.kind !== "evolution" || !chosen || offer === chosen) applyOffer(world, offer);
+  }
+  world.events.push("choose", world.player.x, world.player.y);
+  world.pendingChests--;
+  world.chestSizes.shift();
+  world.chestsOpened++;
+  // A closed choice is brought up to date when it opens again.
+  if (!world.queue.shelved) refreshLocked(world);
+}
+
+/** Opens the chests in turn. One with nothing to choose or to build on is given as it is. True at one to show. */
+function openChests(world: World): boolean {
+  while (world.pendingChests > 0) {
+    const reward = chestReward(world);
+    if (!reward.every((o) => o.kind === "amplify" || o.kind === "heal")) {
+      world.reward = reward;
+      world.status = "chest";
+      return true;
+    }
+    for (const offer of reward) noteGiven(world, "cache", offer);
+    takeReward(world, reward, 0);
+  }
+  return false;
 }
 
 /** Puts the choice that was closed back on the table. */
@@ -185,24 +217,24 @@ function reopen(world: World): void {
 
 /** A risen Phoenix's successor comes first, then chests, then a choice that was closed, mods and level-ups. */
 function openNext(world: World): void {
-  if (world.rebirth && !world.queue.shelved) openLevelUp(world);
-  else if (world.pendingChests > 0) openChest(world);
-  else if (world.queue.shelved) reopen(world);
+  if (world.rebirth && !world.queue.shelved) {
+    openLevelUp(world);
+    return;
+  }
+  if (openChests(world)) return;
+  if (world.queue.hold) giveQuiet(world);
+  if (world.queue.shelved) reopen(world);
   else if (!openModChoice(world)) openLevels(world);
 }
 
 /**
  * With level-ups waiting to be opened, only what needs no choice happens: chests open, and what can't be
- * chosen is given, unless a choice is ahead of it.
+ * chosen is given.
  */
 function openUnasked(world: World): void {
-  if (world.pendingChests > 0) {
-    openChest(world);
-    return;
-  }
-  if (world.queue.shelved || world.rebirth) return;
-  while (world.pendingMods > 0 && modPairs(world).length === 0) payMod(world);
-  if (world.pendingMods === 0) takeQuietLevels(world);
+  if (openChests(world)) return;
+  while (!world.queue.shelved && world.pendingMods > 0 && modPairs(world).length === 0) payMod(world);
+  giveQuiet(world);
 }
 
 /** Opens what is due. Does nothing when there is none. */
@@ -216,7 +248,8 @@ export function openPending(world: World): void {
 }
 
 /** How many choices are waiting. */
-export const waitingCount = (world: World): number => world.pendingLevels + world.pendingMods + (world.rebirth ? 1 : 0);
+export const waitingCount = (world: World): number =>
+  world.pendingLevels + world.pendingMods + world.queue.banked + (world.rebirth ? 1 : 0);
 
 /** The player asks for what is waiting. The choices then come one after another until none are left. */
 export function openWaiting(world: World): void {
@@ -229,7 +262,7 @@ export function openWaiting(world: World): void {
 export function closeWaiting(world: World): void {
   if (world.status !== "levelup" || !world.queue.hold) return;
   // A Phoenix may rise before these are picked, and picking them must still pay for the level.
-  world.queue.keptLevel ||= !world.rebirth && !choosingMod(world);
+  world.queue.keptLevel ||= !world.rebirth && !choosingMod(world) && !(world.queue.banked > 0 && choosingBoon(world));
   world.queue.shelved = true;
   world.queue.opening = false;
   world.status = "playing";
@@ -247,7 +280,8 @@ export function chooseUpgrade(world: World, index: number): void {
     world.pendingMods--;
     // A chest may have readied another weapon since these cards were dealt.
     if (world.readyMods[0] === offer.weapon) world.readyMods.shift();
-  } else if (world.rebirth && !world.queue.keptLevel) world.rebirth = false;
+  } else if (isBoon(offer) && world.queue.banked > 0) world.queue.banked--;
+  else if (world.rebirth && !world.queue.keptLevel) world.rebirth = false;
   else world.pendingLevels--;
   world.queue.keptLevel = false;
   // Locked cards wait for the next level-up.
@@ -299,17 +333,8 @@ export function chestReward(world: World): Offer[] {
  */
 export function claimChest(world: World, pick = 0): void {
   if (world.status !== "chest") return;
-  const chosen = world.reward[pick]?.kind === "evolution" ? world.reward[pick] : null;
-  for (const offer of world.reward) {
-    if (offer.kind !== "evolution" || !chosen || offer === chosen) applyOffer(world, offer);
-  }
-  world.events.push("choose", world.player.x, world.player.y);
+  takeReward(world, world.reward, pick);
   world.reward = [];
-  world.pendingChests--;
-  world.chestSizes.shift();
-  world.chestsOpened++;
-  // A closed choice is brought up to date when it opens again.
-  if (!world.queue.shelved) refreshLocked(world);
   world.status = "playing";
   openPending(world);
 }

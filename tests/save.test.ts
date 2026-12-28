@@ -88,7 +88,7 @@ test("a run saved before level-ups could wait carries on with the setting off", 
   const data = JSON.parse(serializeRun(createWorld("old"))) as { plain: { queue?: unknown } };
   delete data.plain.queue;
   const copy = restoreRun(JSON.stringify(data))!;
-  expect(copy.queue).toStrictEqual({ hold: false, opening: false, shelved: false, keptLevel: false });
+  expect(copy.queue).toStrictEqual(createWorld("old").queue);
 });
 
 test("a run saved at a choice of Mythics carries on exactly like the original", () => {

@@ -155,6 +155,27 @@ test("notes the setting, each opening with how many were waiting, and cards clos
   expect(of("holdLevels")).toMatchObject([{ on: false }]);
 });
 
+test("logs what came without a screen, and marks such a cache", () => {
+  const { game, recorder, of } = setup();
+  recorder.observe(game);
+  game.world.given["quiet:arc:rare"] = 2;
+  recorder.observe(game);
+  game.world.given["cache:arc:epic"] = 1;
+  game.world.given["cache:heal:common"] = 1;
+  recorder.observe(game);
+  recorder.observe(game);
+  expect(of("amplify")).toMatchObject([{ weapon: "arc", rarity: "rare", times: 2 }]);
+  expect(of("cache")).toMatchObject([
+    {
+      automatic: true,
+      offers: [
+        { kind: "amplify", id: "arc", rarity: "epic" },
+        { kind: "heal", id: "heal", rarity: "common" },
+      ],
+    },
+  ]);
+});
+
 test("a saved run that is continued stays in its file, and another run gets its own", () => {
   const { game, recorder, tick, wait, lines, of } = setup();
   recorder.observe(game);

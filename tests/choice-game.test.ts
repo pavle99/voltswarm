@@ -337,17 +337,17 @@ function play(speed: number) {
 test.each([1, 5])("at %ix the note on an automatic Amplify stays its real seconds", (speed) => {
   const { world, pass } = play(speed);
   const from = world.time;
-  world.amplified.arc = 0.12;
+  world.given["quiet:arc:common"] = 1;
   pass(NOTE_SECONDS - 0.1);
   expect(world.time - from).toBeCloseTo((NOTE_SECONDS - 0.1) * speed, 0);
-  expect([...ui.tally.gains]).toStrictEqual([["arc", 0.12]]);
+  expect([...ui.tally.gains.keys()]).toStrictEqual(["arc"]);
   pass(0.2);
   expect(ui.tally.gains.size).toBe(0);
 });
 
 test("the note waits behind a pause", () => {
   const { game, world, pass } = play(5);
-  world.amplified.arc = 0.12;
+  world.given["quiet:arc:common"] = 1;
   pass(1);
   game.setPaused(true);
   expect(game.playing).toBe(false);

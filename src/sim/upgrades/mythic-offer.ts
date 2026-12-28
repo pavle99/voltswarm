@@ -21,9 +21,13 @@ export const mythicSlotsFull = (world: World): boolean => slotsUsed(world, "myth
 /** Whether the level-up about to open is one of the set moments. */
 const atMythicLevel = (world: World): boolean => MYTHIC_LEVELS.includes(world.player.level - world.pendingLevels + 1);
 
+const roomFor = (world: World): boolean => !mythicSlotsFull(world) && usefulMythics(world).length > 0;
+
+/** Whether the level about to open brings a choice of Mythics, a risen Phoenix aside. */
+export const mythicLevel = (world: World): boolean => atMythicLevel(world) && roomFor(world);
+
 /** Whether the cards about to open are a choice of Mythics, with a slot left to fill. */
-export const mythicMoment = (world: World): boolean =>
-  (world.rebirth || atMythicLevel(world)) && !mythicSlotsFull(world) && usefulMythics(world).length > 0;
+export const mythicMoment = (world: World): boolean => (world.rebirth || atMythicLevel(world)) && roomFor(world);
 
 /** Whether the open cards are a choice of Mythics. They never mix with others. */
 export const choosingMythic = (world: World): boolean => world.offers[0]?.kind === "mythic";

@@ -7,6 +7,7 @@ import { RUN_SECONDS } from "../sim/constants.ts";
 import { affixOf } from "../sim/enemies/affix-info.ts";
 import type { EventType, GameEvent } from "../sim/events.ts";
 import type { World } from "../sim/types.ts";
+import type { GivenKey } from "../sim/upgrades/quiet.ts";
 import { waitingCount } from "../sim/upgrades/upgrades.ts";
 import { build, header, runKey, sample, summary } from "./snapshot.ts";
 
@@ -62,6 +63,8 @@ interface Tracked {
   bosses: number;
   endless: boolean;
   cheated: boolean;
+  /** What had been given without a screen when last looked at. */
+  given: World["given"];
   lastHurt: string;
   /** Clock time the open pause or choice began, in milliseconds. */
   pausedAt: number | null;
@@ -103,6 +106,7 @@ export class RunRecorder {
     this.readEvents(run);
     this.watchSetting(run);
     this.watchStatus(run);
+    this.watchGiven(run);
     this.watchPause(run, game.screen === "paused");
     this.watchReaver(run);
     this.watchBoss(run);
@@ -171,6 +175,7 @@ export class RunRecorder {
       bosses: world.endless?.bosses ?? 0,
       endless: world.endless !== null,
       cheated: false,
+      given: { ...world.given },
       lastHurt: "",
       pausedAt: null,
       choosingAt: null,
@@ -218,6 +223,23 @@ export class RunRecorder {
     if (hold === run.hold) return;
     run.hold = hold;
     this.log("holdLevels", { on: hold });
+  }
+
+  /** Amplifies and Repairs no screen showed: a line each from levels and mods, and one for the caches. */
+  private watchGiven(run: Tracked): void {
+    const cache: object[] = [];
+    for (const [key, total] of Object.entries(run.world.given) as [GivenKey, number][]) {
+      const times = total - (run.given[key] ?? 0);
+      if (times <= 0) continue;
+      run.given[key] = total;
+      const [from, id, rarity] = key.split(":");
+      if (from === "quiet") this.log("amplify", { weapon: id, rarity, times });
+      else {
+        const kind = id === "heal" ? "heal" : "amplify";
+        cache.push(...Array.from({ length: times }, () => ({ kind, id, rarity })));
+      }
+    }
+    if (cache.length > 0) this.log("cache", { offers: cache, automatic: true });
   }
 
   private watchStatus(run: Tracked): void {

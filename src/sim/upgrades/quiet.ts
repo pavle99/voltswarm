@@ -1,4 +1,4 @@
-/** Amplify given without asking: there is nothing to decide, so the game does not stop for it. */
+/** What is given without asking: there is nothing to decide, so the game does not stop for it. */
 import type { Offer, Rarity, WeaponState, World } from "../types.ts";
 import { amplifiable, amplifyBonus, amplifyOffer } from "./amplify.ts";
 import { rarityFor } from "./rarity.ts";
@@ -6,6 +6,22 @@ import { rarityFor } from "./rarity.ts";
 export function applyAmplify(world: World, offer: Offer): void {
   const weapon = world.weapons.find((w) => w.id === offer.id);
   if (weapon) weapon.boost += amplifyBonus(offer.rarity, offer.times);
+}
+
+/** Where something that came without a screen came from: the game by itself, or a cache. */
+export type GivenKey = `${"quiet" | "cache"}:${WeaponState["id"] | "heal"}:${Rarity}`;
+
+export interface GivenState {
+  /** What each weapon has been amplified by without asking, levels and mods only. */
+  amplified: Partial<Record<WeaponState["id"], number>>;
+  /** How often each Amplify or Repair came without a screen. The HUD and the recorder tell of each new one. */
+  given: Partial<Record<GivenKey, number>>;
+}
+
+/** Counts an Amplify or a Repair that no screen showed, for whoever tells the player about it. */
+export function noteGiven(world: World, from: "quiet" | "cache", { id, rarity }: Offer): void {
+  const key = `${from}:${id as WeaponState["id"] | "heal"}:${rarity}` as const;
+  world.given[key] = (world.given[key] ?? 0) + 1;
 }
 
 const dealt = (world: World, weapon: WeaponState): number => world.damageBy[weapon.id] ?? 0;
@@ -27,6 +43,7 @@ export function quietAmplify(world: World, rarity?: Rarity): boolean {
     offer = amplifyOffer(best, rarity ?? rarityFor(world.rng.rarity.next(), world.loadout.ranks.luck));
   }
   applyAmplify(world, offer);
+  noteGiven(world, "quiet", offer);
   const id = offer.id as WeaponState["id"];
   world.amplified[id] = (world.amplified[id] ?? 0) + amplifyBonus(offer.rarity);
   return true;

@@ -8,6 +8,10 @@ export interface QueueState {
   shelved: boolean;
   /** One of those is for a level, and stays so if a Phoenix rises in the meantime. */
   keptLevel: boolean;
+  /** Endless choices put by, so that the levels after them could be given. */
+  banked: number;
+  /** Mods not yet chosen whose level is already left out of the count towards the endless choice. */
+  counted: number;
 }
 
 export interface QueueInput {

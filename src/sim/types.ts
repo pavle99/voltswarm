@@ -21,6 +21,7 @@ import type { Terrain } from "./terrain/terrain-state.ts";
 import type { Near, TraitState } from "./traits/state.ts";
 import type { BoonId, BoonState } from "./upgrades/boon-info.ts";
 import type { QueueInput, QueueState } from "./upgrades/queue-state.ts";
+import type { GivenState } from "./upgrades/quiet.ts";
 import type { Drone } from "./weapons/drone-state.ts";
 import type { Hook } from "./weapons/hook-state.ts";
 import type { Mine } from "./weapons/mine-state.ts";
@@ -402,7 +403,7 @@ export interface Input extends QueueInput {
   dash?: boolean;
 }
 
-export interface World {
+export interface World extends GivenState {
   seed: string;
   /** The UTC day of a daily run, else null. */
   daily: string | null;
@@ -492,8 +493,6 @@ export interface World {
   /** What weapon forms and signature mods have in flight. */
   rigs: Rigs;
   modState: ModState;
-  /** What each weapon has been given without asking so far. The HUD tells the player when one grows. */
-  amplified: Partial<Record<WeaponId, number>>;
   /** The endless upgrades. */
   boons: BoonState;
   chests: Pool<Chest>;
