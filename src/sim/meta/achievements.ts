@@ -82,9 +82,10 @@ const wonOn = (w: World, stage: StageId): boolean => won(w) && w.loadout.stage =
 
 /**
  * The highest threat level a profile shows a win at. A stage opens the level above the one won, up to the
- * last, and a multiplier no modifiers alone can reach shows the rest.
+ * last, so a win at the last shows only in its goal or in a multiplier no modifiers alone can reach.
  */
-function threatWon({ threats, records }: Profile): number {
+export function threatWon({ achievements, threats, records }: Profile): number {
+  if (achievements.includes("threat5")) return MAX_THREAT;
   const opened = Math.max(...Object.values(threats)) - 1;
   // What threat adds per level, and the most there is without any.
   const step = scoreMultiplier([], 1) - 1;

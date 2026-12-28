@@ -1,11 +1,12 @@
 /** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
-import { type AchievementId, ACHIEVEMENTS } from "../sim/meta/achievements.ts";
+import { type AchievementId, ACHIEVEMENTS, threatWon } from "../sim/meta/achievements.ts";
 import {
   BOSSES,
   canUseBoss,
   canUseShip,
   canUseStage,
   canUseWeapon,
+  openThreat,
   SHIPS,
   STAGE_IDS,
   STAGES,
@@ -150,8 +151,27 @@ function levelButton(n: number, open: number, level: number, onEquip: (equip: Eq
   return b;
 }
 
-/** What the picked level does, and how to open the next. */
-function threatDetail(stage: StageId, open: number, level: number): HTMLElement {
+/** Why the levels above the stage's own wins are open, and how to open the next. */
+function threatNotes(profile: Profile): string[] {
+  const { stage } = profile;
+  const open = openThreat(profile, stage);
+  const notes: string[] = [];
+  if (open > profile.threats[stage]) {
+    notes.push(`Open up to Threat ${open} from your Threat ${threatWon(profile)} win on another stage.`);
+  }
+  if (open < MAX_THREAT) {
+    const goal = open ? `Win at Threat ${open}` : "Win a run";
+    // A win elsewhere opens one level less, so it takes one two levels up.
+    const elsewhere = open + 2;
+    const other = elsewhere <= MAX_THREAT && STAGE_IDS.some((id) => id !== stage && canUseStage(profile, id));
+    const or = other ? `, or at Threat ${elsewhere} on another stage,` : "";
+    notes.push(`${goal} on ${STAGES[stage].name}${or} to open Threat ${open + 1}.`);
+  }
+  return notes;
+}
+
+/** What the picked level does, and what is open. */
+function threatDetail(profile: Profile, level: number): HTMLElement {
   const detail = el("div", "vs-threat-detail");
   if (level) {
     detail.append(
@@ -159,19 +179,16 @@ function threatDetail(stage: StageId, open: number, level: number): HTMLElement 
       el("p", "", `+${(level * THREAT_BONUS).toFixed(2)} to the score and Charge multiplier`),
     );
   } else detail.append(el("p", "", "The unchanged game."));
-  if (open < MAX_THREAT) {
-    const goal = open ? `Win at Threat ${open}` : "Win a run";
-    detail.append(el("p", "vs-muted", `${goal} on ${STAGES[stage].name} to open Threat ${open + 1}.`));
-  }
+  detail.append(...threatNotes(profile).map((note) => el("p", "vs-muted", note)));
   return detail;
 }
 
 export function threatPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
-  const open = profile.threats[profile.stage];
+  const open = openThreat(profile, profile.stage);
   const level = pickedThreat(profile);
   const levels = el("div", "vs-options vs-levels");
   for (let n = 0; n <= MAX_THREAT; n++) levels.append(levelButton(n, open, level, onEquip));
-  return el("div", "vs-threat", levels, threatDetail(profile.stage, open, level));
+  return el("div", "vs-threat", levels, threatDetail(profile, level));
 }
 
 export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
@@ -373,10 +390,10 @@ export const achievementNews = (ids: readonly AchievementId[]): string[] =>
   });
 
 /** Charge earned, unlocks, achievements and records, for the run summary. */
-export function payout(result: RunResult, cheated: boolean, threatOpened: number): HTMLElement {
+export function payout(result: RunResult, cheated: boolean, threatOpened: string[]): HTMLElement {
   if (cheated) return el("p", "vs-muted", "Debug tools used: this run earns no Charge or records.");
   const news = [
-    ...(threatOpened ? [`Threat ${threatOpened} unlocked`] : []),
+    ...threatOpened,
     ...result.unlocked.map((id) => `Unlocked: ${UNLOCKS[id].name}`),
     ...achievementNews(result.achieved),
     ...result.records.map(

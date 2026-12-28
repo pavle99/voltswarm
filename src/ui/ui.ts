@@ -25,7 +25,7 @@ import { pausePanel } from "./screens/pause.ts";
 import { createStatCard } from "./screens/statcard.ts";
 import { summaryPanel } from "./screens/summary.ts";
 import { createToggles } from "./screens/toggles.ts";
-import { openedThreat } from "./threat.ts";
+import { threatNews } from "./threat.ts";
 import type { Ui, UiCallbacks } from "./types.ts";
 
 /** Summary ignores Enter this long. */
@@ -139,7 +139,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     showSummary(world, result: RunResult) {
       // The profile is still the one from before this run was paid out.
       const before = menu.state.profile;
-      const opened = before ? openedThreat(before.threats, result.profile.threats, world.loadout.stage) : 0;
+      const opened = before ? threatNews(before, result.profile, world.loadout.stage) : [];
       menu.state.profile = result.profile;
       screen.open("summary", summaryPanel(world, result, opened, callbacks));
     },

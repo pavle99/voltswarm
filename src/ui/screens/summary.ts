@@ -86,8 +86,8 @@ const OUTCOMES = {
   lost: { className: "vs-panel vs-summary vs-lost", title: "Core offline", verdict: "You lost" },
 };
 
-/** `opened` is the threat level this run unlocked, or 0. */
-export function summaryPanel(world: World, result: RunResult, opened: number, callbacks: UiCallbacks): HTMLElement {
+/** `opened` has a line for the threat levels this run unlocked. */
+export function summaryPanel(world: World, result: RunResult, opened: string[], callbacks: UiCallbacks): HTMLElement {
   const { stage, threat } = world.loadout;
   const outcome = OUTCOMES[world.status === "won" ? "won" : "lost"];
   return el(
