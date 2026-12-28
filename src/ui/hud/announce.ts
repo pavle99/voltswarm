@@ -12,6 +12,8 @@ export interface BossCard {
   title: string;
   /** A smaller card in this colour, for an elite. */
   color?: string;
+  /** A line under the name: what an elite is about to try. */
+  hint?: string;
 }
 
 /** Shown when a won run goes on. */
@@ -31,7 +33,8 @@ export function createAnnouncer(root: HTMLElement) {
   const warning = el("div", "vs-warning", el("b", "", "Warning"), el("span", "", "Something big is coming"));
   const name = el("b");
   const title = el("span");
-  const card = el("div", "vs-bosscard", title, name);
+  const hint = el("small");
+  const card = el("div", "vs-bosscard", title, name, hint);
   card.setAttribute("role", "status");
   warning.setAttribute("role", "status");
   warning.hidden = true;
@@ -54,6 +57,8 @@ export function createAnnouncer(root: HTMLElement) {
       card.style.setProperty("--vs-elite", boss.color ?? "");
       name.textContent = boss.name;
       title.textContent = boss.title;
+      hint.textContent = boss.hint ?? "";
+      hint.hidden = !boss.hint;
       card.hidden = false;
       left = CARD_SECONDS;
     },

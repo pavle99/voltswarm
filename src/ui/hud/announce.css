@@ -73,6 +73,13 @@
   text-shadow: 0 0 12px color-mix(in srgb, var(--vs-elite) 60%, transparent);
 }
 
+.vs-bosscard small {
+  font-size: calc(12 * var(--vs-u));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--vs-text);
+}
+
 @keyframes vs-warning-pulse {
   50% {
     opacity: 0.35;
