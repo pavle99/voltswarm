@@ -2,7 +2,7 @@ import { FASTEST_KILL_SECONDS } from "../bosses/guard.ts";
 import { BOSS_SECONDS } from "../constants.ts";
 import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
 import type { StageId, WeaponId, World } from "../types.ts";
-import { ACHIEVEMENT_IDS, type AchievementId, newlyDone, openMods, rewardFor } from "./achievements.ts";
+import { ACHIEVEMENT_IDS, type AchievementId, newlyDone, openMods, rewardFor, threatWon } from "./achievements.ts";
 /**
  * Progress kept between runs: currency, permanent upgrades, unlocks and records.
  * Pure data and rules; saving it is the caller's job (see src/profile.ts).
@@ -221,6 +221,14 @@ export function canUseBoss(p: Profile, boss: BossId): boolean {
   return boss === "core" || p.unlocked.includes(boss);
 }
 
+/**
+ * The highest threat level open on a stage: what wins there have opened, or one level below the highest won
+ * anywhere, whichever is more. `threats` keeps only the first, since it also stands as proof of a win.
+ */
+export function openThreat(p: Profile, stage: StageId): number {
+  return Math.max(p.threats[stage], threatWon(p) - 1);
+}
+
 type Saved = Partial<Record<keyof Profile, unknown>>;
 
 /** A saved number if it is finite and positive, capped at max; otherwise 0. */
@@ -260,7 +268,7 @@ function readStages(out: Profile, s: Saved): void {
   openStages(out);
   const stage = STAGE_IDS.find((id) => id === s.stage);
   if (stage && canUseStage(out, stage)) out.stage = stage;
-  out.threat = Math.floor(count(s.threat, out.threats[out.stage]));
+  out.threat = Math.floor(count(s.threat, openThreat(out, out.stage)));
 }
 
 /** Those of `ids` that a saved list names. */
@@ -298,8 +306,9 @@ export function parseProfile(saved: unknown): Profile {
   const s = saved as Saved;
   readProgress(out, s);
   readChoices(out, s);
-  readStages(out, s);
   readHistory(out, s);
+  // After the history: an earned goal can show which levels are open.
+  readStages(out, s);
   return dropImpossibleRecord(out);
 }
 
@@ -337,7 +346,7 @@ export function loadoutFor(p: Profile): Loadout {
     boss: p.boss,
     lance: p.unlocked.includes("lance"),
     stage: p.stage,
-    threat: Math.min(p.threat, p.threats[p.stage]),
+    threat: Math.min(p.threat, openThreat(p, p.stage)),
     mods: openMods(p),
     mastery: { ...p.mastery.ranks },
   };
