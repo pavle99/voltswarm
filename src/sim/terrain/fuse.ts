@@ -5,7 +5,8 @@ import type { Reactor } from "./terrain-state.ts";
 
 /** How close the ship's edge must come to set a ready one off. */
 const REACTOR_TOUCH = 40;
-export const FUSE_SECONDS = 2.2;
+/** Long enough for the slowest ship, without Drive, to fly straight on over one and be clear. */
+export const FUSE_SECONDS = 2.85;
 export const BLAST_RADIUS = 470;
 
 /** Whether the straight way from one point to another comes within `reach` of the reactor. */

@@ -43,7 +43,7 @@ function pickupLegend(): HTMLElement {
 
 const MAP_THINGS: readonly (readonly [name: string, text: string])[] = [
   ["Cover", "stops enemy shots. You and the swarm go round it, and your ability carries you over."],
-  ["Reactors", "charge as enemies die near them. Touch a full one, then get clear of the blast."],
+  ["Reactors", "wake at 1:30 and charge as enemies die near them. Touch a full one, then get clear of the blast."],
 ];
 
 function mapLegend(): HTMLElement {

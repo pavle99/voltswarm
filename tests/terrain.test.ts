@@ -13,7 +13,7 @@ import { step } from "../src/sim/step.ts";
 import { coverAt, openWay } from "../src/sim/terrain/cover.ts";
 import { BLAST_RADIUS, FUSE_SECONDS } from "../src/sim/terrain/fuse.ts";
 import { COVER_GAP, createTerrain, REACTOR_COUNT, START_CLEAR, WALL_CLEAR } from "../src/sim/terrain/layout.ts";
-import { RECOVER_SECONDS } from "../src/sim/terrain/reactors.ts";
+import { RECOVER_SECONDS, WAKE_SECONDS } from "../src/sim/terrain/reactors.ts";
 import type { Cover, Reactor } from "../src/sim/terrain/terrain-state.ts";
 import type { StageId, World } from "../src/sim/types.ts";
 import { createWorld } from "../src/sim/world.ts";
@@ -31,6 +31,14 @@ function arena(cover: Cover[] = [], reactors: Reactor[] = [], ship: ShipId = "sp
 
 const block = (x: number, y: number): Cover => ({ x, y, radius: 60 });
 const reactor = (phase: Reactor["phase"], x = 0, y = 0): Reactor => ({ x, y, phase, charge: 0, timer: 0 });
+
+/** A dead enemy beside (x, y), for a reactor to count on the next tick. */
+function killAt(w: World, x: number, y: number): void {
+  const e = addEnemy(w, "drifter", x, y)!;
+  e.hp = 0;
+  e.dead = true;
+  step(w, still);
+}
 
 function wait(w: World, seconds: number): void {
   for (let i = 0; i < Math.ceil(seconds * 60); i++) step(w, still);
@@ -139,22 +147,39 @@ describe("cover", () => {
 describe("a reactor", () => {
   test("charges from kills nearby and no others", () => {
     const w = arena([], [reactor("idle", 600, 0)]);
-    const kill = (x: number): void => {
-      const e = addEnemy(w, "drifter", x, 900)!;
-      e.hp = 0;
-      e.dead = true;
-      step(w, still);
-    };
-    kill(-1200);
+    w.tick = WAKE_SECONDS * 60;
+    killAt(w, -1200, 900);
     expect(w.terrain.reactors[0].charge).toBe(0);
-    for (let i = 0; i < 40 && w.terrain.reactors[0].phase === "idle"; i++) {
-      const e = addEnemy(w, "drifter", 650, 0)!;
-      e.hp = 0;
-      e.dead = true;
-      step(w, still);
-    }
+    for (let i = 0; i < 40 && w.terrain.reactors[0].phase === "idle"; i++) killAt(w, 650, 0);
     expect(w.terrain.reactors[0].phase).toBe("ready");
   });
+
+  test("sleeps through the start of the run, however much dies beside it", () => {
+    const w = arena([], [reactor("idle", 600, 0)]);
+    w.tick = (WAKE_SECONDS - 2) * 60;
+    for (let i = 0; i < 60; i++) killAt(w, 650, 0);
+    expect(w.terrain.reactors[0].charge).toBe(0);
+    w.tick = WAKE_SECONDS * 60;
+    killAt(w, 650, 0);
+    expect(w.terrain.reactors[0].charge).toBeGreaterThan(0);
+  });
+
+  test.each(["spark", "wisp", "bastion"] as ShipId[])(
+    "lets a %s without Drive fly straight on and get clear",
+    (ship) => {
+      const w = arena([], [reactor("ready", 300, 0)], ship);
+      const r = w.terrain.reactors[0];
+      let lit = false;
+      for (let i = 0; i < 600 && r.phase !== "spent"; i++) {
+        step(w, { x: 1, y: 0 });
+        lit ||= r.phase === "fuse";
+      }
+      expect(lit).toBe(true);
+      expect(r.phase).toBe("spent");
+      // With a little to spare, for a turn or a late start.
+      expect(Math.hypot(w.player.x - r.x, w.player.y - r.y)).toBeGreaterThan(BLAST_RADIUS + 10);
+    },
+  );
 
   test("is set off by touch, blows after the fuse, and recovers", () => {
     const w = arena([], [reactor("ready")]);
@@ -184,7 +209,7 @@ describe("a reactor", () => {
     const e = addEnemy(w, "drifter", 600, 0)!;
     e.speed = 0;
     wait(w, 1);
-    expect(e.x).toBeLessThan(500);
+    expect(e.x).toBeLessThan(520);
   });
 
   test("hurts the ship that stays, not the one that left", () => {

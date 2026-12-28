@@ -13,17 +13,20 @@ import { hurtPlayer } from "../player.ts";
 import { damageScale } from "../scaling.ts";
 import type { Enemy, World } from "../types.ts";
 import { pushOut } from "./cover.ts";
-import { BLAST_RADIUS, touch } from "./fuse.ts";
+import { BLAST_RADIUS, FUSE_SECONDS, touch } from "./fuse.ts";
 import type { Reactor } from "./terrain-state.ts";
 
 const CHARGE_RADIUS = 700;
+/** Nothing charges before this: the first kills come long before there is a crowd worth blowing up. */
+export const WAKE_SECONDS = 90;
 /** Kills it takes at the start, and one more for every this many seconds of the run. */
 const CHARGE_KILLS = 25;
 const SECONDS_PER_KILL = 8;
 export const RECOVER_SECONDS = 20;
 /** While the fuse burns, enemies this close are drawn in this fast, and stop short of the middle. */
 const PULL_RADIUS = 750;
-const PULL_SPEED = 130;
+/** How far the pull carries an enemy over a whole fuse, so a longer one draws in no more of them. */
+const PULL_DISTANCE = 285;
 const PULL_STOP = 60;
 /** Shares of full health. A boss and the Reaver take theirs through their own limits. */
 const SHARES = { swarm: 0.9, elite: 0.12, boss: 0.03, reaver: 0.06 };
@@ -36,6 +39,7 @@ const share = (e: Enemy): number => {
 
 /** Counts this tick's dead around it, before they are removed. */
 function feed(world: World, r: Reactor): void {
+  if (world.time < WAKE_SECONDS) return;
   const need = CHARGE_KILLS + world.time / SECONDS_PER_KILL;
   const { enemies } = world;
   for (let i = 0; i < enemies.count; i++) {
@@ -55,7 +59,7 @@ function pull(world: World, r: Reactor): void {
     const dy = r.y - e.y;
     const d = Math.hypot(dx, dy);
     if (e.dead || e.elite || anchored(e) || d <= PULL_STOP || d > PULL_RADIUS) return;
-    const step = Math.min(d - PULL_STOP, PULL_SPEED * DT);
+    const step = Math.min(d - PULL_STOP, (PULL_DISTANCE / FUSE_SECONDS) * DT);
     e.x += (dx / d) * step;
     e.y += (dy / d) * step;
     pushOut(world.terrain, e, e.radius);
