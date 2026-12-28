@@ -29,6 +29,8 @@ export interface UiCallbacks {
   onBuy(id: UpgradeId): void;
   onSell(id: UpgradeId): void;
   onRefund(): void;
+  onUnmaster(weapon: WeaponId): void;
+  onRefundMastery(): void;
   onMaster(weapon: WeaponId): void;
   onEquip(equip: Equip): void;
   onCycleSpeed(): void;

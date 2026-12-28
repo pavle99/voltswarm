@@ -399,11 +399,11 @@ Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, a
 
 Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements add to it. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
 
-**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds, and a chance of a fourth Mythic to choose from), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Everything can be refunded at full price.
+**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds, and a chance of a fourth Mythic to choose from), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Upgrades and [mastery](#weapon-mastery) ranks can be refunded at full price.
 
 ### Weapon mastery
 
-The Workshop's **Mastery** tab sells three ranks for each weapon. They are bought in order and can't be refunded: a rank adds a choice, not damage.
+The Workshop's **Mastery** tab sells three ranks for each weapon. A rank adds a choice, not damage. Hover one to see what it does. They are bought in order, and can be refunded at full price, one rank at a time (latest first) or all at once. A refund keeps what you've done towards the requirements, so you can buy the rank back.
 
 | Rank | Opens                                                                                   | Needs                                         | Charge |
 | ---- | --------------------------------------------------------------------------------------- | --------------------------------------------- | ------ |

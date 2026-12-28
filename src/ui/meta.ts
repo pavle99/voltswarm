@@ -208,6 +208,8 @@ interface WorkshopCallbacks {
   onSell(id: UpgradeId): void;
   onRefund(): void;
   onMaster(weapon: WeaponId): void;
+  onUnmaster(weapon: WeaponId): void;
+  onRefundMastery(): void;
   onBack(): void;
 }
 
@@ -315,6 +317,8 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
   const spent = UPGRADE_IDS.some((id) => profile.ranks[id] > 0);
   const refund = button("vs-button", () => callbacks.onRefund(), "Refund upgrades");
   refund.disabled = !spent;
+  const refundRanks = button("vs-button", () => callbacks.onRefundMastery(), "Refund mastery");
+  refundRanks.disabled = !Object.values(profile.mastery.ranks).some((rank) => rank > 0);
   const back = button("vs-button vs-primary", () => callbacks.onBack(), "Back");
   back.dataset.choice = "back";
   const upgrades = el(
@@ -330,7 +334,7 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
     ),
   );
   const panel = el("div", "vs-panel vs-menu vs-workshop", title, chargeLabel(profile.charge));
-  const mastery = masteryTab(profile, (weapon) => callbacks.onMaster(weapon));
+  const mastery = masteryTab(profile, callbacks);
   tabbed(
     panel,
     [
@@ -338,8 +342,13 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
       ["Mastery", mastery],
     ],
     "workshop",
+    // Each tab has its own refund.
+    (index) => {
+      refund.hidden = index !== 0;
+      refundRanks.hidden = index !== 1;
+    },
   );
-  panel.append(el("div", "vs-row", back, refund));
+  panel.append(el("div", "vs-row", back, refund, refundRanks));
   return panel;
 }
 

@@ -23,8 +23,6 @@ interface Rank {
   art: IconName;
   /** In full, for the hover text. */
   about: string;
-  /** What it does, for the card of a rank that is next to be bought. */
-  blurb: string;
 }
 
 function rankInfo(weapon: WeaponId, rank: number): Rank {
@@ -32,15 +30,15 @@ function rankInfo(weapon: WeaponId, rank: number): Rank {
     const mod = SIGNATURE_MODS[weapon];
     const { name, description } = MOD_INFO[mod];
     const about = `A mod only this weapon gets. ${description}`;
-    return { name: `${name} mod`, art: mod, about, blurb: `New mod: ${description}` };
+    return { name: `${name} mod`, art: mod, about };
   }
   if (rank === READY_RANK) {
     const about = "When this weapon evolves, choose a mod for it at once, if it has room for one.";
-    return { name: "Ready-made", art: "copy", about, blurb: "Evolving it gives a mod choice at once." };
+    return { name: "Ready-made", art: "copy", about };
   }
   const form = THIRD[weapon];
   const { name, description } = EVOLUTIONS[form];
-  return { name: `${name} form`, art: form, about: `A third evolution to choose. ${description}`, blurb: description };
+  return { name: `${name} form`, art: form, about: `A third evolution to choose. ${description}` };
 }
 
 /** What a rank not yet bought asks for, and how far the profile is. */
@@ -57,18 +55,31 @@ function rankState(profile: Profile, weapon: WeaponId, rank: number): "owned" | 
   return masteryMet(profile, weapon, rank) ? "met" : "unmet";
 }
 
+/** Turns a tip the other way if the edge of the scrolled part would cut it off. */
+function fitTip(row: HTMLElement, tip: HTMLElement): void {
+  row.classList.remove("vs-tier-up", "vs-tier-down");
+  const view = row.closest(".vs-scroll")?.getBoundingClientRect();
+  if (!view) return;
+  const { top, bottom } = tip.getBoundingClientRect();
+  if (bottom > view.bottom) row.classList.add("vs-tier-up");
+  else if (top < view.top) row.classList.add("vs-tier-down");
+}
+
 function rankRow(profile: Profile, weapon: WeaponId, rank: number): HTMLElement {
   const state = rankState(profile, weapon, rank);
   const { name, art, about } = rankInfo(weapon, rank);
   const note = state === "owned" ? "✓ Owned" : needLine(profile, weapon, rank);
   const row = el("li", `vs-tier vs-tier-${state}`, icon(art), el("b", "", name), el("small", "", note));
-  row.title = about;
+  const tip = el("span", "vs-tier-tip", about);
+  tip.id = `vs-tier-${weapon}-${rank}`;
+  tip.setAttribute("role", "tooltip");
+  row.append(tip);
+  // Reachable by keyboard and touch too.
+  row.tabIndex = 0;
+  row.setAttribute("aria-describedby", tip.id);
+  row.addEventListener("pointerenter", () => fitTip(row, tip));
+  row.addEventListener("focus", () => fitTip(row, tip));
   return row;
-}
-
-/** What buying the next rank would open, so it can be read without hovering. */
-function nextLine(weapon: WeaponId, rank: number): HTMLElement {
-  return el("p", "vs-next-rank", rank >= MASTERY_MAX ? "Every rank is yours." : rankInfo(weapon, rank + 1).blurb);
 }
 
 function buyLabel(rank: number): string {
@@ -86,24 +97,44 @@ function buyButton(profile: Profile, weapon: WeaponId, onMaster: (weapon: Weapon
   return buy;
 }
 
-function card(profile: Profile, weapon: WeaponId, onMaster: (weapon: WeaponId) => void): HTMLElement {
+function sellButton(profile: Profile, weapon: WeaponId, onUnmaster: (weapon: WeaponId) => void): HTMLButtonElement {
+  const rank = profile.mastery.ranks[weapon] ?? 0;
+  const sell = button("vs-button vs-sell", () => onUnmaster(weapon), "↺");
+  sell.disabled = !rank;
+  sell.dataset.choice = `unmaster-${weapon}`;
+  sell.title = rank ? `Refund one rank: +${MASTERY_COSTS[rank - 1]} Charge` : "Nothing to refund";
+  sell.setAttribute("aria-label", `${WEAPON_INFO[weapon].name} mastery. ${sell.title}`);
+  return sell;
+}
+
+interface MasteryCallbacks {
+  onMaster(weapon: WeaponId): void;
+  onUnmaster(weapon: WeaponId): void;
+}
+
+function card(profile: Profile, weapon: WeaponId, callbacks: MasteryCallbacks): HTMLElement {
   const ranks = [SIGNATURE_RANK, READY_RANK, THIRD_RANK];
   const owned = profile.mastery.ranks[weapon] ?? 0;
+  const buy = buyButton(profile, weapon, (id) => callbacks.onMaster(id));
+  const sell = sellButton(profile, weapon, (id) => callbacks.onUnmaster(id));
   return el(
     "div",
     "vs-mastery",
     el("div", "vs-mastery-head", icon(weapon), el("b", "", WEAPON_INFO[weapon].name), pips(owned, MASTERY_MAX)),
     el("ol", "vs-tiers", ...ranks.map((rank) => rankRow(profile, weapon, rank))),
-    nextLine(weapon, owned),
-    buyButton(profile, weapon, onMaster),
+    el("div", "vs-trade", buy, sell),
   );
 }
 
-export function masteryTab(profile: Profile, onMaster: (weapon: WeaponId) => void): HTMLElement {
+export function masteryTab(profile: Profile, callbacks: MasteryCallbacks): HTMLElement {
   return el(
     "div",
     "vs-mastery-tab",
-    el("p", "vs-muted", "Ranks add choices, not damage. Bought in order and kept. The daily run has none."),
-    el("div", "vs-mastery-grid", ...START_WEAPONS.map((id) => card(profile, id, onMaster))),
+    el(
+      "p",
+      "vs-muted",
+      "Hover a rank to see what it does. Ranks add choices, not damage, and are bought in order. The daily run has none.",
+    ),
+    el("div", "vs-mastery-grid", ...START_WEAPONS.map((id) => card(profile, id, callbacks))),
   );
 }

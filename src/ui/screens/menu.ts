@@ -100,6 +100,8 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
       onBuy: (id) => callbacks.onBuy(id),
       onSell: (id) => callbacks.onSell(id),
       onRefund: () => callbacks.onRefund(),
+      onUnmaster: (weapon) => callbacks.onUnmaster(weapon),
+      onRefundMastery: () => callbacks.onRefundMastery(),
       onMaster: (weapon) => callbacks.onMaster(weapon),
       onBack: showMenu,
     });

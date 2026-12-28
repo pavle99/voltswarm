@@ -2,7 +2,15 @@
 import { expect, test } from "vitest";
 
 import { createDailyWorld } from "../src/sim/meta/daily.ts";
-import { buyMastery, emptyMastery, fullMastery, MASTERY_COSTS, masteryNeed } from "../src/sim/meta/mastery.ts";
+import {
+  buyMastery,
+  emptyMastery,
+  fullMastery,
+  MASTERY_COSTS,
+  masteryNeed,
+  refundMastery,
+  sellMastery,
+} from "../src/sim/meta/mastery.ts";
 import { emptyProfile, loadoutFor, parseProfile, type Profile, refund, settleRun } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { START_WEAPONS } from "../src/sim/meta/start-weapons.ts";
@@ -31,7 +39,7 @@ function earned(charge: number): Profile {
   return p;
 }
 
-test("ranks are bought in order, cost what they say and are not refunded", () => {
+test("ranks are bought in order, cost what they say and are left alone by an upgrade refund", () => {
   let p = earned(2000);
   for (const [i, cost] of MASTERY_COSTS.entries()) {
     const before = p.charge;
@@ -42,6 +50,18 @@ test("ranks are bought in order, cost what they say and are not refunded", () =>
   expect(buyMastery(p, "orbit")).toBeNull();
   expect(refund(p).mastery).toStrictEqual(p.mastery);
   expect(refund(p).charge).toBe(p.charge);
+});
+
+test("ranks are sold back latest first at the price paid, keeping what was earned", () => {
+  const start = earned(2000);
+  const full = [0, 1, 2].reduce((p) => buyMastery(p, "orbit")!, start);
+  const two = sellMastery(full, "orbit")!;
+  expect(two.mastery.ranks.orbit).toBe(2);
+  expect(two.charge - full.charge).toBe(MASTERY_COSTS[2]);
+  const none = sellMastery(sellMastery(two, "orbit")!, "orbit")!;
+  expect(none).toStrictEqual(start);
+  expect(sellMastery(none, "orbit")).toBeNull();
+  expect(refundMastery(buyMastery(full, "arc")!)).toStrictEqual(start);
 });
 
 test("a rank can't be bought without the Charge or before it is earned", () => {

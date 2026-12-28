@@ -1,6 +1,6 @@
 /**
  * Weapon mastery: three ranks for each weapon, bought with Charge. A rank opens an option for that
- * weapon and never just adds damage, so ranks are not refunded. The daily run has none.
+ * weapon and never just adds damage. Ranks can be refunded at full price. The daily run has none.
  */
 import type { WeaponId, World } from "../types.ts";
 import { WEAPON_INFO } from "../upgrades/weapon-info.ts";
@@ -90,4 +90,20 @@ export function buyMastery(p: Profile, weapon: WeaponId): Profile | null {
   if (rank >= MASTERY_MAX || p.charge < MASTERY_COSTS[rank] || !masteryMet(p, weapon, rank + 1)) return null;
   const ranks = { ...p.mastery.ranks, [weapon]: rank + 1 };
   return { ...p, charge: p.charge - MASTERY_COSTS[rank], mastery: { ...p.mastery, ranks } };
+}
+
+/** Sells back the weapon's latest rank at the price paid, or null if there is none. */
+export function sellMastery(p: Profile, weapon: WeaponId): Profile | null {
+  const rank = p.mastery.ranks[weapon] ?? 0;
+  if (rank <= 0) return null;
+  const ranks = { ...p.mastery.ranks, [weapon]: rank - 1 };
+  if (rank === 1) delete ranks[weapon];
+  return { ...p, charge: p.charge + MASTERY_COSTS[rank - 1], mastery: { ...p.mastery, ranks } };
+}
+
+/** Sells every rank of every weapon back at full price. What was earned towards them stays. */
+export function refundMastery(p: Profile): Profile {
+  let charge = p.charge;
+  for (const id of START_WEAPONS) for (let r = 0; r < (p.mastery.ranks[id] ?? 0); r++) charge += MASTERY_COSTS[r];
+  return { ...p, charge, mastery: { ...p.mastery, ranks: {} } };
 }

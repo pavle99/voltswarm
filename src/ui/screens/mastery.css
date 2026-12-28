@@ -57,6 +57,7 @@
 
 /* Two short lines a rank, so every card is the same height. */
 .vs-tier {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -81,7 +82,8 @@
   color: var(--vs-dim);
 }
 
-.vs-tier-unmet {
+/* Not on the row itself, which would fade its tip too. */
+.vs-tier-unmet > :not(.vs-tier-tip) {
   opacity: 0.55;
 }
 
@@ -90,18 +92,31 @@
   color: var(--vs-green);
 }
 
-/* Always three lines, so every card is the same height. */
-.vs-next-rank {
-  height: 4.05em;
-  margin: 0;
-  overflow: hidden;
+/* What a rank does, over its own card, so it is never cut off and never makes the modal scroll. */
+.vs-tier-tip {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: none;
+  padding: 7px 9px;
   font-size: 11px;
-  line-height: 1.35;
-  border-top: 1px solid var(--vs-line);
-  padding-top: 6px;
-  box-sizing: content-box;
+  line-height: 1.4;
+  color: var(--vs-text);
+  background: rgb(8 13 28);
+  border: 1px solid rgb(53 242 255 / 0.5);
+  border-radius: 7px;
 }
 
-#ui .vs-mastery .vs-buy {
-  padding: 5px 8px;
+/* The last one opens upwards, as there is little card under it. */
+.vs-tier:last-child:not(.vs-tier-down) .vs-tier-tip,
+.vs-tier-up .vs-tier-tip {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.vs-tier:hover .vs-tier-tip,
+.vs-tier:focus-visible .vs-tier-tip {
+  display: block;
 }
