@@ -1,15 +1,16 @@
 /**
- * What each elite type does. An affix sits on top of any enemy kind: it has its own step and timer, so
- * it never disturbs the kind's own attack. Under Stasis none of this runs, apart from the shield's hits.
+ * What each elite type does besides its attack (affix-attacks.ts). An affix sits on top of any enemy
+ * kind: it has its own step and timer, so it never disturbs the kind's own attack. Under Stasis none of
+ * this runs, apart from the shield's hits.
  */
-import { clampToArena } from "../arena.ts";
 import { DT } from "../constants.ts";
 import { airborne } from "../dash.ts";
 import { hurtPlayer } from "../player.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
+import { keepLock, setStep, updateAttack, wardable } from "./affix-attacks.ts";
 import type { EliteBlast } from "./affix-hits.ts";
 import { type Affix, AFFIX_INFO, HUNT, PULL, SHIELD, SPLIT, WARD } from "./affix-info.ts";
-import { anchored, moveAlong } from "./enemy-core.ts";
+import { moveAlong } from "./enemy-core.ts";
 
 /** Seconds a new elite walks in before its first attack. */
 const FIRST_ATTACK = 1;
@@ -17,58 +18,14 @@ const FIRST_ATTACK = 1;
 export function giveAffix(e: Enemy, affix: Affix): void {
   e.affix = affix;
   e.affixT = FIRST_ATTACK;
+  e.incoming = true;
   if (affix === "shielded") e.shield = e.maxHp * SHIELD.share;
-}
-
-function setStep(e: Enemy, step: Enemy["affixStep"], seconds: number): void {
-  e.affixStep = step;
-  e.affixT = seconds;
 }
 
 function mend(e: Enemy): void {
   const full = e.maxHp * SHIELD.share;
   if (e.calm > 0) e.calm -= DT;
   else if (e.shield < full) e.shield = Math.min(full, e.shield + (full * DT) / SHIELD.refill);
-}
-
-/** Stands to show its line, then runs down it. True while either has hold of it. */
-function hunt(e: Enemy, dx: number, dy: number, dist: number): boolean {
-  e.affixT -= DT;
-  if (e.affixStep === 0) {
-    if (e.affixT > 0 || dist > HUNT.range || e.phase !== "chase") return false;
-    e.aimX = dx / dist;
-    e.aimY = dy / dist;
-    setStep(e, 1, HUNT.windup);
-  } else if (e.affixStep === 1) {
-    if (e.affixT <= 0) setStep(e, 2, HUNT.charge);
-  } else {
-    moveAlong(e, e.aimX, e.aimY, HUNT.speed);
-    if (e.affixT <= 0) setStep(e, 0, HUNT.pause);
-  }
-  return true;
-}
-
-/** Drags the player towards it in short, announced pulses. It keeps walking meanwhile. */
-function pull(world: World, e: Enemy, dx: number, dy: number, dist: number): void {
-  e.affixT -= DT;
-  if (e.affixStep === 0) {
-    if (e.affixT <= 0 && dist < PULL.radius) setStep(e, 1, PULL.windup);
-  } else if (e.affixStep === 1) {
-    if (e.affixT > 0) return;
-    setStep(e, 2, PULL.seconds);
-    world.events.push("pull", e.x, e.y, 0, e.kind);
-  } else {
-    drag(world, e, dx, dy, dist);
-    if (e.affixT <= 0) setStep(e, 0, PULL.pause);
-  }
-}
-
-function drag(world: World, e: Enemy, dx: number, dy: number, dist: number): void {
-  const p = world.player;
-  // A leap is over the pull.
-  if (dist >= PULL.radius || dist <= e.radius + p.radius || airborne(world)) return;
-  p.x = clampToArena(p.x - (dx / dist) * PULL.speed * DT, p.radius);
-  p.y = clampToArena(p.y - (dy / dist) * PULL.speed * DT, p.radius);
 }
 
 /** A splinter flies clear of where its elite fell before it starts to chase. */
@@ -80,32 +37,21 @@ function scatter(e: Enemy): boolean {
   return true;
 }
 
-/** One enemy's affix for this tick. True if it moved the enemy, in place of the kind's own movement. */
+/** One enemy's affix for this tick. True if it moved or held the enemy, in place of the kind's own movement. */
 export function updateAffix(world: World, e: Enemy, dx: number, dy: number, dist: number): boolean {
-  switch (e.affix) {
-    case "shielded":
-      mend(e);
-      return false;
-    case "splitting":
-      return scatter(e);
-    case "hunter":
-      return hunt(e, dx, dy, dist);
-    case "pulling":
-      pull(world, e, dx, dy, dist);
-      return false;
-    default:
-      return false;
-  }
+  const affix = e.affix!;
+  if (affix === "shielded") mend(e);
+  // Only a splitting elite's pieces carry a type without being one.
+  if (!e.elite) return scatter(e);
+  keepLock(world, e, dist);
+  return updateAttack(world, e, affix, { dx, dy, dist });
 }
 
-/** Something has hold of it: an attack it was showing or carrying out is off. */
+/** Something has hold of it: an attack it was showing or carrying out is off. A locked elite's first one isn't. */
 export function interruptAffix(e: Enemy): void {
-  if (e.affixStep === 0) return;
+  if (e.affixStep === 0 || e.lock > 0) return;
   setStep(e, 0, e.affix === "hunter" ? HUNT.pause : PULL.pause);
 }
-
-/** Whether a warding elite can protect this one. Other typed enemies never, so two types don't stack. */
-const wardable = (e: Enemy): boolean => e.affix === null && !anchored(e);
 
 function protect(world: World, warder: Enemy): void {
   const { enemies, grid } = world;
@@ -131,10 +77,11 @@ export function spreadWard(world: World): void {
 
 function goOff(world: World, blast: EliteBlast): void {
   const p = world.player;
-  world.events.push("burst", blast.x, blast.y, blast.radius, "volatile");
+  const by = blast.by ?? "volatile";
+  world.events.push("burst", blast.x, blast.y, blast.radius, by);
   const reach = blast.radius + p.radius;
   if (!airborne(world) && (p.x - blast.x) ** 2 + (p.y - blast.y) ** 2 < reach * reach)
-    hurtPlayer(world, blast.damage, "volatile elite blast");
+    hurtPlayer(world, blast.damage, by === "volatile" ? "volatile elite blast" : "splitting elite piece");
 }
 
 export function updateEliteBlasts(world: World): void {
@@ -151,7 +98,11 @@ export function updateEliteBlasts(world: World): void {
 
 /** The hurt label of an enemy running into the player. */
 export function contactSource(e: Enemy): string {
-  if (e.affix === "hunter" && e.affixStep === 2) return "hunter elite charge";
+  if (e.affixStep === 2) {
+    if (e.affix === "hunter") return "hunter elite charge";
+    if (e.affix === "shielded" && e.elite) return "shielded elite ram";
+    if (!e.affix && e.phase === "march") return "warding elite rush";
+  }
   if (e.elite) return `elite ${e.kind} contact`;
   return e.affix ? `splinter ${e.kind} contact` : `${e.kind} contact`;
 }

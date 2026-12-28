@@ -3,7 +3,7 @@ import { ARENA_HALF, ELITE_GAP_MAX, ELITE_GAP_MIN } from "../constants.ts";
 import { bossDue } from "../endless.ts";
 import { hpScale } from "../scaling.ts";
 import type { EnemyKind, World } from "../types.ts";
-import { type Affix, affixCode, AFFIXES } from "./affix-info.ts";
+import { type Affix, affixCode, AFFIXES, ENDLESS_DAMAGE } from "./affix-info.ts";
 import { fits, giveAffix } from "./affixes.ts";
 import { addEnemy, makeElite } from "./enemy-core.ts";
 import { pickKind } from "./spawner.ts";
@@ -48,6 +48,7 @@ function arrive(world: World, kind: EnemyKind, angle: number, beside: Affix | nu
   const e = addEnemy(world, kind, x + dx, y + dy, hpScale(world.time));
   if (!e) return null;
   makeElite(e);
+  if (world.endless) e.damage *= ENDLESS_DAMAGE;
   const late = Math.min(1, Math.max(0, (world.time - TOUGHER_FROM) / (TOUGHER_FULL - TOUGHER_FROM)));
   e.hp = e.maxHp = e.maxHp * (1 + TOUGHER * late);
   if (affix) giveAffix(e, affix);
