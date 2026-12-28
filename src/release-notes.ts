@@ -16,6 +16,19 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.12.0",
+    date: "2026-12-28",
+    title: "Fortune favours you",
+    added: [
+      "Fortune, a new passive that raises your Luck.",
+      "Luck is now a stat you can see on the Tab card and the pause screen.",
+    ],
+    changed: [
+      "Crit chance past 75% now turns into critical damage, so Targeting and Optics are never wasted.",
+      "The Workshop shows Luck as a single number. Its first ranks are stronger than before.",
+    ],
+  },
+  {
     version: "0.11.0",
     date: "2026-12-28",
     title: "Level up when you want",
