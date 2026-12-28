@@ -16,6 +16,15 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.10.3",
+    date: "2026-12-28",
+    title: "A breather after the boss",
+    changed: [
+      "In endless, no closing ring or elite comes in the first 15 seconds after a boss falls.",
+      "Amplify cards in caches mostly go to the weapons that do the most damage.",
+    ],
+  },
+  {
     version: "0.10.2",
     date: "2026-12-28",
     title: "Mastery refunds",
