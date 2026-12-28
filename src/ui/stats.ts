@@ -1,3 +1,4 @@
+import { luckOf } from "../sim/luck.ts";
 import { fireRate } from "../sim/mythics/bonus.ts";
 import { momentumDamage } from "../sim/passives/bonus.ts";
 import { chargeNeeded } from "../sim/passives/charge.ts";
@@ -6,7 +7,6 @@ import { BASE_STATS } from "../sim/stats.ts";
 import type { World } from "../sim/types.ts";
 /** The player's current numbers, for the Tab card and the pause screen. */
 import { damageTaken } from "../sim/upgrades/boon-info.ts";
-import { aboveCommon } from "../sim/upgrades/rarity.ts";
 import { el, formatMultiplier } from "./dom.ts";
 
 const percent = (n: number): string => `${Math.round(n * 100)}%`;
@@ -44,7 +44,7 @@ export function statRows(world: World): [string, string][] {
     ["Pickup radius", change(s.pickupRadius / BASE_STATS.pickupRadius)],
     ...passiveRows(world),
     ["Extra projectiles", `+${s.extraProjectiles}`],
-    ["Above Common odds", percent(aboveCommon(world.loadout.ranks.luck))],
+    ["Luck", String(Math.round(luckOf(world)))],
     ["Reroll / banish / lock", `${world.rerolls} / ${world.banishes} / ${world.locks}`],
   ];
 }

@@ -1,5 +1,6 @@
 import { FASTEST_KILL_SECONDS } from "../bosses/guard.ts";
 import { BOSS_SECONDS } from "../constants.ts";
+import { LUCK_PER_RANK } from "../luck.ts";
 import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
 import type { StageId, WeaponId, World } from "../types.ts";
 import { ACHIEVEMENT_IDS, type AchievementId, newlyDone, openMods, rewardFor, threatWon } from "./achievements.ts";
@@ -99,14 +100,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
   drive: { name: "Drive", step: 2, unit: "%", effect: "move speed", max: 5, cost: 15 },
   collector: { name: "Collector", step: 10, unit: "%", effect: "pickup radius", max: 3, cost: 10 },
   optics: { name: "Optics", step: 2, unit: "%", effect: "critical hit chance", max: 5, cost: 20 },
-  luck: {
-    name: "Luck",
-    step: 15,
-    unit: "%",
-    effect: "odds of better rarities, +20% chance of a fourth Mythic to choose from",
-    max: 5,
-    cost: 25,
-  },
+  luck: { name: "Luck", step: LUCK_PER_RANK, unit: "", effect: "Luck", max: 5, cost: 25 },
   reflex: { name: "Reflex", step: -7, unit: "%", effect: "ability cooldown", max: 3, cost: 25 },
   reroll: { name: "Reroll", step: 1, unit: "", effect: "card reroll per run", max: 3, cost: 40 },
   banish: { name: "Banish", step: 1, unit: "", effect: "card removed per run", max: 3, cost: 40 },

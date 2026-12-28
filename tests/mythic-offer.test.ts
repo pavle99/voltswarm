@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { MYTHIC_SLOTS } from "../src/sim/constants.ts";
 import type { MythicId, World } from "../src/sim/types.ts";
-import { LUCK_FOURTH, MYTHIC_LEVELS } from "../src/sim/upgrades/mythic-offer.ts";
+import { MYTHIC_LEVELS } from "../src/sim/upgrades/mythic-offer.ts";
 import { MYTHIC_IDS } from "../src/sim/upgrades/mythics.ts";
 import {
   banishOffer,
@@ -101,7 +101,6 @@ test("each rank of Luck adds to the chance of a fourth card", () => {
     }
     return n / 2000;
   };
-  expect(LUCK_FOURTH).toBe(0.2);
   expect(fourth(0)).toBe(0);
   expect(Math.abs(fourth(2) - 0.4)).toBeLessThan(0.05);
   expect(fourth(5)).toBe(1);

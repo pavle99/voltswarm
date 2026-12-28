@@ -84,8 +84,10 @@ test("a filled slot replaces only the card that needed it", () => {
   world.weapons.push({ id: "orbit", level: 1, boost: 1, timer: 0 }, { id: "pulse", level: 1, boost: 1, timer: 0 });
   openWaiting(world);
   expect(world.offers[0].id).not.toBe("mines");
-  // Orbit and Pulse were put in the slots, so their own cards moved up a level.
-  const untouched = cards.flatMap((c, i) => (i === 0 || c.id === "orbit" || c.id === "pulse" ? [] : [i]));
+  // Orbit and Pulse were put in the slots, so their own cards moved up a level and no new weapon fits.
+  const changed = (c: Offer) => c.id === "orbit" || c.id === "pulse" || (c.kind === "weapon" && c.isNew);
+  const untouched = cards.flatMap((c, i) => (i === 0 || changed(c) ? [] : [i]));
+  expect(untouched.length).toBeGreaterThan(0);
   expect(untouched.map((i) => world.offers[i])).toStrictEqual(untouched.map((i) => cards[i]));
 });
 

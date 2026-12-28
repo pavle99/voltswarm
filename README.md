@@ -103,7 +103,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 
 - **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. A run starts with Arc. Orbit, Pulse, Lance, Wake, Mines, Drones and Harpoon can each be a starting weapon once you have taken that weapon to level 5 in a run. Lance only comes up in cards after a win with a modifier on, so that comes first.
 - **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions take no slot. Mythics have three slots of their own (see [Mythic upgrades](#mythic-upgrades)). Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
-- **Passives**: Thrusters (speed and momentum), Plating (max HP), Magnet (pickup radius and a shockwave), Capacitor (cooldown), Overcharge (damage), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)). Numbers below are per level, and a rarer card counts for more.
+- **Passives**: Thrusters (speed and momentum), Plating (max HP), Magnet (pickup radius and a shockwave), Capacitor (cooldown), Overcharge (damage), Fortune (Luck), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)). Numbers below are per level, and a rarer card counts for more.
   - Thrusters: +8% move speed. Keep moving and over 3 seconds momentum builds up to +10% damage; standing still drains it in under a second. A dash, blink or leap keeps it. The engine trail grows wider and whiter with it.
   - Magnet: +40% pickup radius. Collected gems charge it by their value, and a full charge sends a shockwave around the ship that damages and shoves back enemies in reach. It waits until something is close, fires at most once a second and saves up no more than two charges, so a Magnet pickup gives a couple of pulses and no more. The damage breakdown lists it as Magnet shockwave.
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
@@ -374,7 +374,7 @@ Goals are checked when a run finishes and appear on its summary. The two endless
 
 ## Mythic upgrades
 
-Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of three different Mythics instead of the usual cards, and a run has room for three. You are only shown ones you don't own, haven't banished and can still use. Reroll shows others and Banish swaps one card for another, but Mythics can't be locked; cards you had locked wait for the next normal level-up. Each rank of Luck adds a 20% chance of a fourth card. If a shrine already filled your last slot, that level-up is a normal one. When a Phoenix Core saves you, it burns out and you choose its replacement right away, whatever your level.
+Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of three different Mythics instead of the usual cards, and a run has room for three. You are only shown ones you don't own, haven't banished and can still use. Reroll shows others and Banish swaps one card for another, but Mythics can't be locked; cards you had locked wait for the next normal level-up. [Luck](#rarities) can add a fourth card. If a shrine already filled your last slot, that level-up is a normal one. When a Phoenix Core saves you, it burns out and you choose its replacement right away, whatever your level.
 
 | Mythic         | What it does                                                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -395,13 +395,15 @@ The bonuses of Event Horizon and Siege Core don't apply to Chain Reaction either
 
 ## Critical hits
 
-Every weapon hit can be critical: 10% chance for double damage to start with. Targeting adds 8% chance per level and Breaker adds 30% damage, both scaled by rarity; the Optics Workshop upgrade adds 2% chance per rank. Chance stops at 75%. Crit numbers are pink with a `!`. The Overload pickup can't crit.
+Every weapon hit can be critical: 10% chance for double damage to start with. Targeting adds 8% chance per level and Breaker adds 30% damage, both scaled by rarity; the Optics Workshop upgrade adds 2% chance per rank. Chance stops at 75%: each 1% past that becomes 2% critical damage instead, so Targeting and Optics are never wasted. Crit numbers are pink with a `!`. The Overload pickup can't crit.
 
 With Breaker, a critical hit also cracks the enemy for 4 seconds, and a cracked enemy takes 4% more damage per level from everything except Chain Reaction and the Foundry's floor. It works on the 10% base chance, and Targeting cracks more of the swarm. On the boss and the Reaver the bonus counts before their limit on damage taken, so it can't get past it. Cracked enemies show the cracks.
 
 ## Rarities
 
 Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, and a rarer weapon pick adds damage. Splitter adds whole projectiles, so it is always Epic.
+
+**Luck** is one number, raised by the Workshop and by Fortune cards. More of it means better rarities and a better chance of a fourth Mythic to choose from. The game doesn't say by how much. The chances below are those with no Luck.
 
 | Rarity    | Chance | Passive | Weapon damage |
 | --------- | ------ | ------- | ------------- |
@@ -415,7 +417,7 @@ Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, a
 
 Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements add to it. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
 
-**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (rarity odds, and a chance of a fourth Mythic to choose from), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Upgrades and [mastery](#weapon-mastery) ranks can be refunded at full price.
+**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (see [Rarities](#rarities)), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Upgrades and [mastery](#weapon-mastery) ranks can be refunded at full price.
 
 ### Weapon mastery
 

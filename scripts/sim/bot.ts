@@ -290,6 +290,7 @@ const PASSIVES: Record<PassiveId, number> = {
   breaker: 34,
   magnet: 32,
   targeting: 30,
+  fortune: 28,
 };
 
 /** Both of a weapon's forms come up together: take the wanted one, else let the seed pick. */

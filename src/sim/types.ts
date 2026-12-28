@@ -17,6 +17,7 @@ import type { PassiveState } from "./passives/state.ts";
 import type { Pool } from "./pool.ts";
 import type { Rng } from "./rng.ts";
 import type { SiteSchedule } from "./sites.ts";
+import type { Stats } from "./stats.ts";
 import type { Terrain } from "./terrain/terrain-state.ts";
 import type { Near, TraitState } from "./traits/state.ts";
 import type { BoonId, BoonState } from "./upgrades/boon-info.ts";
@@ -36,7 +37,8 @@ export type PassiveId =
   | "overcharge"
   | "splitter"
   | "targeting"
-  | "breaker";
+  | "breaker"
+  | "fortune";
 export type MythicId =
   | "chain"
   | "conductor"
@@ -355,20 +357,6 @@ export interface Player extends Body {
   /** Last movement direction, unit length. */
   faceX: number;
   faceY: number;
-}
-
-/** Derived from passives. */
-export interface Stats {
-  moveSpeed: number;
-  maxHp: number;
-  pickupRadius: number;
-  cooldownMul: number;
-  damageMul: number;
-  /** Chance in [0, 1] that a weapon hit is critical. */
-  critChance: number;
-  /** What a critical hit multiplies the damage by. */
-  critMul: number;
-  extraProjectiles: number;
 }
 
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";

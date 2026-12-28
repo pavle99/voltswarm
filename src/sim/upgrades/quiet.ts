@@ -1,4 +1,5 @@
 /** What is given without asking: there is nothing to decide, so the game does not stop for it. */
+import { luckOf } from "../luck.ts";
 import type { Offer, Rarity, WeaponState, World } from "../types.ts";
 import { amplifiable, amplifyBonus, amplifyOffer } from "./amplify.ts";
 import { rarityFor } from "./rarity.ts";
@@ -40,7 +41,7 @@ export function quietAmplify(world: World, rarity?: Rarity): boolean {
     const [first, ...rest] = amplifiable(world, []);
     if (!first) return false;
     const best = rest.reduce((a, b) => (dealt(world, b) > dealt(world, a) ? b : a), first);
-    offer = amplifyOffer(best, rarity ?? rarityFor(world.rng.rarity.next(), world.loadout.ranks.luck));
+    offer = amplifyOffer(best, rarity ?? rarityFor(world.rng.rarity.next(), luckOf(world)));
   }
   applyAmplify(world, offer);
   noteGiven(world, "quiet", offer);

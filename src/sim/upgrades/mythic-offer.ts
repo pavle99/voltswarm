@@ -1,5 +1,6 @@
 /** When a run gets to choose a Mythic, and which ones it is shown. */
 import { MYTHIC_SLOTS } from "../constants.ts";
+import { fourthMythicChance, luckOf } from "../luck.ts";
 import type { MythicId, Offer, World } from "../types.ts";
 import { MYTHIC_IDS, MYTHIC_INFO } from "./mythics.ts";
 import { slotsUsed } from "./slots.ts";
@@ -7,8 +8,6 @@ import { slotsUsed } from "./slots.ts";
 /** Reaching these levels brings a choice of Mythics instead of the usual cards: about 2:30, 5:15 and 7:15. */
 export const MYTHIC_LEVELS: readonly number[] = [12, 24, 36];
 const CHOICES = 3;
-/** Chance of a fourth card per rank of Luck. */
-export const LUCK_FOURTH = 0.2;
 
 /** Mythics the run could still make use of: not owned, not banished, and not a Phoenix that already rose. */
 export const usefulMythics = (world: World): MythicId[] =>
@@ -58,7 +57,7 @@ export function drawMythics(world: World, count: number, seen: readonly Offer[] 
 }
 
 export function mythicOffers(world: World): Offer[] {
-  const extra = world.rng.mythic.next() < LUCK_FOURTH * world.loadout.ranks.luck ? 1 : 0;
+  const extra = world.rng.mythic.next() < fourthMythicChance(luckOf(world)) ? 1 : 0;
   return drawMythics(world, CHOICES + extra);
 }
 

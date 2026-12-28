@@ -1,6 +1,7 @@
 /** The cards that explain an owned weapon, passive or mythic, on the pause screen and on hover in the HUD. */
+import { LUCK_PER_CARD } from "../sim/luck.ts";
 import { CRACK, MOMENTUM, SHOCKWAVE } from "../sim/passives/tuning.ts";
-import { hpMultiplier } from "../sim/stats.ts";
+import { critGain, hpMultiplier } from "../sim/stats.ts";
 import type { EvolutionId, MythicId, PassiveId, Rarity, WeaponId, WeaponState, World } from "../sim/types.ts";
 import { BOON_INFO, type BoonId, BULKHEAD_HP } from "../sim/upgrades/boon-info.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../sim/upgrades/evolutions.ts";
@@ -96,9 +97,19 @@ function passiveGain(world: World, id: PassiveId, power: number, levels: number)
     overcharge: () => `${percent(12 * power)} damage`,
     targeting: () => `${percent(8 * power)} crit chance`,
     breaker: () => `${percent(30 * power)} crit damage · ${percent(100 * CRACK.damage * power)} on cracked`,
+    fortune: () => `+${Math.round(LUCK_PER_CARD * power)} Luck`,
     splitter: () => `+${levels} projectiles`,
   };
   return text[id]();
+}
+
+/** What the passive gives now, which for Targeting is partly critical damage once crit chance is at its cap. */
+function passiveTotal(world: World, id: PassiveId, level: number): string {
+  const power = world.power[id] ?? level;
+  if (id !== "targeting") return passiveGain(world, id, power, level);
+  const gain = critGain({ loadout: world.loadout, power: {} }, 0.08 * power);
+  const chance = `+${Math.round(100 * gain.chance)}% crit chance`;
+  return gain.damage < 0.005 ? chance : `${chance} · +${Math.round(100 * gain.damage)}% crit damage`;
 }
 
 type Rank = [Rarity | null, string, string];
@@ -227,7 +238,7 @@ function passiveCard(world: World, passive: PassiveId): HTMLElement {
     "div",
     "vs-item vs-passive",
     cardHead(passive, info.name, `Lv ${level}/${info.maxLevel}`),
-    el("p", "vs-item-total", passiveGain(world, passive, world.power[passive] ?? level, level)),
+    el("p", "vs-item-total", passiveTotal(world, passive, level)),
     levelRows(info.maxLevel, level, (at) => {
       const rarity = history[at - 1] ?? null;
       const mult = rarity ? RARITIES[rarity].passive : 1;

@@ -1,3 +1,4 @@
+import { rarityWeight } from "../luck.ts";
 import type { Rarity } from "../types.ts";
 
 interface RarityInfo {
@@ -21,16 +22,15 @@ export const RARITIES: Record<Rarity, RarityInfo> = {
   common: { name: "Common", chance: 0.55, passive: 1, weapon: 0 },
 };
 
-/** The share of cards that come out better than Common. */
-export function aboveCommon(luck: number): number {
-  return (1 - RARITIES.common.chance) * (1 + 0.15 * luck);
-}
-
-/** roll is uniform in [0, 1). Each rank of Luck adds 15% to the odds of anything above Common. */
+/** roll is uniform in [0, 1). See luck.ts for what Luck does to the odds. */
 export function rarityFor(roll: number, luck = 0): Rarity {
-  let left = roll;
-  for (const [rarity, info] of Object.entries(RARITIES) as [Rarity, RarityInfo][]) {
-    left -= info.chance * (rarity === "common" ? 1 : 1 + 0.15 * luck);
+  const weighted = Object.entries(RARITIES).map(([rarity, info]): [Rarity, number] => [
+    rarity as Rarity,
+    info.chance * (rarity === "common" ? 1 : rarityWeight(luck)),
+  ]);
+  let left = roll * weighted.reduce((sum, [, weight]) => sum + weight, 0);
+  for (const [rarity, weight] of weighted) {
+    left -= weight;
     if (left < 0) return rarity;
   }
   return "common";

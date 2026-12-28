@@ -1,3 +1,4 @@
+import { luckOf } from "../luck.ts";
 import { choosingMod, drawMods, dropUnfitMods, modPairs, spareMod, uncountModLevel } from "../mods/choice.ts";
 import type { ModId } from "../mods/info.ts";
 import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
@@ -304,7 +305,7 @@ export function chestReward(world: World): Offer[] {
   const owned = open.filter((c) => levelOf(world, c.kind, c.id) > 0);
   let candidates = owned.length > 0 ? owned : open;
   const roll = (): Rarity => {
-    const rolled = rarityFor(rng.next(), world.loadout.ranks.luck);
+    const rolled = rarityFor(rng.next(), luckOf(world));
     return rolled === "common" || rolled === "uncommon" ? "rare" : rolled;
   };
   const reward: Offer[] = evolutionOffers(world);
