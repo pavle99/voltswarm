@@ -69,7 +69,8 @@ export class Beats {
     if (types.length === 0) return;
     const name = types.map((a) => AFFIX_INFO[a].name).join(" + ");
     const color = `#${AFFIX_HEX[types[0]].toString(16).padStart(6, "0")}`;
-    this.announcer.arrive({ title: types.length > 1 ? "Elites" : "Elite", name, color });
+    const hint = types.map((a) => AFFIX_INFO[a].attack).join(" · ");
+    this.announcer.arrive({ title: types.length > 1 ? "Elites" : "Elite", name, color, hint });
   }
 
   private warning(world: World): void {

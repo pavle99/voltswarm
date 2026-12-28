@@ -111,8 +111,9 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
     fx.burst(e.x2, e.y2, 10, 220, 0.3, 3, KILL_COLORS.blinker, true);
   },
   burst: ({ effects: fx, view }, e) => {
-    // A burster's, or what a volatile elite left behind.
-    const color = e.kind === "volatile" ? bgr(AFFIX_HEX.volatile) : KILL_COLORS.burster;
+    // A burster's, or a spot an elite marked.
+    const by = e.kind as keyof typeof AFFIX_HEX;
+    const color = AFFIX_HEX[by] ? bgr(AFFIX_HEX[by]) : KILL_COLORS.burster;
     fx.wave(e.x, e.y, 10, e.value, 0.3, 9, color);
     fx.burst(e.x, e.y, 26, 420, 0.4, 4.5, color, true);
     fx.pop(e.x, e.y, e.value, 0.25, color, view.flashed(0.8, 0.3));
@@ -157,6 +158,10 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
   },
   elite: ({ view }) => {
     view.jolt(0.25);
+  },
+  unlock: ({ effects: fx }, e) => {
+    fx.wave(e.x, e.y, 30, 120, 0.35, 5, WHITE);
+    fx.burst(e.x, e.y, 16, 260, 0.35, 3, WHITE);
   },
   eliteDown: ({ effects: fx, view }, e) => {
     fx.burst(e.x, e.y, 60, 460, 0.8, 5, ELITE_COLOR, true);

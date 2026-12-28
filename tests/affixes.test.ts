@@ -127,6 +127,7 @@ test("enemies near a warding elite take less until it is gone", () => {
     return was - e.hp;
   };
   expect(lost(near)).toBeCloseTo(lost(far) * WARD.taken);
+  warder.lock = 0;
   damageEnemy(w, warder, 1e12, "arc");
   run(w, WARD.linger + 0.1);
   expect(near.ward <= 0).toBe(true);
@@ -201,6 +202,10 @@ test("a harpoon's hold calls an attack off", () => {
   const w = arena();
   const e = elite(w, "hunter", 400);
   until(w, e, 1);
+  // A locked elite gets its first attack out; later ones can be called off.
+  daze(e);
+  expect(e.affixStep).toBe(1);
+  e.lock = 0;
   daze(e);
   expect(e.affixStep).toBe(0);
 });

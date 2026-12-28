@@ -1,8 +1,9 @@
 /**
  * How elites look: a gold ring for the cache they carry, and for their type a colour, a shape, a badge
- * and the warning of what it is about to do.
+ * and the warning of what it is about to do. White brackets say it can't be destroyed yet.
  */
-import { type Affix, HUNT, PULL, SHIELD, WARD } from "../../sim/enemies/affix-info.ts";
+import { sendable } from "../../sim/enemies/affix-attacks.ts";
+import { type Affix, HUNT, LOCK, PULL, RAM, RUSH, SHIELD, WARD } from "../../sim/enemies/affix-info.ts";
 import type { Enemy, EnemyKind, World } from "../../sim/types.ts";
 import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { bgr, type Layer, WHITE } from "../layer.ts";
@@ -81,6 +82,47 @@ function turnOf(scene: Scene, world: World, e: Enemy, x: number, y: number): num
 export function drawEliteAura(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
   if (e.elite) drawCacheRing(scene, e, x, y);
   if (e.affix) drawType(scene, world, e, e.affix, x, y);
+  if (e.lock > 0) drawLock(scene, e, x, y);
+}
+
+/** Where the lock holds the health, with a hair to spare for rounding. */
+const atFloor = (e: Enemy): boolean => e.hp <= e.maxHp * LOCK.floor + 1e-6;
+
+/** A hit that has just landed on a locked elite with nothing left to take. */
+const turnedAway = (scene: Scene, e: Enemy): boolean => atFloor(e) && e.flash > scene.view.still;
+
+/**
+ * Square brackets around a locked elite, upright so no type's turning shape looks like them. Once its
+ * health is at the floor, hits light a white bubble instead of getting through.
+ */
+function drawLock(scene: Scene, e: Enemy, x: number, y: number): void {
+  const half = e.radius * 1.25;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) drawBracket(scene, x + sx * half, y + sy * half, sx, sy, half);
+  if (turnedAway(scene, e)) drawBubble(scene, e, x, y);
+}
+
+/** One corner: its two arms run back towards the elite's sides. */
+function drawBracket(scene: Scene, x: number, y: number, sx: number, sy: number, half: number): void {
+  const { line } = scene.atlas;
+  const arm = half * 0.55;
+  scene.warnings.segment(line, x, y, x - sx * arm, y, 4, WHITE, 0.95);
+  scene.warnings.segment(line, x, y, x, y - sy * arm, 4, WHITE, 0.95);
+}
+
+function drawBubble(scene: Scene, e: Enemy, x: number, y: number): void {
+  const { atlas, view, warnings } = scene;
+  const size = (e.radius * 1.3) / BASE.disc;
+  warnings.push(atlas.disc, x, y, size, size, 0, WHITE, view.flashed(0.35, 0.18));
+  warnings.circle(atlas.line, x, y, e.radius * 1.3, 3, WHITE, 0.9);
+}
+
+/** The part of a locked elite's health bar that can't be taken yet, in white. */
+export function drawLockedHealth(scene: Scene, e: Enemy, x: number, y: number, width: number): void {
+  if (e.lock <= 0) return;
+  const fill = width * Math.min(LOCK.floor, e.hp / e.maxHp);
+  const { solid } = scene.atlas;
+  scene.bars.push(solid, x - (width - fill) / 2, y, fill / SOLID_SIZE, 4 / SOLID_SIZE, 0, WHITE, 1);
+  scene.bars.push(solid, x - width / 2 + width * LOCK.floor, y, 2 / SOLID_SIZE, 11 / SOLID_SIZE, 0, WHITE, 1);
 }
 
 const beat = (scene: Scene): number => 0.5 + 0.5 * Math.sin(scene.view.clock * 4);
@@ -187,23 +229,119 @@ function drawPullRing(scene: Scene, e: Enemy, x: number, y: number, { k, width }
   scene.warnings.circle(scene.atlas.line, x, y, radius, width, COLORS.pulling, Math.max(0.5, k));
 }
 
-const WARNINGS: Partial<Record<Affix, typeof drawCharge>> = { hunter: drawCharge, pulling: drawPulse };
-
-/** Drawn whether or not the elite is on screen: its attack can reach into view. */
-export function drawAffixWarning(scene: Scene, e: Enemy, x: number, y: number): void {
-  if (e.affix && e.affixStep !== 0) WARNINGS[e.affix]?.(scene, e, x, y);
+/**
+ * The lane of a shielded ram: blunt, with shields marching down it, so it is not taken for a hunter's
+ * thin pointed one.
+ */
+function drawRam(scene: Scene, e: Enemy, x: number, y: number): void {
+  const { line } = scene.atlas;
+  const { filled, left, fill } = ramOf(e);
+  const length = RAM.speed * left;
+  const color = COLORS.shielded;
+  for (const side of [-1, 1]) {
+    const ox = -e.aimY * e.radius * side;
+    const oy = e.aimX * e.radius * side;
+    const ex = x + ox + e.aimX * length;
+    const ey = y + oy + e.aimY * length;
+    scene.warnings.segment(line, x + ox, y + oy, ex, ey, 3, color, 0.5 + 0.4 * filled);
+  }
+  const reach = length * filled;
+  scene.warnings.segment(line, x, y, x + e.aimX * reach, y + e.aimY * reach, e.radius * 1.6, color, fill);
+  drawMarchingShields(scene, e, x, y, length, reach);
 }
 
-/** Where volatile elites fell: the reach of each blast, filling until it goes off. */
+/** How far the lane is filled, the seconds of running it still covers, and how solid the fill is. */
+function ramOf(e: Enemy): { filled: number; left: number; fill: number } {
+  if (e.affixStep === 2) return { filled: 1, left: e.affixT, fill: 0.12 };
+  return { filled: through(e, RAM.windup), left: RAM.charge, fill: 0.22 };
+}
+
+/** Curved shields down the lane, bright as far as the fill has come. */
+function drawMarchingShields(scene: Scene, e: Enemy, x: number, y: number, length: number, reach: number): void {
+  const angle = Math.atan2(e.aimY, e.aimX);
+  for (let at = 0; at <= length; at += 90) {
+    const alpha = at <= reach ? 0.95 : 0.35;
+    const cx = x + e.aimX * at;
+    const cy = y + e.aimY * at;
+    scene.warnings.arc(scene.atlas.line, cx, cy, e.radius * 1.5, angle - 0.75, 1.5, 7, COLORS.shielded, alpha);
+  }
+}
+
+/** A ring on the spot, and a line to it from everything that is about to run there. */
+function drawRush(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
+  const { line } = scene.atlas;
+  const color = COLORS.warding;
+  const t = e.affixStep === 2 ? 1 : through(e, RUSH.windup);
+  scene.warnings.circle(line, e.aimX, e.aimY, 62, 4, color, 0.9);
+  scene.warnings.circle(line, e.aimX, e.aimY, 62 + 90 * (1 - t), 2.5, color, 0.4 + 0.5 * t);
+  scene.warnings.circle(line, x, y, WARD.radius, 4, color, 0.5 + 0.5 * t);
+  if (e.affixStep === 1) drawRushLines(scene, world, e, t);
+}
+
+function drawRushLines(scene: Scene, world: World, warder: Enemy, t: number): void {
+  const { items, count } = world.enemies;
+  for (let i = 0; i < count; i++) {
+    const e = items[i];
+    if (!sendable(e) || (e.x - warder.x) ** 2 + (e.y - warder.y) ** 2 >= WARD.radius ** 2) continue;
+    // Grows out from each towards the spot.
+    const x = e.x + (warder.aimX - e.x) * t;
+    const y = e.y + (warder.aimY - e.y) * t;
+    scene.warnings.segment(scene.atlas.line, e.x, e.y, x, y, 2, COLORS.warding, 0.3 + 0.4 * t);
+  }
+}
+
+/** A white streak behind one that was sent. */
+export function drawRushTrail(scene: Scene, e: Enemy, x: number, y: number): void {
+  if (e.affix || e.affixStep !== 2 || e.phase !== "march") return;
+  const reach = e.radius + 46;
+  const { line } = scene.atlas;
+  scene.warnings.segment(line, x, y, x - e.dirX * reach, y - e.dirY * reach, e.radius, COLORS.warding, 0.4);
+}
+
+type Warning = (scene: Scene, world: World, e: Enemy, x: number, y: number) => void;
+
+/** Splitting and volatile elites mark the ground instead; see drawEliteBlasts. */
+const WARNINGS: Partial<Record<Affix, Warning>> = {
+  shielded: (scene, _world, e, x, y) => drawRam(scene, e, x, y),
+  hunter: (scene, _world, e, x, y) => drawCharge(scene, e, x, y),
+  pulling: (scene, _world, e, x, y) => drawPulse(scene, e, x, y),
+  warding: drawRush,
+};
+
+/** Drawn whether or not the elite is on screen: its attack can reach into view. */
+export function drawAffixWarning(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
+  if (e.affix && warns(e)) WARNINGS[e.affix]?.(scene, world, e, x, y);
+}
+
+/** Only an elite warns, and only while an attack is on. A splinter never does. */
+const warns = (e: Enemy): boolean => e.elite && e.affixStep !== 0;
+
+/** The marked spots of volatile and splitting elites: each fills until it blows. */
 export function drawEliteBlasts(scene: Scene, world: World): void {
-  const color = COLORS.volatile;
   for (const blast of world.eliteBlasts) {
+    const color = COLORS[blast.by ?? "volatile"];
     const t = 1 - blast.t / blast.full;
     const fill = (blast.radius * t) / BASE.disc;
     const pulse = scene.view.flashed(0.5 + 0.5 * Math.sin(blast.t * 24), 1);
     scene.warnings.push(scene.atlas.disc, blast.x, blast.y, fill, fill, 0, color, 0.28);
     scene.warnings.circle(scene.atlas.line, blast.x, blast.y, blast.radius, 4, color, 0.55 + 0.4 * t * pulse);
+    if (blast.from) drawThrown(scene, blast.from, blast, t, color);
   }
+}
+
+/** What was thrown, on its way to the spot in a high arc. */
+function drawThrown(
+  scene: Scene,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  t: number,
+  color: number,
+): void {
+  const x = from.x + (to.x - from.x) * t;
+  const y = from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 130;
+  const size = 14 / BASE.disc;
+  scene.top.push(scene.atlas.disc, x, y, size, size, 0, color, 0.95);
+  scene.top.circle(scene.atlas.line, x, y, 17, 3, WHITE, 0.9);
 }
 
 /** The type's shape again, small, at the left end of the health bar; a shield gets a strip above it. */
@@ -230,15 +368,27 @@ export function drawBadge(scene: Scene, e: Enemy, x: number, y: number, width: n
 
 /** An arrow at the screen's edge: gold ring for the cache, shape and pointer in the type's colour. */
 export function markEliteOffscreen(scene: Scene, e: Enemy, x: number, y: number): void {
+  if (e.elite && !scene.view.visible(x, y, e.radius)) drawEliteArrow(scene, e, x, y);
+}
+
+function drawEliteArrow(scene: Scene, e: Enemy, x: number, y: number): void {
   const { atlas, view, arrows } = scene;
-  if (!e.elite || view.visible(x, y, e.radius)) return;
   const { ax, ay } = view.edgePoint(x, y);
   const ring = 15 / BASE.pickupRing;
   const icon = 9 / BASE.enemy;
+  if (e.incoming) drawIncoming(scene, ax, ay, colorOf(e));
   arrows.push(atlas.pickupRing, ax, ay, ring, ring, view.clock * 2, ELITE_COLOR, 1);
   if (e.affix) drawOffscreenShape(scene, e.affix, ax, ay);
   arrows.push(atlas[e.kind as Exclude<EnemyKind, "boss">].normal, ax, ay, icon, icon, 0, WHITE, 1);
   drawArrowHead(scene, ax, ay, x, y, 31, 15 / BASE.arrow, colorOf(e), 1);
+}
+
+/** Rings closing on the arrow of one that is still on its way in. */
+function drawIncoming(scene: Scene, x: number, y: number, color: number): void {
+  for (let i = 0; i < 2; i++) {
+    const k = (scene.view.clock * 1.4 + i / 2) % 1;
+    scene.arrows.circle(scene.atlas.line, x, y, 24 + 66 * (1 - k), 2 + 3 * k, color, k);
+  }
 }
 
 function drawOffscreenShape(scene: Scene, affix: Affix, x: number, y: number): void {

@@ -30,6 +30,7 @@ export type EventType =
   | "land" // a leap came down at (x, y); value = radius
   | "shockwave" // Magnet's pulse around (x, y); value = radius
   | "elite" // an elite arrived; kind = enemy kind, value = its type (affixCode)
+  | "unlock" // the elite at (x, y) can be destroyed from now on
   | "eliteDown" // a chest dropped at (x, y); value = the fallen elite's type, 0 for other chests
   | "chest" // the chest at (x, y) was opened
   | "spit" // a spitter fired from (x, y)

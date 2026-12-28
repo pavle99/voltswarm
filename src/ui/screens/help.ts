@@ -42,6 +42,10 @@ function pickupLegend(): HTMLElement {
 }
 
 const MAP_THINGS: readonly (readonly [name: string, text: string])[] = [
+  [
+    "Elites",
+    "make the attack of their type before they can be destroyed (not in endless): white brackets show it. Watch for the mark and fly out of it.",
+  ],
   ["Cover", "stops enemy shots. You and the swarm go round it, and your ability carries you over."],
   ["Reactors", "wake at 1:30 and charge as enemies die near them. Touch a full one, then get clear of the blast."],
 ];

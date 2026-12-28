@@ -1,7 +1,7 @@
 import { guardHit } from "./bosses/guard.ts";
 import { reaverHit } from "./bosses/reaver-state.ts";
 import { DT } from "./constants.ts";
-import { leaveBlast, shieldTakes, splitElite, splitOf, wardShare } from "./enemies/affix-hits.ts";
+import { leaveBlast, pastLock, shieldTakes, splitElite, splitOf, wardShare } from "./enemies/affix-hits.ts";
 import { affixCode } from "./enemies/affix-info.ts";
 import { breedOf } from "./enemies/breeds.ts";
 import { anchored } from "./enemies/enemy-core.ts";
@@ -60,12 +60,19 @@ function through(world: World, e: Enemy, amount: number, source: DamageSource): 
   return e.kind === "reaver" ? reaverHit(world, amount) : amount * wardShare(e);
 }
 
-/** Takes health off and counts it. The part of every hit that nothing can multiply. */
-function wound(world: World, e: Enemy, amount: number, source: DamageSource): void {
+/**
+ * Takes health off and counts it. The part of every hit that nothing can multiply. Returns the number to
+ * show for it: the whole hit, unless a lock held some of it back.
+ */
+function wound(world: World, e: Enemy, amount: number, source: DamageSource): number {
+  const past = shieldTakes(e, amount);
+  const off = pastLock(e, past);
+  const shown = amount - past + off;
   // Overkill doesn't count.
-  world.damageBy[source] = (world.damageBy[source] ?? 0) + Math.min(amount, Math.max(e.hp, 0) + e.shield);
-  e.hp -= shieldTakes(e, amount);
+  world.damageBy[source] = (world.damageBy[source] ?? 0) + amount - past + Math.min(off, Math.max(e.hp, 0));
+  e.hp -= off;
   e.flash = HIT_FLASH;
+  return shown;
 }
 
 /** Repulsor's push, straight away from the player. */
@@ -80,7 +87,8 @@ function repel(world: World, weapon: WeaponState, e: Enemy): void {
 
 /** Cull takes what little is left of an enemy that has one of those mods' weapons on it. */
 function cull(world: World, e: Enemy, source: DamageSource): void {
-  if (anchored(e) || e.shield > 0 || e.hp <= 0 || e.hp > e.maxHp * (e.elite ? CULL.elite : CULL.below)) return;
+  if (anchored(e) || e.lock > 0 || e.shield > 0 || e.hp <= 0 || e.hp > e.maxHp * (e.elite ? CULL.elite : CULL.below))
+    return;
   wound(world, e, e.hp, source);
 }
 
@@ -104,10 +112,10 @@ export function damageEnemy(
   let amount = base * bonus * (crit ? world.stats.critMul : 1);
   amount = through(world, e, amount, source) * plateShare(world, e, source, knockX, knockY);
   if (amount <= 0) return;
-  wound(world, e, amount, source);
+  const shown = wound(world, e, amount, source);
   if (crit) crack(world, e);
   mythicHit(world, e, base, source, crit);
-  world.events.push(crit ? "crit" : "hit", e.x, e.y, amount, e.kind);
+  if (shown > 0) world.events.push(crit ? "crit" : "hit", e.x, e.y, shown, e.kind);
   knockBack(world, e, knockX, knockY);
   if (weapon) repel(world, weapon, e);
   if (weapon?.mods!.includes("cull")) cull(world, e, source);
@@ -120,8 +128,8 @@ export function modDamage(world: World, e: Enemy, damage: number, source: Damage
   if (e.dead) return;
   const amount = through(world, e, damage, source);
   if (amount <= 0) return;
-  wound(world, e, amount, source);
-  world.events.push("hit", e.x, e.y, amount, e.kind);
+  const shown = wound(world, e, amount, source);
+  if (shown > 0) world.events.push("hit", e.x, e.y, shown, e.kind);
   if (e.hp <= 0) kill(world, e);
 }
 

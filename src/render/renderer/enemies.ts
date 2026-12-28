@@ -16,6 +16,8 @@ import {
   drawBadge,
   drawEliteAura,
   drawEliteBlasts,
+  drawLockedHealth,
+  drawRushTrail,
   markEliteOffscreen,
   WARDED_TINT,
 } from "./elites.ts";
@@ -90,8 +92,9 @@ function drawEnemy(scene: Scene, world: World, e: Enemy, x: number, y: number): 
   markEliteOffscreen(scene, e, x, y);
   // Before culling: a landing spot, a wire or a plate can be on screen when its enemy is not.
   FAR_WARNINGS[e.phase]?.(scene, e, x, y, progress(e));
-  drawAffixWarning(scene, e, x, y);
+  drawAffixWarning(scene, world, e, x, y);
   if (!scene.view.visible(x, y, cullMargin(e))) return;
+  drawRushTrail(scene, e, x, y);
   drawBody(scene, world, e, x, y);
 }
 
@@ -320,6 +323,7 @@ function drawTypedBar(scene: Scene, e: Enemy, x: number, y: number): void {
   const up = y - e.radius * (e.elite ? 2 : 1.5) - 8;
   const width = e.radius * (e.elite ? 2.4 : 1.8);
   drawBar(scene, x, up, width, e.hp / e.maxHp);
+  drawLockedHealth(scene, e, x, up, width);
   if (e.elite) drawBadge(scene, e, x, up, width);
 }
 

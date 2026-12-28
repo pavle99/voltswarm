@@ -1,15 +1,19 @@
 /**
- * What a type does about a hit and about death: the shield, the ward, the pieces and the blast left
- * behind. Apart from affixes.ts so that combat.ts can use it without a cycle.
+ * What a type does about a hit and about death: the shield, the ward, the lock, the pieces and the blast
+ * left behind. Apart from affixes.ts so that combat.ts can use it without a cycle.
  */
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale } from "../scaling.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
-import { SHIELD, SPLIT, VOLATILE, WARD } from "./affix-info.ts";
+import { LOCK, SHIELD, SPLIT, VOLATILE, WARD } from "./affix-info.ts";
 import { addEnemy, ENEMY_KINDS, MAX_ENEMY_RADIUS } from "./enemy-core.ts";
 
-/** A blast a destroyed volatile elite leaves behind. */
+/** A marked spot that blows up: what a destroyed volatile elite leaves, and what elites throw. */
 export interface EliteBlast {
+  /** Whose it is. A save from before elites threw anything has none, and those are all volatile. */
+  by?: "volatile" | "splitting";
+  /** Where it was thrown from, if it was. */
+  from?: { x: number; y: number };
   x: number;
   y: number;
   radius: number;
@@ -21,6 +25,10 @@ export interface EliteBlast {
 
 /** The share of a hit that gets through to a protected enemy. */
 export const wardShare = (e: Enemy): number => (e.ward > 0 ? WARD.taken : 1);
+
+/** What comes off a locked elite's health of a hit: down to the floor and no further. */
+export const pastLock = (e: Enemy, amount: number): number =>
+  e.lock > 0 ? Math.min(amount, Math.max(0, e.hp - e.maxHp * LOCK.floor)) : amount;
 
 /** Takes what it can of a hit on the shield and returns the rest. Any hit keeps the shield from mending. */
 export function shieldTakes(e: Enemy, amount: number): number {
@@ -35,8 +43,13 @@ export function shieldTakes(e: Enemy, amount: number): number {
 export function leaveBlast(world: World, e: Enemy): void {
   if (e.affix !== "volatile") return;
   const damage = VOLATILE.damage * damageScale(world.time) * ruleNow(world, "enemyDamage");
-  world.eliteBlasts.push({ x: e.x, y: e.y, radius: VOLATILE.radius, damage, t: VOLATILE.fuse, full: VOLATILE.fuse });
-  world.events.push("fuse", e.x, e.y, 0, e.kind);
+  markBlast(world, { by: "volatile", x: e.x, y: e.y, radius: VOLATILE.radius, damage, t: VOLATILE.fuse });
+}
+
+/** Marks the ground. The damage is already scaled. */
+export function markBlast(world: World, blast: Omit<EliteBlast, "full">): void {
+  world.eliteBlasts.push({ ...blast, full: blast.t });
+  world.events.push("fuse", blast.x, blast.y, 0, blast.by);
 }
 
 /** What is left to know about a splitting elite once its slot in the pool is free. */
