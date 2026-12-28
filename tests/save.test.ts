@@ -84,6 +84,13 @@ function midMythic(owned: MythicId[]): World {
   return w;
 }
 
+test("a run saved before level-ups could wait carries on with the setting off", () => {
+  const data = JSON.parse(serializeRun(createWorld("old"))) as { plain: { queue?: unknown } };
+  delete data.plain.queue;
+  const copy = restoreRun(JSON.stringify(data))!;
+  expect(copy.queue).toStrictEqual(createWorld("old").queue);
+});
+
 test("a run saved at a choice of Mythics carries on exactly like the original", () => {
   for (const owned of [["slipstream", "siege"], ["halo", "entangle"], ["volley"]] as MythicId[][]) {
     const original = midMythic(owned);

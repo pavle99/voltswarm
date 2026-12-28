@@ -1,6 +1,6 @@
 import { DT } from "../constants.ts";
 import { levelCost } from "../endless.ts";
-import { isModLevel, modPairs } from "../mods/choice.ts";
+import { canOweMod, isModLevel } from "../mods/choice.ts";
 import { mythicGem } from "../mythics/triggers.ts";
 import { chargeGem } from "../passives/charge.ts";
 import { pushOut } from "../terrain/cover.ts";
@@ -56,6 +56,14 @@ export function dropGem(world: World, x: number, y: number, value: number): void
   g.dead = false;
 }
 
+/** See `noteModLevel` in upgrades.ts. */
+function oweMod(world: World): void {
+  world.pendingMods++;
+  if (!world.queue.hold || !world.endless) return;
+  world.queue.counted++;
+  world.boons.modLevels++;
+}
+
 export function gainXp(world: World, amount: number): void {
   const p = world.player;
   p.xp += amount;
@@ -65,7 +73,7 @@ export function gainXp(world: World, amount: number): void {
     p.xpToNext = xpForLevel(p.level) * levelCost(world);
     world.pendingLevels++;
     // Once every weapon is full, levels stop owing a mod.
-    if (isModLevel(p.level) && modPairs(world).length > 0) world.pendingMods++;
+    if (isModLevel(p.level) && canOweMod(world)) oweMod(world);
     world.events.push("levelup", p.x, p.y);
   }
 }

@@ -14,6 +14,7 @@ import { amplifyNote } from "./amplify-note.ts";
 import { bossCard } from "./announce.ts";
 import { hudBuild } from "./hud-build.ts";
 import { miniBossHud } from "./miniboss.ts";
+import { waitingBadge } from "./waiting.ts";
 
 function bar(className: string) {
   const fill = el("div", "vs-fill");
@@ -130,7 +131,7 @@ const LIVE_RATE = 4;
 
 const bossFillOf = ({ boss }: World): number => (boss && !boss.dead ? permille(boss.hp, boss.maxHp) : -1);
 
-export function createHud(onCycleSpeed: () => void) {
+export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
   const xp = bar("vs-xp");
   const boss = bar("vs-boss");
   boss.label.textContent = "BOSS";
@@ -159,6 +160,7 @@ export function createHud(onCycleSpeed: () => void) {
     speed.classList.toggle("vs-dropped", dropped);
   };
   setSpeed(1);
+  const waiting = waitingBadge(onOpenWaiting);
   const build = el("div", "vs-hud-build");
   const mods = el("div", "vs-hud-mods");
   const root = el(
@@ -168,6 +170,7 @@ export function createHud(onCycleSpeed: () => void) {
     timer,
     kills,
     speed,
+    waiting.root,
     el(
       "div",
       "vs-hud-center",
@@ -257,7 +260,9 @@ export function createHud(onCycleSpeed: () => void) {
     onslaught.update(world.sites);
     reaver.update(world);
     amplify.update(world, dt, ship);
+    waiting.update(world);
   }
 
-  return { root, update, setSpeed };
+  const setFlashing = (on: boolean): void => waiting.setFlashing(on);
+  return { root, update, setSpeed, setFlashing };
 }

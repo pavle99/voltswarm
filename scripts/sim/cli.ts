@@ -31,6 +31,7 @@ const HELP = `Plays whole runs without graphics and summarises them.
   --upgrades        max out the Workshop
   --mastery         every weapon at full mastery; without it only the weapons of third forms in --evolve are
   --events          go for shrines, zones and the split
+  --open-at N       play with "Open level-ups yourself" on, and open them once N are waiting
   --jobs N          runs in parallel (default: CPU cores minus one)`;
 
 /** A third form is only offered to a weapon mastered that far. */
@@ -93,6 +94,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
       upgrades: { type: "boolean", default: false },
       mastery: { type: "boolean", default: false },
       events: { type: "boolean", default: false },
+      "open-at": { type: "string" },
       jobs: { type: "string", default: String(Math.max(1, availableParallelism() - 1)) },
     },
   });
@@ -102,6 +104,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
   const mythics = list(values.mythics).map((v) => oneOf("mythics", v, MYTHIC_IDS));
   const loadout = loadoutFrom(values, evolve);
   const modifiers = list(values.modifiers).map((v) => oneOf("modifiers", v, MODIFIER_IDS));
+  const openAt = values["open-at"] === undefined ? undefined : whole("open-at", values["open-at"], 1, 1000);
   const specs = Array.from({ length: whole("runs", values.runs, 1, 100_000) }, (_, i) => ({
     seed: `${values.seed}-${i}`,
     loadout,
@@ -109,6 +112,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
     evolve,
     mythics,
     events: values.events,
+    openAt,
   }));
   return { specs, jobs: Math.min(whole("jobs", values.jobs, 1, 256), specs.length) };
 }

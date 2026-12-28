@@ -6,8 +6,9 @@ import { gainXp } from "../src/sim/loot/gems.ts";
 import { computeStats, MAX_CRIT_CHANCE } from "../src/sim/stats.ts";
 import { step } from "../src/sim/step.ts";
 import type { PassiveId } from "../src/sim/types.ts";
+import { PASSIVE_INFO } from "../src/sim/upgrades/passive-info.ts";
 import { RARITIES, rarityFor } from "../src/sim/upgrades/rarity.ts";
-import { chooseUpgrade, PASSIVE_INFO } from "../src/sim/upgrades/upgrades.ts";
+import { chooseUpgrade } from "../src/sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
 import { createWorld } from "../src/sim/world.ts";
 

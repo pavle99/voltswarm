@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import type { World } from "../src/sim/types.ts";
 import { BOON_IDS, BOON_INFO } from "../src/sim/upgrades/boon-info.ts";
 import { MYTHIC_IDS } from "../src/sim/upgrades/mythics.ts";
-import { PASSIVE_INFO } from "../src/sim/upgrades/upgrades.ts";
+import { PASSIVE_INFO } from "../src/sim/upgrades/passive-info.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
 import { createWorld } from "../src/sim/world.ts";
 import { boonsKey, passivesKey, weaponsKey } from "../src/ui/build-key.ts";

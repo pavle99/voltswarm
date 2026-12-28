@@ -14,7 +14,7 @@ import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { updateShots } from "../src/sim/shots.ts";
 import { step } from "../src/sim/step.ts";
-import { chooseUpgrade, openLevelUp } from "../src/sim/upgrades/upgrades.ts";
+import { chooseUpgrade, closeWaiting, openLevelUp, openWaiting } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 import type { UiCallbacks } from "../src/ui/types.ts";
 
@@ -126,6 +126,54 @@ test("records what was offered, what was picked and how long it took", () => {
   const [line] = of("levelup");
   expect(line).toMatchObject({ pick: offered[1], seconds: 3 });
   expect((line.offers as { id: string }[]).map((o) => o.id)).toEqual(offered);
+});
+
+test("notes the setting, each opening with how many were waiting, and cards closed again", () => {
+  const { game, recorder, of } = setup();
+  const { world } = game;
+  world.queue.hold = true;
+  recorder.observe(game);
+  expect(of("run")[0]).toMatchObject({ holdLevels: true });
+  world.pendingLevels = 2;
+  openWaiting(world);
+  recorder.observe(game);
+  expect(of("open")).toMatchObject([{ waiting: 2 }]);
+  const callbacks = recordChoices(
+    { onChoose: (i) => chooseUpgrade(world, i), onLater: () => closeWaiting(world) } as UiCallbacks,
+    game,
+    recorder,
+  );
+  // Picks in a row are one opening.
+  callbacks.onChoose(0);
+  recorder.observe(game);
+  expect(of("open")).toHaveLength(1);
+  callbacks.onLater();
+  recorder.observe(game);
+  expect(of("later")).toMatchObject([{ waiting: 1 }]);
+  world.queue.hold = false;
+  recorder.observe(game);
+  expect(of("holdLevels")).toMatchObject([{ on: false }]);
+});
+
+test("logs what came without a screen, and marks such a cache", () => {
+  const { game, recorder, of } = setup();
+  recorder.observe(game);
+  game.world.given["quiet:arc:rare"] = 2;
+  recorder.observe(game);
+  game.world.given["cache:arc:epic"] = 1;
+  game.world.given["cache:heal:common"] = 1;
+  recorder.observe(game);
+  recorder.observe(game);
+  expect(of("amplify")).toMatchObject([{ weapon: "arc", rarity: "rare", times: 2 }]);
+  expect(of("cache")).toMatchObject([
+    {
+      automatic: true,
+      offers: [
+        { kind: "amplify", id: "arc", rarity: "epic" },
+        { kind: "heal", id: "heal", rarity: "common" },
+      ],
+    },
+  ]);
 });
 
 test("a saved run that is continued stays in its file, and another run gets its own", () => {

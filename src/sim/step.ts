@@ -21,7 +21,7 @@ import { updateReactors } from "./terrain/reactors.ts";
 import { updateTrait } from "./traits/traits.ts";
 import type { Input, World } from "./types.ts";
 import { updateMythics } from "./upgrades/mythics.ts";
-import { openPending } from "./upgrades/upgrades.ts";
+import { openPending, openWaiting } from "./upgrades/upgrades.ts";
 import { updateWeapons } from "./weapons/update.ts";
 
 /** Advances the simulation by one fixed tick. Does nothing unless playing. */
@@ -29,6 +29,7 @@ export function step(world: World, input: Input): void {
   if (world.status !== "playing") return;
   world.tick++;
   world.time = world.tick * DT;
+  world.queue.hold = input.hold === true;
   tickBuffs(world);
   movePlayer(world, input);
   updateSpawner(world);
@@ -57,4 +58,5 @@ export function step(world: World, input: Input): void {
   // Last, because the grid holds indexes into the enemy pool.
   removeDeadEnemies(world);
   if (world.status === "playing") openPending(world);
+  if (input.open) openWaiting(world);
 }

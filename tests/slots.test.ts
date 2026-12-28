@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { PASSIVE_SLOTS, WEAPON_SLOTS } from "../src/sim/constants.ts";
 import type { Offer, PassiveId, WeaponId, World } from "../src/sim/types.ts";
 import { canReach } from "../src/sim/upgrades/evolutions.ts";
+import { PASSIVE_INFO } from "../src/sim/upgrades/passive-info.ts";
 import { slotsUsed } from "../src/sim/upgrades/slots.ts";
 import {
   banishOffer,
@@ -10,7 +11,6 @@ import {
   chooseUpgrade,
   claimChest,
   openLevelUp,
-  PASSIVE_INFO,
   rerollOffers,
   toggleLock,
 } from "../src/sim/upgrades/upgrades.ts";

@@ -55,6 +55,16 @@
   }
 }
 
+/* Tucked into the gaps around it, so the title stays clear of the run's clock. */
+#ui .vs-left {
+  margin: -16px 0 -6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vs-gold);
+}
+
 .vs-card-weapon {
   --vs-accent: var(--vs-cyan);
 }

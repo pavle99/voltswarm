@@ -42,6 +42,7 @@ For the optimized build, run `pnpm build`, then `pnpm start`. `dist/` is static 
 | Space               | dash, blink or leap                                            |
 | 1 / 2 / 3 or click  | pick an upgrade                                                |
 | R / B / C           | at level-up: reroll the cards / banish one / lock one          |
+| E or the HUD badge  | open the level-ups that wait, with that setting on             |
 | Tab                 | show or hide your current stats                                |
 | Esc / P             | pause                                                          |
 | F or the HUD button | game speed: 1×, 2×, 3×, 5×                                     |
@@ -78,7 +79,7 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; the timer and boss bar top centre; kills and game speed top right. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed. [Endless upgrades](#endless-upgrades) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Endless upgrades](#endless-upgrades) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
 The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
@@ -109,7 +110,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 - **Late-run enemies.** From 3:00, Spitters hang back near the edge of the screen and fire a shot after showing its path, so step aside. They never fire from off screen. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
 - **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
 - **XP gems.** Destroyed enemies drop gems that give XP. Past 200 on the floor, ones lying close together combine into a bigger one worth the same total. Small gems well beyond your pickup range are drawn dimmer, so they don't hide enemies and shots. Big ones and gems flying to you stay bright.
-- **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold ring, a health bar and a [type](#elite-types) of its own. An arrow in its type's colour points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside. Once there is too little left to upgrade, [Amplify](#amplify) makes up the number, most often for the weapon that has done the most damage.
+- **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold ring, a health bar and a [type](#elite-types) of its own. An arrow in its type's colour points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside. Once there is too little left to upgrade, [Amplify](#amplify) makes up the number, most often for the weapon that has done the most damage. A cache with nothing but Amplify inside (or only Repair) doesn't stop the game: you get it at once, and it shows in the note under your ship.
 - **Boss**: a telegraphed dash and a telegraphed ring of shots.
 - **Mini-boss**: [the Reaver](#the-reaver), about halfway through.
 - **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
@@ -209,7 +210,7 @@ An endless run can be saved and continued like any other. Restarting it gives up
 
 ### Endless upgrades
 
-Late in endless nearly every level is an automatic [Amplify](#amplify). Every third of those is a choice of three cards instead: one for damage, one for toughness and one for utility. A level that already opened a choice of weapon mods doesn't count towards the three.
+Late in endless nearly every level is an automatic [Amplify](#amplify). Every third of those is a choice of three cards instead: one for damage, one for toughness and one for utility. A level that already opened a choice of weapon mods doesn't count towards the three. With [level-ups opened by you](#opening-level-ups-yourself) these choices wait, several at a time if need be, and the levels after them go on giving their Amplify.
 
 | Card     | Role      | What one gives                                                                      | At most |
 | -------- | --------- | ----------------------------------------------------------------------------------- | ------- |
@@ -266,11 +267,19 @@ A weapon's hover card in the HUD says what it needs to evolve, and the pause scr
 
 Every run starts with one reroll, one banish and one lock; the Workshop sells more. A locked card stays through rerolls and later level-ups until you take it or unlock it. If your slots fill up and it no longer fits, it goes away and you get the lock back.
 
+### Opening level-ups yourself
+
+**Open level-ups yourself** in the settings is off to begin with. With it on, level-ups no longer stop the game. They wait, and a badge under the XP bar counts them: press **E** or click it to choose them one after another, each from the usual cards, each dealt after your last pick. Mythics (the one after a Phoenix rises too), [weapon mods](#weapon-mods) and [endless upgrades](#endless-upgrades) wait the same way, in the same order. Caches still open when you touch them, and a level with nothing to choose still gives its [Amplify](#amplify) at once, even while mods, endless choices or a Phoenix's Mythic wait. Only behind a waiting level-up or Mythic that has real cards can it wait too, since that pick decides what comes next. So the badge counts choices, not Amplifies. The game never opens the cards by itself. The badge beats harder while the Reaver is announced and during the boss warning (with flashing off it lights up solid).
+
+A card's rarity depends on neither level nor time, so waiting gets you nothing better; you are only weaker until you pick.
+
+**Later** or **Esc** closes the cards and keeps the rest. Esc leaves Banish or Lock first. Opening again shows the same cards, with the same locks and banishes, so closing is no free reroll. If a cache or a shrine has changed what a kept card offers in the meantime, only that card is updated or replaced. A change of the setting during a run takes effect at once: turned off, what is waiting comes up one after another.
+
 ## Amplify
 
 When there aren't enough normal upgrades left to fill the cards, **Amplify** cards fill the gaps: more damage for one weapon you own, as many times as you like. They never replace a normal upgrade or an evolution, and one level-up never shows two for the same weapon.
 
-A level with nothing but Amplify to offer doesn't stop the game. One is applied by itself, at a rarity rolled as usual, to the weapon that has done the most damage this run, and a note just under your ship says so for 2.5 seconds, however fast the game runs. More of them in that time add up in the same note. A locked Amplify card is used first. Levels of Mythics and level-ups with any real card open as always. In endless every third one is a [choice](#endless-upgrades).
+A level with nothing but Amplify to offer doesn't stop the game. One is applied by itself, at a rarity rolled as usual, to the weapon that has done the most damage this run, and a note just under your ship says so for 2.5 seconds, however fast the game runs. More of them in that time add up in the same note, which says how many there were, for example `×3`. A locked Amplify card is used first. Levels of Mythics and level-ups with any real card open as always. In endless every third one is a [choice](#endless-upgrades).
 
 On a screen that is open, an Amplify card can be rerolled and locked. It can't be banished, and trying to costs nothing. A weapon you banished gets no Amplify cards. Repair only comes up when even Amplify runs out.
 
@@ -314,11 +323,11 @@ Orbit is never offered Overload or Repulsor. Marks on a weapon's HUD icon show i
 
 ## Saved runs
 
-An unfinished run is saved in the browser every few seconds, on every level-up choice and when you leave. **Continue** on the start screen picks it up, paused. Starting a new run discards it. A game update that changes the save format drops old saved runs.
+An unfinished run is saved in the browser every few seconds, on every level-up choice and when you leave, waiting level-ups and cards you closed included. **Continue** on the start screen picks it up, paused. Starting a new run discards it. A game update that changes the save format drops old saved runs.
 
 ## Settings
 
-Screen shake, flashing, damage numbers, health bars, mute, the two volumes, game speed and whether the stats card is open are saved in the browser and restored on the next visit.
+Screen shake, flashing, damage numbers, health bars, [Open level-ups yourself](#opening-level-ups-yourself), mute, the two volumes, game speed and whether the stats card is open are saved in the browser and restored on the next visit.
 
 **Game speed** drops to 1× by itself the moment the Reaver or a boss arrives, in endless too, and the HUD button swells pink. Speed up again whenever you like: it is left alone until the next arrival, and it stays at 1× until you change it. The speed you chose stays saved, so the next run starts at it. A run continued in the middle of such a fight starts at 1×.
 
@@ -467,6 +476,7 @@ pnpm sim --runs 200 --evolve nova,railgun    # aim for particular evolutions
 pnpm sim --weapon arc --evolve faraday       # a third form, which gives Arc its full mastery
 pnpm sim --upgrades --mastery                # every weapon at full mastery
 pnpm sim --stage rift --threat 2 --upgrades  # harder stage, maxed Workshop
+pnpm sim --open-at 5                         # let level-ups wait, and open them five at a time
 pnpm sim --help                              # every option
 ```
 

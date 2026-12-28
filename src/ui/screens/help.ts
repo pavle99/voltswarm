@@ -10,6 +10,7 @@ const CONTROLS = [
   [["Space"], "Dash, blink or leap"],
   [["Esc", "P"], "Pause"],
   [["1", "2", "3"], "Pick upgrade"],
+  [["E"], "Open waiting level-ups"],
   [["R", "B", "C"], "Reroll / banish / lock"],
   [["Tab"], "Stats"],
   [["F"], "Game speed"],
@@ -64,7 +65,7 @@ export function helpPanel(back: HTMLElement): HTMLElement {
     el(
       "p",
       "vs-muted",
-      "Move and let your weapons fire. Take gems to level up and pick upgrades. A level 5 weapon with its matching passive can evolve.",
+      "Move and let your weapons fire. Take gems to level up and pick upgrades. A level 5 weapon with its matching passive can evolve. With Open level-ups yourself on in the settings, level-ups wait, caches don't: press E or click the badge to choose, and Later or Esc keeps the rest.",
     ),
     scroller(
       el(

@@ -41,8 +41,11 @@ const DEBUG_KEYS = new Map<string, Action>([
   ],
 ]);
 
+/** A held key, or a press a screen has used: one that closed on it must not pause the run behind it. */
+const spent = (e: KeyboardEvent): boolean => e.repeat || e.defaultPrevented;
+
 function onKey(e: KeyboardEvent, game: Game, meter: Meter): void {
-  if (e.repeat) return;
+  if (spent(e)) return;
   SHORTCUTS.get(e.code)?.(game, meter);
   const debugKey = DEBUG_KEYS.get(e.code);
   if (!debugKey) return;

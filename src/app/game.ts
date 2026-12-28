@@ -66,6 +66,7 @@ export class Game {
     // After createUi, which replaces everything in uiEl.
     this.beats = new Beats(renderer, audio, settings, createAnnouncer(uiEl));
     renderer.setOptions(settings);
+    this.ui.setFlashing(settings.flash);
     this.ui.setSpeed(this.speed);
     // Before creditPast, which can save a profile.
     this.ui.setSeenVersion(loadSeenVersion());
@@ -104,6 +105,8 @@ export class Game {
   /** Puts `next` on screen as the run being played. */
   private enterRun(next: World): void {
     this.world = next;
+    // A choice made before the first tick already follows the setting.
+    next.queue.hold = this.settings.holdLevels;
     this.renderer.reset();
     this.beats.reset();
     // Going on in the middle of a fight, after a reload say, must not throw the player in at full speed.
@@ -214,9 +217,9 @@ export class Game {
     else if (isOver(this.world)) this.payOut();
   }
 
-  /** Whether the Phoenix's blast is still playing. */
+  /** Whether the Phoenix's blast is still playing. Cards the player asked for don't wait for it. */
   private rising(frameDt: number): boolean {
-    if (!this.world.rebirth || this.shownOffers) {
+    if (!this.world.rebirth || this.world.queue.opening || this.shownOffers) {
       this.risenFor = 0;
       return false;
     }
@@ -275,11 +278,14 @@ export class Game {
   private applySettings(): void {
     saveSettings(this.settings);
     this.renderer.setOptions(this.settings);
+    this.ui.setFlashing(this.settings.flash);
+    // At once, so the HUD behind the pause menu follows.
+    this.world.queue.hold = this.settings.holdLevels;
     if (this.screen === "start") this.ui.showStart(this.settings, this.profile);
     else if (this.screen === "paused") this.ui.showPause(this.settings, this.world);
   }
 
-  toggle(key: "shake" | "flash" | "numbers" | "bars"): void {
+  toggle(key: "shake" | "flash" | "numbers" | "bars" | "holdLevels"): void {
     this.settings[key] = !this.settings[key];
     this.applySettings();
   }

@@ -36,9 +36,38 @@ export function modPairs(world: World): Pair[] {
   return world.weapons.filter((w) => !only || w.id === only).flatMap((weapon) => pairsFor(world, weapon));
 }
 
+/** How many more mods the weapons can take between them. */
+const modRoom = (world: World): number =>
+  world.weapons.reduce(
+    (sum, w) => sum + Math.min(MODS_PER_WEAPON - (w.mods?.length ?? 0), pairsFor(world, w).length),
+    0,
+  );
+
+/** Whether one more mod can be owed. Mods waiting for the player to open them have their slots already. */
+export const canOweMod = (world: World): boolean =>
+  world.queue.hold ? modRoom(world) > world.pendingMods : modPairs(world).length > 0;
+
+/** A level whose mod is not to be chosen after all counts towards the endless choice. */
+export function uncountModLevel(world: World): void {
+  if (world.queue.counted === 0) return;
+  world.queue.counted--;
+  world.boons.modLevels = Math.max(0, world.boons.modLevels - 1);
+}
+
+/** Forgets the waiting mods that have no slot left, though never more than all but `keep` of them. */
+export function dropUnfitMods(world: World, keep = 0): void {
+  const fit = Math.max(modRoom(world), keep);
+  while (world.pendingMods > fit) {
+    world.pendingMods--;
+    uncountModLevel(world);
+  }
+  world.readyMods.splice(world.pendingMods);
+}
+
 /** Mastery's second rank: a weapon that just evolved is owed a mod at once, if it can still take one. */
 export function readyMade(world: World, weapon: WeaponState): void {
   if (masteryRank(world, weapon.id) < READY_RANK || pairsFor(world, weapon).length === 0) return;
+  if (world.queue.hold && !canOweMod(world)) return;
   world.readyMods.push(weapon.id);
   world.pendingMods++;
 }

@@ -1,7 +1,7 @@
 import type { WeaponId, WeaponState, World } from "../sim/types.ts";
 /** How far a weapon is from evolving, as the HUD words it. No DOM, so it can be tested in Node. */
 import { canEvolve, canReach, EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../sim/upgrades/evolutions.ts";
-import { PASSIVE_INFO } from "../sim/upgrades/upgrades.ts";
+import { PASSIVE_INFO } from "../sim/upgrades/passive-info.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 
 /**

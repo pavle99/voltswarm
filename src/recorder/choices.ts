@@ -1,5 +1,6 @@
 /** Records what was offered and picked, by standing between the UI and what it calls. */
 import type { Offer } from "../sim/types.ts";
+import { waitingCount } from "../sim/upgrades/upgrades.ts";
 import type { UiCallbacks } from "../ui/types.ts";
 import type { RunRecorder, Watched } from "./recorder.ts";
 import { offerList } from "./snapshot.ts";
@@ -28,6 +29,14 @@ export function recordChoices(inner: UiCallbacks, game: Watched, recorder: RunRe
         recorder.log("cache", { offers: offerList(reward), evolution, seconds: recorder.decided() });
       }
       inner.onClaim(pick);
+    },
+    onLater: () => {
+      recorder.observe(game);
+      const { status } = game.world;
+      const offers = offerList(game.world.offers);
+      if (status === "levelup")
+        recorder.log("later", { offers, waiting: waitingCount(game.world), seconds: recorder.decided() });
+      inner.onLater();
     },
     onReroll: () => {
       recorder.observe(game);

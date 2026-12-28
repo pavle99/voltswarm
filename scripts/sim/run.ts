@@ -2,7 +2,7 @@
 import type { Loadout } from "../../src/sim/meta/meta.ts";
 import { step } from "../../src/sim/step.ts";
 import type { DamageSource, EvolutionId, Input, ModifierId, World } from "../../src/sim/types.ts";
-import { chooseUpgrade, claimChest } from "../../src/sim/upgrades/upgrades.ts";
+import { chooseUpgrade, claimChest, waitingCount } from "../../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../../src/sim/world.ts";
 import { type BotOptions, chooseCard, steer, THINK_EVERY } from "./bot.ts";
 import { type EliteTally, newTally, tallyHits } from "./elite-tally.ts";
@@ -11,6 +11,8 @@ export interface RunSpec extends BotOptions {
   seed: string;
   loadout: Loadout;
   modifiers: readonly ModifierId[];
+  /** Level-ups wait, and are opened once this many do. Without it they stop the game as they come. */
+  openAt?: number;
 }
 
 /** won; died before the boss; died to it; ran out of time; or the sim broke. */
@@ -51,10 +53,17 @@ function resolve(world: World, spec: RunSpec): void {
   else claimChest(world, chooseCard(world, world.reward, spec));
 }
 
+/** The setting, and the key once enough are waiting. */
+function ask(world: World, spec: RunSpec, input: Input): void {
+  input.hold = spec.openAt !== undefined;
+  input.open = input.hold && waitingCount(world) >= spec.openAt!;
+}
+
 /** Advances one tick, and returns the input held after it. */
 function tick(world: World, spec: RunSpec, held: Input, elites: EliteTally): Input {
   let input = held;
   if (world.tick % THINK_EVERY === 0) input = steer(world, spec);
+  ask(world, spec, input);
   step(world, input);
   // A press is delivered once.
   input.dash = false;
