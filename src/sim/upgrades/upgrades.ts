@@ -1,4 +1,4 @@
-import { choosingMod, drawMods, modPairs, spareMod } from "../mods/choice.ts";
+import { choosingMod, drawMods, dropUnfitMods, modPairs, spareMod, uncountModLevel } from "../mods/choice.ts";
 import type { ModId } from "../mods/info.ts";
 import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
 import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
@@ -81,6 +81,8 @@ function banishMod(world: World, index: number): void {
     if (card) others.splice(Math.min(index, others.length), 0, card);
   }
   world.offers = others;
+  // The one being chosen stays owed, to be paid another way if nothing is left.
+  if (world.queue.hold) dropUnfitMods(world, 1);
   if (others.length > 0) return;
   returnHeld(world);
   world.status = "playing";
@@ -117,11 +119,7 @@ function payMod(world: World): void {
   world.pendingMods--;
   // A weapon's ready-made mod is a bonus: with none left to give, nothing takes its place.
   if (world.readyMods.shift()) return;
-  // Its level counts towards the endless choice after all.
-  if (world.queue.counted > 0) {
-    world.queue.counted--;
-    world.boons.modLevels = Math.max(0, world.boons.modLevels - 1);
-  }
+  uncountModLevel(world);
   if (!quietAmplify(world, "legendary")) applyHeal(world);
 }
 

@@ -2,6 +2,7 @@
  * A run in progress as plain data, so it can be stored and resumed exactly.
  * The grid and event queue are left out: the next tick rebuilds them.
  */
+import { dropUnfitMods } from "../mods/choice.ts";
 import type { Pool } from "../pool.ts";
 import { computeStats } from "../stats.ts";
 import { emptyTerrain } from "../terrain/terrain-state.ts";
@@ -123,6 +124,8 @@ export function restoreRun(text: string): World | null {
     world.banished = new Set(data.banished);
     world.boss = data.boss >= 0 ? world.enemies.items[data.boss] : null;
     world.stats = computeStats(world);
+    // A run saved while more mods waited than the weapons can take.
+    if (world.queue.hold) dropUnfitMods(world);
     return world;
   } catch {
     return null;

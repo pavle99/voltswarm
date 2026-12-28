@@ -1,8 +1,11 @@
 import { ARENA_HALF, BOSS_SECONDS, DT } from "../constants.ts";
 import { addEnemy, mirrorInside, setPhase } from "../enemies/enemy-core.ts";
+import { canOweMod } from "../mods/choice.ts";
 import { hpScale } from "../scaling.ts";
 import { SITE_SCHEDULE } from "../sites.ts";
 import type { Enemy, World } from "../types.ts";
+import { applyHeal } from "../upgrades/apply.ts";
+import { quietAmplify } from "../upgrades/quiet.ts";
 import { fightReaver } from "./reaver-attacks.ts";
 import { SECONDS_TO_KILL } from "./reaver-state.ts";
 /**
@@ -41,7 +44,10 @@ export function findReaver(world: World): Enemy | null {
 
 /** The only place that says what killing it is worth: a choice of weapon mods. */
 function miniBossReward(world: World): void {
-  world.pendingMods++;
+  // With every slot spoken for by waiting mods it pays at once what a full build gets.
+  if (world.queue.hold && !canOweMod(world)) {
+    if (!quietAmplify(world, "legendary")) applyHeal(world);
+  } else world.pendingMods++;
 }
 
 const seconds = (ticks: number): number => ticks * DT;
