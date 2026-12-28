@@ -16,6 +16,20 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.11.0",
+    date: "2026-12-28",
+    title: "Level up when you want",
+    added: [
+      "A setting to open level-ups yourself: they wait until you press E or click the badge, so you can save up several and choose them in a row. It's off to begin with.",
+      "Every type of elite has an attack, and makes it before it can be destroyed. White brackets show that it's protected. In endless elites aren't protected, but do less damage.",
+      "A win at a Threat level also opens your other stages up to one level below it. Wins you already have count.",
+    ],
+    changed: [
+      "A cache with only Amplify or Repair inside no longer stops the game. What it gave shows under your ship.",
+      "When several Amplifies come at once, the note under your ship says how many.",
+    ],
+  },
+  {
     version: "0.10.3",
     date: "2026-12-28",
     title: "A breather after the boss",
