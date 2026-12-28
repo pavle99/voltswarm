@@ -125,19 +125,26 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 
 Every elite has a type, on top of whatever kind of enemy it is. Its name is announced as it arrives, and it shows the same colour and shape around it, on the badge by its health bar and on the off-screen arrow. A gold ring means it drops a cache.
 
-| Type      | Colour and shape       | What it does                                                                  | How to beat it                              | From |
-| --------- | ---------------------- | ----------------------------------------------------------------------------- | ------------------------------------------- | ---- |
-| Shielded  | blue hexagon           | a shield takes damage first, and refills after 3 s without a hit              | keep hitting it                             | 0:00 |
-| Splitting | green, three circles   | breaks into three small, sturdy pieces when destroyed                         | leave yourself room, then finish the pieces | 0:00 |
-| Volatile  | orange spikes          | leaves a marked circle behind that blows up after 1.4 s                       | step out of the circle                      | 2:00 |
-| Warding   | white square           | enemies inside its circle take half damage, other elites with a type excepted | destroy it first                            | 3:00 |
-| Hunter    | crimson triangle       | stops, marks a lane and charges down it, again and again                      | step out of the lane                        | 3:00 |
-| Pulling   | violet inward chevrons | drags you towards it in pulses, shown by closing rings before each one        | keep out of reach, dash or leap as it pulls | 5:00 |
+An elite doesn't turn up unannounced: its name appears with a line on what it does, and while it is on its way rings close on its off-screen arrow.
 
+**Until the run is won, every elite makes the attack of its type before it can be destroyed.** White square brackets show this. Your hits still count, but its health stops at a fifth, marked in white on its bar, and a hit beyond that lights a white bubble. The brackets go when the first attack is over. The protection starts once the elite is within reach of the screen, and one that can't get its attack in loses it after 7 seconds.
+
+| Type      | Colour and shape       | Its attack                                                                     | Its trait                                                                     | From |
+| --------- | ---------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ---- |
+| Shielded  | blue hexagon           | rams you behind its shield, down a blunt lane marked with curved shields       | a shield takes damage first, and refills after 3 s without a hit              | 0:00 |
+| Splitting | green, three circles   | throws three pieces at marked circles, one on you and one to each side         | breaks into three small, sturdy pieces when destroyed                         | 0:00 |
+| Volatile  | orange spikes          | drops a large marked blast a little ahead of the way you are facing            | leaves a marked circle behind that blows up after 1.4 s                       | 2:00 |
+| Warding   | white square           | sends the enemies in its circle at the spot where you stand, marked by a ring  | enemies inside its circle take half damage, other elites with a type excepted | 3:00 |
+| Hunter    | crimson triangle       | stops, marks a lane and charges down it, again and again                       | the same                                                                      | 3:00 |
+| Pulling   | violet inward chevrons | drags you towards it in pulses, again and again, with closing rings before one | the same                                                                      | 5:00 |
+
+- In endless, elites are not protected, so one destroyed quickly never attacks. Their attacks and their bodies also do 55% less damage there.
+- Every attack is marked long enough for the slowest ship to fly out of it without its ability. Only one elite attacks at a time, so two that arrive together take turns.
+- Shielded, Splitting, Volatile and Warding elites attack once. Hunter and Pulling ones go on repeating theirs.
 - From 5:00 two elites of different types sometimes arrive together, never a Pulling one with a Volatile one.
 - A type the living elites don't have yet is picked first. Some don't go on some kinds: a Burster is never Volatile, a Herald never Warding, a Dart, Blinker or Spitter never Hunter, a Siphon never Pulling, and a Cluster never Splitting.
 - From 3:00 elites also get tougher than the swarm does, up to 30% more health at 7:00.
-- A splitting elite drops one cache, when it first breaks. Cull can't finish off an elite while its shield holds. Harpoon's daze calls off a charge or a pull, and Stasis freezes their attacks along with them.
+- A splitting elite drops one cache, when it first breaks. Cull can't finish off an elite that is still protected or whose shield holds. Harpoon's daze calls off a charge or a pull only once the protection is gone. Stasis freezes their attacks, and the 7 seconds, along with them. Bombs and reactors hurt a protected elite but stop at the same floor.
 
 ## Map events
 
