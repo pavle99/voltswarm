@@ -16,6 +16,19 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.17.0",
+    date: "2026-12-31",
+    title: "What an upgrade really gives",
+    added: [
+      "Amplify cards show the weapon's damage before and after, with the real gain: “Lance damage 530 → 562 (+6%)”.",
+      "Point at a weapon icon while choosing a card or paused to see its damage, its mods and where its bonus damage came from: cards, caches or automatic Amplifies.",
+    ],
+    changed: [
+      "The pause screen also shows the damage of evolved weapons.",
+      "While a choice or the pause screen is open, your weapon icons stand in one column at the bottom left.",
+    ],
+  },
+  {
     version: "0.16.1",
     date: "2026-12-31",
     title: "Stronger Collector",
