@@ -68,6 +68,14 @@
 .vs-card-weapon {
   --vs-accent: var(--vs-cyan);
 }
+.vs-step-weapon {
+  --vs-accent: var(--vs-cyan);
+}
+
+.vs-step-passive {
+  --vs-accent: var(--vs-lime);
+}
+
 .vs-card-passive {
   --vs-accent: var(--vs-lime);
 }

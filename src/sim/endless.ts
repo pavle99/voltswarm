@@ -18,11 +18,8 @@ const BREATHER_MINUTES = 1.5;
 const MIX_SHIFT = 0.25;
 const MIX_MINUTES = 8;
 
-/**
- * What a level costs, as a multiple of the usual XP. By now most level-ups only offer Amplify, and at the
- * usual price one would stop the game every ten seconds.
- */
-const LEVEL_COST = 3;
+/** What every level costs here, in place of the rising price: four to six levels a minute. */
+export const ENDLESS_LEVEL_XP = 3000;
 
 /** The share of the normal swarm during a boss fight, and the seconds it takes to come back in full after one. */
 const FIGHT_SHARE = 0.2;
@@ -51,9 +48,6 @@ export const bossDue = (world: World): number => world.endless?.nextBoss ?? BOSS
 
 /** The time that sets how many enemies come. It stands still in endless. */
 export const crowdTime = (world: World): number => Math.min(world.time, world.endless?.from ?? Infinity);
-
-/** Multiplies the XP a level takes. */
-export const levelCost = (world: World): number => (world.endless ? LEVEL_COST : 1);
 
 /** A boss fight gets a thinner swarm. In endless it thickens again bit by bit once the boss is gone. */
 export function swarmShare(world: World): number {

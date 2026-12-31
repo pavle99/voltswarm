@@ -1,5 +1,5 @@
 /** Going on after a won run: starting it, its bosses, and paying for it once it ends. */
-import { BOSS_CALM, BOSS_GAP } from "../endless.ts";
+import { BOSS_CALM, BOSS_GAP, ENDLESS_LEVEL_XP } from "../endless.ts";
 import type { World } from "../types.ts";
 import { type AchievementId, newlyDone, rewardFor } from "./achievements.ts";
 import { BOSSES, type BossId, type Loadout, type Profile } from "./meta.ts";
@@ -71,6 +71,7 @@ export function keepGoing(world: World): boolean {
   if (!canKeepGoing(world)) return false;
   world.endless = { from: world.time, points: basePoints(world), bosses: 0, nextBoss: 0 };
   awaitBoss(world);
+  world.player.xpToNext = ENDLESS_LEVEL_XP;
   world.nextElite = world.time + FIRST_ELITE_IN;
   world.shots.clear();
   // What hurt before the win has nothing to do with how endless ends.

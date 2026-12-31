@@ -3,7 +3,7 @@ import { SHIPS, UPGRADES, type Loadout } from "./meta/meta.ts";
 import { HORIZON, REACTOR, TWIN } from "./mythics/tuning.ts";
 import { TARGETING_CRIT } from "./passives/tuning.ts";
 import type { PassiveId, Rules, World } from "./types.ts";
-import { boonStats } from "./upgrades/boon-info.ts";
+import { boonStats, ENDLESS_HP_PER_LEVEL } from "./upgrades/boon-info.ts";
 
 /** Derived from passives. */
 export interface Stats {
@@ -76,7 +76,8 @@ export function computeStats(
     maxHp: Math.round(
       (BASE_STATS.maxHp + 20 * power("plating") + boons.maxHp) *
         hpMultiplier(loadout, rules) *
-        (glass ? REACTOR.hp : 1),
+        (glass ? REACTOR.hp : 1) *
+        ENDLESS_HP_PER_LEVEL ** (world.boons.grown ?? 0),
     ),
     pickupRadius:
       BASE_STATS.pickupRadius *

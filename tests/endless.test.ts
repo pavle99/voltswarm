@@ -3,10 +3,11 @@ import { expect, test } from "vitest";
 import { PhaseWatch, warningDue } from "../src/feel.ts";
 import { spawnBoss } from "../src/sim/bosses/boss.ts";
 import { BOSS_SECONDS, DT, RUN_SECONDS } from "../src/sim/constants.ts";
-import { bossDue, crowdTime, mixRoll, swarmShare } from "../src/sim/endless.ts";
+import { bossDue, crowdTime, ENDLESS_LEVEL_XP, mixRoll, swarmShare } from "../src/sim/endless.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
 import { crowded, FIRST_SURGE, spawnRate, SURGE_EVERY } from "../src/sim/enemies/spawner.ts";
-import { gainXp, xpForLevel } from "../src/sim/loot/gems.ts";
+import { gainXp } from "../src/sim/loot/gems.ts";
+import { xpForLevel } from "../src/sim/loot/level-price.ts";
 import { createDailyWorld } from "../src/sim/meta/daily.ts";
 import { canKeepGoing, keepGoing, settleEndless } from "../src/sim/meta/endless.ts";
 import { defaultLoadout, emptyProfile, type Loadout, parseProfile, settleRun } from "../src/sim/meta/meta.ts";
@@ -317,18 +318,19 @@ test("endless has no overload, with or without a boss alive", () => {
   expect(w.boss).toBeTruthy();
 });
 
-test("levels cost more than before once the run goes on, and no XP is lost", () => {
+test("levels have one fixed price once the run goes on, and no XP is lost", () => {
   const cost = (w: World) => {
     w.player.level = 40;
     w.player.xp = 0;
-    w.player.xpToNext = 10;
-    gainXp(w, 13);
+    const price = w.endless ? ENDLESS_LEVEL_XP : 10;
+    w.player.xpToNext = price;
+    gainXp(w, price + 3);
     expect(w.player).toMatchObject({ level: 41, xp: 3 });
     return w.player.xpToNext;
   };
   const normal = cost(createWorld("xp"));
   expect(normal).toBe(xpForLevel(41));
-  expect(cost(endless())).toBeGreaterThan(normal);
+  expect(cost(endless())).toBe(ENDLESS_LEVEL_XP);
 });
 
 test("bosses keep returning, tougher each time, and take turns on the Grid", () => {

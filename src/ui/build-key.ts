@@ -17,6 +17,8 @@ const BANISH_BASE = 16;
 const BOON_BASE = 11;
 /** Whole percents of weapon bonus, wrapping round: one card adds far less than this. */
 const BOOST_BASE = 512;
+/** More endless steps than a run is likely to reach, wrapping round past that. */
+const STEP_BASE = 4096;
 
 function weaponKey(world: World, id: WeaponId): number {
   for (const w of world.weapons) if (w.id === id) return w.level + (w.evolved ? 1 : 0);
@@ -56,9 +58,12 @@ export function modsKey({ weapons }: World): number {
   return key;
 }
 
-/** The chosen upgrades. */
+/** The chosen upgrades, and how many endless steps were taken. */
 export function boonsKey({ boons }: World): number {
   let key = 0;
   for (const id of BOON_IDS) key = key * BOON_BASE + (boons.taken[id] ?? 0);
-  return key;
+  // Steps are only ever added, so their total tells every change.
+  let steps = 0;
+  for (const id in boons.extra) steps += boons.extra[id as WeaponId]!;
+  return key * STEP_BASE + (steps % STEP_BASE);
 }

@@ -202,25 +202,35 @@ Destroying the boss wins the run, and it is paid at once: Charge, unlocks, achie
 
 - For the first minute and a half enemies are a little weaker than at the win. They gain 22% health and 13% damage every minute, without a limit, and Drifters slowly make room for tougher kinds. Their speed and numbers stay as they were at the win, and there is no overload.
 - A boss returns 1:45 after the last one fell, tougher each time. Destroying it restores your health and leaves a rich cache. On The Grid the bosses take turns. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long. No closing ring and no elite comes in the first 15 seconds after a boss: what was due then arrives at the end of them.
-- A level takes three times the usual XP, so the choices don't keep stopping the game.
-- The [choice of three](#choice-of-three) goes on as before the boss.
+- Every level costs 3,000 XP, however high you are, which is four to six levels a minute.
+- Every level gained adds 2% max HP, compounding, and repairs by what it added (no repair in Famine). It comes on top of whatever card you take.
+- Weapons and passives [go past level 5](#past-level-5).
 - The end pays 1 Charge per 3,000 of the score made since the win, with 5,000 points for each extra boss before the multiplier. The longest time is a record of its own; best score only counts the run up to the win.
 
 An endless run can be saved and continued like any other. Restarting it gives up what the endless part has earned, not the win.
 
+### Past level 5
+
+Once nothing but [Amplify](#amplify) would be left to offer, every endless level brings a choice of three cards, in place of the automatic Amplify and the choice of three below. The cards are steps for the weapons and passives you own and the stats from that choice (Reticle, Bulkhead and so on, with the same limits). At least one is a weapon and at least one is not. A card shows the level it takes you to, such as "Level 7 · past 5".
+
+- A weapon step adds 35% damage to that weapon.
+- A passive step is worth half a Common card. Plating, Overcharge, Targeting and Breaker have no limit; Fortune takes 10 steps, Capacitor 6, Thrusters and Magnet 4, and Splitter none.
+
+Reroll deals new cards. Banish and Lock are switched off, and with [level-ups opened by you](#opening-level-ups-yourself) the choices wait. Mod choices, Mythics and caches work as before.
+
 ### Choice of three
 
-Late in a run, usually from about 7:00, nearly every level is an automatic [Amplify](#amplify). Every third of those is a choice of three cards instead, before the boss and in endless alike. The cards mix weapons and stats: at least one is an Amplify and at least one a stat, so you get one weapon and two stats, or two weapons and one stat. A level that already opened a choice of weapon mods doesn't count towards the three. With [level-ups opened by you](#opening-level-ups-yourself) these choices wait, several at a time if need be, and the levels after them go on giving their Amplify.
+Late in a run, usually from about 7:00, nearly every level is an automatic [Amplify](#amplify). Before the boss, every third of those is a choice of three cards instead (endless has [its own](#past-level-5)). The cards mix weapons and stats: at least one is an Amplify and at least one a stat, so you get one weapon and two stats, or two weapons and one stat. A level that already opened a choice of weapon mods doesn't count towards the three. With [level-ups opened by you](#opening-level-ups-yourself) these choices wait, several at a time if need be, and the levels after them go on giving their Amplify.
 
-| Card     | Role      | What one gives                                                                               | At most |
-| -------- | --------- | -------------------------------------------------------------------------------------------- | ------- |
-| Amplify  | weapon    | a bigger Amplify, never below Epic: +32% to one weapon, Legendary +48% (endless: twice that) | -       |
-| Reticle  | damage    | +10% [crit chance](#critical-hits)                                                           | -       |
-| Bulkhead | toughness | +30 max HP and repair 30, scaled by ship and Hull like Plating. No repair in Famine          | 10      |
-| Dampers  | toughness | 12% less damage taken                                                                        | 5       |
-| Boosters | utility   | +8% move speed                                                                               | 3       |
-| Coolant  | utility   | weapons recharge 10% faster                                                                  | 4       |
-| Tractor  | utility   | +40% pickup radius                                                                           | 3       |
+| Card     | Role      | What one gives                                                                      | At most |
+| -------- | --------- | ----------------------------------------------------------------------------------- | ------- |
+| Amplify  | weapon    | a bigger Amplify, never below Epic: +32% to one weapon, Legendary +48%              | -       |
+| Reticle  | damage    | +10% [crit chance](#critical-hits)                                                  | -       |
+| Bulkhead | toughness | +30 max HP and repair 30, scaled by ship and Hull like Plating. No repair in Famine | 10      |
+| Dampers  | toughness | 12% less damage taken                                                               | 5       |
+| Boosters | utility   | +8% move speed                                                                      | 3       |
+| Coolant  | utility   | weapons recharge 10% faster                                                         | 4       |
+| Tractor  | utility   | +40% pickup radius                                                                  | 3       |
 
 The weapon on an Amplify card is drawn by how much damage each has done this run, and a banished weapon is never on one. Two stats are always of different roles. Reroll deals three new cards, mixed afresh. Banish and Lock are switched off here, and cards you had locked wait for the next normal level-up.
 

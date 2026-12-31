@@ -2,7 +2,7 @@
 import { applyMod } from "../mods/choice.ts";
 import { computeStats, hpMultiplier } from "../stats.ts";
 import type { EvolutionId, MythicId, Offer, PassiveId, WeaponId, World } from "../types.ts";
-import { type BoonId, BULKHEAD_HP } from "./boon-info.ts";
+import { type BoonId, BULKHEAD_HP, PASSIVE_STEP, WEAPON_STEP } from "./boon-info.ts";
 import { evolve } from "./evolutions.ts";
 import { applyAmplify } from "./quiet.ts";
 import { RARITIES } from "./rarity.ts";
@@ -57,6 +57,23 @@ function applyBoon(world: World, offer: Offer): void {
     p.hp = Math.min(p.maxHp, p.hp + Math.round(BULKHEAD_HP * hpMultiplier(world.loadout, world.rules)));
 }
 
+function applyExtra(world: World, offer: Offer): void {
+  const p = world.player;
+  const id = offer.id as WeaponId | PassiveId;
+  const extra = (world.boons.extra ??= {});
+  extra[id] = (extra[id] ?? 0) + 1;
+  const weapon = world.weapons.find((w) => w.id === id);
+  if (weapon) {
+    weapon.boost += WEAPON_STEP;
+    return;
+  }
+  const passive = id as PassiveId;
+  world.power[passive] = (world.power[passive] ?? 0) + PASSIVE_STEP;
+  recomputeStats(world);
+  if (passive === "plating" && world.rules.healDrops)
+    p.hp = Math.min(p.maxHp, p.hp + Math.round(20 * PASSIVE_STEP * hpMultiplier(world.loadout, world.rules)));
+}
+
 export function applyHeal({ player }: World): void {
   player.hp = Math.min(player.maxHp, player.hp + HEAL);
 }
@@ -70,6 +87,7 @@ const APPLY: Record<Offer["kind"], (world: World, offer: Offer) => void> = {
   heal: applyHeal,
   mod: applyMod,
   boon: applyBoon,
+  extra: applyExtra,
 };
 
 const boostOf = (world: World, id: Offer["id"]): number => world.weapons.find((w) => w.id === id)?.boost ?? 1;

@@ -27,6 +27,17 @@ function timingLines(runs: readonly RunReport[]): string[] {
   return lines;
 }
 
+function endlessLines(runs: readonly RunReport[]): string[] {
+  const played = runs.flatMap((r) => (r.endless ? [r.endless] : []));
+  if (played.length === 0) return [];
+  const seconds = played.map((e) => e.seconds);
+  const total = seconds.reduce((a, b) => a + b, 0);
+  const levels = played.reduce((sum, e) => sum + e.levels, 0);
+  return [
+    `Endless, ${played.length} runs: median ${clock(median(seconds))}, shortest ${clock(Math.min(...seconds))}, longest ${clock(Math.max(...seconds))}, ${((60 * levels) / total).toFixed(1)} levels a minute`,
+  ];
+}
+
 function damageLine(runs: readonly RunReport[]): string {
   const damage = new Map<string, number>();
   for (const r of runs)
@@ -62,6 +73,7 @@ export function summarize(runs: readonly RunReport[]): string {
     `Lost: ${count("died")} died before the boss, ${count("boss")} died to it, ${count("timeout")} ran out of time`,
     `Median: ended ${clock(median(runs.map((r) => r.time)))}, level ${median(runs.map((r) => r.level))}, ${Math.round(median(runs.map((r) => r.kills)))} kills`,
     ...timingLines(runs),
+    ...endlessLines(runs),
     damageLine(runs),
     tallyLine(runs.map((r) => r.elites)),
     ...formLines(runs),
