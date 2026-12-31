@@ -4,6 +4,7 @@ import { gemMultiplier, luckOf } from "../luck.ts";
 import { canOweMod, isModLevel } from "../mods/choice.ts";
 import { mythicGem } from "../mythics/triggers.ts";
 import { chargeGem } from "../passives/charge.ts";
+import { computeStats } from "../stats.ts";
 import { pushOut } from "../terrain/cover.ts";
 import type { Gem, World } from "../types.ts";
 import { xpForLevel } from "./level-price.ts";
@@ -68,6 +69,16 @@ function oweMod(world: World): void {
   world.boons.modLevels++;
 }
 
+/** In endless every level makes the hull bigger, and repairs by what it added where the run allows repair. */
+function growHull(world: World): void {
+  const p = world.player;
+  const before = p.maxHp;
+  world.boons.grown = (world.boons.grown ?? 0) + 1;
+  world.stats = computeStats(world);
+  p.maxHp = world.stats.maxHp;
+  if (world.rules.healDrops) p.hp = Math.min(p.maxHp, p.hp + p.maxHp - before);
+}
+
 export function gainXp(world: World, amount: number): void {
   const p = world.player;
   p.xp += amount;
@@ -78,6 +89,7 @@ export function gainXp(world: World, amount: number): void {
     p.level++;
     p.xpToNext = world.endless ? ENDLESS_LEVEL_XP : xpForLevel(p.level);
     world.pendingLevels++;
+    if (world.endless) growHull(world);
     // Once every weapon is full, levels stop owing a mod.
     if (isModLevel(p.level) && canOweMod(world)) oweMod(world);
     world.events.push("levelup", p.x, p.y);

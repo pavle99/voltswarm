@@ -11,6 +11,8 @@ const DAMPERS_TAKEN = 0.88;
 const COOLANT_RECHARGE = 0.9;
 const BOOSTERS_SPEED = 0.08;
 const TRACTOR_RADIUS = 0.4;
+/** What each level gained in endless multiplies max HP by. */
+export const ENDLESS_HP_PER_LEVEL = 1.02;
 
 interface BoonInfo {
   name: string;
@@ -60,6 +62,8 @@ export interface BoonState {
   quiet: number;
   /** Mod choices opened by levels that are still to be handed out. */
   modLevels: number;
+  /** Levels gained in endless, each of which made the hull bigger. Missing in runs saved before this. */
+  grown?: number;
 }
 
 export const createBoonState = (): BoonState => ({ taken: {}, quiet: 0, modLevels: 0 });
