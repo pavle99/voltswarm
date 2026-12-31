@@ -27,8 +27,15 @@
 }
 
 #ui .vs-hud-weapon:hover .vs-tip,
-#ui .vs-hud-item:hover .vs-tip {
+#ui .vs-hud-item:hover .vs-tip,
+#ui .vs-hud-weapon:focus-visible .vs-tip,
+#ui .vs-hud-item:focus-visible .vs-tip {
   display: block;
+}
+
+/* While choosing a card or paused, the build stays above the dimmed layer, so its icons can still be hovered. */
+#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-build {
+  z-index: 2;
 }
 
 /* The modifier and threat chips, bottom right: their cards open up and to the left. */

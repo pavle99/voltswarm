@@ -9,6 +9,7 @@ import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/passive-info.ts";
 import { RARITIES } from "../sim/upgrades/rarity.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
+import { bonusSources } from "./bonus-sources.ts";
 import { el } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { ownedBoons, ownedPassives } from "./ids.ts";
@@ -205,8 +206,13 @@ function plainCard(world: World, weapon: WeaponState): HTMLElement {
   );
 }
 
-const weaponCard = (world: World, weapon: WeaponState): HTMLElement =>
-  weapon.evolved ? evolvedCard(world, weapon, weapon.evolved) : plainCard(world, weapon);
+function weaponCard(world: World, weapon: WeaponState): HTMLElement {
+  const card = weapon.evolved ? evolvedCard(world, weapon, weapon.evolved) : plainCard(world, weapon);
+  const sources = bonusSources(world, weapon);
+  // Under the total.
+  if (sources) card.querySelector(".vs-item-total")!.after(el("p", "vs-item-text", sources));
+  return card;
+}
 
 function passiveCard(world: World, passive: PassiveId): HTMLElement {
   const history = historyOf(world, passive);

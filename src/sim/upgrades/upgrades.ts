@@ -184,7 +184,7 @@ export function openLevelUp(world: World): void {
 function takeReward(world: World, reward: readonly Offer[], pick: number): void {
   const chosen = reward[pick]?.kind === "evolution" ? reward[pick] : null;
   for (const offer of reward) {
-    if (offer.kind !== "evolution" || !chosen || offer === chosen) applyOffer(world, offer);
+    if (offer.kind !== "evolution" || !chosen || offer === chosen) applyOffer(world, offer, "cached");
   }
   world.events.push("choose", world.player.x, world.player.y);
   world.pendingChests--;
