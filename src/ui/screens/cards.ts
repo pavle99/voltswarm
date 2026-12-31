@@ -1,4 +1,5 @@
 import type { EvolutionId, Offer, PassiveId, WeaponId, World } from "../../sim/types.ts";
+import { amplifyBonus } from "../../sim/upgrades/amplify.ts";
 import { BOON_INFO, type BoonId, isBoon } from "../../sim/upgrades/boon-info.ts";
 /** One upgrade on offer, as drawn on the level-up and chest screens. */
 import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../../sim/upgrades/evolutions.ts";
@@ -11,6 +12,7 @@ import { button, el } from "../dom.ts";
 import { icon, type IconName } from "../icons.ts";
 import { WEAPON_IDS } from "../ids.ts";
 import { weaponName } from "../mod-text.ts";
+import { damageGain } from "../weapon-damage.ts";
 
 /** Name plus one to six diamonds, so rarity doesn't rest on colour alone. */
 function rarityBadge(rarity: Offer["rarity"]): HTMLElement {
@@ -72,6 +74,8 @@ interface Face {
   badge: Node[];
   level: string;
   pips: Node[];
+  /** In place of the offer's own description. */
+  text?: string;
 }
 
 function evolutionFace(offer: Offer): Face {
@@ -108,6 +112,7 @@ function amplifyFace(offer: Offer, world: World | null): Face {
     ...rarityFace(offer, "Repeatable", []),
     art: weapon?.evolved ?? offer.id,
     kind: isBoon(offer) ? "weapon" : offer.kind,
+    ...(weapon && { text: damageGain(weapon, amplifyBonus(offer.rarity, offer.times)) }),
   };
 }
 
@@ -180,7 +185,7 @@ export function offerCard(
     el("span", "vs-card-name", offer.name),
     el("span", offer.isNew ? "vs-card-level vs-new" : "vs-card-level", face.level),
     ...face.pips,
-    el("span", "vs-card-text", offer.description),
+    el("span", "vs-card-text", face.text ?? offer.description),
     ...(recipe ? [recipe] : []),
   );
   card.style.setProperty("--n", String(index));

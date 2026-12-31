@@ -9,33 +9,14 @@ import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/passive-info.ts";
 import { RARITIES } from "../sim/upgrades/rarity.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
-import { arcStats } from "../sim/weapons/arc.ts";
-import { droneStats } from "../sim/weapons/drones.ts";
-import { harpoonStats } from "../sim/weapons/harpoon.ts";
-import { lanceStats } from "../sim/weapons/lance.ts";
-import { mineStats } from "../sim/weapons/mines.ts";
-import { orbitStats } from "../sim/weapons/orbit.ts";
-import { pulseStats } from "../sim/weapons/pulse.ts";
-import { wakeStats } from "../sim/weapons/wake.ts";
+import { bonusSources } from "./bonus-sources.ts";
 import { el } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { ownedBoons, ownedPassives } from "./ids.ts";
 import { modLines } from "./mod-text.ts";
 import { mythicStatus } from "./mythic-status.ts";
 import { evolutionBlock } from "./progress.ts";
-
-type Numbers = Record<string, number>;
-
-const WEAPON_NUMBERS: Record<WeaponId, (level: number) => Numbers> = {
-  arc: arcStats,
-  orbit: orbitStats,
-  lance: lanceStats,
-  pulse: pulseStats,
-  wake: wakeStats,
-  mines: mineStats,
-  drones: droneStats,
-  harpoon: harpoonStats,
-};
+import { WEAPON_NUMBERS, weaponDamage } from "./weapon-damage.ts";
 
 const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? "" : "s"}`;
 
@@ -164,7 +145,7 @@ function boostText(weapon: WeaponState): string[] {
 
 function weaponTotal(weapon: WeaponState): HTMLElement {
   const now = WEAPON_NUMBERS[weapon.id](weapon.level);
-  const stats = [`${Math.round(now.damage * weapon.boost)} dmg`];
+  const stats = [`${Math.round(weaponDamage(weapon))} dmg`];
   for (const [key, text] of Object.entries(TOTAL)) if (now[key]) stats.push(text(now[key]));
   stats.push(...boostText(weapon));
   return el("p", "vs-item-total", stats.join(" · "));
@@ -205,7 +186,7 @@ function evolvedCard(world: World, weapon: WeaponState, evolved: EvolutionId): H
     "vs-item vs-item-weapon vs-evolved",
     cardHead(evolved, form.name, "Evolved"),
     el("p", "vs-item-text", form.description),
-    ...boostText(weapon).map((text) => el("p", "vs-item-total", text)),
+    el("p", "vs-item-total", [`${Math.round(weaponDamage(weapon))} dmg`, ...boostText(weapon)].join(" · ")),
     ...modLines(weapon),
     weaponRows(world, weapon),
   );
@@ -225,8 +206,13 @@ function plainCard(world: World, weapon: WeaponState): HTMLElement {
   );
 }
 
-const weaponCard = (world: World, weapon: WeaponState): HTMLElement =>
-  weapon.evolved ? evolvedCard(world, weapon, weapon.evolved) : plainCard(world, weapon);
+function weaponCard(world: World, weapon: WeaponState): HTMLElement {
+  const card = weapon.evolved ? evolvedCard(world, weapon, weapon.evolved) : plainCard(world, weapon);
+  const sources = bonusSources(world, weapon);
+  // Under the total.
+  if (sources) card.querySelector(".vs-item-total")!.after(el("p", "vs-item-text", sources));
+  return card;
+}
 
 function passiveCard(world: World, passive: PassiveId): HTMLElement {
   const history = historyOf(world, passive);

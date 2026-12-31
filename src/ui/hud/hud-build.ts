@@ -24,6 +24,7 @@ function hudTile(
 ): HTMLElement {
   const tile = el("li", className, tip(world, id));
   tile.setAttribute("aria-label", label);
+  tile.tabIndex = 0;
   return tile;
 }
 

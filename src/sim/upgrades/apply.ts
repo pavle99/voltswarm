@@ -72,11 +72,17 @@ const APPLY: Record<Offer["kind"], (world: World, offer: Offer) => void> = {
   boon: applyBoon,
 };
 
-/** Gives the player what one card says. */
-export function applyOffer(world: World, offer: Offer): void {
+const boostOf = (world: World, id: Offer["id"]): number => world.weapons.find((w) => w.id === id)?.boost ?? 1;
+
+/** Gives the player what one card says. `from` is where the card was, to tell later what a weapon's bonus came from. */
+export function applyOffer(world: World, offer: Offer, from: "carded" | "cached" = "carded"): void {
   // Only levels go into the history: the build cards show one line for each.
   if (offer.kind === "weapon" || offer.kind === "passive") {
     (world.history[offer.id as WeaponId | PassiveId] ??= [])[offer.level - 1] = offer.rarity;
   }
+  const before = boostOf(world, offer.id);
   APPLY[offer.kind](world, offer);
+  const added = boostOf(world, offer.id) - before;
+  const id = offer.id as WeaponId;
+  if (added > 0) world[from][id] = (world[from][id] ?? 0) + added;
 }

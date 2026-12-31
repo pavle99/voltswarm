@@ -102,6 +102,8 @@ export function createWorld(
     mythicState: createMythicState(),
     modState: createModState(),
     amplified: {},
+    carded: {},
+    cached: {},
     boons: createBoonState(),
     blasts: [],
     sparks: [],

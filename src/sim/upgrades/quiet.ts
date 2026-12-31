@@ -15,6 +15,9 @@ export type GivenKey = `${"quiet" | "cache"}:${WeaponState["id"] | "heal"}:${Rar
 export interface GivenState {
   /** What each weapon has been amplified by without asking, levels and mods only. */
   amplified: Partial<Record<WeaponState["id"], number>>;
+  /** Damage bonus each weapon got from the cards of level-ups, and of caches. */
+  carded: Partial<Record<WeaponState["id"], number>>;
+  cached: Partial<Record<WeaponState["id"], number>>;
   /** How often each Amplify or Repair came without a screen. The HUD and the recorder tell of each new one. */
   given: Partial<Record<GivenKey, number>>;
 }
