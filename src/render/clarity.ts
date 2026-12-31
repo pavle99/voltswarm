@@ -22,14 +22,15 @@ export const GEM_FAR_ALPHA = 0.4;
 /** A gem worth this much or more never dims, and is drawn as a big one. */
 export const BIG_GEM = 5;
 
-/** Opacity of a gem (dx, dy) from the ship. Big and pulled gems never dim. */
+/** Opacity of a gem (dx, dy) from the ship. Big, triple, five-fold and pulled gems never dim. */
 export function gemOpacity(
-  gem: { pulled: boolean; value: number },
+  gem: { pulled: boolean; value: number; multiplier?: number },
   dx: number,
   dy: number,
   pickupRadius: number,
 ): number {
-  return gem.pulled || gem.value >= BIG_GEM ? 1 : gemFade(dx, dy, pickupRadius);
+  const bright = gem.pulled || gem.value >= BIG_GEM || (gem.multiplier ?? 1) >= 3;
+  return bright ? 1 : gemFade(dx, dy, pickupRadius);
 }
 
 /** Opacity of a small resting gem (dx, dy) from the ship. */

@@ -1,4 +1,5 @@
 /** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
+import { LUCK_BRINGS } from "../sim/luck.ts";
 import { type AchievementId, ACHIEVEMENTS, threatWon } from "../sim/meta/achievements.ts";
 import {
   BOSSES,
@@ -315,6 +316,7 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
     "div",
     "vs-workshop-upgrades",
     el("p", "vs-muted", "Each run pays 1 Charge per 1,000 score. Score made in endless pays less."),
+    el("p", "vs-muted", `Luck brings ${LUCK_BRINGS}.`),
     grid,
     el(
       "div",

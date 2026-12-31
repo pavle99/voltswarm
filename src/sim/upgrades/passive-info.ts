@@ -1,5 +1,5 @@
 /** What the passives are and what each level of one says. */
-import { LUCK_PER_CARD } from "../luck.ts";
+import { LUCK_BRINGS, LUCK_PER_CARD } from "../luck.ts";
 import { breakerText, magnetText, thrustersText } from "../passives/text.ts";
 import type { PassiveId } from "../types.ts";
 import type { Info } from "./weapon-info.ts";
@@ -16,7 +16,11 @@ export const PASSIVE_INFO: Record<PassiveId, Info> = {
   overcharge: { name: "Overcharge", maxLevel: 5, describe: (_, m) => `+${Math.round(12 * m)}% damage.` },
   targeting: { name: "Targeting", maxLevel: 5, describe: (_, m) => `+${Math.round(8 * m)}% critical hit chance.` },
   breaker: { name: "Breaker", maxLevel: 5, describe: (_, m) => breakerText(m) },
-  fortune: { name: "Fortune", maxLevel: 5, describe: (_, m) => `+${Math.round(LUCK_PER_CARD * m)} Luck.` },
+  fortune: {
+    name: "Fortune",
+    maxLevel: 5,
+    describe: (_, m) => `+${Math.round(LUCK_PER_CARD * m)} Luck: ${LUCK_BRINGS}.`,
+  },
   splitter: {
     name: "Splitter",
     maxLevel: 3,

@@ -1,4 +1,4 @@
-import { luckOf } from "../sim/luck.ts";
+import { LUCK_BRINGS, luckOf } from "../sim/luck.ts";
 import { fireRate } from "../sim/mythics/bonus.ts";
 import { momentumDamage } from "../sim/passives/bonus.ts";
 import { chargeNeeded } from "../sim/passives/charge.ts";
@@ -51,6 +51,9 @@ export function statRows(world: World): [string, string][] {
 
 export function statList(rows: [string, string][]): HTMLElement {
   const list = el("dl", "vs-statlist");
-  for (const [name, value] of rows) list.append(el("dt", "", name), el("dd", "", value));
+  for (const [name, value] of rows) {
+    list.append(el("dt", "", name), el("dd", "", value));
+    if (name === "Luck") list.append(el("dd", "vs-stat-note", `Luck brings ${LUCK_BRINGS}.`));
+  }
   return list;
 }
