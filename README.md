@@ -431,7 +431,7 @@ Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, a
 
 Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements add to it. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
 
-**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+10% pickup radius), Optics (+2% crit chance), Luck (see [Rarities](#rarities)), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Upgrades and [mastery](#weapon-mastery) ranks can be refunded at full price.
+**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+30% pickup radius a rank, ×2.5 at its fifth), Optics (+2% crit chance), Luck (see [Rarities](#rarities)), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Upgrades and [mastery](#weapon-mastery) ranks can be refunded at full price.
 
 ### Weapon mastery
 

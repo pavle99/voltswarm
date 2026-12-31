@@ -1,5 +1,5 @@
 /** The player's numbers: base values, then ship, Workshop ranks and passives. */
-import { SHIPS, type Loadout } from "./meta/meta.ts";
+import { SHIPS, UPGRADES, type Loadout } from "./meta/meta.ts";
 import { HORIZON, REACTOR, TWIN } from "./mythics/tuning.ts";
 import { TARGETING_CRIT } from "./passives/tuning.ts";
 import type { PassiveId, Rules, World } from "./types.ts";
@@ -79,7 +79,10 @@ export function computeStats(
         (glass ? REACTOR.hp : 1),
     ),
     pickupRadius:
-      BASE_STATS.pickupRadius * (1 + 0.1 * ranks.collector) * (1 + 0.4 * power("magnet")) * boons.pickupRadius,
+      BASE_STATS.pickupRadius *
+      (1 + (UPGRADES.collector.step / 100) * ranks.collector) *
+      (1 + 0.4 * power("magnet")) *
+      boons.pickupRadius,
     cooldownMul: BASE_STATS.cooldownMul * 0.92 ** power("capacitor") * boons.recharge,
     damageMul:
       BASE_STATS.damageMul *
