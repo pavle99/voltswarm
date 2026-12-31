@@ -2,6 +2,8 @@
 export interface QueueState {
   /** `Input.hold` as of the last tick. */
   hold: boolean;
+  /** `Input.pick` as of the last tick. */
+  pick: boolean;
   /** The player opened what was waiting, and hasn't reached the end of it. */
   opening: boolean;
   /** A dealt choice was closed: `offers` and `held` wait to be opened again as they are. */
@@ -17,6 +19,8 @@ export interface QueueState {
 export interface QueueInput {
   /** Level-ups wait for the player to open them, as the setting says. */
   hold?: boolean;
+  /** Endless level-ups are taken for the player, as the setting says. */
+  pick?: boolean;
   /** True on the one tick a request to open them is delivered. */
   open?: boolean;
 }

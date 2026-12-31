@@ -14,6 +14,7 @@ test("stored settings survive a round trip", () => {
     music: 0.35,
     sfx: 0,
     holdLevels: true,
+    pickLevels: true,
   };
   expect(parseSettings(JSON.parse(JSON.stringify(stored)))).toStrictEqual(stored);
 });

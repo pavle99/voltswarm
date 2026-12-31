@@ -126,6 +126,7 @@ export function createWorld(
       mods: createRng(seed, "mods"),
       mini: miniRng,
       boons: createRng(seed, "boons"),
+      picks: createRng(seed, "picks"),
     },
     miniBoss: createMiniBoss(miniRng),
     sites: new Pool(MAX_SITES, () => ({
@@ -221,8 +222,9 @@ export function createWorld(
     held: [],
     pendingLevels: 0,
     pendingMods: 0,
-    queue: { hold: false, opening: false, shelved: false, keptLevel: false, banked: 0, counted: 0 },
+    queue: { hold: false, pick: false, opening: false, shelved: false, keptLevel: false, banked: 0, counted: 0 },
     given: {},
+    picked: { total: 0, last: [] },
     readyMods: [],
     rigs: createRigs(),
     chests: new Pool(MAX_CHESTS, () => ({ x: 0, y: 0, px: 0, py: 0, rich: false, size: 1, dead: false })),

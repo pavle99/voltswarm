@@ -7,9 +7,10 @@ import { RUN_SECONDS } from "../sim/constants.ts";
 import { affixOf } from "../sim/enemies/affix-info.ts";
 import type { EventType, GameEvent } from "../sim/events.ts";
 import type { World } from "../sim/types.ts";
+import { picksSince } from "../sim/upgrades/auto-pick.ts";
 import type { GivenKey } from "../sim/upgrades/quiet.ts";
 import { waitingCount } from "../sim/upgrades/upgrades.ts";
-import { build, header, runKey, sample, summary } from "./snapshot.ts";
+import { build, header, offerList, runKey, sample, summary } from "./snapshot.ts";
 
 export type Screen = "start" | "run" | "paused" | "over";
 
@@ -58,6 +59,10 @@ interface Tracked {
   status: World["status"];
   /** Whether level-ups wait to be opened. */
   hold: boolean;
+  /** Whether endless level-ups are taken for the player. */
+  pick: boolean;
+  /** How many had been when last looked at. */
+  picked: number;
   mini: World["miniBoss"]["status"];
   bossSpawned: boolean;
   bosses: number;
@@ -107,6 +112,7 @@ export class RunRecorder {
     this.watchSetting(run);
     this.watchStatus(run);
     this.watchGiven(run);
+    this.watchPicked(run);
     this.watchPause(run, game.screen === "paused");
     this.watchReaver(run);
     this.watchBoss(run);
@@ -170,6 +176,8 @@ export class RunRecorder {
       hp: world.player.hp,
       status: "playing",
       hold: world.queue.hold,
+      pick: world.queue.pick,
+      picked: world.picked.total,
       mini: world.miniBoss.status,
       bossSpawned: world.bossSpawned,
       bosses: world.endless?.bosses ?? 0,
@@ -180,7 +188,7 @@ export class RunRecorder {
       pausedAt: null,
       choosingAt: null,
     };
-    const setting = { holdLevels: world.queue.hold };
+    const setting = { holdLevels: world.queue.hold, pickLevels: world.queue.pick };
     if (resumed) this.log("resume", { at, version: VERSION, commit: this.commit, ...setting });
     // A run first seen part way through was started before it could be recorded.
     else {
@@ -219,10 +227,20 @@ export class RunRecorder {
   }
 
   private watchSetting(run: Tracked): void {
-    const { hold } = run.world.queue;
-    if (hold === run.hold) return;
+    const { hold, pick } = run.world.queue;
+    if (hold !== run.hold) this.log("holdLevels", { on: hold });
+    if (pick !== run.pick) this.log("pickLevels", { on: pick });
     run.hold = hold;
-    this.log("holdLevels", { on: hold });
+    run.pick = pick;
+  }
+
+  /** Level-ups taken for the player, as the lines of their own choices but marked `automatic`. */
+  private watchPicked(run: Tracked): void {
+    const { picked } = run.world;
+    for (const { level, offers, pick } of picksSince(picked, run.picked)) {
+      this.log("levelup", { level, offers: offerList(offers), pick: pick.id, automatic: true });
+    }
+    run.picked = picked.total;
   }
 
   /** Amplifies and Repairs no screen showed: a line each from levels and mods, and one for the caches. */
