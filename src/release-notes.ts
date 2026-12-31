@@ -16,6 +16,15 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.16.0",
+    date: "2026-12-31",
+    title: "Luck drops more",
+    added: [
+      "Bigger XP gems. With Luck, a gem can be worth 2, 3 or 5 times its XP: a ringed diamond, a six-point star, or a turning eight-point star in a ring.",
+    ],
+    changed: ["Luck also brings more pickups from the enemies you destroy, on top of better rarities."],
+  },
+  {
     version: "0.15.0",
     date: "2026-12-31",
     title: "Overcrit",
