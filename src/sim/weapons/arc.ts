@@ -42,7 +42,7 @@ function nearest(world: World, x: number, y: number, range: number, hit: Set<num
 const hit = new Set<number>();
 
 /** Stormweb: very many enemies, each hit lightly and slowed. */
-const WEB = { damage: 20, targets: 56, forks: 3, cooldown: 0.56, slow: 0.3 };
+export const WEB = { damage: 20, targets: 56, forks: 3, cooldown: 0.56, slow: 0.3 };
 /** Struck enemies still waiting to fork. */
 const web: Enemy[] = [];
 /** For each of them, which of the first enemy's forks it hangs from; -1 for that one itself. */
