@@ -1,18 +1,36 @@
-/** The choice of three that, with everything built, comes in place of every third automatic Amplify. */
+/**
+ * The choice of three that, with everything built, comes in place of every third automatic Amplify. In
+ * endless it comes with every level, and offers steps past the last level of what is owned.
+ */
 import { isModLevel } from "../mods/choice.ts";
-import type { Offer, World } from "../types.ts";
+import type { Offer, PassiveId, WeaponId, WeaponState, World } from "../types.ts";
 import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
-import { BOON_IDS, BOON_INFO, type BoonId, BULKHEAD_HP, isBoon } from "./boon-info.ts";
+import { BOON_IDS, BOON_INFO, type BoonId, BULKHEAD_HP, isBoon, PASSIVE_STEP, WEAPON_STEP } from "./boon-info.ts";
+import { EVOLUTIONS } from "./evolutions.ts";
+import { PASSIVE_INFO } from "./passive-info.ts";
+import { WEAPON_INFO } from "./weapon-info.ts";
 
 /** Automatic Amplifies between two choices. */
 const QUIET_BETWEEN = 2;
 /** The Amplify card is never below Epic, and this often it is Legendary. */
 const LEGENDARY_CHANCE = 0.25;
-/** What an Amplify card adds here, against the same rarity elsewhere, before the boss and in endless. */
+/** What an Amplify card adds here, against the same rarity elsewhere. */
 const AMPLIFY_TIMES = 2;
-const ENDLESS_AMPLIFY_TIMES = 4;
 /** How often the third card is a second Amplify and not a second stat. */
 const SECOND_WEAPON_CHANCE = 0.5;
+/** Endless steps a passive can take. The rest would leave the ship impossible to steer or kill, or slow the game. */
+const PASSIVE_STEPS: Record<PassiveId, number> = {
+  thrusters: 4,
+  plating: Infinity,
+  magnet: 4,
+  capacitor: 6,
+  overcharge: Infinity,
+  targeting: Infinity,
+  breaker: Infinity,
+  fortune: 10,
+  // It adds whole projectiles, so there is no smaller step.
+  splitter: 0,
+};
 
 export const choosingBoon = (world: World): boolean => world.offers.some(isBoon);
 
@@ -22,7 +40,8 @@ export function openedMods({ player, pendingLevels, boons }: World): boolean {
 }
 
 /** Whether the level now being handed out, which has nothing but Amplify to offer, brings the choice instead. */
-export const boonDue = (world: World): boolean => world.boons.quiet >= QUIET_BETWEEN && !openedMods(world);
+export const boonDue = (world: World): boolean =>
+  world.endless !== null || (world.boons.quiet >= QUIET_BETWEEN && !openedMods(world));
 
 /** An automatic Amplify was given for the level now being handed out. */
 export function countQuiet(world: World): void {
@@ -40,8 +59,7 @@ function amplifyCard(world: World, seen: readonly Offer[], shown: readonly Offer
   const weapons = unseen(amplifiable(world, shown), (w) => w.id, seen);
   if (weapons.length === 0) return [];
   const rarity = world.rng.boons.next() < LEGENDARY_CHANCE ? "legendary" : "epic";
-  const times = world.endless ? ENDLESS_AMPLIFY_TIMES : AMPLIFY_TIMES;
-  return [amplifyOffer(weaponByDamage(world, weapons, world.rng.boons.next()), rarity, times)];
+  return [amplifyOffer(weaponByDamage(world, weapons, world.rng.boons.next()), rarity, AMPLIFY_TIMES)];
 }
 
 function describe(world: World, id: BoonId): string {
@@ -61,13 +79,66 @@ function statCard(world: World, seen: readonly Offer[], shown: readonly Offer[])
   if (roles.length === 0) return [];
   const role = roles[world.rng.boons.int(roles.length)];
   const ids = fresh.filter((id) => BOON_INFO[id].role === role);
-  const id = ids[world.rng.boons.int(ids.length)];
+  return [statOffer(world, ids[world.rng.boons.int(ids.length)])];
+}
+
+function statOffer(world: World, id: BoonId): Offer {
   const { name, max } = BOON_INFO[id];
   const level = (world.boons.taken[id] ?? 0) + 1;
   const maxLevel = Number.isFinite(max) ? max : 0;
-  return [
-    { kind: "boon", id, rarity: "common", name, description: describe(world, id), level, maxLevel, isNew: false },
-  ];
+  return { kind: "boon", id, rarity: "common", name, description: describe(world, id), level, maxLevel, isNew: false };
+}
+
+const steps = (world: World, id: WeaponId | PassiveId): number => world.boons.extra?.[id] ?? 0;
+
+function weaponStep(world: World, { id, level, evolved }: WeaponState): Offer {
+  const { name: plain, maxLevel } = WEAPON_INFO[id];
+  const name = evolved ? EVOLUTIONS[evolved].name : plain;
+  const description = `+${Math.round(100 * WEAPON_STEP)}% ${name} damage.`;
+  const next = level + steps(world, id) + 1;
+  return { kind: "extra", id, rarity: "common", name, description, level: next, maxLevel, isNew: false };
+}
+
+function passiveStep(world: World, id: PassiveId): Offer {
+  const info = PASSIVE_INFO[id];
+  const level = world.passives[id]! + steps(world, id) + 1;
+  const description = info.describe(level, PASSIVE_STEP);
+  const { name, maxLevel } = info;
+  return { kind: "extra", id, rarity: "common", name, description, level, maxLevel, isNew: false };
+}
+
+/** The passives and stats that still have a step to give. */
+function otherSteps(world: World): Offer[] {
+  const passives = (Object.keys(PASSIVE_INFO) as PassiveId[]).filter(
+    (id) => (world.passives[id] ?? 0) > 0 && !world.banished.has(id) && steps(world, id) < PASSIVE_STEPS[id],
+  );
+  const stats = BOON_IDS.filter((id) => open(world, id));
+  return [...passives.map((id) => passiveStep(world, id)), ...stats.map((id) => statOffer(world, id))];
+}
+
+/** At least one weapon and at least one that is not, weapons first. None is among `seen` if there is another. */
+function endlessOffers(world: World, seen: readonly Offer[]): Offer[] {
+  const rng = world.rng.boons;
+  const owned = amplifiable(world, []);
+  const others = [...unseen(otherSteps(world), (o) => o.id, seen)];
+  const fresh = [...unseen(owned, (w) => w.id, seen)];
+  const weapons: Offer[] = [];
+  const rest: Offer[] = [];
+  const takeWeapon = (): void => {
+    const weapon = weaponByDamage(world, fresh, rng.next());
+    fresh.splice(fresh.indexOf(weapon), 1);
+    weapons.push(weaponStep(world, weapon));
+  };
+  const takeOther = (): void => {
+    rest.push(...others.splice(rng.int(others.length), 1));
+  };
+  if (fresh.length > 0) takeWeapon();
+  if (others.length > 0) takeOther();
+  while (weapons.length + rest.length < 3 && fresh.length + others.length > 0) {
+    if (rng.int(fresh.length + others.length) < fresh.length) takeWeapon();
+    else takeOther();
+  }
+  return [...weapons, ...rest];
 }
 
 /**
@@ -75,6 +146,7 @@ function statCard(world: World, seen: readonly Offer[], shown: readonly Offer[])
  * among `seen` if there is another.
  */
 export function boonOffers(world: World, seen: readonly Offer[] = []): Offer[] {
+  if (world.endless) return endlessOffers(world, seen);
   const weapons = amplifyCard(world, seen, []);
   const stats = statCard(world, seen, []);
   if (world.rng.boons.next() < SECOND_WEAPON_CHANCE) weapons.push(...amplifyCard(world, seen, weapons));

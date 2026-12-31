@@ -1,5 +1,5 @@
 /** The stats of the choice of three: what each is worth and how often it can be taken. */
-import type { Offer, World } from "../types.ts";
+import type { Offer, PassiveId, WeaponId, World } from "../types.ts";
 
 export type BoonId = "reticle" | "bulkhead" | "dampers" | "boosters" | "coolant" | "tractor";
 type BoonRole = "damage" | "toughness" | "utility";
@@ -50,8 +50,9 @@ export const BOON_INFO: Record<BoonId, BoonInfo> = {
   tractor: { name: "Tractor", role: "utility", max: 3, total: (n) => `+${percent(TRACTOR_RADIUS * n)} pickup radius` },
 };
 
-/** A card of the choice of three, whose weapon cards are Amplifies that count several times over. */
-export const isBoon = (offer: Offer): boolean => offer.kind === "boon" || offer.times !== undefined;
+/** A card of a choice of three: a stat, an endless step, or an Amplify that counts several times over. */
+export const isBoon = (offer: Offer): boolean =>
+  offer.kind === "boon" || offer.kind === "extra" || offer.times !== undefined;
 
 export const BOON_IDS = Object.keys(BOON_INFO) as BoonId[];
 
@@ -64,7 +65,13 @@ export interface BoonState {
   modLevels: number;
   /** Levels gained in endless, each of which made the hull bigger. Missing in runs saved before this. */
   grown?: number;
+  /** Endless steps taken past each weapon's or passive's level. Missing in runs saved before this. */
+  extra?: Partial<Record<WeaponId | PassiveId, number>>;
 }
+
+/** What one of those steps adds: damage to a weapon, or this share of a Common card to a passive. */
+export const WEAPON_STEP = 0.2;
+export const PASSIVE_STEP = 0.5;
 
 export const createBoonState = (): BoonState => ({ taken: {}, quiet: 0, modLevels: 0 });
 

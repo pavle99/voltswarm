@@ -2,7 +2,6 @@
 import { expect, test } from "vitest";
 
 import { gainXp } from "../src/sim/loot/gems.ts";
-import { keepGoing } from "../src/sim/meta/endless.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
 import type { Input, World } from "../src/sim/types.ts";
@@ -17,14 +16,6 @@ function full(level: number, hold: boolean): World {
   Object.assign(world, { pendingLevels: 0, godMode: true, mythics: ["chain", "conductor", "halo"] });
   world.queue.hold = hold;
   world.player.level = level;
-  return world;
-}
-
-/** The same run, carried on after its win. */
-function endless(level: number, hold: boolean): World {
-  const world = full(level, hold);
-  world.status = "won";
-  expect(keepGoing(world)).toBe(true);
   return world;
 }
 
@@ -66,8 +57,8 @@ function atOnce(world: World, count: number): World {
   return world;
 }
 
-test("from the win at level 55, every level gives its Amplify or one more endless choice", () => {
-  const world = endless(55, true);
+test("from level 55, every level gives its Amplify or one more endless choice", () => {
+  const world = full(55, true);
   // Levels 59 and 65 owe a mod: each is amplified, and left out of the count towards the three.
   expect(levels(world, 12)).toStrictEqual([
     [56, true, 0],
@@ -87,7 +78,7 @@ test("from the win at level 55, every level gives its Amplify or one more endles
   openWaiting(world);
   takeAll(world);
   expect(waitingCount(world)).toBe(0);
-  const off = atOnce(endless(55, false), 12);
+  const off = atOnce(full(55, false), 12);
   expect(outcome(world)).toStrictEqual(outcome(off));
 });
 
@@ -119,7 +110,7 @@ test.each([
   ["an endless choice", (w: World): void => void levels(w, 3)],
   ["a choice of mods", (w: World): void => void w.pendingMods++],
 ] as const)("%s that was closed lets the later levels through, and comes back as it was", (_, owe) => {
-  const world = endless(55, true);
+  const world = full(55, true);
   owe(world);
   openWaiting(world);
   const cards = [...world.offers];
@@ -134,7 +125,7 @@ test.each([
 });
 
 test("turned off with several endless choices waiting, they open one after another, saved or not", () => {
-  const world = endless(55, true);
+  const world = full(55, true);
   levels(world, 9);
   openWaiting(world);
   closeWaiting(world);
@@ -150,7 +141,7 @@ test("turned off with several endless choices waiting, they open one after anoth
 });
 
 test("closed half way through the endless choices, the rest stay waiting", () => {
-  const world = endless(55, true);
+  const world = full(55, true);
   levels(world, 9);
   openWaiting(world);
   chooseUpgrade(world, 0);
@@ -161,7 +152,7 @@ test("closed half way through the endless choices, the rest stay waiting", () =>
 });
 
 test("an endless choice closed with the setting just turned on is put by like the others", () => {
-  const world = endless(55, false);
+  const world = full(55, false);
   world.boons.quiet = 2;
   levelUp(world);
   step(world, input(world));

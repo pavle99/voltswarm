@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 
-import { keepGoing } from "../src/sim/meta/endless.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { isModLevel } from "../src/sim/mods/choice.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
@@ -27,8 +26,8 @@ function expectMix(w: World): void {
   expect(new Set(w.offers.map((o) => o.id)).size).toBe(3);
 }
 
-/** A maxed run that went on after its win. Levels 65 and 71 are the next to owe a mod. */
-function endless(seed = "boons", modifiers: readonly ModifierId[] = []): World {
+/** A maxed run, before the boss. Levels 65 and 71 are the next to owe a mod. */
+function maxed(seed = "boons", modifiers: readonly ModifierId[] = []): World {
   const w = finished(seed);
   if (modifiers.length > 0) {
     const plain = createWorld(seed, modifiers);
@@ -36,8 +35,6 @@ function endless(seed = "boons", modifiers: readonly ModifierId[] = []): World {
   }
   w.pendingLevels = 0;
   w.mythics = ["chain", "conductor", "halo"];
-  w.status = "won";
-  expect(keepGoing(w)).toBe(true);
   w.player.level = 60;
   return w;
 }
@@ -68,7 +65,7 @@ function fullMods(w: World): World {
 }
 
 test("every third automatic Amplify is a choice instead, of weapons and stats", () => {
-  const w = fullMods(endless());
+  const w = fullMods(maxed());
   for (let i = 0; i < 3; i++) {
     expect([levelUp(w), levelUp(w), levelUp(w)]).toStrictEqual([false, false, true]);
     expectMix(w);
@@ -78,7 +75,7 @@ test("every third automatic Amplify is a choice instead, of weapons and stats", 
 });
 
 test("several levels at once give the same", () => {
-  const w = fullMods(endless());
+  const w = fullMods(maxed());
   w.player.level += 7;
   w.pendingLevels = 7;
   openPending(w);
@@ -100,13 +97,12 @@ test("the choice comes before the boss too, and waits when level-ups are opened 
   expect([w.status, w.queue.banked, w.pendingLevels]).toStrictEqual(["playing", 1, 0]);
 });
 
-test("an Amplify card counts twice before the boss and four times in endless", () => {
+test("an Amplify card counts twice", () => {
   expect(boonOffers(finished())[0].times).toBe(2);
-  expect(boonOffers(endless())[0].times).toBe(4);
 });
 
 test("both mixes come up, and Reticle with no limit", () => {
-  const w = endless();
+  const w = maxed();
   const seen = new Set<string>();
   w.boons.taken.reticle = 30;
   for (let i = 0; i < 60; i++) {
@@ -137,7 +133,7 @@ function whatLevelBrings(w: World): string {
 }
 
 test("a level that opened a mod choice does not count, and brings no second screen", () => {
-  const w = endless();
+  const w = maxed();
   const brought = Array.from({ length: 12 }, () => whatLevelBrings(w));
   // Levels 65 and 71 owe a mod.
   expect(brought.join(" ")).toBe("quiet quiet choice quiet mod quiet choice quiet quiet choice mod quiet");
@@ -145,14 +141,14 @@ test("a level that opened a mod choice does not count, and brings no second scre
 });
 
 test("a choice that is due waits when its level opens a mod choice", () => {
-  const w = endless();
+  const w = maxed();
   w.boons.quiet = 2;
   w.player.level = 64;
   expect([whatLevelBrings(w), whatLevelBrings(w)]).toStrictEqual(["mod", "choice"]);
 });
 
 test("an Amplify card is Epic or better, for a weapon that is owned and not banished", () => {
-  const w = endless();
+  const w = maxed();
   w.banished.add("arc");
   for (let i = 0; i < 60; i++) {
     const [card] = boonOffers(w);
@@ -165,7 +161,7 @@ test("an Amplify card is Epic or better, for a weapon that is owned and not bani
 });
 
 test("an Amplify card gives what it says, once", () => {
-  const w = untilChoice(fullMods(endless()));
+  const w = untilChoice(fullMods(maxed()));
   const [card] = w.offers;
   const weapon = w.weapons.find((x) => x.id === card.id)!;
   const before = weapon.boost;
@@ -174,7 +170,7 @@ test("an Amplify card gives what it says, once", () => {
 });
 
 test("reroll deals another mix; lock and banish do nothing", () => {
-  const w = untilChoice(fullMods(endless()));
+  const w = untilChoice(fullMods(maxed()));
   const before = w.offers;
   const ids = before.map((o) => o.id);
   Object.assign(w, { rerolls: 1, banishes: 3, locks: 3 });
@@ -193,7 +189,7 @@ test("reroll deals another mix; lock and banish do nothing", () => {
 });
 
 test("a locked card waits behind the choice and is still there after it", () => {
-  const w = fullMods(endless());
+  const w = fullMods(maxed());
   w.pendingLevels = 1;
   openLevelUp(w);
   toggleLock(w, 1);
@@ -211,7 +207,7 @@ test("a locked card waits behind the choice and is still there after it", () => 
 
 test("Bulkhead raises max HP and repairs, but under Famine it doesn't repair", () => {
   for (const famine of [false, true]) {
-    const w = untilChoice(fullMods(endless("hull", famine ? ["famine"] : [])));
+    const w = untilChoice(fullMods(maxed("hull", famine ? ["famine"] : [])));
     w.player.hp = 10;
     const { maxHp } = w.player;
     const bulkhead = Array.from({ length: 40 }, () => boonOffers(w))
@@ -225,7 +221,7 @@ test("Bulkhead raises max HP and repairs, but under Famine it doesn't repair", (
 });
 
 test("each of the others does what it is for", () => {
-  const w = untilChoice(fullMods(endless()));
+  const w = untilChoice(fullMods(maxed()));
   const plain = { ...w.stats };
   w.boons.taken = { dampers: 2, boosters: 1, coolant: 1, tractor: 1 };
   w.stats = computeStats(w);
@@ -239,14 +235,14 @@ test("each of the others does what it is for", () => {
 });
 
 test("nothing is offered past its limit, and with the rest at theirs Reticle is left", () => {
-  const w = untilChoice(fullMods(endless()));
+  const w = untilChoice(fullMods(maxed()));
   for (const id of BOON_IDS) if (id !== "reticle") w.boons.taken[id] = BOON_INFO[id].max;
   w.offers = boonOffers(w);
   expect(w.offers.map((o) => (o.kind === "boon" ? o.id : o.kind))).toStrictEqual(["amplify", "amplify", "reticle"]);
   // Still the same screen, so a reroll deals the same sort of card.
   w.rerolls = 1;
   rerollOffers(w);
-  expect(w.offers.map((o) => o.times)).toStrictEqual([4, 4, undefined]);
+  expect(w.offers.map((o) => o.times)).toStrictEqual([2, 2, undefined]);
   // Hits still land and the ship can still be steered.
   w.stats = computeStats(w);
   expect(w.stats.moveSpeed).toBeLessThan(400);
@@ -257,7 +253,7 @@ test("nothing is offered past its limit, and with the rest at theirs Reticle is 
 });
 
 test("a run saved in the middle of the choice goes on the same way", () => {
-  const w = untilChoice(fullMods(endless()));
+  const w = untilChoice(fullMods(maxed()));
   pickBoon(w, "dampers");
   untilChoice(w);
   const back = restoreRun(serializeRun(w))!;
@@ -272,7 +268,7 @@ test("a run saved in the middle of the choice goes on the same way", () => {
 });
 
 test("a save from before the choice existed loads, and gets it", () => {
-  const w = fullMods(endless());
+  const w = fullMods(maxed());
   const saved = JSON.parse(serializeRun(w)) as { plain: Record<string, unknown>; rng: number[] };
   delete saved.plain.boons;
   delete saved.plain.amplified;

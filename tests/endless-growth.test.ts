@@ -3,8 +3,12 @@ import { expect, test } from "vitest";
 import { ENDLESS_LEVEL_XP } from "../src/sim/endless.ts";
 import { gainXp } from "../src/sim/loot/gems.ts";
 import { keepGoing } from "../src/sim/meta/endless.ts";
+import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import type { ModifierId, World } from "../src/sim/types.ts";
+import { WEAPON_STEP } from "../src/sim/upgrades/boon-info.ts";
+import { chooseUpgrade, openPending, openWaiting, rerollOffers, waitingCount } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
+import { finished } from "./build-world.ts";
 
 function endless(modifiers: ModifierId[] = []): World {
   const w = createWorld("growth", modifiers);
@@ -39,4 +43,63 @@ test("before the boss a level leaves max HP alone", () => {
   const base = w.player.maxHp;
   gainXp(w, w.player.xpToNext);
   expect(w.player.maxHp).toBe(base);
+});
+
+/** A finished build that went on after its win, with the choice for its first level open. */
+function choice(seed = "steps"): World {
+  const w = finished(seed);
+  w.pendingLevels = 0;
+  w.mythics = ["chain", "conductor", "halo"];
+  w.status = "won";
+  keepGoing(w);
+  for (const weapon of w.weapons) weapon.mods = ["echo", "chill"];
+  levelUp(w);
+  openPending(w);
+  return w;
+}
+
+test("every endless level offers three cards, with a weapon and something that is none", () => {
+  const w = choice();
+  w.rerolls = 30;
+  const kinds = new Set<string>();
+  for (let i = 0; i < 30; i++) {
+    expect(w.offers).toHaveLength(3);
+    const weapons = w.offers.filter((o) => w.weapons.some((owned) => owned.id === o.id));
+    expect(weapons.length).toBeGreaterThan(0);
+    expect(weapons.length).toBeLessThan(3);
+    for (const o of w.offers) kinds.add(o.kind);
+    rerollOffers(w);
+  }
+  expect([...kinds].toSorted()).toEqual(["boon", "extra"]);
+});
+
+test("a step past the last level adds damage or power and leaves the level alone", () => {
+  const w = choice();
+  const weapon = w.weapons[0];
+  const before = weapon.boost;
+  w.offers = [{ ...w.offers[0], id: weapon.id, level: 6 }];
+  chooseUpgrade(w, 0);
+  expect(weapon).toMatchObject({ level: 5, boost: before + WEAPON_STEP });
+  expect(w.boons.extra).toEqual({ [weapon.id]: 1 });
+  expect(w.status).toBe("playing");
+});
+
+test("levels opened by hand are put by and opened later", () => {
+  const w = choice();
+  chooseUpgrade(w, 0);
+  w.queue.hold = true;
+  levelUp(w);
+  openPending(w);
+  expect(w.status).toBe("playing");
+  expect(waitingCount(w)).toBe(1);
+  openWaiting(w);
+  expect(w.offers.some((o) => o.kind === "extra")).toBe(true);
+});
+
+test("a run saved on the choice loads, and so does one saved before the steps existed", () => {
+  const w = choice();
+  expect(restoreRun(serializeRun(w))!.offers).toEqual(w.offers);
+  delete w.boons.grown;
+  delete w.boons.extra;
+  expect(restoreRun(serializeRun(w))!.boons).toEqual(w.boons);
 });

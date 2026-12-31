@@ -364,7 +364,7 @@ export interface Player extends Body {
 export type Rarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythic";
 
 export interface Offer {
-  kind: "weapon" | "passive" | "mythic" | "evolution" | "amplify" | "heal" | "mod" | "boon";
+  kind: "weapon" | "passive" | "mythic" | "evolution" | "amplify" | "heal" | "mod" | "boon" | "extra";
   rarity: Rarity;
   id: EvolutionId | WeaponId | PassiveId | MythicId | ModId | BoonId | "heal";
   /** The weapon a mod goes on. */
