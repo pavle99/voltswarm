@@ -288,7 +288,7 @@ export class Game {
     this.useSpeed(next);
   }
 
-  /** Back to 1x as the Reaver or a boss arrives. The player's choice stays saved. */
+  /** Back to 1x, as the Reaver or a boss arrives or health runs low. The player's choice stays saved. */
   slowDown(): void {
     if (this.speed > 1) this.useSpeed(1, true);
   }

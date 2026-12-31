@@ -1,6 +1,6 @@
 import type { GameAudio } from "../audio/audio.ts";
 import { SFX } from "../audio/sfx-rules.ts";
-import { HIT_STOP, HitStop, PhaseWatch, warningDue } from "../feel.ts";
+import { HealthWatch, HIT_STOP, HitStop, PhaseWatch, warningDue } from "../feel.ts";
 import { AFFIX_HEX } from "../render/renderer/palette.ts";
 import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
@@ -14,6 +14,7 @@ type Announcer = ReturnType<typeof createAnnouncer>;
 export class Beats {
   readonly hitStop = new HitStop();
   private readonly phases = new PhaseWatch();
+  readonly health = new HealthWatch();
   private warned = false;
 
   private readonly renderer: Renderer;
@@ -30,6 +31,7 @@ export class Beats {
 
   reset(): void {
     this.hitStop.reset();
+    this.health.reset();
     this.announcer.clear();
     this.warned = false;
   }
