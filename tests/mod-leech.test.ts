@@ -28,7 +28,7 @@ function wait(w: World, seconds: number): void {
   for (let i = 0; i < Math.round(seconds / DT); i++) updateMods(w);
 }
 
-test("every 15th kill repairs 1 HP", () => {
+test("every 10th kill repairs 1 HP", () => {
   const w = hurt("arc");
   wait(w, LEECH.seconds);
   kill(w, LEECH.kills - 1);
