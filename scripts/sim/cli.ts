@@ -32,6 +32,7 @@ const HELP = `Plays whole runs without graphics and summarises them.
   --mastery         every weapon at full mastery; without it only the weapons of third forms in --evolve are
   --events          go for shrines, zones and the split
   --open-at N       play with "Open level-ups yourself" on, and open them once N are waiting
+  --reaction S      the bot's moves reach the ship this many real seconds later (default 0; 0.25 is like a person)
   --jobs N          runs in parallel (default: CPU cores minus one)`;
 
 /** A third form is only offered to a weapon mastered that far. */
@@ -54,6 +55,12 @@ function whole(flag: string, value: string, min: number, max: number): number {
   const n = Number(value);
   if (!Number.isInteger(n) || n < min || n > max)
     throw new Error(`--${flag} takes a whole number from ${min} to ${max}`);
+  return n;
+}
+
+function seconds(flag: string, value: string, max: number): number {
+  const n = Number(value);
+  if (!(n >= 0 && n <= max)) throw new Error(`--${flag} takes seconds from 0 to ${max}`);
   return n;
 }
 
@@ -95,6 +102,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
       mastery: { type: "boolean", default: false },
       events: { type: "boolean", default: false },
       "open-at": { type: "string" },
+      reaction: { type: "string", default: "0" },
       jobs: { type: "string", default: String(Math.max(1, availableParallelism() - 1)) },
     },
   });
@@ -105,6 +113,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
   const loadout = loadoutFrom(values, evolve);
   const modifiers = list(values.modifiers).map((v) => oneOf("modifiers", v, MODIFIER_IDS));
   const openAt = values["open-at"] === undefined ? undefined : whole("open-at", values["open-at"], 1, 1000);
+  const reaction = seconds("reaction", values.reaction, 2);
   const specs = Array.from({ length: whole("runs", values.runs, 1, 100_000) }, (_, i) => ({
     seed: `${values.seed}-${i}`,
     loadout,
@@ -113,6 +122,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
     mythics,
     events: values.events,
     openAt,
+    reaction,
   }));
   return { specs, jobs: Math.min(whole("jobs", values.jobs, 1, 256), specs.length) };
 }

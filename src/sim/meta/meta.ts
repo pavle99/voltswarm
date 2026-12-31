@@ -3,7 +3,15 @@ import { BOSS_SECONDS } from "../constants.ts";
 import { LUCK_PER_RANK } from "../luck.ts";
 import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
 import type { StageId, WeaponId, World } from "../types.ts";
-import { ACHIEVEMENT_IDS, type AchievementId, newlyDone, openMods, rewardFor, threatWon } from "./achievements.ts";
+import {
+  ACHIEVEMENT_IDS,
+  type AchievementId,
+  newlyDone,
+  OLD_MAX_THREAT,
+  openMods,
+  rewardFor,
+  threatWon,
+} from "./achievements.ts";
 /**
  * Progress kept between runs: currency, permanent upgrades, unlocks and records.
  * Pure data and rules; saving it is the caller's job (see src/profile.ts).
@@ -55,6 +63,8 @@ export interface Records {
   fastestBoss: number;
   /** Highest score multiplier won with; 0 until the first win. */
   topMultiplier: number;
+  /** The top one from before multipliers multiplied, kept as proof of old wins; see achievements.ts. */
+  oldMultiplier: number;
   /** Most seconds survived past a win; 0 until the first endless run. */
   longestEndless: number;
 }
@@ -188,7 +198,7 @@ export const emptyProfile = (): Profile => ({
   charge: 0,
   ranks: noRanks(),
   unlocked: [],
-  records: { runs: 0, wins: 0, bestScore: 0, fastestBoss: 0, topMultiplier: 0, longestEndless: 0 },
+  records: { runs: 0, wins: 0, bestScore: 0, fastestBoss: 0, topMultiplier: 0, oldMultiplier: 0, longestEndless: 0 },
   ship: "spark",
   weapon: "arc",
   boss: "core",
@@ -254,12 +264,22 @@ function openStages(out: Profile): void {
   if (out.threats.rift > 0 && !out.unlocked.includes("foundry")) out.unlocked.push("foundry");
 }
 
+/** Saved while there were five threat levels. */
+const fromFiveLevels = (s: Saved): boolean => (s.records as Partial<Records> | undefined)?.oldMultiplier === undefined;
+
+/** A win at the old last level opens the next one wherever that level was open. */
+function openSixth(out: Profile): void {
+  if (threatWon(out) < OLD_MAX_THREAT) return;
+  for (const id of STAGE_IDS) if (out.threats[id] >= OLD_MAX_THREAT) out.threats[id] = OLD_MAX_THREAT + 1;
+}
+
 function readStages(out: Profile, s: Saved): void {
   const threats = (s.threats ?? {}) as Partial<Profile["threats"]>;
   for (const id of STAGE_IDS) out.threats[id] = Math.floor(count(threats[id], MAX_THREAT));
   // Profiles from before stages: a past win counts for the first stage.
   if (out.records.wins > 0) out.threats.grid = Math.max(out.threats.grid, 1);
   openStages(out);
+  if (fromFiveLevels(s)) openSixth(out);
   const stage = STAGE_IDS.find((id) => id === s.stage);
   if (stage && canUseStage(out, stage)) out.stage = stage;
   out.threat = Math.floor(count(s.threat, openThreat(out, out.stage)));
@@ -299,6 +319,7 @@ export function parseProfile(saved: unknown): Profile {
   if (typeof saved !== "object" || saved === null) return out;
   const s = saved as Saved;
   readProgress(out, s);
+  if (fromFiveLevels(s)) out.records.oldMultiplier = out.records.topMultiplier;
   readChoices(out, s);
   readHistory(out, s);
   // After the history: an earned goal can show which levels are open.

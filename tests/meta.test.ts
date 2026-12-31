@@ -244,7 +244,7 @@ test("a profile from before the new starts keeps everything", () => {
   };
   expect(parseProfile(JSON.parse(JSON.stringify(old)))).toStrictEqual({
     ...old,
-    records: { ...old.records, longestEndless: 0 },
+    records: { ...old.records, oldMultiplier: 1.25, longestEndless: 0 },
     threats: { ...old.threats, foundry: 0 },
   });
 });

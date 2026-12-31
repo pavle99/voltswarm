@@ -59,12 +59,48 @@ export const THREATS: readonly ThreatInfo[] = [
     // With more damage, a late Dart would destroy even a Spark with a maxed Workshop in one hit.
     late: { enemyHp: 1.05, spawnRate: 1.2, enemyDamage: 1.1 },
   },
+  {
+    name: "Rationed",
+    description: "Half as many pickups, Repair included.",
+    apply: (r) => void (r.pickupRate *= 0.5),
+    late: {},
+  },
+  {
+    name: "Flooded",
+    description: "20% more enemies.",
+    apply: (r) => void (r.spawnRate *= 1.2),
+    late: {},
+  },
+  {
+    name: "Relentless",
+    description: "Enemies are 10% faster and hit 10% harder.",
+    apply: (r) => {
+      r.enemySpeed *= 1.1;
+      r.enemyDamage *= 1.1;
+    },
+    late: {},
+  },
+  {
+    name: "Warlords",
+    description: "Enemies have 20% more health, and elites come 20% sooner after each other.",
+    apply: (r) => {
+      r.enemyHp *= 1.2;
+      r.eliteGap *= 0.8;
+    },
+    late: {},
+  },
+  {
+    name: "Last Stand",
+    description: "No Repair pickups.",
+    apply: (r) => void (r.healDrops = false),
+    late: {},
+  },
 ];
 
 export const MAX_THREAT = THREATS.length;
 
-/** Added to the score multiplier, and so to Charge, per level. */
-export const THREAT_BONUS = 0.25;
+/** What each level, 0 to the last, multiplies the score, and so Charge, by. */
+export const THREAT_MULTIPLIERS: readonly number[] = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.75, 3.25, 4, 5, 6];
 
 export function applyThreat(rules: Rules, level: number): void {
   for (const threat of THREATS.slice(0, level)) threat.apply(rules);

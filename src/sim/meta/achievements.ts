@@ -1,9 +1,9 @@
 /** One-time goals. Each is checked when a run, or its endless part, is settled and pays its Charge once. */
 import { BOSS_SECONDS, MYTHIC_SLOTS } from "../constants.ts";
 import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
-import type { StageId, World } from "../types.ts";
+import type { ModifierId, StageId, World } from "../types.ts";
 import type { Profile } from "./meta.ts";
-import { MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "./modifiers.ts";
+import { MODIFIER_IDS } from "./modifiers.ts";
 import { START_WEAPONS } from "./start-weapons.ts";
 import { MAX_THREAT } from "./threat.ts";
 
@@ -28,6 +28,9 @@ export type AchievementId =
   | "threat1"
   | "threat3"
   | "threat5"
+  | "threat7"
+  | "threat10"
+  | "overload6"
   | "overtime"
   | "encore"
   | "stock"
@@ -81,23 +84,46 @@ const won = (w: World): boolean => w.status === "won";
 const wonOn = (w: World, stage: StageId): boolean => won(w) && w.loadout.stage === stage;
 
 /**
- * The highest threat level a profile shows a win at. A stage opens the level above the one won, up to the
- * last, so a win at the last shows only in its goal or in a multiplier no modifiers alone can reach.
+ * How score multipliers added up while there were five threat levels. `records.oldMultiplier` is from that
+ * time, and is the only record that can stand as proof of a win.
  */
-export function threatWon({ achievements, threats, records }: Profile): number {
-  if (achievements.includes("threat5")) return MAX_THREAT;
-  const opened = Math.max(...Object.values(threats)) - 1;
-  // What threat adds per level, and the most there is without any.
-  const step = scoreMultiplier([], 1) - 1;
-  const beyond = records.topMultiplier - scoreMultiplier(MODIFIER_IDS);
-  return Math.max(0, opened, Math.min(MAX_THREAT, Math.ceil(beyond / step - EPSILON)));
+const OLD_BONUSES: Record<ModifierId, number> = {
+  overclock: 0.25,
+  hardened: 0.25,
+  swarm: 0.25,
+  frenzy: 0.3,
+  fragile: 0.3,
+  famine: 0.2,
+};
+const OLD_THREAT_BONUS = 0.25;
+export const OLD_MAX_THREAT = 5;
+
+/** The most an old win with this many modifiers could have been paid at, with this much threat. */
+function oldMost(modifiers: number, threat: number): number {
+  const bonuses = Object.values(OLD_BONUSES).toSorted((a, b) => b - a);
+  return bonuses.slice(0, modifiers).reduce((sum, bonus) => sum + bonus, 1) + threat * OLD_THREAT_BONUS;
 }
 
-/** Whether the top multiplier is out of reach of two modifiers, however high the threat level. */
-function wonWithThree({ records }: Profile): boolean {
-  const two = MODIFIER_IDS.toSorted((a, b) => MODIFIERS[b].bonus - MODIFIERS[a].bonus).slice(0, 2);
-  return records.topMultiplier > scoreMultiplier(two, MAX_THREAT) + EPSILON;
+/** The threat level an old record shows by being out of reach of modifiers alone. */
+function oldThreatWon({ records }: Profile): number {
+  const beyond = records.oldMultiplier - oldMost(MODIFIER_IDS.length, 0);
+  return Math.min(OLD_MAX_THREAT, Math.ceil(beyond / OLD_THREAT_BONUS - EPSILON));
 }
+
+/**
+ * The highest threat level a profile shows a win at. A stage opens the level above the one won, up to the
+ * last, so a win at the last shows only in its goal.
+ */
+export function threatWon(profile: Profile): number {
+  const { achievements, threats } = profile;
+  const goals = ([10, 7, 5] as const).find((level) => achievements.includes(`threat${level}`)) ?? 0;
+  const opened = Math.max(...Object.values(threats)) - 1;
+  return Math.max(0, goals, opened, oldThreatWon(profile));
+}
+
+/** Whether the old record is out of reach of one modifier fewer, however high the threat level. */
+const oldWonWith = (modifiers: number, { records }: Profile): boolean =>
+  records.oldMultiplier > oldMost(modifiers - 1, OLD_MAX_THREAT) + EPSILON;
 
 /** A win at this level or higher. */
 function threatGoal(level: number, name: string, reward: number, opens?: ModId): AchievementInfo {
@@ -209,7 +235,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     group: "win",
     reward: 80,
     done: (w) => won(w) && w.modifiers.length >= 3,
-    proven: wonWithThree,
+    proven: (p) => oldWonWith(3, p),
   },
   sidearm: {
     name: "Second Nature",
@@ -247,7 +273,17 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
   },
   threat1: threatGoal(1, "Turned Up", 30),
   threat3: threatGoal(3, "High Tension", 60, "overload"),
-  threat5: threatGoal(MAX_THREAT, "Total Overrun", 100),
+  threat5: threatGoal(5, "Total Overrun", 100),
+  threat7: threatGoal(7, "Past the Redline", 150),
+  threat10: threatGoal(MAX_THREAT, "Last One Standing", 250),
+  overload6: {
+    name: "Full Load",
+    description: "Win with all six modifiers on.",
+    group: "climb",
+    reward: 250,
+    done: (w) => won(w) && w.modifiers.length >= MODIFIER_IDS.length,
+    proven: (p) => oldWonWith(MODIFIER_IDS.length, p),
+  },
   overtime: {
     name: "Overtime",
     description: `Survive ${OVERTIME_SECONDS / 60} minutes in endless.`,

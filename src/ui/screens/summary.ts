@@ -1,7 +1,7 @@
 /** The end of run screen. */
 import { canKeepGoing } from "../../sim/meta/endless.ts";
 import type { RunResult } from "../../sim/meta/meta.ts";
-import { runScore, scoreMultiplier } from "../../sim/meta/modifiers.ts";
+import { runMultiplier, runScore, scoreMultiplier } from "../../sim/meta/modifiers.ts";
 import type { World } from "../../sim/types.ts";
 import { buildList, damageList, modifierList } from "../build.ts";
 import { deathReport } from "../death.ts";
@@ -12,12 +12,20 @@ import { heading, headline, scroller, section, statGrid } from "../pieces.ts";
 import { runLabel } from "../threat.ts";
 import type { UiCallbacks } from "../types.ts";
 
+/** Says so when a lost run was paid at less than its picks were worth. */
+function limitNote(world: World): HTMLElement[] {
+  const full = scoreMultiplier(world.modifiers, world.loadout.threat);
+  if (runMultiplier(world) >= full) return [];
+  const text = `Multiplier limited from ${formatMultiplier(full)}, since the run was lost.`;
+  return [el("p", "vs-muted vs-hint", text)];
+}
+
 function runStats(world: World): HTMLElement {
   return statGrid([
     ["Time", formatTime(world.time)],
     ["Kills", world.kills.toLocaleString("en-US")],
     ["Level", String(world.player.level)],
-    ["Multiplier", formatMultiplier(scoreMultiplier(world.modifiers, world.loadout.threat))],
+    ["Multiplier", formatMultiplier(runMultiplier(world))],
   ]);
 }
 
@@ -100,6 +108,7 @@ export function summaryPanel(world: World, result: RunResult, opened: string[], 
       headline("Score", runScore(world).toLocaleString("en-US")),
       payout(result, world.cheated, opened),
       runStats(world),
+      ...limitNote(world),
       ...(canKeepGoing(world) ? [keepGoing(callbacks)] : []),
       ...runDetails(world),
     ),
