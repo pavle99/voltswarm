@@ -3,6 +3,7 @@ import { VERSION } from "../../release-notes.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../../settings.ts";
 import type { Credit } from "../../sim/meta/credit.ts";
 import { dailyKey, dailyModifiers } from "../../sim/meta/daily.ts";
+import type { HistoryEntry } from "../../sim/meta/history.ts";
 import { BOSSES, SHIPS, type Profile } from "../../sim/meta/meta.ts";
 import { MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "../../sim/meta/modifiers.ts";
 import type { ModifierId } from "../../sim/types.ts";
@@ -16,12 +17,14 @@ import { pickedThreat, runLabel } from "../threat.ts";
 import type { SavedRun, UiCallbacks } from "../types.ts";
 import { achievementsPanel, creditNote } from "./achievements.ts";
 import { helpPanel } from "./help.ts";
+import { historyPanel } from "./history.ts";
 import { newsLink, newsPanel } from "./news.ts";
 import type { Toggles } from "./toggles.ts";
 
 interface MenuState {
   profile: Profile | null;
   saved: SavedRun | null;
+  history: HistoryEntry[];
   lastSettings: Settings;
   /** Goals credited from the saved profile, until the note is closed. */
   credit: Credit | null;
@@ -35,7 +38,14 @@ function runKind({ daily, endless }: SavedRun): string {
 }
 
 export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallbacks) {
-  const state: MenuState = { profile: null, saved: null, lastSettings: DEFAULT_SETTINGS, credit: null, seen: VERSION };
+  const state: MenuState = {
+    profile: null,
+    saved: null,
+    history: [],
+    lastSettings: DEFAULT_SETTINGS,
+    credit: null,
+    seen: VERSION,
+  };
   // Start screen choices, remembered while the page is open.
   const chosen = new Set<ModifierId>();
   let seedText = "";
@@ -92,6 +102,11 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
 
   function showAchievements(): void {
     screen.open("achievements", achievementsPanel(state.profile!, showMenu));
+    screen.focusChoice("back");
+  }
+
+  function showHistory(): void {
+    screen.open("history", historyPanel(state.history, showMenu));
     screen.focusChoice("back");
   }
 
@@ -223,6 +238,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
         dailyButton(),
         workshopButton(),
         menuButton("Achievements", "achievements", showAchievements),
+        menuButton("History", "history", showHistory),
         menuButton("How to play", "help", showHelp),
       ),
       toggles.build(settings),

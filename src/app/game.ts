@@ -1,12 +1,23 @@
 import type { GameAudio } from "../audio/audio.ts";
 import { bossFight } from "../feel.ts";
 import { createInput } from "../input.ts";
-import { clearRun, loadProfile, loadRun, loadSeenVersion, saveProfile, saveRun, saveSettings } from "../profile.ts";
+import {
+  clearRun,
+  loadHistory,
+  loadProfile,
+  loadRun,
+  loadSeenVersion,
+  saveHistory,
+  saveProfile,
+  saveRun,
+  saveSettings,
+} from "../profile.ts";
 import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
 import { creditProfile } from "../sim/meta/credit.ts";
 import { createDailyWorld, dailyKey } from "../sim/meta/daily.ts";
 import { type EndlessResult, keepGoing, settleEndless } from "../sim/meta/endless.ts";
+import { recordEndless, recordRun } from "../sim/meta/history.ts";
 import { loadoutFor, settleRun, type Profile, type RunResult } from "../sim/meta/meta.ts";
 import type { ModifierId, Offer, World } from "../sim/types.ts";
 import { createWorld } from "../sim/world.ts";
@@ -172,6 +183,7 @@ export class Game {
         endless: run.endless !== null,
       },
     );
+    this.ui.setHistory(loadHistory());
     this.ui.showStart(this.settings, this.profile);
   }
 
@@ -250,6 +262,17 @@ export class Game {
     else this.result = settleRun(this.profile, this.world);
     this.profile = (this.endlessResult ?? this.result!).profile;
     saveProfile(this.profile);
+    this.remember();
+  }
+
+  /** Adds the run just paid out to the history. */
+  private remember(): void {
+    const history = loadHistory();
+    saveHistory(
+      this.endlessResult
+        ? recordEndless(history, this.world, this.endlessResult)
+        : recordRun(history, this.world, this.result!, Date.now()),
+    );
   }
 
   updateProfile(next: Profile): void {

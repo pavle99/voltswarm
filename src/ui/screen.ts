@@ -2,7 +2,7 @@
 import { el } from "./dom.ts";
 
 /** Screens opened from the start screen, which close back to it. */
-const SUBMENUS = ["setup", "help", "workshop", "achievements", "news"] as const;
+const SUBMENUS = ["setup", "help", "workshop", "achievements", "history", "news"] as const;
 type Submenu = (typeof SUBMENUS)[number];
 export type Mode = "none" | "start" | Submenu | "pause" | "levelup" | "chest" | "summary";
 

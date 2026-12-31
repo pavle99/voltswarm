@@ -2,6 +2,7 @@
 import type { Settings, VolumeKind } from "../settings.ts";
 import type { Credit } from "../sim/meta/credit.ts";
 import type { EndlessResult } from "../sim/meta/endless.ts";
+import type { HistoryEntry } from "../sim/meta/history.ts";
 import type { Profile, RunResult, UpgradeId } from "../sim/meta/meta.ts";
 import type { ModifierId, Offer, StageId, WeaponId, World } from "../sim/types.ts";
 import type { Equip } from "./meta.ts";
@@ -75,6 +76,8 @@ export interface SavedRun {
 export interface Ui {
   /** The unfinished run the start screen offers to continue. */
   setSaved(run: SavedRun | null): void;
+  /** The finished runs the History screen lists, newest first. */
+  setHistory(history: HistoryEntry[]): void;
   /** Goals the saved profile already proved, to be told on the start screen. */
   setCredit(credit: Credit): void;
   /** The version whose notes were last seen; null if that was never kept. */

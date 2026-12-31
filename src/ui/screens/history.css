@@ -1,0 +1,87 @@
+/* History */
+.vs-history {
+  width: min(960px, 100%);
+}
+
+#ui .vs-runs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+/* Won runs have a solid green edge, lost ones a dashed pink one, beside the word. */
+.vs-run {
+  border: 1px solid var(--vs-line);
+  border-left: 4px solid var(--vs-green);
+  border-radius: 9px;
+}
+
+.vs-run.vs-lost {
+  border-left: 4px dashed #ff4fa3;
+}
+
+.vs-run-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 42px 100px 80px 90px 88px 92px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.vs-run-row:hover,
+.vs-run-row[aria-expanded="true"] {
+  background: rgb(53 242 255 / 0.1);
+}
+
+.vs-run.vs-won .vs-run-result {
+  color: var(--vs-green);
+}
+
+.vs-run.vs-lost .vs-run-result {
+  color: #ff4fa3;
+}
+
+.vs-run-weapons {
+  display: flex;
+  gap: 4px;
+}
+
+.vs-run-weapons .vs-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.vs-run-charge {
+  color: var(--vs-gold);
+}
+
+.vs-run-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 12px;
+}
+
+.vs-run-details[hidden] {
+  display: none;
+}
+
+/* Too narrow for one line: the row wraps. */
+@media (max-width: 800px) {
+  .vs-run-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

@@ -68,7 +68,7 @@ Music and effects have their own volume sliders on the start and pause screens (
 
 ## Screens
 
-- **Start screen:** **Continue** (when a run is saved) and **New run**, one click each. Under them, a line saying what New run will start, with its score multiplier. Then **Run setup**, **Daily run**, **Workshop**, **Achievements** and **How to play**, the settings, and at the bottom the version, which opens **What's new**.
+- **Start screen:** **Continue** (when a run is saved) and **New run**, one click each. Under them, a line saying what New run will start, with its score multiplier. Then **Run setup**, **Daily run**, **Workshop**, **Achievements**, **History** and **How to play**, the settings, and at the bottom the version, which opens **What's new**.
 - **Run setup:** stage, ship, weapon, boss, threat level, modifiers and seed, with its own **Start**. The picks also apply to **New run**.
 - **How to play:** the controls and the pickups.
 - **What's new:** what each version brought, newest first. It opens at the oldest version you haven't seen, with the newer ones above it. A dot on the start screen marks unread notes. A new player starts with none.
@@ -324,6 +324,12 @@ Orbit is never offered Overload or Repulsor. Marks on a weapon's HUD icon show i
 ## Saved runs
 
 An unfinished run is saved in the browser every few seconds, on every level-up choice and when you leave, waiting level-ups and cards you closed included. **Continue** on the start screen picks it up, paused. Starting a new run discards it. A game update that changes the save format drops old saved runs.
+
+## Run history
+
+**History** on the start screen lists the last 50 finished runs, newest first: result, stage and Threat, time, weapons, kills, score, Charge and when it ended. Click a run (or press Enter on it) for the ship, level, seed, full build, modifiers and endless part.
+
+A run gets in when it pays: quitting, restarting or using F4 or F6 keeps it out. Going on into endless adds to the win's entry, with its time, bosses, extra score and Charge; the build and numbers shown stay those of the win. The history is saved in the browser, apart from the profile, and keeps each run's numbers as they were paid.
 
 ## Settings
 
