@@ -27,6 +27,8 @@ export interface ModState {
   hits: Partial<Record<WeaponId, number>>;
   /** Kills since the last repair. */
   kills: number;
+  /** HP Leech may repair now. It refills with time, up to its cap. */
+  repairs: number;
 }
 
-export const createModState = (): ModState => ({ strikes: [], patches: [], hits: {}, kills: 0 });
+export const createModState = (): ModState => ({ strikes: [], patches: [], hits: {}, kills: 0, repairs: 0 });

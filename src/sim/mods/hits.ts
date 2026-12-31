@@ -30,6 +30,14 @@ function strike(world: World, e: Enemy, damage: number, weapon: WeaponState, bur
   strikes.push({ x: e.x, y: e.y, damage, source: weapon.id, burst, from: e.id });
 }
 
+/** Leech pays out of what has refilled. A repair that finds too little, or nothing to mend, is lost. */
+function repair(world: World): void {
+  const { player, modState } = world;
+  if (player.hp >= player.maxHp || modState.repairs < LEECH.heal) return;
+  modState.repairs -= LEECH.heal;
+  player.hp = Math.min(player.maxHp, player.hp + LEECH.heal);
+}
+
 function onKill(world: World, weapon: WeaponState, e: Enemy, dealt: number): void {
   const state = world.modState;
   if (weapon.mods!.includes("cinders") && state.patches.length < CINDERS.most) {
@@ -38,7 +46,7 @@ function onKill(world: World, weapon: WeaponState, e: Enemy, dealt: number): voi
   }
   if (weapon.mods!.includes("leech") && ++state.kills >= LEECH.kills) {
     state.kills = 0;
-    world.player.hp = Math.min(world.player.maxHp, world.player.hp + LEECH.heal);
+    repair(world);
   }
 }
 
