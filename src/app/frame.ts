@@ -13,6 +13,7 @@ function update(game: Game, meter: Meter): void {
   const controls = game.input.read();
   if (!game.playing) return;
   controls.hold = game.settings.holdLevels;
+  controls.pick = game.settings.pickLevels;
   const t0 = performance.now();
   const fighting = bossFight(game.world);
   step(game.world, controls);

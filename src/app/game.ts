@@ -118,6 +118,7 @@ export class Game {
     this.world = next;
     // A choice made before the first tick already follows the setting.
     next.queue.hold = this.settings.holdLevels;
+    next.queue.pick = this.settings.pickLevels;
     this.renderer.reset();
     this.beats.reset();
     // Going on in the middle of a fight, after a reload say, must not throw the player in at full speed.
@@ -304,11 +305,12 @@ export class Game {
     this.ui.setFlashing(this.settings.flash);
     // At once, so the HUD behind the pause menu follows.
     this.world.queue.hold = this.settings.holdLevels;
+    this.world.queue.pick = this.settings.pickLevels;
     if (this.screen === "start") this.ui.showStart(this.settings, this.profile);
     else if (this.screen === "paused") this.ui.showPause(this.settings, this.world);
   }
 
-  toggle(key: "shake" | "flash" | "numbers" | "bars" | "holdLevels"): void {
+  toggle(key: "shake" | "flash" | "numbers" | "bars" | "holdLevels" | "pickLevels"): void {
     this.settings[key] = !this.settings[key];
     this.applySettings();
   }

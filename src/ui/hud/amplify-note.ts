@@ -1,35 +1,53 @@
-/** Says by the ship that an Amplify or a Repair was given without stopping the game. */
+/** Says by the ship what was given or picked without stopping the game. */
 import "./amplify-note.css";
-import type { WeaponId, World } from "../../sim/types.ts";
+import type { Offer, WeaponId, World } from "../../sim/types.ts";
 import { el } from "../dom.ts";
-import { icon } from "../icons.ts";
+import { icon, type IconName } from "../icons.ts";
 import { weaponName } from "../mod-text.ts";
 import type { Point } from "../types.ts";
-import { AmplifyTally, type Gain } from "./amplify-tally.ts";
+import { AmplifyTally, type Gain, type Line } from "./amplify-tally.ts";
+
+/** A weapon goes by the icon of the form it has now. */
+const artOf = (world: World, id: Offer["id"]): IconName => world.weapons.find((w) => w.id === id)?.evolved ?? id;
+
+const cardTitle = (world: World, card: Offer): [IconName, string] => [artOf(world, card.id), card.name];
+
+const gainTitle = (world: World, id: WeaponId | "heal"): [IconName, string] => [
+  artOf(world, id),
+  id === "heal" ? "Repair" : `${weaponName(world, id)} damage`,
+];
+
+/** As many lines as fit under the ship. */
+const LINES = 8;
 
 export function amplifyNote() {
   const root = el("div", "vs-amplified");
   root.setAttribute("role", "status");
   root.hidden = true;
   const tally = new AmplifyTally();
-  /** The number on each weapon's line. Only it changes as gains add up, so the note never blinks. */
-  const values = new Map<WeaponId | "heal", HTMLElement>();
+  /** The number on each line. Only it changes as gains add up, so the note never blinks. */
+  const values = new Map<Line, HTMLElement>();
+  /** How many lines there was no room for. */
+  const more = el("span", "vs-amplified-more");
 
-  function valueFor(world: World, id: WeaponId | "heal"): HTMLElement {
-    const known = values.get(id);
+  function valueFor(world: World, line: Line, { card }: Gain): HTMLElement {
+    const known = values.get(line);
     if (known) return known;
     const value = el("b");
-    const art = id === "heal" ? id : (world.weapons.find((w) => w.id === id)?.evolved ?? id);
-    const name = id === "heal" ? "Repair" : `${weaponName(world, id)} damage`;
+    const [art, name] = card ? cardTitle(world, card) : gainTitle(world, line as WeaponId | "heal");
     root.append(el("span", "vs-amplified-line", icon(art), el("span", "", name), value));
-    values.set(id, value);
+    values.set(line, value);
     return value;
   }
 
-  const reads = (id: WeaponId | "heal", { amount, times }: Gain): string => {
-    const total = id === "heal" ? `+${amount} HP` : `+${Math.round(amount * 100)}%`;
-    return times > 1 ? `${total} ×${times}` : total;
+  const gained = (line: Line, { amount, card }: Gain): string => {
+    if (!card) return line === "heal" ? `+${amount} HP` : `+${Math.round(amount * 100)}%`;
+    if (card.kind === "evolution") return "evolved";
+    return card.isNew ? "new" : `Lv ${card.level}`;
   };
+
+  const reads = (line: Line, gain: Gain): string =>
+    gain.times > 1 ? `${gained(line, gain)} ×${gain.times}` : gained(line, gain);
 
   function redraw(world: World): void {
     root.hidden = tally.gains.size === 0;
@@ -37,7 +55,14 @@ export function amplifyNote() {
       values.clear();
       root.replaceChildren();
     }
-    for (const [id, gain] of tally.gains) valueFor(world, id).textContent = reads(id, gain);
+    let left = 0;
+    for (const [line, gain] of tally.gains) {
+      if (!values.has(line) && values.size >= LINES) left++;
+      else valueFor(world, line, gain).textContent = reads(line, gain);
+    }
+    more.textContent = `+${left} more`;
+    if (left > 0) root.append(more);
+    else more.remove();
   }
 
   return {

@@ -20,6 +20,7 @@ import type { SiteSchedule } from "./sites.ts";
 import type { Stats } from "./stats.ts";
 import type { Terrain } from "./terrain/terrain-state.ts";
 import type { Near, TraitState } from "./traits/state.ts";
+import type { PickedState } from "./upgrades/auto-pick.ts";
 import type { BoonId, BoonState } from "./upgrades/boon-info.ts";
 import type { QueueInput, QueueState } from "./upgrades/queue-state.ts";
 import type { GivenState } from "./upgrades/quiet.ts";
@@ -393,7 +394,7 @@ export interface Input extends QueueInput {
   dash?: boolean;
 }
 
-export interface World extends GivenState {
+export interface World extends GivenState, PickedState {
   seed: string;
   /** The UTC day of a daily run, else null. */
   daily: string | null;
@@ -415,6 +416,7 @@ export interface World extends GivenState {
     mods: Rng;
     mini: Rng;
     boons: Rng;
+    picks: Rng;
     gem: Rng;
   };
   swarm: SwarmState;

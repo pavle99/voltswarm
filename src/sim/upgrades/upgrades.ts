@@ -4,12 +4,13 @@ import type { ModId } from "../mods/info.ts";
 import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
 import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
 import { applyHeal, applyOffer } from "./apply.ts";
+import { autoPicks, notePicked, pickCard, takenForYou } from "./auto-pick.ts";
 import { isBoon } from "./boon-info.ts";
 import { boonDue, boonOffers, choosingBoon, openedMods } from "./boon-offer.ts";
 import { candidatesFor, levelOf, makeOffers, offerFor, repairOffer, spareCard } from "./deal.ts";
 import { evolutionOffers } from "./evolutions.ts";
 import { refreshKept, refreshLocked } from "./kept.ts";
-import { choosingMythic, drawMythics, mythicMoment, mythicOffers } from "./mythic-offer.ts";
+import { choosingMythic, drawMythics, mythicLevel, mythicMoment, mythicOffers } from "./mythic-offer.ts";
 import { giveQuiet, onlyAmplifyLeft, takeQuietLevels } from "./quiet-levels.ts";
 import { noteGiven, quietAmplify } from "./quiet.ts";
 import { rarityFor } from "./rarity.ts";
@@ -112,7 +113,8 @@ function openAside(world: World, offers: Offer[], event: "mythicOffer" | "modOff
   world.status = "levelup";
   world.held = world.offers;
   world.offers = offers;
-  world.events.push(event, world.player.x, world.player.y);
+  // A choice that is taken at once opens no screen, so it makes no sound.
+  if (event !== "boonOffer" || !autoPicks(world)) world.events.push(event, world.player.x, world.player.y);
 }
 
 /** A mod that can't be made is paid in damage or health. */
@@ -238,14 +240,56 @@ function openUnasked(world: World): void {
   giveQuiet(world);
 }
 
-/** Opens what is due. Does nothing when there is none. */
-export function openPending(world: World): void {
+function openDue(world: World): void {
   if (world.queue.hold && !world.queue.opening) {
     openUnasked(world);
     return;
   }
   openNext(world);
   if (world.status === "playing") world.queue.opening = false;
+}
+
+/** With level-ups waiting to be opened, deals the next one that can be taken for the player. */
+function dealUnasked(world: World): void {
+  const { queue } = world;
+  if (queue.shelved) {
+    if (takenForYou(world.offers)) reopen(world);
+    else if (choosingMod(world)) pickBehindMods(world);
+    return;
+  }
+  // A Phoenix's successor or a Mythic waits for the player, and so do the levels behind it.
+  if (world.rebirth || (queue.banked === 0 && (world.pendingLevels === 0 || mythicLevel(world)))) return;
+  openLevels(world);
+}
+
+/** A closed choice of mods stays as it is while the levels behind it are taken. */
+function pickBehindMods(world: World): void {
+  const { offers, held } = world;
+  world.offers = held;
+  world.held = [];
+  world.queue.shelved = false;
+  refreshLocked(world);
+  openPending(world);
+  world.held = world.offers;
+  world.offers = offers;
+  world.queue.shelved = true;
+}
+
+/** Takes one level-up for the player, if the setting asks for it and there is one to take. */
+function pickForPlayer(world: World): boolean {
+  if (!autoPicks(world)) return false;
+  if (world.status === "playing" && world.queue.hold) dealUnasked(world);
+  if (world.status !== "levelup" || !takenForYou(world.offers)) return false;
+  const offer = pickCard(world.offers, world.rng.picks);
+  notePicked(world, offer);
+  takeOffer(world, offer);
+  return true;
+}
+
+/** Opens what is due. Does nothing when there is none. */
+export function openPending(world: World): void {
+  do openDue(world);
+  while (pickForPlayer(world));
 }
 
 /** How many choices are waiting. */
@@ -274,6 +318,11 @@ export function chooseUpgrade(world: World, index: number): void {
   if (world.status !== "levelup") return;
   const offer = world.offers[index];
   if (!offer) return;
+  takeOffer(world, offer);
+  openPending(world);
+}
+
+function takeOffer(world: World, offer: Offer): void {
   applyOffer(world, offer);
   world.events.push("choose", world.player.x, world.player.y);
   // Neither a mod nor the Phoenix's successor is a level-up.
@@ -290,7 +339,6 @@ export function chooseUpgrade(world: World, index: number): void {
   returnHeld(world);
   refreshLocked(world);
   world.status = "playing";
-  openPending(world);
 }
 
 /**

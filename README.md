@@ -209,6 +209,8 @@ Destroying the boss wins the run, and it is paid at once: Charge, unlocks, achie
 
 An endless run can be saved and continued like any other. Restarting it gives up what the endless part has earned, not the win.
 
+An endless run levels fast. **Pick level-ups for me in endless** in the settings takes those level-ups for you, so the game doesn't stop. It is off to begin with and does nothing before the win. It takes the rarest card, at random between equals. In a [choice of three](#choice-of-three) with a stat card, which has no rarity, every card has the same chance. [Weapon mods](#weapon-mods) and Mythics still open for you. With [level-ups opened by you](#opening-level-ups-yourself) as well, only those two wait, and normal level-ups behind a waiting Mythic wait with it. Level-ups already waiting when you switch it on, or when endless begins, are taken too. A note under your ship says what was picked.
+
 ### Past level 5
 
 Once nothing but [Amplify](#amplify) would be left to offer, every endless level brings a choice of three cards, in place of the automatic Amplify and the choice of three below. The cards are steps for the weapons and passives you own and the stats from that choice (Reticle, Bulkhead and so on, with the same limits). At least one is a weapon and at least one is not. A card shows the level it takes you to, such as "Level 7 · past 5".
@@ -346,7 +348,7 @@ A run gets in when it pays: quitting, restarting or using F4 or F6 keeps it out.
 
 ## Settings
 
-Screen shake, flashing, damage numbers, health bars, [Open level-ups yourself](#opening-level-ups-yourself), mute, the two volumes, game speed and whether the stats card is open are saved in the browser and restored on the next visit.
+Screen shake, flashing, damage numbers, health bars, [Open level-ups yourself](#opening-level-ups-yourself), [Pick level-ups for me in endless](#endless), mute, the two volumes, game speed and whether the stats card is open are saved in the browser and restored on the next visit.
 
 **Game speed** drops to 1× by itself the moment the Reaver or a boss arrives, in endless too, and the HUD button swells pink. Speed up again whenever you like: it is left alone until the next arrival, and it stays at 1× until you change it. The speed you chose stays saved, so the next run starts at it. A run continued in the middle of such a fight starts at 1×.
 

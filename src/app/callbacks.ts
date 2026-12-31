@@ -100,6 +100,7 @@ const settingCallbacks = (game: Game): SettingCallbacks => ({
   onToggleNumbers: () => game.toggle("numbers"),
   onToggleBars: () => game.toggle("bars"),
   onToggleHold: () => game.toggle("holdLevels"),
+  onTogglePick: () => game.toggle("pickLevels"),
   onVolume: (kind, value) => {
     game.settings[kind] = value;
     game.audio.setVolume(kind, value);

@@ -30,6 +30,7 @@ export function step(world: World, input: Input): void {
   world.tick++;
   world.time = world.tick * DT;
   world.queue.hold = input.hold === true;
+  world.queue.pick = input.pick === true;
   tickBuffs(world);
   movePlayer(world, input);
   updateSpawner(world);
