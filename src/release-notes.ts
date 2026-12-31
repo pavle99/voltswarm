@@ -16,6 +16,14 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.13.0",
+    date: "2026-12-31",
+    title: "Look back at your runs",
+    added: [
+      "History, on the start screen: your last 50 finished runs, with the result, time, weapons, kills, score and Charge. Open a run to see its full build. It starts empty and fills up as you play.",
+    ],
+  },
+  {
     version: "0.12.1",
     date: "2026-12-31",
     title: "A Leech worth taking",

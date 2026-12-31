@@ -42,14 +42,6 @@ Damage dealt repairs the ship.
 - **Low-health Leech.** Much stronger below 40% HP. It saves bad moments without making the ship unkillable.
 - **Elite drain.** Each elite kill repairs 10%. Easy to notice but rare, so it works better as a second mod than a replacement.
 
-## Match history
-
-A screen that lists past runs.
-
-- Each entry could show the result, the time, the weapons and build, and the Threat level and modifiers.
-- The game would have to keep a summary of each finished run in the browser, next to the profile (`src/profile.ts`), with a limit on how many.
-- The runs saved to `runs/` are only made on `pnpm dev`, so players don't have them.
-
 ## Threat levels as hard as the modifiers
 
 Threat should climb until the last level is as hard as all six modifiers, and harder runs should pay more. The top is allowed to be out of reach at first: new weapons, upgrades and Mythics will catch up with it.
