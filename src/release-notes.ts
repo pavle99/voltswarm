@@ -16,6 +16,14 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.12.1",
+    date: "2026-12-31",
+    title: "A Leech worth taking",
+    changed: [
+      "Leech repairs 1 HP every 10th kill instead of every 110th, up to 0.5% of your max HP a second. All your Leech mods share that limit.",
+    ],
+  },
+  {
     version: "0.12.0",
     date: "2026-12-28",
     title: "Fortune favours you",

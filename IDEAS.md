@@ -31,25 +31,8 @@ When a run has maxed everything, offer Amplify for some stats too, not only for 
 Damage dealt repairs the ship.
 
 - It could be a stat, a card or a weapon mod.
-- The nearest thing today is the Leech mod, where every 110th kill repairs 1 HP (`src/sim/mods/tuning.ts`).
+- The nearest thing today is the Leech mod, where every 10th kill repairs 1 HP, up to 0.5% of max HP a second (`src/sim/mods/tuning.ts`).
 - Healing is kept scarce late on, and the Famine modifier takes repairs away (`src/sim/meta/modifiers.ts`), so it needs a cap or a low rate, and a rule for Famine.
-
-### A better Leech
-
-Every 15th kill repairs 1 HP, capped at 0.5% of max HP per second. Both numbers are untested starting points.
-
-- A lower number alone is not enough. Kills per minute go from about 300 in minute 1 to 5,000 by minute 10, so every 10th kill, on three weapons that get all the kills, is about 500 HP a minute late.
-- One cap shared by all Leech mods, so three of them fill it faster and don't triple it.
-- Famine would leave Leech working, as it does today. The modifier only promises no repair pickups, and the cap stops Leech replacing them.
-
-Rough HP per minute, if the Leech weapon gets a third of the kills:
-
-| Rule                            | Minute 2 | Minute 5 | Minute 10 |
-| ------------------------------- | -------- | -------- | --------- |
-| Every 110th kill (today)        | 3        | 5        | 15        |
-| Every 10th kill                 | 28       | 57       | 167       |
-| Every 15th, capped (150 max HP) | 19       | 38       | 45        |
-| Every 15th, capped (400 max HP) | 19       | 38       | 111       |
 
 ### Other ways to heal
 
