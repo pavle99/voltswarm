@@ -33,9 +33,27 @@
   display: block;
 }
 
-/* While choosing a card or paused, the build stays above the dimmed layer, so its icons can still be hovered. */
-#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-build {
+/*
+ * While choosing a card or paused, the weapons stay above the dimmed layer, so they can still be hovered. They
+ * stand in one column, clear of the screen's frame, and their cards open beside it.
+ */
+#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden]))
+  .vs-hud-build
+  .vs-hud-weapons {
+  position: relative;
   z-index: 2;
+  grid-template-columns: calc(48 * var(--vs-u));
+}
+
+#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden]))
+  .vs-hud-weapons
+  .vs-hud-weapon {
+  position: static;
+}
+
+#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-weapons .vs-tip {
+  bottom: 0;
+  left: calc(100% + 6 * var(--vs-u));
 }
 
 /* The modifier and threat chips, bottom right: their cards open up and to the left. */
