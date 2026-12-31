@@ -8,6 +8,7 @@
   flex-direction: column;
   gap: 6px;
   width: 100%;
+  list-style: none;
 }
 
 /* Won runs have a solid green edge, lost ones a dashed pink one, beside the word. */
@@ -23,7 +24,8 @@
 
 .vs-run-row {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) 42px 100px 80px 90px 88px 92px;
+  grid-template-columns: 52px minmax(0, 1fr) 48px 92px 88px 104px 112px 96px;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
   width: 100%;
@@ -83,5 +85,6 @@
   .vs-run-row {
     display: flex;
     flex-wrap: wrap;
+    white-space: normal;
   }
 }
