@@ -358,6 +358,9 @@ function modRank(world: World, offer: Offer): number {
   return MOD_WORTH[offer.id as ModId] * (0.6 + share);
 }
 
+/** The endless cards that keep the ship alive. */
+const TOUGH = new Set<string>(["bulkhead", "dampers", "plating"]);
+
 function rank(world: World, offer: Offer, options: BotOptions): number {
   const main = mainWeapon(world, options);
   switch (offer.kind) {
@@ -374,7 +377,8 @@ function rank(world: World, offer: Offer, options: BotOptions): number {
     case "mod":
       return modRank(world, offer);
     default:
-      return 0;
+      // In endless a player who can choose toughness does.
+      return world.endless && TOUGH.has(offer.id) ? 300 : 0;
   }
 }
 

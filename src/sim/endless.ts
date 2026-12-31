@@ -18,8 +18,8 @@ const BREATHER_MINUTES = 1.5;
 const MIX_SHIFT = 0.25;
 const MIX_MINUTES = 8;
 
-/** What every level costs here, in place of the rising price: about five levels a minute. */
-export const ENDLESS_LEVEL_XP = 4000;
+/** What every level costs here, in place of the rising price: four to six levels a minute. */
+export const ENDLESS_LEVEL_XP = 3000;
 
 /** The share of the normal swarm during a boss fight, and the seconds it takes to come back in full after one. */
 const FIGHT_SHARE = 0.2;

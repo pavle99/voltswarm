@@ -70,7 +70,7 @@ export interface BoonState {
 }
 
 /** What one of those steps adds: damage to a weapon, or this share of a Common card to a passive. */
-export const WEAPON_STEP = 0.2;
+export const WEAPON_STEP = 0.35;
 export const PASSIVE_STEP = 0.5;
 
 export const createBoonState = (): BoonState => ({ taken: {}, quiet: 0, modLevels: 0 });
