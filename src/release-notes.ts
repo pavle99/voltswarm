@@ -16,6 +16,14 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.16.1",
+    date: "2026-12-31",
+    title: "Stronger Collector",
+    changed: [
+      "Collector, the Workshop upgrade for pickup radius, now adds 30% a rank instead of 10% and has five ranks instead of three. At its best that's 2.5 times the radius. The ranks you own stay yours.",
+    ],
+  },
+  {
     version: "0.16.0",
     date: "2026-12-31",
     title: "Luck drops more",
