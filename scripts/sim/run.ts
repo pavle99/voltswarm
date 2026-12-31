@@ -1,3 +1,4 @@
+import { DT } from "../../src/sim/constants.ts";
 /** Plays one whole run without graphics. */
 import type { Loadout } from "../../src/sim/meta/meta.ts";
 import { step } from "../../src/sim/step.ts";
@@ -13,6 +14,8 @@ export interface RunSpec extends BotOptions {
   modifiers: readonly ModifierId[];
   /** Level-ups wait, and are opened once this many do. Without it they stop the game as they come. */
   openAt?: number;
+  /** Seconds before the bot's moves reach the ship, as a person's would. */
+  reaction?: number;
 }
 
 /** won; died before the boss; died to it; ran out of time; or the sim broke. */
@@ -59,10 +62,18 @@ function ask(world: World, spec: RunSpec, input: Input): void {
   input.open = input.hold && waitingCount(world) >= spec.openAt!;
 }
 
+/** The bot's moves on their way to the ship, oldest first. */
+type Pending = { due: number; input: Input }[];
+
 /** Advances one tick, and returns the input held after it. */
-function tick(world: World, spec: RunSpec, held: Input, elites: EliteTally): Input {
+function tick(world: World, spec: RunSpec, held: Input, pending: Pending, elites: EliteTally): Input {
   let input = held;
-  if (world.tick % THINK_EVERY === 0) input = steer(world, spec);
+  if (world.tick % THINK_EVERY === 0) {
+    // A person's delay covers more of the game when Overclock runs it faster.
+    const due = world.tick + Math.round(((spec.reaction ?? 0) * world.rules.timeScale) / DT);
+    pending.push({ due, input: steer(world, spec) });
+  }
+  while (pending.length && pending[0].due <= world.tick) input = pending.shift()!.input;
   ask(world, spec, input);
   step(world, input);
   // A press is delivered once.
@@ -79,10 +90,11 @@ const unfinished = (world: World): string | undefined =>
 /** Plays until the run is over, and says so if it never was. */
 function drive(world: World, spec: RunSpec, elites: EliteTally): string | undefined {
   let input: Input = { x: 0, y: 0 };
+  const pending: Pending = [];
   for (let i = 0; i < TICK_LIMIT; i++) {
     if (isOver(world)) return undefined;
     if (world.status !== "playing") resolve(world, spec);
-    else input = tick(world, spec, input, elites);
+    else input = tick(world, spec, input, pending, elites);
   }
   return unfinished(world);
 }

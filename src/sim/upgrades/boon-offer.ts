@@ -44,7 +44,7 @@ function damageCard(world: World, seen: readonly Offer[]): Offer[] {
 
 function describe(world: World, id: BoonId): string {
   if (id !== "bulkhead") return `${BOON_INFO[id].total(1)}.`;
-  const repair = world.rules.healDrops ? ` and repair ${BULKHEAD_HP}` : ". Famine allows no repair";
+  const repair = world.rules.healDrops ? ` and repair ${BULKHEAD_HP}` : ". This run allows no repair";
   return `${BOON_INFO[id].total(1)}${repair}.`;
 }
 

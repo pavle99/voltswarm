@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS, type Settings } from "../../settings.ts";
 import type { Credit } from "../../sim/meta/credit.ts";
 import { dailyKey, dailyModifiers } from "../../sim/meta/daily.ts";
 import { BOSSES, SHIPS, type Profile } from "../../sim/meta/meta.ts";
-import { MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "../../sim/meta/modifiers.ts";
+import { LOSS_CAP, MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "../../sim/meta/modifiers.ts";
 import type { ModifierId } from "../../sim/types.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
@@ -261,7 +261,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
         },
         icon(id),
         el("span", "vs-mod-name", info.name),
-        el("span", "vs-mod-bonus", `+${info.bonus.toFixed(2)}`),
+        el("span", "vs-mod-bonus", `×${info.factor}`),
         el("span", "vs-mod-text", info.description),
       );
       card.dataset.choice = `mod-${id}`;
@@ -276,6 +276,12 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
     const total = totalOutput();
     const seed = seedInput(start.begin);
     const onEquip = (equip: Equip): void => callbacks.onEquip(equip);
+    const limit = el("p", "vs-muted vs-hint", `A lost run is paid at ${formatMultiplier(LOSS_CAP)} at most.`);
+    const refresh = (): void => {
+      total.refresh();
+      limit.hidden = scoreMultiplier(selectedModifiers(), pickedThreat(state.profile!)) <= LOSS_CAP;
+    };
+    refresh();
 
     return el(
       "div",
@@ -288,8 +294,9 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
           section("Loadout", loadoutPicker(state.profile!, onEquip)),
           section("Threat: tougher enemies, higher score", threatPicker(state.profile!, onEquip)),
         ),
-        section("Modifiers: harder run, higher score", modifierCards(total.refresh)),
+        section("Modifiers: harder run, higher score", modifierCards(refresh)),
       ),
+      limit,
       el(
         "div",
         "vs-row vs-launch",

@@ -16,7 +16,7 @@ import {
   UPGRADE_IDS,
   UPGRADES,
 } from "../src/sim/meta/meta.ts";
-import { MODIFIER_IDS, rulesFor, scoreMultiplier } from "../src/sim/meta/modifiers.ts";
+import { rulesFor } from "../src/sim/meta/modifiers.ts";
 import { applyThreat, lateThreat, MAX_THREAT, ruleNow } from "../src/sim/meta/threat.ts";
 import { LATE_FROM } from "../src/sim/scaling.ts";
 import { createWorld } from "../src/sim/world.ts";
@@ -25,9 +25,20 @@ import { pickedThreat, runLabel, threatNews } from "../src/ui/threat.ts";
 test("each level adds to the ones below", () => {
   const rules = rulesFor([]);
   applyThreat(rules, MAX_THREAT);
-  expect(rules.enemyHp).toBeCloseTo(1.1 * 1.1);
-  expect(rules.spawnRate).toBeCloseTo(1.1);
+  expect(rules.enemyHp).toBeCloseTo(1.1 * 1.1 * 1.2);
+  expect(rules.spawnRate).toBeCloseTo(1.1 * 1.2);
   expect(rules.bossHp).toBeCloseTo(1.6);
+  expect(rules.enemySpeed).toBeCloseTo(1.05 * 1.1);
+  expect(rules.enemyDamage).toBeCloseTo(1.15 * 1.1);
+  expect(rules.pickupRate).toBe(0.5);
+  expect(rules.eliteGap).toBeCloseTo(0.7 * 0.8);
+  expect(rules.healDrops).toBe(false);
+});
+
+test("the levels above 5 are in force from the first second", () => {
+  for (const rule of GROWING) {
+    expect(lateThreat(rule, MAX_THREAT, BOSS_SECONDS)).toBe(lateThreat(rule, 5, BOSS_SECONDS));
+  }
 });
 
 const GROWING = ["enemyHp", "enemySpeed", "enemyDamage", "spawnRate"] as const;
@@ -50,7 +61,7 @@ test("a level's late part starts at 4:00, grows until the boss, and level 0 has 
 });
 
 test("every level makes the end of a run harder than the one below, in some way and never easier", () => {
-  for (let level = 1; level <= MAX_THREAT; level++) {
+  for (let level = 1; level <= 5; level++) {
     const below = at(level - 1, BOSS_SECONDS);
     const here = at(level, BOSS_SECONDS);
     const steps = GROWING.map((rule) => ruleNow(here, rule) / ruleNow(below, rule));
@@ -68,14 +79,15 @@ test("Overrun makes the late swarm bigger and harder-hitting, with little more l
   expect(added("enemySpeed")).toBe(1);
 });
 
-test("late enemies carry the threat level, and drifters still can't outrun the ship", () => {
+test("late enemies carry the threat level, and drifters still can't outrun a full Drive", () => {
   const plain = addEnemy(at(0, BOSS_SECONDS), "drifter", 500, 0)!;
   const w = at(MAX_THREAT, BOSS_SECONDS);
   const hard = addEnemy(w, "drifter", 500, 0)!;
   expect(hard.maxHp / plain.maxHp).toBeCloseTo(ruleNow(w, "enemyHp"));
   expect(hard.damage / plain.damage).toBeCloseTo(ruleNow(w, "enemyDamage"));
   expect(hard.speed).toBeGreaterThan(plain.speed);
-  expect(hard.speed).toBeLessThan(w.stats.moveSpeed);
+  const driven = { ...defaultLoadout(), ranks: { ...defaultLoadout().ranks, drive: UPGRADES.drive.max } };
+  expect(hard.speed).toBeLessThan(createWorld("late", [], driven).stats.moveSpeed);
 });
 
 test("at the top level a late dart can't destroy a fully upgraded Spark in one hit", () => {
@@ -122,7 +134,7 @@ test("a win opens the other stages up to one level below the level won", () => {
   expect(opens(profileWith({ grid: 2 }))).toStrictEqual([2, 0, 0]);
   expect(opens(profileWith({ grid: 3 }))).toStrictEqual([3, 1, 1]);
   expect(opens(profileWith({ grid: 3, rift: 4 }))).toStrictEqual([3, 4, 2]);
-  expect(opens(profileWith({ grid: MAX_THREAT }))).toStrictEqual([5, 3, 3]);
+  expect(opens(profileWith({ grid: MAX_THREAT }))).toStrictEqual([10, 8, 8]);
 });
 
 test("a win at the last level opens the one below it elsewhere", () => {
@@ -131,14 +143,34 @@ test("a win at the last level opens the one below it elsewhere", () => {
   expect(loadoutFor({ ...p, stage: "rift", threat: 5 }).threat).toBe(4);
 });
 
-test("an old profile gets the levels its wins carry, and loses nothing", () => {
+/** A profile as it was saved while there were five levels. */
+function fromFiveLevels(p: Profile): unknown {
+  const saved = JSON.parse(JSON.stringify(p)) as { records: Partial<Profile["records"]> };
+  delete saved.records.oldMultiplier;
+  return saved;
+}
+
+test("an old profile with a Threat 5 win gets Threat 6 where 5 was open", () => {
   const old = profileWith({ grid: 5, rift: 2 }, { achievements: ["threat5"], stage: "rift", threat: 4, charge: 50 });
-  const p = parseProfile(JSON.parse(JSON.stringify(old)));
-  expect(p).toStrictEqual(old);
+  const p = parseProfile(fromFiveLevels(old));
+  expect(p).toStrictEqual({ ...old, threats: { ...old.threats, grid: 6 } });
+  expect(opens(p)).toStrictEqual([6, 4, 4]);
+  // Saved again, it stays as it is.
+  expect(parseProfile(JSON.parse(JSON.stringify(p)))).toStrictEqual(p);
+  // Saved before the goals: a multiplier out of reach of any level below the fifth shows the win too.
+  const records = { ...old.records, wins: 4, topMultiplier: 3.8 };
+  const bare = parseProfile(fromFiveLevels({ ...old, achievements: [], records }));
+  expect(opens(bare)).toStrictEqual([6, 4, 4]);
+});
+
+test("an old profile without a Threat 5 win gets no new level", () => {
+  const old = profileWith({ grid: 5 }, { stage: "grid", threat: 5 });
+  expect(opens(parseProfile(fromFiveLevels(old)))).toStrictEqual([5, 3, 3]);
+});
+
+test("since there are ten levels, a level opened elsewhere opens nothing more", () => {
+  const p = parseProfile(profileWith({ grid: 5 }, { achievements: ["threat5"] }));
   expect(opens(p)).toStrictEqual([5, 4, 4]);
-  // Saved before the goals: a multiplier out of reach of any level below the last one shows the win too.
-  const records = { ...old.records, wins: 4, topMultiplier: scoreMultiplier(MODIFIER_IDS, MAX_THREAT) };
-  expect(openThreat(parseProfile({ ...old, achievements: [], records }), "rift")).toBe(4);
 });
 
 test("a carried level opens no stage and counts for no goal", () => {

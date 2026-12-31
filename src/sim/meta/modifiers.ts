@@ -1,11 +1,11 @@
 import type { ModifierId, Rules, World } from "../types.ts";
-import { THREAT_BONUS } from "./threat.ts";
+import { THREAT_MULTIPLIERS } from "./threat.ts";
 
 interface ModifierInfo {
   name: string;
   description: string;
-  /** Added to the score multiplier. */
-  bonus: number;
+  /** Multiplies the score multiplier. */
+  factor: number;
   apply(rules: Rules): void;
 }
 
@@ -13,25 +13,25 @@ export const MODIFIERS: Record<ModifierId, ModifierInfo> = {
   overclock: {
     name: "Overclock",
     description: "The whole game runs 30% faster.",
-    bonus: 0.25,
+    factor: 1.35,
     apply: (r) => void (r.timeScale *= 1.3),
   },
   hardened: {
     name: "Hardened",
     description: "Enemies have 50% more health.",
-    bonus: 0.25,
+    factor: 1.25,
     apply: (r) => void (r.enemyHp *= 1.5),
   },
   swarm: {
     name: "Swarm",
     description: "50% more enemies.",
-    bonus: 0.25,
+    factor: 1.25,
     apply: (r) => void (r.spawnRate *= 1.5),
   },
   frenzy: {
     name: "Frenzy",
     description: "Enemies are 25% faster and hit 25% harder.",
-    bonus: 0.3,
+    factor: 1.35,
     apply: (r) => {
       r.enemySpeed *= 1.25;
       r.enemyDamage *= 1.25;
@@ -40,13 +40,13 @@ export const MODIFIERS: Record<ModifierId, ModifierInfo> = {
   fragile: {
     name: "Fragile",
     description: "Your max health is halved.",
-    bonus: 0.3,
+    factor: 1.5,
     apply: (r) => void (r.playerHp *= 0.5),
   },
   famine: {
     name: "Famine",
     description: "No repair pickups, and other pickups are half as common.",
-    bonus: 0.2,
+    factor: 1.4,
     apply: (r) => {
       r.pickupRate *= 0.5;
       r.healDrops = false;
@@ -74,7 +74,17 @@ export function rulesFor(modifiers: readonly ModifierId[]): Rules {
 }
 
 export function scoreMultiplier(modifiers: readonly ModifierId[], threat = 0): number {
-  return modifiers.reduce((sum, id) => sum + MODIFIERS[id].bonus, 1) + threat * THREAT_BONUS;
+  return modifiers.reduce((product, id) => product * MODIFIERS[id].factor, THREAT_MULTIPLIERS[threat]);
+}
+
+/** The most a lost run is paid at, so dying quickly with everything on is never the best way to earn. */
+export const LOSS_CAP = 3;
+
+/** The multiplier a run is paid at, as it stands: a lost one is held to the cap. */
+export function runMultiplier(world: World): number {
+  const full = scoreMultiplier(world.modifiers, world.loadout.threat);
+  // An endless run has been won already.
+  return world.status === "lost" && !world.endless ? Math.min(full, LOSS_CAP) : full;
 }
 
 /** Points for what was done so far, before the win and the multiplier. */
@@ -84,5 +94,5 @@ export const basePoints = (world: World): number =>
 /** For the run summary. Nothing is saved between runs. */
 export function runScore(world: World): number {
   const base = basePoints(world) + (world.status === "won" ? 20000 : 0);
-  return Math.round(base * scoreMultiplier(world.modifiers, world.loadout.threat));
+  return Math.round(base * runMultiplier(world));
 }

@@ -22,7 +22,7 @@ import {
   type UpgradeId,
 } from "../sim/meta/meta.ts";
 import { START_WEAPONS, startUnlock, type StartWeapon } from "../sim/meta/start-weapons.ts";
-import { MAX_THREAT, THREAT_BONUS, THREATS } from "../sim/meta/threat.ts";
+import { MAX_THREAT, THREAT_MULTIPLIERS, THREATS } from "../sim/meta/threat.ts";
 import { MOD_INFO } from "../sim/mods/info.ts";
 import { TRAITS } from "../sim/traits/traits.ts";
 import type { StageId, WeaponId } from "../sim/types.ts";
@@ -172,10 +172,7 @@ function threatNotes(profile: Profile): string[] {
 function threatDetail(profile: Profile, level: number): HTMLElement {
   const detail = el("div", "vs-threat-detail");
   if (level) {
-    detail.append(
-      threatList(level),
-      el("p", "", `+${(level * THREAT_BONUS).toFixed(2)} to the score and Charge multiplier`),
-    );
+    detail.append(threatList(level), el("p", "", `${formatMultiplier(THREAT_MULTIPLIERS[level])} score and Charge`));
   } else detail.append(el("p", "", "The unchanged game."));
   detail.append(...threatNotes(profile).map((note) => el("p", "vs-muted", note)));
   return detail;

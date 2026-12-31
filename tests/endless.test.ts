@@ -255,7 +255,7 @@ test("a profile from before endless keeps everything it had", () => {
   p.charge = 1234;
   p.ranks.hull = 3;
   p.unlocked = ["wisp", "rift"];
-  p.records = { runs: 9, wins: 2, bestScore: 5000, fastestBoss: 12.5, topMultiplier: 1.5, longestEndless: 0 };
+  p.records = { ...p.records, runs: 9, wins: 2, bestScore: 5000, fastestBoss: 12.5, topMultiplier: 1.5 };
   p.threats = { ...p.threats, grid: 2 };
   const old = JSON.parse(JSON.stringify(p)) as { records: { longestEndless?: number } };
   delete old.records.longestEndless;

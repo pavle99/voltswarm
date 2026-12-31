@@ -362,7 +362,10 @@ Goals are checked when a run finishes and appear on its summary. The two endless
 |                    | Cold Shutdown       | win on The Foundry                                  | 70     |
 |                    | Turned Up           | win at Threat 1 or higher                           | 30     |
 |                    | High Tension        | win at Threat 3 or higher                           | 60     |
-|                    | Total Overrun       | win at Threat 5                                     | 100    |
+|                    | Total Overrun       | win at Threat 5 or higher                           | 100    |
+|                    | Past the Redline    | win at Threat 7 or higher                           | 150    |
+|                    | Last One Standing   | win at Threat 10                                    | 250    |
+|                    | Full Load           | win with all six modifiers on                       | 250    |
 | Endless            | Overtime            | survive 8 minutes in endless                        | 70     |
 |                    | Encore              | destroy 3 bosses in one endless run                 | 50     |
 | Another way to win | Factory Settings    | win with no Workshop upgrades                       | 60     |
@@ -443,30 +446,35 @@ A weapon already unlocked as a start counts as taken to level 5. Arc starts unlo
 
 Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a run. **The Foundry**, the third, opens once you win a run on The Rift. Both bring their own boss, so the boss picker is only there for The Grid.
 
-Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one on that stage. It also opens the other stages up to one level below the level won, so a win at Threat 5 on The Grid opens Threat 4 on The Rift and The Foundry. Those levels don't open a stage that is still locked, and only real wins count for goals. Each level adds +0.25 to the score multiplier, and so to Charge. The daily run is always The Grid at Threat 0.
+Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one on that stage. It also opens the other stages up to one level below the level won, so a win at Threat 5 on The Grid opens Threat 4 on The Rift and The Foundry. Those levels don't open a stage that is still locked, and only real wins count for goals. Each level raises the score multiplier, and so Charge, as the table shows. The daily run is always The Grid at Threat 0.
 
-Most of the difficulty comes in the second half: what a level adds is small at first and grows from 4:00 until the boss arrives at 9:00. Levels multiply with each other. The boss hits as hard as the level says, but takes only half of the starting health bonus and none of the growth; Apex is what makes it tougher.
+Levels 1 to 5 put most of their difficulty in the second half: what one adds is small at first and grows from 4:00 until the boss arrives at 9:00. Levels 6 to 10 are in force from the first second. Levels multiply with each other. The boss hits as hard as the level says, but takes only half of the starting health bonus and none of the growth; Apex is what makes it tougher.
 
-| Level | Name    | Adds                                                                                            |
-| ----- | ------- | ----------------------------------------------------------------------------------------------- |
-| 1     | Armored | enemies have 10% more health, growing to almost double at 9:00                                  |
-| 2     | Crowded | 10% more enemies, 5% faster, growing to 60% more and 15% faster                                 |
-| 3     | Apex    | the boss has 60% more health; enemies hit 15% harder, growing to about two thirds harder        |
-| 4     | Hunted  | elites arrive much more often; late enemies grow to 12% more health, 20% more damage, 3% faster |
-| 5     | Overrun | 10% more health; late, 20% more enemies with 15% more health and 10% more damage                |
+| Level | Name       | Adds                                                                                            | Multiplier |
+| ----- | ---------- | ----------------------------------------------------------------------------------------------- | ---------- |
+| 1     | Armored    | enemies have 10% more health, growing to almost double at 9:00                                  | ×1.25      |
+| 2     | Crowded    | 10% more enemies, 5% faster, growing to 60% more and 15% faster                                 | ×1.5       |
+| 3     | Apex       | the boss has 60% more health; enemies hit 15% harder, growing to about two thirds harder        | ×1.75      |
+| 4     | Hunted     | elites arrive much more often; late enemies grow to 12% more health, 20% more damage, 3% faster | ×2         |
+| 5     | Overrun    | 10% more health; late, 20% more enemies with 15% more health and 10% more damage                | ×2.25      |
+| 6     | Rationed   | half as many pickups, Repair included                                                           | ×2.75      |
+| 7     | Flooded    | 20% more enemies                                                                                | ×3.25      |
+| 8     | Relentless | enemies 10% faster and 10% harder-hitting                                                       | ×4         |
+| 9     | Warlords   | 20% more enemy health; elites come 20% sooner after each other                                  | ×5         |
+| 10    | Last Stand | no Repair                                                                                       | ×6         |
 
 ## Modifiers
 
-Pick any in **Run setup**. Each raises the score multiplier shown in the run summary. Only the daily run's best score is saved.
+Pick any in **Run setup**. Each multiplies the score multiplier shown in the run summary, on top of the threat level and each other: all six are about ×6. A run that is lost is paid at ×3 at most, and the summary says when that limited it. Only the daily run's best score is saved.
 
 | Modifier  | Effect                                                        | Bonus |
 | --------- | ------------------------------------------------------------- | ----- |
-| Overclock | the whole game runs 30% faster                                | +0.25 |
-| Hardened  | enemies have 50% more health (boss 25%)                       | +0.25 |
-| Swarm     | 50% more enemies                                              | +0.25 |
-| Frenzy    | enemies 25% faster and 25% harder-hitting (boss: damage only) | +0.30 |
-| Fragile   | half max HP                                                   | +0.30 |
-| Famine    | no Repair, half as many pickups                               | +0.20 |
+| Overclock | the whole game runs 30% faster                                | ×1.35 |
+| Hardened  | enemies have 50% more health (boss 25%)                       | ×1.25 |
+| Swarm     | 50% more enemies                                              | ×1.25 |
+| Frenzy    | enemies 25% faster and 25% harder-hitting (boss: damage only) | ×1.35 |
+| Fragile   | half max HP                                                   | ×1.5  |
+| Famine    | no Repair, half as many pickups                               | ×1.4  |
 
 ## Simulated runs
 
@@ -478,6 +486,7 @@ pnpm sim --runs 200 --evolve nova,railgun    # aim for particular evolutions
 pnpm sim --weapon arc --evolve faraday       # a third form, which gives Arc its full mastery
 pnpm sim --upgrades --mastery                # every weapon at full mastery
 pnpm sim --stage rift --threat 2 --upgrades  # harder stage, maxed Workshop
+pnpm sim --threat 7 --reaction 0.25          # a bot that reacts as late as a person
 pnpm sim --open-at 5                         # let level-ups wait, and open them five at a time
 pnpm sim --help                              # every option
 ```

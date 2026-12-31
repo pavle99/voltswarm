@@ -75,8 +75,8 @@ export function buildList(world: World): HTMLElement {
 }
 
 function modifierChip(id: ModifierId, explain?: "hover" | "text"): HTMLElement {
-  const { name, description, bonus } = MODIFIERS[id];
-  const effect = `${description} +${Math.round(bonus * 100)}% score.`;
+  const { name, description, factor } = MODIFIERS[id];
+  const effect = `${description} ×${factor} score.`;
   const chip = el("li", "vs-chip vs-mod-chip", icon(id), name);
   if (explain === "hover") chip.append(el("div", "vs-tip", effect));
   return explain === "text" ? el("li", "", chip.firstChild!, el("b", "", name), el("span", "", effect)) : chip;

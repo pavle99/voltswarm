@@ -42,6 +42,8 @@ const CASES: [AchievementId, World, World[]][] = [
   ["threat1", run({ threat: 1 }), [run(), run({ threat: 1 }, lost)]],
   ["threat3", run({ threat: 3 }), [run({ threat: 2 }), run({ threat: 3 }, lost)]],
   ["threat5", run({ threat: 5 }), [run({ threat: 4 }), run({ threat: 5 }, lost)]],
+  ["threat7", run({ threat: 7 }), [run({ threat: 6 }), run({ threat: 7 }, lost)]],
+  ["threat10", run({ threat: 10 }), [run({ threat: 9 }), run({ threat: 10 }, lost)]],
   ["stock", run(), [run({ ranks: ranked }), run({}, lost)]],
   ["quick", run({}, (w) => (w.time = 565)), [run({}, (w) => (w.time = 566)), run({}, lost)]],
   ["raw", run(), [run({}, (w) => (w.weapons[0].evolved = "nova")), run({}, lost)]],
@@ -134,7 +136,13 @@ test("a profile saved before the new goals loads with nothing lost", () => {
   expect(weaponWins).toStrictEqual([]);
   expect(new Set(rest.achievements)).toStrictEqual(new Set((saved as Profile).achievements));
   expect(new Set(rest.unlocked)).toStrictEqual(new Set((saved as Profile).unlocked));
-  expect({ ...rest, achievements: [], unlocked: [] }).toStrictEqual({ ...saved, achievements: [], unlocked: [] });
+  const { records } = saved as Profile;
+  expect({ ...rest, achievements: [], unlocked: [] }).toStrictEqual({
+    ...saved,
+    records: { ...records, oldMultiplier: records.topMultiplier },
+    achievements: [],
+    unlocked: [],
+  });
 });
 
 describe("credit for what is already done", () => {
@@ -165,17 +173,21 @@ describe("credit for what is already done", () => {
     expect(withRecords({}, threats(2))).toStrictEqual(["threat1"]);
     expect(withRecords({}, threats(4))).toStrictEqual(["threat1", "threat3"]);
     // The last level opens nothing further, so this only proves a win at the one below.
-    expect(withRecords({}, threats(MAX_THREAT))).toStrictEqual(["threat1", "threat3"]);
+    expect(withRecords({}, threats(MAX_THREAT))).toStrictEqual(["threat1", "threat3", "threat5", "threat7"]);
   });
 
-  it("takes threat and modifiers from a multiplier nothing else reaches", () => {
-    const all = scoreMultiplier(MODIFIER_IDS, MAX_THREAT);
-    expect(withRecords({ topMultiplier: all })).toStrictEqual(["uphill", "threat1", "threat3", "threat5"]);
+  it("takes threat and modifiers from an old multiplier nothing else reaches", () => {
+    // All six modifiers added 1.55 to the multiplier, and each of the five levels 0.25.
+    const all = 3.8;
+    expect(withRecords({ oldMultiplier: all })).toStrictEqual(["uphill", "threat1", "threat3", "threat5", "overload6"]);
     // Every modifier without a threat level proves no level.
-    expect(withRecords({ topMultiplier: scoreMultiplier(MODIFIER_IDS) })).toStrictEqual([]);
-    expect(withRecords({ topMultiplier: scoreMultiplier(["frenzy", "fragile"], MAX_THREAT) })).not.toContain("uphill");
-    const fourth = scoreMultiplier(MODIFIER_IDS, MAX_THREAT - 1);
-    expect(withRecords({ topMultiplier: fourth })).not.toContain("threat5");
+    expect(withRecords({ oldMultiplier: 2.55 })).toStrictEqual([]);
+    expect(withRecords({ oldMultiplier: 2.85 })).not.toContain("uphill");
+    // Five modifiers at Threat 5 prove neither all six nor less than they were.
+    expect(withRecords({ oldMultiplier: 3.6 })).not.toContain("overload6");
+    expect(withRecords({ oldMultiplier: 3.55 })).not.toContain("threat5");
+    // What a win pays now proves nothing about the past.
+    expect(withRecords({ topMultiplier: scoreMultiplier(MODIFIER_IDS, MAX_THREAT) })).toStrictEqual([]);
   });
 
   it("takes the boss speed from the fastest kill and overtime from the longest endless", () => {
