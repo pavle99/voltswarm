@@ -2,10 +2,10 @@ import type { Atlas } from "../art/atlas.ts";
 import { DIGIT_ADVANCE } from "../art/metrics.ts";
 import { shipFade } from "../clarity.ts";
 import { bgr, type Layer } from "../layer.ts";
-import { MAX_NUMBERS, NUMBER_LIFE, NumberPool, type NumberStyle } from "./number-pool.ts";
+import { CRIT_MARKS, MAX_NUMBERS, NUMBER_LIFE, NumberPool, type NumberStyle } from "./number-pool.ts";
 
-/** Six digits and the crit mark. */
-const MAX_GLYPHS = 7;
+/** Six digits and up to three crit marks. */
+const MAX_GLYPHS = 9;
 const MARK = 10;
 const RISE = 46;
 const HEIGHT = 15;
@@ -18,11 +18,15 @@ export const NUMBER_PARTICLES = MAX_NUMBERS * MAX_GLYPHS;
 const NORMAL = bgr(0xffffff);
 const SURGE = bgr(0xffd35c);
 const CRIT = bgr(0xff5ce1);
+const DOUBLE_CRIT = bgr(0xff8a1f);
+const TRIPLE_CRIT = bgr(0xff3b3b);
 
 const STYLES: Record<NumberStyle, { color: number; size: number }> = {
   normal: { color: NORMAL, size: 1 },
   surge: { color: SURGE, size: 1.35 },
   crit: { color: CRIT, size: 1.6 },
+  crit2: { color: DOUBLE_CRIT, size: 1.95 },
+  crit3: { color: TRIPLE_CRIT, size: 2.3 },
 };
 
 /** Floating damage numbers, drawn from the digit glyphs in the atlas. */
@@ -58,8 +62,8 @@ export class DamageNumbers {
   /** Writes the glyphs of a number into `digits`, back to front, and returns how many. */
   private spell(value: number, style: NumberStyle): number {
     let count = 0;
-    // Filled back to front, so the mark goes in first.
-    if (style === "crit") this.digits[count++] = MARK;
+    // Filled back to front, so the marks go in first.
+    for (let i = 0; i < CRIT_MARKS[style]; i++) this.digits[count++] = MARK;
     for (let v = Math.max(1, Math.round(value)); v > 0; v = (v / 10) | 0) this.digits[count++] = v % 10;
     return count;
   }
@@ -72,7 +76,7 @@ export class DamageNumbers {
     const scale = ((HEIGHT * size) / atlas.digits[0].height) * (1 + 0.4 * Math.max(0, k - 0.75) * 4);
     const advance = DIGIT_ADVANCE * scale;
     const y = n.y - RISE * (1 - k * k);
-    const fade = shipFade(n.x - this.shipX, y - this.shipY, n.style === "crit" ? NEAR_CRIT_ALPHA : NEAR_ALPHA);
+    const fade = shipFade(n.x - this.shipX, y - this.shipY, CRIT_MARKS[n.style] ? NEAR_CRIT_ALPHA : NEAR_ALPHA);
     const alpha = Math.min(1, k * 2.5) * fade;
     let x = n.x - (advance * (count - 1)) / 2;
     for (let i = count - 1; i >= 0; i--) {

@@ -19,6 +19,14 @@ import {
 import { createWorld } from "../src/sim/world.ts";
 import { finished } from "./build-world.ts";
 
+/** The sort of each card: the role of a stat, or amplify. */
+const sorts = (w: World) => w.offers.map((o) => (o.kind === "boon" ? "stat" : o.kind));
+/** At least one Amplify and one stat, weapons first, and no card twice. */
+function expectMix(w: World): void {
+  expect(["amplify stat stat", "amplify amplify stat"]).toContain(sorts(w).join(" "));
+  expect(new Set(w.offers.map((o) => o.id)).size).toBe(3);
+}
+
 /** A maxed run that went on after its win. Levels 65 and 71 are the next to owe a mod. */
 function endless(seed = "boons", modifiers: readonly ModifierId[] = []): World {
   const w = finished(seed);
@@ -48,9 +56,8 @@ function untilChoice(w: World): World {
   return w;
 }
 
-const kinds = (w: World) => w.offers.map((o) => (o.kind === "boon" ? BOON_INFO[o.id as BoonId].role : o.kind));
 const pickBoon = (w: World, id: BoonId): void => {
-  w.offers = [{ ...w.offers[1], id, level: (w.boons.taken[id] ?? 0) + 1 }];
+  w.offers = [{ ...w.offers[2], id, level: (w.boons.taken[id] ?? 0) + 1 }];
   chooseUpgrade(w, 0);
 };
 
@@ -60,11 +67,11 @@ function fullMods(w: World): World {
   return w;
 }
 
-test("every third automatic Amplify is a choice instead, one card for each role", () => {
+test("every third automatic Amplify is a choice instead, of weapons and stats", () => {
   const w = fullMods(endless());
   for (let i = 0; i < 3; i++) {
     expect([levelUp(w), levelUp(w), levelUp(w)]).toStrictEqual([false, false, true]);
-    expect(kinds(w)).toStrictEqual(["amplify", "toughness", "utility"]);
+    expectMix(w);
     chooseUpgrade(w, i);
     expect([w.status, w.pendingLevels]).toStrictEqual(["playing", 0]);
   }
@@ -82,12 +89,35 @@ test("several levels at once give the same", () => {
   expect([w.status, w.pendingLevels, w.boons.quiet]).toStrictEqual(["playing", 0, 1]);
 });
 
-test("a normal run never sees one", () => {
+test("the choice comes before the boss too, and waits when level-ups are opened by the player", () => {
   const w = fullMods(finished());
-  w.player.level = 60;
   w.pendingLevels = 0;
-  for (let i = 0; i < 9; i++) expect(levelUp(w)).toBe(false);
-  expect(w.boons).toStrictEqual({ taken: {}, quiet: 0, modLevels: 0 });
+  w.player.level = 45;
+  expect([levelUp(w), levelUp(w), levelUp(w)]).toStrictEqual([false, false, true]);
+  chooseUpgrade(w, 0);
+  w.queue.hold = true;
+  expect([levelUp(w), levelUp(w), levelUp(w)]).toStrictEqual([false, false, false]);
+  expect([w.status, w.queue.banked, w.pendingLevels]).toStrictEqual(["playing", 1, 0]);
+});
+
+test("both mixes come up, and Reticle with no limit", () => {
+  const w = endless();
+  const seen = new Set<string>();
+  w.boons.taken.reticle = 30;
+  for (let i = 0; i < 60; i++) {
+    w.offers = boonOffers(w);
+    expectMix(w);
+    seen.add(sorts(w).join(" "));
+  }
+  expect(seen.size).toBe(2);
+  const reticle = Array.from({ length: 60 }, () => boonOffers(w))
+    .flat()
+    .find((o) => o.id === "reticle")!;
+  expect([reticle.level, reticle.maxLevel]).toStrictEqual([31, 0]);
+  w.boons.taken.reticle = 0;
+  const before = computeStats(w).critChance;
+  w.boons.taken.reticle = 12;
+  expect(computeStats(w).critChance).toBeCloseTo(before + 1.2);
 });
 
 /** One level, with the mod it may owe, and what it brought. */
@@ -116,7 +146,7 @@ test("a choice that is due waits when its level opens a mod choice", () => {
   expect([whatLevelBrings(w), whatLevelBrings(w)]).toStrictEqual(["mod", "choice"]);
 });
 
-test("the damage card is Epic or better, for a weapon that is owned and not banished", () => {
+test("an Amplify card is Epic or better, for a weapon that is owned and not banished", () => {
   const w = endless();
   w.banished.add("arc");
   for (let i = 0; i < 60; i++) {
@@ -126,10 +156,10 @@ test("the damage card is Epic or better, for a weapon that is owned and not bani
     expect(["orbit", "pulse"]).toContain(card.id);
   }
   for (const { id } of w.weapons) w.banished.add(id);
-  expect(boonOffers(w).map((o) => o.kind)).toStrictEqual(["boon", "boon"]);
+  expect(boonOffers(w).map((o) => o.kind)).toStrictEqual(["boon", "boon", "boon"]);
 });
 
-test("the damage card gives what it says, once", () => {
+test("an Amplify card gives what it says, once", () => {
   const w = untilChoice(fullMods(endless()));
   const [card] = w.offers;
   const weapon = w.weapons.find((x) => x.id === card.id)!;
@@ -138,7 +168,7 @@ test("the damage card gives what it says, once", () => {
   expect(card.description).toContain(`+${Math.round((weapon.boost - before) * 100)}%`);
 });
 
-test("reroll deals other cards of the same roles; lock and banish do nothing", () => {
+test("reroll deals another mix; lock and banish do nothing", () => {
   const w = untilChoice(fullMods(endless()));
   const before = w.offers;
   const ids = before.map((o) => o.id);
@@ -152,8 +182,9 @@ test("reroll deals other cards of the same roles; lock and banish do nothing", (
   expect(w.rerolls).toBe(0);
   // The screen only sees that the cards changed if the array is another one.
   expect(w.offers).not.toBe(before);
-  expect(kinds(w)).toStrictEqual(["amplify", "toughness", "utility"]);
-  w.offers.forEach((o, i) => expect(o.id).not.toBe(ids[i]));
+  expectMix(w);
+  // Three weapons and six stats, so a second deal can show nothing from the first but a weapon again.
+  expect(w.offers.filter((o) => o.kind === "boon" && ids.includes(o.id))).toStrictEqual([]);
 });
 
 test("a locked card waits behind the choice and is still there after it", () => {
@@ -178,7 +209,9 @@ test("Bulkhead raises max HP and repairs, but under Famine it doesn't repair", (
     const w = untilChoice(fullMods(endless("hull", famine ? ["famine"] : [])));
     w.player.hp = 10;
     const { maxHp } = w.player;
-    const bulkhead = Array.from({ length: 40 }, () => boonOffers(w)[1]).find((o) => o.id === "bulkhead")!;
+    const bulkhead = Array.from({ length: 40 }, () => boonOffers(w))
+      .flat()
+      .find((o) => o.id === "bulkhead")!;
     expect(bulkhead.description.includes("and repair")).toBe(!famine);
     pickBoon(w, "bulkhead");
     expect(w.player.maxHp).toBeGreaterThan(maxHp);
@@ -200,17 +233,15 @@ test("each of the others does what it is for", () => {
   expect(w.player.hp).toBeGreaterThan(400);
 });
 
-test("nothing is offered past its limit, and with everything at it only damage is left", () => {
+test("nothing is offered past its limit, and with the rest at theirs Reticle is left", () => {
   const w = untilChoice(fullMods(endless()));
-  for (const id of BOON_IDS) if (id !== "dampers") w.boons.taken[id] = BOON_INFO[id].max;
-  expect(boonOffers(w).map((o) => o.id)).toContain("dampers");
-  w.boons.taken.dampers = BOON_INFO.dampers.max;
+  for (const id of BOON_IDS) if (id !== "reticle") w.boons.taken[id] = BOON_INFO[id].max;
   w.offers = boonOffers(w);
-  expect(w.offers.map((o) => o.kind)).toStrictEqual(["amplify"]);
+  expect(w.offers.map((o) => (o.kind === "boon" ? o.id : o.kind))).toStrictEqual(["amplify", "amplify", "reticle"]);
   // Still the same screen, so a reroll deals the same sort of card.
   w.rerolls = 1;
   rerollOffers(w);
-  expect(w.offers.map((o) => o.times)).toStrictEqual([4]);
+  expect(w.offers.map((o) => o.times)).toStrictEqual([4, 4, undefined]);
   // Hits still land and the ship can still be steered.
   w.stats = computeStats(w);
   expect(w.stats.moveSpeed).toBeLessThan(400);

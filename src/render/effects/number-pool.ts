@@ -14,7 +14,11 @@ const MAX_VALUE = 999_999;
 /** A power of two, several times MAX_NUMBERS, so squares rarely collide. */
 const SLOTS = 1024;
 
-export type NumberStyle = "normal" | "surge" | "crit";
+/** `crit2` is a double critical hit, `crit3` three or more. */
+export type NumberStyle = "normal" | "surge" | "crit" | "crit2" | "crit3";
+
+/** How many crit marks a number of this style carries. */
+export const CRIT_MARKS: Record<NumberStyle, number> = { normal: 0, surge: 0, crit: 1, crit2: 2, crit3: 3 };
 
 export interface DamageNumber {
   x: number;
@@ -56,8 +60,9 @@ export class NumberPool {
     const size = near ? MERGE_CELL_NEAR : MERGE_CELL;
     const cellX = Math.floor(x / size);
     const cellY = Math.floor(y / size);
-    // Crits never add into ordinary numbers, or they would stop standing out.
-    const group = (near ? 2 : 0) + (style === "crit" ? 1 : 0);
+    // Crits never add into ordinary numbers, or they would stop standing out, nor into another tier.
+    const tier = CRIT_MARKS[style];
+    const group = (near ? 4 : 0) + tier;
     const slot = (Math.imul(cellX, 73856093) ^ Math.imul(cellY, 19349663) ^ Math.imul(group, 83492791)) & (SLOTS - 1);
 
     const open = this.items[this.slots[slot]];
@@ -77,7 +82,8 @@ export class NumberPool {
     this.next = (this.next + 1) % MAX_NUMBERS;
     // Jitter, so numbers from neighbouring squares don't print on top of each other.
     n.x = x + (Math.random() - 0.5) * 14;
-    n.y = y - 8 + (Math.random() - 0.5) * 8;
+    // The higher tiers start higher, so they don't print over the single crit of the same square.
+    n.y = y - 8 - 14 * Math.max(0, tier - 1) + (Math.random() - 0.5) * 8;
     n.value = Math.min(MAX_VALUE, value);
     n.style = style;
     n.life = NUMBER_LIFE;

@@ -1,8 +1,8 @@
-/** The choice of three that endless opens in place of every third automatic Amplify. */
+/** The choice of three that, with everything built, comes in place of every third automatic Amplify. */
 import { isModLevel } from "../mods/choice.ts";
 import type { Offer, World } from "../types.ts";
 import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
-import { BOON_IDS, BOON_INFO, type BoonId, type BoonRole, BULKHEAD_HP, isBoon } from "./boon-info.ts";
+import { BOON_IDS, BOON_INFO, type BoonId, BULKHEAD_HP, isBoon } from "./boon-info.ts";
 
 /** Automatic Amplifies between two choices. */
 const QUIET_BETWEEN = 2;
@@ -10,21 +10,21 @@ const QUIET_BETWEEN = 2;
 const LEGENDARY_CHANCE = 0.25;
 /** What the Amplify card adds here, against the same rarity elsewhere: it is one choice for three levels. */
 const AMPLIFY_TIMES = 4;
+/** How often the third card is a second Amplify and not a second stat. */
+const SECOND_WEAPON_CHANCE = 0.5;
 
 export const choosingBoon = (world: World): boolean => world.offers.some(isBoon);
 
 /** Whether the level now being handed out opened a choice of mods already. */
-function openedMods({ player, pendingLevels, boons }: World): boolean {
+export function openedMods({ player, pendingLevels, boons }: World): boolean {
   return boons.modLevels > 0 && isModLevel(player.level - pendingLevels + 1);
 }
 
 /** Whether the level now being handed out, which has nothing but Amplify to offer, brings the choice instead. */
-export const boonDue = (world: World): boolean =>
-  world.endless !== null && world.boons.quiet >= QUIET_BETWEEN && !openedMods(world);
+export const boonDue = (world: World): boolean => world.boons.quiet >= QUIET_BETWEEN && !openedMods(world);
 
 /** An automatic Amplify was given for the level now being handed out. */
 export function countQuiet(world: World): void {
-  if (!world.endless) return;
   if (openedMods(world)) world.boons.modLevels--;
   else world.boons.quiet++;
 }
@@ -35,8 +35,8 @@ function unseen<T>(list: readonly T[], idOf: (item: T) => string, seen: readonly
   return fresh.length > 0 ? fresh : list;
 }
 
-function damageCard(world: World, seen: readonly Offer[]): Offer[] {
-  const weapons = unseen(amplifiable(world, []), (w) => w.id, seen);
+function amplifyCard(world: World, seen: readonly Offer[], shown: readonly Offer[]): Offer[] {
+  const weapons = unseen(amplifiable(world, shown), (w) => w.id, seen);
   if (weapons.length === 0) return [];
   const rarity = world.rng.boons.next() < LEGENDARY_CHANCE ? "legendary" : "epic";
   return [amplifyOffer(weaponByDamage(world, weapons, world.rng.boons.next()), rarity, AMPLIFY_TIMES)];
@@ -48,21 +48,39 @@ function describe(world: World, id: BoonId): string {
   return `${BOON_INFO[id].total(1)}${repair}.`;
 }
 
-function roleCard(world: World, role: BoonRole, seen: readonly Offer[]): Offer[] {
-  const open = BOON_IDS.filter((id) => BOON_INFO[id].role === role && (world.boons.taken[id] ?? 0) < BOON_INFO[id].max);
-  const ids = unseen(open, (id) => id, seen);
-  if (ids.length === 0) return [];
+const open = (world: World, id: BoonId): boolean => (world.boons.taken[id] ?? 0) < BOON_INFO[id].max;
+
+/** A stat of a role that `shown` has none of. Every role is as likely as the next, however many it holds. */
+function statCard(world: World, seen: readonly Offer[], shown: readonly Offer[]): Offer[] {
+  const taken = new Set(shown.map((o) => BOON_INFO[o.id as BoonId]?.role));
+  const free = BOON_IDS.filter((id) => !taken.has(BOON_INFO[id].role) && open(world, id));
+  const fresh = unseen(free, (id) => id, seen);
+  const roles = [...new Set(fresh.map((id) => BOON_INFO[id].role))];
+  if (roles.length === 0) return [];
+  const role = roles[world.rng.boons.int(roles.length)];
+  const ids = fresh.filter((id) => BOON_INFO[id].role === role);
   const id = ids[world.rng.boons.int(ids.length)];
   const { name, max } = BOON_INFO[id];
   const level = (world.boons.taken[id] ?? 0) + 1;
+  const maxLevel = Number.isFinite(max) ? max : 0;
   return [
-    { kind: "boon", id, rarity: "common", name, description: describe(world, id), level, maxLevel: max, isNew: false },
+    { kind: "boon", id, rarity: "common", name, description: describe(world, id), level, maxLevel, isNew: false },
   ];
 }
 
-/** One card each for damage, toughness and utility, none of them among `seen` if there is another. */
-export const boonOffers = (world: World, seen: readonly Offer[] = []): Offer[] => [
-  ...damageCard(world, seen),
-  ...roleCard(world, "toughness", seen),
-  ...roleCard(world, "utility", seen),
-];
+/**
+ * Three cards, weapons first: at least one Amplify and one stat, and the third either. None of them is
+ * among `seen` if there is another.
+ */
+export function boonOffers(world: World, seen: readonly Offer[] = []): Offer[] {
+  const weapons = amplifyCard(world, seen, []);
+  const stats = statCard(world, seen, []);
+  if (world.rng.boons.next() < SECOND_WEAPON_CHANCE) weapons.push(...amplifyCard(world, seen, weapons));
+  while (weapons.length + stats.length < 3) {
+    const stat = statCard(world, seen, stats);
+    const more = stat.length > 0 ? stat : amplifyCard(world, seen, weapons);
+    if (more.length === 0) break;
+    (stat.length > 0 ? stats : weapons).push(...more);
+  }
+  return [...weapons, ...stats];
+}

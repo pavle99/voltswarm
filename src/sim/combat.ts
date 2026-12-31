@@ -15,6 +15,7 @@ import { CULL } from "./mods/tuning.ts";
 import { damageAgainst, fireRate } from "./mythics/bonus.ts";
 import { mythicHit, mythicKill } from "./mythics/triggers.ts";
 import { crack, passiveBonus } from "./passives/bonus.ts";
+import { critTier } from "./stats.ts";
 import { pushOut } from "./terrain/cover.ts";
 import type { DamageSource, Enemy, WeaponState, World } from "./types.ts";
 
@@ -104,18 +105,19 @@ export function damageEnemy(
 ): void {
   if (e.dead) return;
   // Its own stream, one roll per hit, so crits never shift spawns or offers.
-  const crit = canCrit && world.rng.crit.next() < world.stats.critChance;
+  const tier = canCrit ? critTier(world.stats.critChance, world.rng.crit.next()) : 0;
+  const crit = tier > 0;
   // Chain blasts, the floor and reactors take a share of an enemy's health. Boosted, one death would clear everything like it nearby.
   const bonus = source === "chain" || source === "floor" || source === "reactor" ? 1 : bonusAgainst(world, e);
   const weapon = modded(world, source);
   const base = weapon ? baseDamage * modPower(weapon, e) : baseDamage;
-  let amount = base * bonus * (crit ? world.stats.critMul : 1);
+  let amount = base * bonus * (1 + tier * (world.stats.critMul - 1));
   amount = through(world, e, amount, source) * plateShare(world, e, source, knockX, knockY);
   if (amount <= 0) return;
   const shown = wound(world, e, amount, source);
   if (crit) crack(world, e);
   mythicHit(world, e, base, source, crit);
-  if (shown > 0) world.events.push(crit ? "crit" : "hit", e.x, e.y, shown, e.kind);
+  if (shown > 0) world.events.push(crit ? "crit" : "hit", e.x, e.y, shown, e.kind, tier);
   knockBack(world, e, knockX, knockY);
   if (weapon) repel(world, weapon, e);
   if (weapon?.mods!.includes("cull")) cull(world, e, source);

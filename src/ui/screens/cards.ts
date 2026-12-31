@@ -107,7 +107,7 @@ function amplifyFace(offer: Offer, world: World | null): Face {
   return {
     ...rarityFace(offer, "Repeatable", []),
     art: weapon?.evolved ?? offer.id,
-    kind: isBoon(offer) ? "damage" : offer.kind,
+    kind: isBoon(offer) ? "weapon" : offer.kind,
   };
 }
 
@@ -140,10 +140,10 @@ function modFace(offer: Offer, world: World | null): Face {
   };
 }
 
-/** The endless choice shows one card for each of these, so the corner says which it is. */
+/** The corner says what sort of stat it is. */
 function boonFace(offer: Offer): Face {
   const id = offer.id as BoonId;
-  const level = `Level ${offer.level} of ${offer.maxLevel}`;
+  const level = offer.maxLevel ? `Level ${offer.level} of ${offer.maxLevel}` : `Level ${offer.level}`;
   return { rarityClass: "", kind: BOON_INFO[id].role, art: id, badge: [], level, pips: [] };
 }
 

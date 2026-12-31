@@ -63,7 +63,7 @@ Music and effects have their own volume sliders on the start and pause screens (
 - **The boss** is announced by a warning just before 9:00, then arrives with a name card, and the camera leans towards it (also off with screen shake).
 - **Telegraphs and enemy shots** are drawn above your own effects and damage numbers, and those effects dim when the screen is crowded or the boss is attacking.
 - **Your ship** is drawn above the swarm and the numbers on a dark backing. Sparks, flashes and damage numbers are fainter around it.
-- **Damage numbers** add up: hits close in time and place show as one total, with critical hits totalled separately. Around the ship they merge over a wider area.
+- **Damage numbers** add up: hits close in time and place show as one total, with single, double and triple [critical hits](#critical-hits) totalled separately. Around the ship they merge over a wider area.
 - **Models:** each ship has its own hull and engine trail. Enemies move in their own way (darts stretch into a lunge, spitters open their jaws before a shot) and break into pieces of themselves. The Rift and the Foundry draw their own common enemies: torn, organic ones on the first and riveted, machined ones on the second. With more than 900 enemies alive, only elites keep separate moving parts and nothing breaks into pieces.
 
 ## Screens
@@ -79,7 +79,7 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; the timer and boss bar top centre; kills and game speed top right; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Endless upgrades](#endless-upgrades) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Stats from the choice of three](#choice-of-three) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
 The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
@@ -203,25 +203,26 @@ Destroying the boss wins the run, and it is paid at once: Charge, unlocks, achie
 - For the first minute and a half enemies are a little weaker than at the win. They gain 22% health and 13% damage every minute, without a limit, and Drifters slowly make room for tougher kinds. Their speed and numbers stay as they were at the win, and there is no overload.
 - A boss returns 1:45 after the last one fell, tougher each time. Destroying it restores your health and leaves a rich cache. On The Grid the bosses take turns. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long. No closing ring and no elite comes in the first 15 seconds after a boss: what was due then arrives at the end of them.
 - A level takes three times the usual XP, so the choices don't keep stopping the game.
-- Every third level that would only bring an automatic Amplify opens a choice of [endless upgrades](#endless-upgrades) instead.
+- The [choice of three](#choice-of-three) goes on as before the boss.
 - The end pays 1 Charge per 3,000 of the score made since the win, with 5,000 points for each extra boss before the multiplier. The longest time is a record of its own; best score only counts the run up to the win.
 
 An endless run can be saved and continued like any other. Restarting it gives up what the endless part has earned, not the win.
 
-### Endless upgrades
+### Choice of three
 
-Late in endless nearly every level is an automatic [Amplify](#amplify). Every third of those is a choice of three cards instead: one for damage, one for toughness and one for utility. A level that already opened a choice of weapon mods doesn't count towards the three. With [level-ups opened by you](#opening-level-ups-yourself) these choices wait, several at a time if need be, and the levels after them go on giving their Amplify.
+Late in a run, usually from about 7:00, nearly every level is an automatic [Amplify](#amplify). Every third of those is a choice of three cards instead, before the boss and in endless alike. The cards mix weapons and stats: at least one is an Amplify and at least one a stat, so you get one weapon and two stats, or two weapons and one stat. A level that already opened a choice of weapon mods doesn't count towards the three. With [level-ups opened by you](#opening-level-ups-yourself) these choices wait, several at a time if need be, and the levels after them go on giving their Amplify.
 
 | Card     | Role      | What one gives                                                                      | At most |
 | -------- | --------- | ----------------------------------------------------------------------------------- | ------- |
-| Amplify  | damage    | four times a usual Amplify, never below Epic: +64% to one weapon, Legendary +96%    | -       |
+| Amplify  | weapon    | four times a usual Amplify, never below Epic: +64% to one weapon, Legendary +96%    | -       |
+| Reticle  | damage    | +10% [crit chance](#critical-hits)                                                  | -       |
 | Bulkhead | toughness | +30 max HP and repair 30, scaled by ship and Hull like Plating. No repair in Famine | 10      |
 | Dampers  | toughness | 12% less damage taken                                                               | 5       |
 | Boosters | utility   | +8% move speed                                                                      | 3       |
 | Coolant  | utility   | weapons recharge 10% faster                                                         | 4       |
 | Tractor  | utility   | +40% pickup radius                                                                  | 3       |
 
-The weapon on the damage card is drawn by how much damage each has done this run, and a banished weapon is never on it. Reroll deals other cards for the same three roles. Banish and Lock are switched off here, and cards you had locked wait for the next normal level-up.
+The weapon on an Amplify card is drawn by how much damage each has done this run, and a banished weapon is never on one. Two stats are always of different roles. Reroll deals three new cards, mixed afresh. Banish and Lock are switched off here, and cards you had locked wait for the next normal level-up.
 
 ## Evolutions
 
@@ -269,7 +270,7 @@ Every run starts with one reroll, one banish and one lock; the Workshop sells mo
 
 ### Opening level-ups yourself
 
-**Open level-ups yourself** in the settings is off to begin with. With it on, level-ups no longer stop the game. They wait, and a badge under the XP bar counts them: press **E** or click it to choose them one after another, each from the usual cards, each dealt after your last pick. Mythics (the one after a Phoenix rises too), [weapon mods](#weapon-mods) and [endless upgrades](#endless-upgrades) wait the same way, in the same order. Caches still open when you touch them, and a level with nothing to choose still gives its [Amplify](#amplify) at once, even while mods, endless choices or a Phoenix's Mythic wait. Only behind a waiting level-up or Mythic that has real cards can it wait too, since that pick decides what comes next. So the badge counts choices, not Amplifies. The game never opens the cards by itself. The badge beats harder while the Reaver is announced and during the boss warning (with flashing off it lights up solid).
+**Open level-ups yourself** in the settings is off to begin with. With it on, level-ups no longer stop the game. They wait, and a badge under the XP bar counts them: press **E** or click it to choose them one after another, each from the usual cards, each dealt after your last pick. Mythics (the one after a Phoenix rises too), [weapon mods](#weapon-mods) and [choices of three](#choice-of-three) wait the same way, in the same order. Caches still open when you touch them, and a level with nothing to choose still gives its [Amplify](#amplify) at once, even while mods, choices of three or a Phoenix's Mythic wait. Only behind a waiting level-up or Mythic that has real cards can it wait too, since that pick decides what comes next. So the badge counts choices, not Amplifies. The game never opens the cards by itself. The badge beats harder while the Reaver is announced and during the boss warning (with flashing off it lights up solid).
 
 A card's rarity depends on neither level nor time, so waiting gets you nothing better; you are only weaker until you pick.
 
@@ -279,7 +280,7 @@ A card's rarity depends on neither level nor time, so waiting gets you nothing b
 
 When there aren't enough normal upgrades left to fill the cards, **Amplify** cards fill the gaps: more damage for one weapon you own, as many times as you like. They never replace a normal upgrade or an evolution, and one level-up never shows two for the same weapon.
 
-A level with nothing but Amplify to offer doesn't stop the game. One is applied by itself, at a rarity rolled as usual, to the weapon that has done the most damage this run, and a note just under your ship says so for 2.5 seconds, however fast the game runs. More of them in that time add up in the same note, which says how many there were, for example `×3`. A locked Amplify card is used first. Levels of Mythics and level-ups with any real card open as always. In endless every third one is a [choice](#endless-upgrades).
+A level with nothing but Amplify to offer doesn't stop the game. One is applied by itself, at a rarity rolled as usual, to the weapon that has done the most damage this run, and a note just under your ship says so for 2.5 seconds, however fast the game runs. More of them in that time add up in the same note, which says how many there were, for example `×3`. A locked Amplify card is used first. Levels of Mythics and level-ups with any real card open as always. Every third one is a [choice of three](#choice-of-three).
 
 On a screen that is open, an Amplify card can be rerolled and locked. It can't be banished, and trying to costs nothing. A weapon you banished gets no Amplify cards. Repair only comes up when even Amplify runs out.
 
@@ -406,7 +407,9 @@ The bonuses of Event Horizon and Siege Core don't apply to Chain Reaction either
 
 ## Critical hits
 
-Every weapon hit can be critical: 10% chance for double damage to start with. Targeting adds 8% chance per level and Breaker adds 30% damage, both scaled by rarity; the Optics Workshop upgrade adds 2% chance per rank. Chance stops at 75%: each 1% past that becomes 2% critical damage instead, so Targeting and Optics are never wasted. Crit numbers are pink with a `!`. The Overload pickup can't crit.
+Every weapon hit can be critical: 10% chance for double damage to start with. Targeting adds 12% chance per level and Breaker adds 30% damage, both scaled by rarity; the Optics Workshop upgrade adds 2% chance per rank, and each Reticle card of the [choice of three](#choice-of-three) adds 10%. The Overload pickup can't crit.
+
+**Overcrit.** Crit chance has no cap. Every full 100% is one sure crit, and the rest is the chance of one more: at 130% every hit crits, and 30% crit twice. Crits add up, each worth the same again: with ×2 crit damage a double does ×3 and a triple ×4. A single crit's number is pink with one `!`, a double's orange and bigger with `!!`, a triple's or higher red and bigger still with `!!!`. Breaker, Conductor and Entangle react once to a critical hit, however many times it crit.
 
 With Breaker, a critical hit also cracks the enemy for 4 seconds, and a cracked enemy takes 4% more damage per level from everything except Chain Reaction and the Foundry's floor. It works on the 10% base chance, and Targeting cracks more of the swarm. On the boss and the Reaver the bonus counts before their limit on damage taken, so it can't get past it. Cracked enemies show the cracks.
 

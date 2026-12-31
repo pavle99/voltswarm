@@ -18,11 +18,11 @@ test("a level with nothing to choose amplifies without stopping", () => {
 test("every waiting level is taken at once, and all of it is counted", () => {
   const w = finished();
   w.player.level = 45;
-  w.pendingLevels = 5;
+  w.pendingLevels = 2;
   openPending(w);
   expect(w.pendingLevels).toBe(0);
   expect(w.amplified.arc).toBeCloseTo(w.weapons[0].boost - 1);
-  expect(w.amplified.arc).toBeGreaterThanOrEqual(5 * amplifyBonus("common") - 1e-9);
+  expect(w.amplified.arc).toBeGreaterThanOrEqual(2 * amplifyBonus("common") - 1e-9);
 });
 
 test("a banished weapon is passed over", () => {

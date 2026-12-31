@@ -51,10 +51,12 @@ test("one free slot: one mod waits, and waiting gives what opening at once does"
   expect(levelTo(off, 53)).toBe(1);
   const on = nearlyFull(true);
   levelTo(on, 53);
-  expect(waitingCount(on)).toBe(1);
+  // The mod, and the choices of three that came due.
+  expect(waitingCount(on)).toBe(1 + on.queue.banked);
   openWaiting(on);
   expect(takeAll(on)).toBe(1);
   expect(waitingCount(on)).toBe(0);
+  expect(on.boons).toStrictEqual(off.boons);
   expect(given(on)).toStrictEqual(given(off));
 });
 

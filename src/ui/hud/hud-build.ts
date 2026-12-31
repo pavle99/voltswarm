@@ -69,7 +69,8 @@ function hudMythic(world: World, id: MythicId): HTMLElement {
 function hudBoon(world: World, id: BoonId): HTMLElement {
   const level = world.boons.taken[id]!;
   const { name, max } = BOON_INFO[id];
-  const tile = hudTile(world, id, "vs-hud-item vs-boon", `${name}, level ${level} of ${max}`);
+  const of = Number.isFinite(max) ? ` of ${max}` : "";
+  const tile = hudTile(world, id, "vs-hud-item vs-boon", `${name}, level ${level}${of}`);
   tile.prepend(icon(id), el("b", "", level < max ? String(level) : "✓"));
   return tile;
 }

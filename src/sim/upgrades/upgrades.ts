@@ -5,7 +5,7 @@ import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../typ
 import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
 import { applyHeal, applyOffer } from "./apply.ts";
 import { isBoon } from "./boon-info.ts";
-import { boonDue, boonOffers, choosingBoon } from "./boon-offer.ts";
+import { boonDue, boonOffers, choosingBoon, openedMods } from "./boon-offer.ts";
 import { candidatesFor, levelOf, makeOffers, offerFor, repairOffer, spareCard } from "./deal.ts";
 import { evolutionOffers } from "./evolutions.ts";
 import { refreshKept, refreshLocked } from "./kept.ts";
@@ -125,13 +125,13 @@ function payMod(world: World): void {
 }
 
 /**
- * A level that opens a choice of mods doesn't count towards the endless one. With level-ups opened by the
+ * A level that opens a choice of mods doesn't count towards the choice of three. With level-ups opened by the
  * player it was noted as it was gained, since the level may be given before the mods are chosen.
  */
 function noteModLevel(world: World): void {
   if (world.readyMods.length > 0) return;
   if (world.queue.counted > 0) world.queue.counted--;
-  else if (!world.queue.hold && world.endless && world.pendingLevels > 0) world.boons.modLevels++;
+  else if (!world.queue.hold && world.pendingLevels > 0) world.boons.modLevels++;
 }
 
 /** Opens a choice of mods if one is owed and any mod still fits. */
@@ -170,6 +170,8 @@ function openLevels(world: World): void {
 }
 
 export function openLevelUp(world: World): void {
+  // Handed out by hand, so its mod choice is no longer owed against an automatic Amplify.
+  if (!world.rebirth && openedMods(world)) world.boons.modLevels--;
   world.status = "levelup";
   if (!mythicMoment(world)) {
     openCards(world);

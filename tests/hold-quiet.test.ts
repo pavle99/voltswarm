@@ -91,12 +91,13 @@ test("from the win at level 55, every level gives its Amplify or one more endles
   expect(outcome(world)).toStrictEqual(outcome(off));
 });
 
-test.each([20, 41])("behind a mod that waits before the win, every level from %i is amplified", (level) => {
+test.each([20, 41])("behind a mod that waits before the win, every level from %i is amplified or banked", (level) => {
   const world = full(level, true);
   world.pendingMods = 1;
   const played = levels(world, 8);
-  expect(played.every(([, amplified]) => amplified)).toBe(true);
-  expect(waitingCount(world)).toBe(world.pendingMods);
+  expect(played.filter(([, amplified]) => amplified)).toHaveLength(8 - world.queue.banked);
+  expect(world.pendingLevels).toBe(0);
+  expect(waitingCount(world)).toBe(world.pendingMods + world.queue.banked);
 });
 
 test("a Phoenix's successor doesn't hold levels back, but a level with a Mythic to choose does", () => {

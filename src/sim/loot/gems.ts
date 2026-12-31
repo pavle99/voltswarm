@@ -59,7 +59,7 @@ export function dropGem(world: World, x: number, y: number, value: number): void
 /** See `noteModLevel` in upgrades.ts. */
 function oweMod(world: World): void {
   world.pendingMods++;
-  if (!world.queue.hold || !world.endless) return;
+  if (!world.queue.hold) return;
   world.queue.counted++;
   world.boons.modLevels++;
 }

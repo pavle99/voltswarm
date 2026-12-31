@@ -3,7 +3,7 @@ import { fireRate } from "../sim/mythics/bonus.ts";
 import { momentumDamage } from "../sim/passives/bonus.ts";
 import { chargeNeeded } from "../sim/passives/charge.ts";
 import { CRACK, MOMENTUM } from "../sim/passives/tuning.ts";
-import { BASE_STATS } from "../sim/stats.ts";
+import { BASE_STATS, overcritText } from "../sim/stats.ts";
 import type { World } from "../sim/types.ts";
 /** The player's current numbers, for the Tab card and the pause screen. */
 import { damageTaken } from "../sim/upgrades/boon-info.ts";
@@ -33,11 +33,13 @@ export function statRows(world: World): [string, string][] {
   const p = world.player;
   const taken = damageTaken(world);
   const surge = world.buffs.surge > 0 ? 2 : 1;
+  const overcrit = overcritText(s.critChance);
   return [
     ["Health", `${Math.max(Math.ceil(p.hp), 0)} / ${Math.round(p.maxHp)}`],
     ...(taken < 1 ? [["Damage taken", change(taken)] as [string, string]] : []),
     ["Damage", change(s.damageMul * surge)],
     ["Crit chance", percent(s.critChance)],
+    ...(overcrit ? [["Overcrit", overcrit] as [string, string]] : []),
     ["Crit damage", formatMultiplier(s.critMul)],
     ["Fire rate", change(fireRate(world) / s.cooldownMul)],
     ["Move speed", change(s.moveSpeed / BASE_STATS.moveSpeed)],

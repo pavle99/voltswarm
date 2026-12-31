@@ -7,6 +7,9 @@ export const MOMENTUM = {
   drain: 0.75,
 } as const;
 
+/** Crit chance Targeting adds per summed level. */
+export const TARGETING_CRIT = 0.12;
+
 export const CRACK = {
   /** Extra damage a cracked enemy takes. */
   damage: 0.04,
