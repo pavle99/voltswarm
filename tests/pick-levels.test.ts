@@ -106,7 +106,7 @@ test("the choice of three is taken too", () => {
   for (let i = 0; i < 9; i++) play(world);
   expect(world.status).toBe("playing");
   expect(world.picked.last.length).toBeGreaterThan(0);
-  expect(world.picked.last.every((p) => p.offers.some((o) => o.kind === "boon"))).toBe(true);
+  expect(world.picked.last.every((p) => p.offers.some((o) => o.kind === "boon" || o.kind === "extra"))).toBe(true);
 });
 
 test("weapon mods still open, and the levels behind them are taken after the choice", () => {

@@ -1,6 +1,6 @@
 import type { EvolutionId, Offer, PassiveId, WeaponId, World } from "../../sim/types.ts";
 import { amplifyBonus } from "../../sim/upgrades/amplify.ts";
-import { BOON_INFO, type BoonId, isBoon } from "../../sim/upgrades/boon-info.ts";
+import { BOON_INFO, type BoonId, isBoon, WEAPON_STEP } from "../../sim/upgrades/boon-info.ts";
 /** One upgrade on offer, as drawn on the level-up and chest screens. */
 import { canReach, EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../../sim/upgrades/evolutions.ts";
 import { PASSIVE_INFO } from "../../sim/upgrades/passive-info.ts";
@@ -163,6 +163,7 @@ function extraFace(offer: Offer, world: World | null): Face {
     badge: [],
     level: `Level ${offer.level} · past ${offer.maxLevel}`,
     pips: [],
+    ...(weapon && { text: damageGain(weapon, WEAPON_STEP) }),
   };
 }
 
