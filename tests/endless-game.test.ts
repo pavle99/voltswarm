@@ -8,7 +8,7 @@ import { loopFor } from "../src/app/frame.ts";
 import { Game } from "../src/app/game.ts";
 import type { Meter } from "../src/app/meter.ts";
 import type { GameAudio } from "../src/audio/audio.ts";
-import { loadProfile, loadRun } from "../src/profile.ts";
+import { loadHistory, loadProfile, loadRun } from "../src/profile.ts";
 import type { Renderer } from "../src/render/renderer/renderer.ts";
 import { parseSettings } from "../src/settings.ts";
 import { spawnBoss } from "../src/sim/bosses/boss.ts";
@@ -254,4 +254,14 @@ test("the next run after an endless one is a normal one, paid as a run", () => {
   expect(page.game.endlessResult).toBe(null);
   expect(shown).toContain("showSummary");
   expect(loadProfile().records.runs).toBe(2);
+});
+
+test("a finished run goes into the history, and endless adds to that entry", () => {
+  const page = openPage();
+  win(page);
+  expect(loadHistory()).toMatchObject([{ won: true, endless: null }]);
+  page.press.onKeepGoing();
+  fall(page);
+  expect(loadHistory()).toHaveLength(1);
+  expect(loadHistory()[0].endless).not.toBeNull();
 });

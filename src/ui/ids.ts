@@ -7,6 +7,8 @@ import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 export const WEAPON_IDS = Object.keys(WEAPON_INFO) as WeaponId[];
 export const PASSIVE_IDS = Object.keys(PASSIVE_INFO) as PassiveId[];
 
-export const ownedPassives = (world: World): PassiveId[] => PASSIVE_IDS.filter((id) => world.passives[id]);
+export const ownedPassives = (world: Pick<World, "passives">): PassiveId[] =>
+  PASSIVE_IDS.filter((id) => world.passives[id]);
 
-export const ownedBoons = (world: World): BoonId[] => BOON_IDS.filter((id) => world.boons.taken[id]);
+export const ownedBoons = (world: { boons: Pick<World["boons"], "taken"> }): BoonId[] =>
+  BOON_IDS.filter((id) => world.boons.taken[id]);

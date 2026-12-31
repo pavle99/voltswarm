@@ -52,7 +52,7 @@ function levelChip(
 const namedChip = (className: string, id: EvolutionId | MythicId | BoonId, name: string): HTMLElement =>
   el("li", className, icon(id), el("span", "vs-chip-name", name));
 
-function weaponChip(w: WeaponState): HTMLElement {
+function weaponChip(w: BuildData["weapons"][number]): HTMLElement {
   const form = w.evolved && EVOLUTIONS[w.evolved];
   const chip = form
     ? namedChip("vs-chip vs-evolved", form.id, form.name)
@@ -61,7 +61,13 @@ function weaponChip(w: WeaponState): HTMLElement {
   return chip;
 }
 
-export function buildList(world: World): HTMLElement {
+/** What a build list shows: a run's World, or what the history kept of one. */
+export interface BuildData extends Pick<World, "passives" | "mythics"> {
+  weapons: readonly Pick<WeaponState, "id" | "level" | "evolved" | "mods">[];
+  boons: Pick<World["boons"], "taken">;
+}
+
+export function buildList(world: BuildData): HTMLElement {
   return el(
     "ul",
     "vs-build",

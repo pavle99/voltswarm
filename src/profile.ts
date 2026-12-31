@@ -1,6 +1,7 @@
 /** Saves progress in the browser. Storage can be blocked or full: the game then just forgets. */
 import { VERSION } from "./release-notes.ts";
 import { parseSettings, type Settings } from "./settings.ts";
+import { parseHistory, type HistoryEntry } from "./sim/meta/history.ts";
 import { parseProfile, type Profile } from "./sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "./sim/meta/save.ts";
 import type { World } from "./sim/types.ts";
@@ -20,6 +21,25 @@ export function saveProfile(profile: Profile): void {
     localStorage.setItem(KEY, JSON.stringify(profile));
   } catch {
     // Nothing to do: the profile stays in memory for this visit.
+  }
+}
+
+const HISTORY_KEY = "voltswarm.history";
+
+/** Finished runs, newest first. Kept apart from the profile, so trouble here can't harm it. */
+export function loadHistory(): HistoryEntry[] {
+  try {
+    return parseHistory(JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "null"));
+  } catch {
+    return [];
+  }
+}
+
+export function saveHistory(history: HistoryEntry[]): void {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // The run is then missing from the history, and nothing else.
   }
 }
 
