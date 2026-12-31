@@ -16,6 +16,20 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.14.0",
+    date: "2026-12-31",
+    title: "Ten threat levels",
+    added: [
+      "Five new Threat levels, 6 to 10. Each one adds something new, in force from the first second. If you've won at Threat 5, Threat 6 is open wherever 5 was.",
+      "Three new goals: win at Threat 7, win at Threat 10, and win with all six modifiers on.",
+    ],
+    changed: [
+      "The new levels pay more score and Charge, up to ×6 at Threat 10.",
+      "Modifiers now multiply each other's bonus instead of adding up. All six together pay about ×6 instead of ×2.55.",
+      "A lost run pays ×3 at most. The end screen says when that limited it.",
+    ],
+  },
+  {
     version: "0.13.0",
     date: "2026-12-31",
     title: "Look back at your runs",

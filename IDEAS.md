@@ -42,73 +42,21 @@ Damage dealt repairs the ship.
 - **Low-health Leech.** Much stronger below 40% HP. It saves bad moments without making the ship unkillable.
 - **Elite drain.** Each elite kill repairs 10%. Easy to notice but rare, so it works better as a second mod than a replacement.
 
-## Threat levels as hard as the modifiers
+## More for the ten threat levels
 
-Threat should climb until the last level is as hard as all six modifiers, and harder runs should pay more. The top is allowed to be out of reach at first: new weapons, upgrades and Mythics will catch up with it.
+A bot with a person's reactions wins about 10% at Threat 10 on The Grid, and none of 48 runs on The Rift or The Foundry. New weapons, upgrades and Mythics are meant to catch up with it.
 
-### Where it stands
+### Rules instead of numbers
 
-Win rates of a bot whose moves arrive 0.25 seconds late, about like a person's. It played The Grid with Bastion, Arc and a full Workshop, 48 runs a row. Give or take 7 points. Overclock was tried as a 30% longer delay.
-
-| Setup                           | Wins | Multiplier | Charge per try |
-| ------------------------------- | ---- | ---------- | -------------- |
-| Threat 0                        | 96%  | ×1.00      | 149            |
-| Threat 1                        | 96%  | ×1.25      | 184            |
-| Threat 2                        | 81%  | ×1.50      | 277            |
-| Threat 3                        | 69%  | ×1.75      | 312            |
-| Threat 4                        | 67%  | ×2.00      | 356            |
-| Threat 5                        | 46%  | ×2.25      | 395            |
-| Hardened, Swarm, Frenzy, Famine | 52%  | ×2.00      | 357            |
-| The same and Fragile            | 15%  | ×2.30      | 273            |
-| All six                         | 6%   | ×2.55      | 217            |
-
-- **Threat 5 is worth about four modifiers.** Fragile and Overclock are what it has no answer to.
-- **Threat starts late.** Most of it grows from 4:00 on, when the build is already strong. Modifiers count from the first second.
-- **Threat never touches healing.** A recorded Foundry win at Threat 5 took 3,276 damage with at most 383 max HP. Famine and Fragile take away exactly that.
-- **Harder pays less.** All six earn about half of what Threat 5 does per try, because the run ends sooner.
-- **Winning hardly counts.** The 20,000 points for it are about a tenth of a won run. A lost run with all six (9:06) paid 483 Charge, and a won Foundry run at Threat 5 paid 459.
-
-### How other games do it
-
-- **Slay the Spire** has 20 levels that add up. The first ones raise numbers. Later ones change rules: less healing, a starting curse, enemies with better moves, and at 20 a second boss. ([list](https://www.highgroundgaming.com/slay-the-spire-ascension-guide/))
-- **Risk of Rain 2** has 8 levels that add up. Level 5 halves healing, 7 halves enemy cooldowns, and at 8 every hit lowers max HP. ([wiki](https://riskofrain2.wiki.gg/wiki/Eclipse))
-- **Brotato** adds elites at level 2 and a second boss at 5. Elites always drop a top-tier item, so harder levels also hand out better tools. ([wiki](https://brotato.wiki.spellsandguns.com/Dangers))
-- **Hades** has no fixed levels. You pick conditions, most with several ranks, and their points add up. Rewards come once per weapon and level, so there is always a reason to try another weapon. ([guide](https://rpgsite.net/feature/10287-hades-pact-of-punishment-heat-modifiers-and-how-to-maximize-your-rewards))
-
-What they share: low levels change numbers, high levels change rules, and healing is one of the first rules to go.
-
-### Ten levels (the best option so far)
-
-Levels 1 to 5 stay as they are, so nothing already won gets harder. Five new ones go on top, all in force from the first second. The numbers were tried with the same bot, 72 runs a level.
-
-| Level | Name       | Adds                                                      | Bot wins | Multiplier |
-| ----- | ---------- | --------------------------------------------------------- | -------- | ---------- |
-| 6     | Rationed   | half as many pickups, Repair included                     | 31%      | ×2.75      |
-| 7     | Flooded    | 20% more enemies                                          | 32%      | ×3.25      |
-| 8     | Relentless | enemies 10% faster and 10% harder-hitting                 | 24%      | ×4         |
-| 9     | Warlords   | 20% more enemy health, elites 20% sooner after each other | 19%      | ×5         |
-| 10    | Last Stand | no Repair at all                                          | 8%       | ×6         |
-
-Some of these would be better as rules than as numbers. The bot can't try them until they are built:
-
-- **Warlords:** elites come with two types at once, or each gets one new move.
-- **Last Stand:** a second boss, or a boss with new attacks, in place of "no Repair".
-
-Other ways to do it:
-
-- **Five levels, but harder.** With 25% more health and enemies, 15% more damage, 8% more speed and half the pickups on top, Threat 5 drops to 17%, the same as five modifiers. Simpler, but levels already won become hard again.
-- **Each level turns on one modifier.** The bot won 88%, 92%, 79%, 52%, 15% and 6% of levels 1 to 6. Easy to explain, but threat and modifiers would then be the same thing twice.
-- **Points, like Hades.** Modifiers get ranks, and threat is their sum. The most freedom, but it needs a bigger menu and loses the clear "next level".
+- **Warlords (9):** elites come with two types at once, or each gets one new move.
+- **Last Stand (10):** a second boss, or a boss with new attacks, in place of "no Repair".
 
 ### Rewards
 
-- **Multiply the bonuses instead of adding them,** since difficulty multiplies too. With Overclock ×1.35, Hardened ×1.25, Swarm ×1.25, Frenzy ×1.35, Famine ×1.4 and Fragile ×1.5, all six come to ×6, the same as Threat 10.
-- **Pay more for winning.** The win bonus could grow with threat.
-- **Limit what a lost run pays,** to about ×3. Threat 10 with all six would be ×36, and then the quickest way to earn is to turn everything on and die.
+- **Pay more for winning.** The 20,000 points for it are about a tenth of a won run. They could grow with threat.
 - **Bounties.** The first win with each weapon at each level pays once, for example 10 Charge × the level.
 - **Better loot during the run.** Extra Luck per level from 6 up, or elite caches that never go below Epic. It also helps to beat the level.
-- **Something to spend it on.** Charge buys only the Workshop (2,205 in all) and Mastery (8,400), and a win at Threat 5 pays around 500. Higher pay needs new things to buy: Workshop ranks opened by Threat 6, 8 and 10, a fourth Mastery rank, a new ship.
-- **Goals** for Threat 7 and 10, and for winning with all six modifiers.
+- **Something to spend it on.** Charge buys only the Workshop (2,205 in all) and Mastery (8,400). Higher pay needs new things to buy: Workshop ranks opened by Threat 6, 8 and 10, a fourth Mastery rank, a new ship.
 
 ### More modifiers
 
@@ -119,11 +67,11 @@ Other ways to do it:
 - **Blackout:** you only see enemies close to the ship.
 - **Ranks:** Hardened, Swarm and Frenzy could each have two or three.
 
-### Before building it
+### How other games do it
 
-- `pnpm sim` needs a reaction delay first. Its bot reacts at once, so it wins 70% at Threat 5 and 71% with five modifiers, and the whole gap stays hidden.
-- `threatWon` (`src/sim/meta/achievements.ts`) reads the Threat 5 goal as a win at the highest level. With ten levels, it would open Threat 9 everywhere.
-- Profiles that won Threat 5 have to get Threat 6. Today the saved level stops at 5.
-- Some goals work out old wins from the best multiplier (`topMultiplier`), so new bonuses would misread old records.
-- Threat 5 is already close to a late Dart destroying a Spark in one hit (`src/sim/meta/threat.ts`). Relentless would cross that line, so it may need more speed and no damage, or a limit on what one hit can take.
-- Only Bastion with Arc on The Grid was tried. The Rift, The Foundry and the other ships need their own runs.
+- **Slay the Spire** has 20 levels that add up. The first ones raise numbers. Later ones change rules: less healing, a starting curse, enemies with better moves, and at 20 a second boss. ([list](https://www.highgroundgaming.com/slay-the-spire-ascension-guide/))
+- **Risk of Rain 2** has 8 levels that add up. Level 5 halves healing, 7 halves enemy cooldowns, and at 8 every hit lowers max HP. ([wiki](https://riskofrain2.wiki.gg/wiki/Eclipse))
+- **Brotato** adds elites at level 2 and a second boss at 5. Elites always drop a top-tier item, so harder levels also hand out better tools. ([wiki](https://brotato.wiki.spellsandguns.com/Dangers))
+- **Hades** has no fixed levels. You pick conditions, most with several ranks, and their points add up. Rewards come once per weapon and level, so there is always a reason to try another weapon. ([guide](https://rpgsite.net/feature/10287-hades-pact-of-punishment-heat-modifiers-and-how-to-maximize-your-rewards))
+
+What they share: low levels change numbers, high levels change rules, and healing is one of the first rules to go.
