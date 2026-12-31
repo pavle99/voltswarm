@@ -352,6 +352,8 @@ Screen shake, flashing, damage numbers, health bars, [Open level-ups yourself](#
 
 **Game speed** drops to 1× by itself the moment the Reaver or a boss arrives, in endless too, and the HUD button swells pink. Speed up again whenever you like: it is left alone until the next arrival, and it stays at 1× until you change it. The speed you chose stays saved, so the next run starts at it. A run continued in the middle of such a fight starts at 1×.
 
+It drops the same way when a hit leaves you under half your max health, once: speed up again and it is left alone until your health has been back above three quarters. A hit taken like that at 1× counts too. Only a hit sets it off, not a shrine's price, a bigger max health or continuing a run.
+
 ## Daily run
 
 **Daily run** on the start screen plays today's setup (by UTC date): the same seed and loadout for everyone. That's Spark, Arc, The Core, no Workshop ranks or mastery, and zero to two modifiers picked by the date. The button shows today's modifiers and your best score. Restarting or retrying replays the same day. A daily pays Charge and counts for unlocks, records and achievements like any other run.

@@ -1,4 +1,4 @@
-// The game drops to 1x when the Reaver or a boss arrives. Drawing, sound and the DOM are stubbed.
+// The game drops to 1x when the Reaver or a boss arrives, or a hit leaves the player low. Drawing, sound and the DOM are stubbed.
 /// <reference lib="dom" />
 /// <reference types="vite/client" />
 import { beforeEach, expect, test, vi } from "vitest";
@@ -12,6 +12,7 @@ import { loadSettings } from "../src/profile.ts";
 import { type Sink, RunRecorder } from "../src/recorder/recorder.ts";
 import type { Renderer } from "../src/render/renderer/renderer.ts";
 import { BOSS_SECONDS, DT } from "../src/sim/constants.ts";
+import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
 import type { World } from "../src/sim/types.ts";
 import type { UiCallbacks } from "../src/ui/types.ts";
 
@@ -195,6 +196,54 @@ test("at 1x an arrival changes nothing", () => {
   expect(game.world.boss).not.toBe(null);
   expect(game.speed).toBe(1);
   expect(button).toStrictEqual([]);
+});
+
+/** A drifter on top of a player with `hp` left, so the next tick hurts. */
+function touched(world: World, hp: number): void {
+  const { player } = world;
+  player.hp = hp;
+  player.invuln = 0;
+  addEnemy(world, "drifter", player.x, player.y, 1);
+}
+
+const half = (world: World): number => Math.ceil(world.player.maxHp / 2);
+
+test("a hit that leaves the player under half health drops the speed in that very tick, once", () => {
+  const { game, tick, scale } = start(5);
+  touched(game.world, half(game.world));
+  tick();
+  expect(game.speed).toBe(1);
+  expect(scale()).toBe(1);
+  expect(button.at(-1)).toStrictEqual([1, true]);
+  expect(loadSettings().speed).toBe(5);
+  game.setSpeed(5);
+  touched(game.world, game.world.player.hp);
+  tick();
+  expect(game.speed).toBe(5);
+});
+
+test("a hit taken at 1x changes nothing, and speeding up afterwards is left alone", () => {
+  const { game, tick } = start(1);
+  button.length = 0;
+  touched(game.world, half(game.world));
+  tick();
+  expect(button).toStrictEqual([]);
+  game.setSpeed(5);
+  touched(game.world, game.world.player.hp);
+  tick();
+  expect(game.speed).toBe(5);
+});
+
+test("continuing a run on low health keeps the chosen speed", () => {
+  const first = start(5);
+  first.frame();
+  first.game.world.player.hp = 10;
+  first.game.persist();
+  const { game, press, frame } = openPage();
+  press.onContinue();
+  press.onResume();
+  frame();
+  expect(game.speed).toBe(5);
 });
 
 test("the recorder's samples show the drop from the arrival on", () => {

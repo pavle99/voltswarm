@@ -16,9 +16,11 @@ function update(game: Game, meter: Meter): void {
   controls.pick = game.settings.pickLevels;
   const t0 = performance.now();
   const fighting = bossFight(game.world);
+  const lastHit = game.world.hits.at(-1);
   step(game.world, controls);
   meter.sim(performance.now() - t0);
-  if (!fighting && bossFight(game.world)) game.slowDown();
+  const hurt = game.beats.health.low(game.world, lastHit);
+  if (hurt || (!fighting && bossFight(game.world))) game.slowDown();
 }
 
 function drawScene(game: Game, alpha: number, frameDt: number): void {

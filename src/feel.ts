@@ -83,6 +83,28 @@ export class PhaseWatch {
   }
 }
 
+/** Shares of max health: a hit leaving less than `low` drops the speed, and only above `rearm` can it again. */
+const HEALTH = { low: 0.5, rearm: 0.75 } as const;
+
+/** Says when a hit first leaves the player low. A shrine's price isn't one. */
+export class HealthWatch {
+  private spent = false;
+
+  reset(): void {
+    this.spent = false;
+  }
+
+  /** Call after every tick, with the newest of the world's hits from before it. */
+  low(world: World, before: World["hits"][number] | undefined): boolean {
+    const { hp, maxHp } = world.player;
+    if (hp > maxHp * HEALTH.rearm) this.spent = false;
+    const hit = world.hits.at(-1);
+    if (this.spent || hit === before || hit?.source === "shrine price" || hp >= maxHp * HEALTH.low) return false;
+    this.spent = true;
+    return true;
+  }
+}
+
 /** Real seconds the camera leans towards an arriving boss. */
 export const INTRO_SECONDS = 2;
 
