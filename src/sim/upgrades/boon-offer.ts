@@ -8,8 +8,9 @@ import { BOON_IDS, BOON_INFO, type BoonId, BULKHEAD_HP, isBoon } from "./boon-in
 const QUIET_BETWEEN = 2;
 /** The Amplify card is never below Epic, and this often it is Legendary. */
 const LEGENDARY_CHANCE = 0.25;
-/** What the Amplify card adds here, against the same rarity elsewhere: it is one choice for three levels. */
-const AMPLIFY_TIMES = 4;
+/** What an Amplify card adds here, against the same rarity elsewhere, before the boss and in endless. */
+const AMPLIFY_TIMES = 2;
+const ENDLESS_AMPLIFY_TIMES = 4;
 /** How often the third card is a second Amplify and not a second stat. */
 const SECOND_WEAPON_CHANCE = 0.5;
 
@@ -39,7 +40,8 @@ function amplifyCard(world: World, seen: readonly Offer[], shown: readonly Offer
   const weapons = unseen(amplifiable(world, shown), (w) => w.id, seen);
   if (weapons.length === 0) return [];
   const rarity = world.rng.boons.next() < LEGENDARY_CHANCE ? "legendary" : "epic";
-  return [amplifyOffer(weaponByDamage(world, weapons, world.rng.boons.next()), rarity, AMPLIFY_TIMES)];
+  const times = world.endless ? ENDLESS_AMPLIFY_TIMES : AMPLIFY_TIMES;
+  return [amplifyOffer(weaponByDamage(world, weapons, world.rng.boons.next()), rarity, times)];
 }
 
 function describe(world: World, id: BoonId): string {

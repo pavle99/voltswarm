@@ -212,15 +212,15 @@ An endless run can be saved and continued like any other. Restarting it gives up
 
 Late in a run, usually from about 7:00, nearly every level is an automatic [Amplify](#amplify). Every third of those is a choice of three cards instead, before the boss and in endless alike. The cards mix weapons and stats: at least one is an Amplify and at least one a stat, so you get one weapon and two stats, or two weapons and one stat. A level that already opened a choice of weapon mods doesn't count towards the three. With [level-ups opened by you](#opening-level-ups-yourself) these choices wait, several at a time if need be, and the levels after them go on giving their Amplify.
 
-| Card     | Role      | What one gives                                                                      | At most |
-| -------- | --------- | ----------------------------------------------------------------------------------- | ------- |
-| Amplify  | weapon    | four times a usual Amplify, never below Epic: +64% to one weapon, Legendary +96%    | -       |
-| Reticle  | damage    | +10% [crit chance](#critical-hits)                                                  | -       |
-| Bulkhead | toughness | +30 max HP and repair 30, scaled by ship and Hull like Plating. No repair in Famine | 10      |
-| Dampers  | toughness | 12% less damage taken                                                               | 5       |
-| Boosters | utility   | +8% move speed                                                                      | 3       |
-| Coolant  | utility   | weapons recharge 10% faster                                                         | 4       |
-| Tractor  | utility   | +40% pickup radius                                                                  | 3       |
+| Card     | Role      | What one gives                                                                               | At most |
+| -------- | --------- | -------------------------------------------------------------------------------------------- | ------- |
+| Amplify  | weapon    | a bigger Amplify, never below Epic: +32% to one weapon, Legendary +48% (endless: twice that) | -       |
+| Reticle  | damage    | +10% [crit chance](#critical-hits)                                                           | -       |
+| Bulkhead | toughness | +30 max HP and repair 30, scaled by ship and Hull like Plating. No repair in Famine          | 10      |
+| Dampers  | toughness | 12% less damage taken                                                                        | 5       |
+| Boosters | utility   | +8% move speed                                                                               | 3       |
+| Coolant  | utility   | weapons recharge 10% faster                                                                  | 4       |
+| Tractor  | utility   | +40% pickup radius                                                                           | 3       |
 
 The weapon on an Amplify card is drawn by how much damage each has done this run, and a banished weapon is never on one. Two stats are always of different roles. Reroll deals three new cards, mixed afresh. Banish and Lock are switched off here, and cards you had locked wait for the next normal level-up.
 

@@ -100,6 +100,11 @@ test("the choice comes before the boss too, and waits when level-ups are opened 
   expect([w.status, w.queue.banked, w.pendingLevels]).toStrictEqual(["playing", 1, 0]);
 });
 
+test("an Amplify card counts twice before the boss and four times in endless", () => {
+  expect(boonOffers(finished())[0].times).toBe(2);
+  expect(boonOffers(endless())[0].times).toBe(4);
+});
+
 test("both mixes come up, and Reticle with no limit", () => {
   const w = endless();
   const seen = new Set<string>();
