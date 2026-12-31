@@ -1,7 +1,7 @@
 /** The cards that explain an owned weapon, passive or mythic, on the pause screen and on hover in the HUD. */
 import { LUCK_PER_CARD } from "../sim/luck.ts";
-import { CRACK, MOMENTUM, SHOCKWAVE } from "../sim/passives/tuning.ts";
-import { critGain, hpMultiplier } from "../sim/stats.ts";
+import { CRACK, MOMENTUM, SHOCKWAVE, TARGETING_CRIT } from "../sim/passives/tuning.ts";
+import { hpMultiplier, overcritText } from "../sim/stats.ts";
 import type { EvolutionId, MythicId, PassiveId, Rarity, WeaponId, WeaponState, World } from "../sim/types.ts";
 import { BOON_INFO, type BoonId, BULKHEAD_HP } from "../sim/upgrades/boon-info.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../sim/upgrades/evolutions.ts";
@@ -95,7 +95,7 @@ function passiveGain(world: World, id: PassiveId, power: number, levels: number)
     magnet: () => `${percent(40 * power)} pickup radius · ${Math.round(SHOCKWAVE.damage * power)} shockwave damage`,
     capacitor: () => `${percent(100 * (1 - 0.92 ** power))} faster recharge`,
     overcharge: () => `${percent(12 * power)} damage`,
-    targeting: () => `${percent(8 * power)} crit chance`,
+    targeting: () => `${percent(100 * TARGETING_CRIT * power)} crit chance`,
     breaker: () => `${percent(30 * power)} crit damage · ${percent(100 * CRACK.damage * power)} on cracked`,
     fortune: () => `+${Math.round(LUCK_PER_CARD * power)} Luck`,
     splitter: () => `+${levels} projectiles`,
@@ -103,13 +103,11 @@ function passiveGain(world: World, id: PassiveId, power: number, levels: number)
   return text[id]();
 }
 
-/** What the passive gives now, which for Targeting is partly critical damage once crit chance is at its cap. */
+/** What the passive gives now, and for Targeting what that comes to once the ship is past 100%. */
 function passiveTotal(world: World, id: PassiveId, level: number): string {
-  const power = world.power[id] ?? level;
-  if (id !== "targeting") return passiveGain(world, id, power, level);
-  const gain = critGain({ loadout: world.loadout, power: {} }, 0.08 * power);
-  const chance = `+${Math.round(100 * gain.chance)}% crit chance`;
-  return gain.damage < 0.005 ? chance : `${chance} · +${Math.round(100 * gain.damage)}% crit damage`;
+  const gain = passiveGain(world, id, world.power[id] ?? level, level);
+  const overcrit = id === "targeting" ? overcritText(world.stats.critChance) : "";
+  return overcrit ? `${gain} · ${overcrit}` : gain;
 }
 
 type Rank = [Rarity | null, string, string];
@@ -255,13 +253,13 @@ function boonCard(world: World, id: BoonId): HTMLElement {
   return el(
     "div",
     "vs-item vs-boon",
-    cardHead(id, name, `Lv ${level}/${max}`),
-    el("p", "vs-item-text", `Endless upgrade, ${role}.`),
+    cardHead(id, name, Number.isFinite(max) ? `Lv ${level}/${max}` : `Lv ${level}`),
+    el("p", "vs-item-text", `Chosen upgrade, ${role}.`),
     el("p", "vs-item-total", id === "bulkhead" ? hullGain(world, BULKHEAD_HP * level) : total(level)),
   );
 }
 
-/** An owned weapon, passive, mythic or endless upgrade: what it does, and what each level gave. */
+/** An owned weapon, passive, mythic or chosen upgrade: what it does, and what each level gave. */
 export function itemCard(world: World, id: WeaponId | PassiveId | MythicId | BoonId): HTMLElement {
   if (id in MYTHIC_INFO) return mythicCard(world, id as MythicId);
   if (id in BOON_INFO) return boonCard(world, id as BoonId);
@@ -281,7 +279,7 @@ export function weaponDetails(world: World): HTMLElement {
   );
 }
 
-/** Passives, Mythics and endless upgrades, side by side. */
+/** Passives, Mythics and chosen upgrades, side by side. */
 export function upgradeDetails(world: World): HTMLElement {
   const ids = [...ownedPassives(world), ...world.mythics, ...ownedBoons(world)];
   return ids.length ? cardGrid(world, "vs-build-rest", ids) : el("p", "vs-muted", "No upgrades yet.");

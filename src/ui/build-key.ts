@@ -13,7 +13,7 @@ const WEAPON_BASE = 7;
 const MYTHIC_BASE = MYTHIC_IDS.length + 1;
 /** More banishes than a run can hold. */
 const BANISH_BASE = 16;
-/** One more than the most any endless upgrade can be taken. */
+/** One more than the most any chosen upgrade with a limit can be taken. The one without a limit comes first. */
 const BOON_BASE = 11;
 /** Whole percents of weapon bonus, wrapping round: one card adds far less than this. */
 const BOOST_BASE = 512;
@@ -56,7 +56,7 @@ export function modsKey({ weapons }: World): number {
   return key;
 }
 
-/** The endless upgrades. */
+/** The chosen upgrades. */
 export function boonsKey({ boons }: World): number {
   let key = 0;
   for (const id of BOON_IDS) key = key * BOON_BASE + (boons.taken[id] ?? 0);

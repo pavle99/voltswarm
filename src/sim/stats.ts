@@ -1,6 +1,7 @@
 /** The player's numbers: base values, then ship, Workshop ranks and passives. */
 import { SHIPS, type Loadout } from "./meta/meta.ts";
 import { HORIZON, REACTOR, TWIN } from "./mythics/tuning.ts";
+import { TARGETING_CRIT } from "./passives/tuning.ts";
 import type { PassiveId, Rules, World } from "./types.ts";
 import { boonStats } from "./upgrades/boon-info.ts";
 
@@ -11,16 +12,14 @@ export interface Stats {
   pickupRadius: number;
   cooldownMul: number;
   damageMul: number;
-  /** Chance in [0, 1] that a weapon hit is critical, and what one multiplies the damage by. */
+  /**
+   * How many times a weapon hit is critical on average: every full 1 is a sure crit and the rest the chance
+   * of one more. Each crit adds `critMul - 1` times the hit.
+   */
   critChance: number;
   critMul: number;
   extraProjectiles: number;
 }
-
-/** However much is stacked, some hits stay ordinary. */
-export const MAX_CRIT_CHANCE = 0.75;
-/** Crit chance past the cap turns into this much critical damage. */
-const CRIT_OVERFLOW = 2;
 
 export const BASE_STATS: Readonly<Stats> = {
   moveSpeed: 220,
@@ -33,15 +32,23 @@ export const BASE_STATS: Readonly<Stats> = {
   extraProjectiles: 0,
 };
 
-/** All the crit chance stacked up, past the cap included. */
-function critTotal({ loadout, power }: Pick<World, "loadout" | "power">): number {
-  return BASE_STATS.critChance + 0.02 * loadout.ranks.optics + 0.08 * (power.targeting ?? 0);
+/** How many crits a hit with this much chance gets. `roll` is from 0 to 1. */
+export function critTier(chance: number, roll: number): number {
+  const sure = Math.floor(chance);
+  return sure + (roll < chance - sure ? 1 : 0);
 }
 
-/** What `add` more crit chance comes to: the part under the cap, and the critical damage the rest turns into. */
-export function critGain(world: Pick<World, "loadout" | "power">, add: number): { chance: number; damage: number } {
-  const chance = Math.min(add, Math.max(0, MAX_CRIT_CHANCE - critTotal(world)));
-  return { chance, damage: CRIT_OVERFLOW * (add - chance) };
+const TIMES = ["", "", " twice", " three times", " four times"];
+const times = (n: number): string => TIMES[n] ?? ` ${n} times`;
+
+/** What crit chance from 100% up does, or an empty string below that. */
+export function overcritText(chance: number): string {
+  const whole = Math.round(100 * chance);
+  if (whole < 100) return "";
+  const sure = Math.floor(whole / 100);
+  const rest = whole % 100;
+  const always = `every hit crits${times(sure)}`;
+  return rest === 0 ? always : `${always}, ${rest}%${times(sure + 1)}`;
 }
 
 /** Applied on top of any HP gained, so ship, Hull and Fragile scale it alike. */
@@ -80,9 +87,8 @@ export function computeStats(
       (1 + 0.12 * power("overcharge")) *
       (glass ? REACTOR.damage : 1) *
       (twin ? 1 + TWIN.damage : 1),
-    critChance: Math.min(MAX_CRIT_CHANCE, critTotal(world)),
-    critMul:
-      BASE_STATS.critMul + 0.3 * power("breaker") + CRIT_OVERFLOW * Math.max(0, critTotal(world) - MAX_CRIT_CHANCE),
+    critChance: BASE_STATS.critChance + 0.02 * ranks.optics + TARGETING_CRIT * power("targeting") + boons.critChance,
+    critMul: BASE_STATS.critMul + 0.3 * power("breaker"),
     extraProjectiles: (world.passives.splitter ?? 0) + (twin ? TWIN.projectiles : 0),
   };
 }

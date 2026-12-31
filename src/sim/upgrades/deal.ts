@@ -1,6 +1,7 @@
 /** Dealing the usual cards: what can be offered and what each card says. */
 import { luckOf } from "../luck.ts";
-import { critGain } from "../stats.ts";
+import { TARGETING_CRIT } from "../passives/tuning.ts";
+import { overcritText } from "../stats.ts";
 import type { Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
 import { amplifiable, amplifyOffer } from "./amplify.ts";
 import { HEAL } from "./apply.ts";
@@ -23,14 +24,11 @@ function infoFor(kind: SlotKind, id: WeaponId | PassiveId): Info {
   return kind === "weapon" ? WEAPON_INFO[id as WeaponId] : PASSIVE_INFO[id as PassiveId];
 }
 
-/** Targeting's text once some of what it adds is past the cap, else null. */
-function overCapText(world: World, passive: number): string | null {
-  const gain = critGain(world, 0.08 * passive);
-  const chance = Math.round(100 * gain.chance);
-  const damage = Math.round(100 * gain.damage);
-  if (damage === 0) return null;
-  if (chance === 0) return `+${damage}% critical damage, as crit chance is at its most.`;
-  return `+${chance}% critical hit chance and +${damage}% critical damage.`;
+/** Targeting's text once it takes the ship past 100%, else null. */
+function overcritCardText(world: World, passive: number): string | null {
+  const add = TARGETING_CRIT * passive;
+  const after = overcritText(world.stats.critChance + add);
+  return after ? `+${Math.round(100 * add)}% critical hit chance: ${after}.` : null;
 }
 
 function rollRarity(world: World): Rarity {
@@ -44,7 +42,7 @@ export function offerFor(world: World, kind: SlotKind, id: WeaponId | PassiveId,
   const rarity = id === "splitter" ? SPLITTER_RARITY : rolled;
   const { passive, weapon } = RARITIES[rarity];
   let description = info.describe(level, passive);
-  if (id === "targeting") description = overCapText(world, passive) ?? description;
+  if (id === "targeting") description = overcritCardText(world, passive) ?? description;
   if (kind === "weapon" && weapon > 0) description += ` +${Math.round(weapon * 100)}% damage.`;
   return { kind, id, rarity, name: info.name, description, level, maxLevel: info.maxLevel, isNew: current === 0 };
 }

@@ -3,6 +3,7 @@ import { INTRO_SECONDS } from "../../feel.ts";
 import { BOMB_RADIUS } from "../../sim/constants.ts";
 import type { EventType, GameEvent } from "../../sim/events.ts";
 import type { PickupKind, World } from "../../sim/types.ts";
+import type { NumberStyle } from "../effects/number-pool.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { bossDown, enemyKilled, shipDown } from "./deaths.ts";
 import { DRONE_EVENTS } from "./drones.ts";
@@ -131,7 +132,7 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
     fx.beam(e.x, e.y, e.x2, e.y2, e.value);
   },
   crit: (scene, e) => {
-    showNumber(scene, e, "crit");
+    showNumber(scene, e, e.x2 >= 3 ? "crit3" : e.x2 === 2 ? "crit2" : "crit");
     if (!takeHitSparks(scene, e, 6)) return;
     scene.effects.burst(e.x, e.y, 5, 320, 0.22, 3.4, CRIT_COLOR, true);
     scene.effects.pop(e.x, e.y, 26, 0.12, CRIT_COLOR, scene.view.flashed(0.9, 0.4));
@@ -269,7 +270,7 @@ export function readEvents(scene: Scene, world: World): void {
 }
 
 /** Numbers only for what is on screen, or they'd crowd out the visible ones. */
-function showNumber(scene: Scene, e: GameEvent, style: "crit" | "surge" | "normal"): void {
+function showNumber(scene: Scene, e: GameEvent, style: NumberStyle): void {
   if (scene.view.numbersEnabled && scene.view.visible(e.x, e.y, 0)) scene.damage.add(e.x, e.y, e.value, style);
 }
 

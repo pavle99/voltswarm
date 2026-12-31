@@ -3,7 +3,6 @@ import { expect, test } from "vitest";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { MYTHIC_SLOTS, PASSIVE_SLOTS, WEAPON_SLOTS } from "../src/sim/constants.ts";
 import { gainXp } from "../src/sim/loot/gems.ts";
-import { computeStats, MAX_CRIT_CHANCE } from "../src/sim/stats.ts";
 import { step } from "../src/sim/step.ts";
 import type { PassiveId } from "../src/sim/types.ts";
 import { PASSIVE_INFO } from "../src/sim/upgrades/passive-info.ts";
@@ -79,7 +78,7 @@ test("a rarer pick is worth more of the same upgrade", () => {
   expect(Math.abs(w.weapons[0].boost - 1.6)).toBeLessThan(1e-9);
 });
 
-test("critical hits multiply damage and stay under the cap", () => {
+test("critical hits multiply damage", () => {
   const w = createWorld("crit");
   const e = w.enemies.acquire()!;
   Object.assign(e, { kind: "drifter", hp: 100, dead: false });
@@ -90,8 +89,6 @@ test("critical hits multiply damage and stay under the cap", () => {
   damageEnemy(w, e, 10, "arc", 0, 0, false);
   expect(w.damageBy.arc).toBe(40);
   expect(e.hp).toBe(60);
-  w.power = { targeting: 99 };
-  expect(computeStats(w).critChance).toBe(MAX_CRIT_CHANCE);
 });
 
 test("rarity odds cover the whole roll", () => {

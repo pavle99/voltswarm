@@ -17,7 +17,7 @@ export const onlyAmplifyLeft = (world: World): boolean =>
   evolutionOffers(world).length === 0;
 
 /**
- * Takes the pending levels that leave nothing to choose. In endless every third brings a choice instead:
+ * Takes the pending levels that leave nothing to choose. Every third brings a choice instead:
  * with level-ups opened by the player that one is put by, and the levels after it go on.
  */
 export function takeQuietLevels(world: World): void {

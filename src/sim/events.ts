@@ -6,7 +6,7 @@ export type EventType =
   | "beam" // lance shot from (x, y) to (x2, y2); value = half width
   | "fire" // weapon triggered at (x, y); kind = weapon id
   | "hit" // enemy damaged; value = damage, kind = enemy kind
-  | "crit" // the same, for a critical hit (sent instead of 'hit')
+  | "crit" // the same, for a critical hit (sent instead of 'hit'); x2 = how many times it crit
   | "kill" // enemy died; kind = enemy kind
   | "hurt" // player damaged; value = damage, kind = what did it
   | "pickup" // gem collected; value = xp

@@ -53,7 +53,9 @@ it("stays exact for a build that owns everything", () => {
     world.passives[id] = 5;
   }
   world.mythics.push(...MYTHIC_IDS);
-  for (const id of BOON_IDS) expect(BOON_INFO[id].max).toBeLessThanOrEqual(10);
+  // The one without a limit heads the key, where it has all the room there is.
+  for (const id of BOON_IDS.slice(1)) expect(BOON_INFO[id].max).toBeLessThanOrEqual(10);
+  for (const id of BOON_IDS) world.boons.taken[id] = id === "reticle" ? 500 : BOON_INFO[id].max;
   const key = buildKey(world);
   expect(Number.isSafeInteger(weaponsKey(world))).toBe(true);
   expect(Number.isSafeInteger(passivesKey(world))).toBe(true);
