@@ -2,6 +2,7 @@
 import { clampToArena } from "../arena.ts";
 import { PICKUP_LIFE } from "../constants.ts";
 import { breedOf } from "../enemies/breeds.ts";
+import { luckOf, pickupBoost } from "../luck.ts";
 import { pushOut } from "../terrain/cover.ts";
 import type { Enemy, PickupKind, World } from "../types.ts";
 
@@ -43,7 +44,8 @@ export function addPickup(world: World, kind: PickupKind, x: number, y: number):
 export function maybeDrop(world: World, e: Enemy): void {
   const rng = world.rng.drop;
   const roll = rng.next();
-  const chance = (breedOf(e.kind) === "bulwark" ? 0.015 : 0.0006) * world.rules.pickupRate;
+  const base = breedOf(e.kind) === "bulwark" ? 0.015 : 0.0006;
+  const chance = base * world.rules.pickupRate * pickupBoost(luckOf(world));
   if (e.kind === "boss" || roll >= chance) return;
   addPickup(world, pickPickupKind(rng.next(), world.rules.healDrops), e.x, e.y);
 }

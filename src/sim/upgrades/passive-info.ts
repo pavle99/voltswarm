@@ -1,6 +1,6 @@
-import { LUCK_PER_CARD } from "../luck.ts";
-import { breakerText, magnetText, thrustersText } from "../passives/text.ts";
 /** What the passives are and what each level of one says. */
+import { LUCK_BRINGS, LUCK_PER_CARD } from "../luck.ts";
+import { breakerText, magnetText, thrustersText } from "../passives/text.ts";
 import { TARGETING_CRIT } from "../passives/tuning.ts";
 import type { PassiveId } from "../types.ts";
 import type { Info } from "./weapon-info.ts";
@@ -21,7 +21,11 @@ export const PASSIVE_INFO: Record<PassiveId, Info> = {
     describe: (_, m) => `+${Math.round(100 * TARGETING_CRIT * m)}% critical hit chance.`,
   },
   breaker: { name: "Breaker", maxLevel: 5, describe: (_, m) => breakerText(m) },
-  fortune: { name: "Fortune", maxLevel: 5, describe: (_, m) => `+${Math.round(LUCK_PER_CARD * m)} Luck.` },
+  fortune: {
+    name: "Fortune",
+    maxLevel: 5,
+    describe: (_, m) => `+${Math.round(LUCK_PER_CARD * m)} Luck: ${LUCK_BRINGS}.`,
+  },
   splitter: {
     name: "Splitter",
     maxLevel: 3,

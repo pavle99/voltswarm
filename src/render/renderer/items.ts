@@ -1,3 +1,5 @@
+import type { Texture } from "pixi.js";
+
 /** What lies in the arena: motes, gems, pickups, chests, sites and enemy shots. */
 import type { Gem, Pickup, Shot, World } from "../../sim/types.ts";
 import { BASE } from "../art/metrics.ts";
@@ -81,9 +83,18 @@ export function drawGems(scene: Scene, world: World, alpha: number): void {
   }
 }
 
+/** The smallest a gem that Luck made bigger is drawn, so the gem of a weak enemy still stands out. */
+const LUCKY_SIZE: Record<number, number> = { 1: 0, 2: 8.5, 3: 10, 5: 12.5 };
+
+function gemTexture(scene: Scene, g: Gem): Texture {
+  if (g.multiplier > 1) return scene.atlas.luckyGems[g.multiplier as 2 | 3 | 5];
+  return g.value >= BIG_GEM ? scene.atlas.gemBig : scene.atlas.gem;
+}
+
 function drawGem(scene: Scene, g: Gem, x: number, y: number, opacity: number): void {
-  const texture = g.value >= BIG_GEM ? scene.atlas.gemBig : scene.atlas.gem;
-  const scale = Math.min(11, 4 + Math.log2(1 + g.value) * 1.5) / BASE.gem;
+  const texture = gemTexture(scene, g);
+  const worth = Math.min(11, 4 + Math.log2(1 + g.value) * 1.5);
+  const scale = Math.max(worth, LUCKY_SIZE[g.multiplier]) / BASE.gem;
   const mx = g.x - g.px;
   const my = g.y - g.py;
   if (g.pulled && mx * mx + my * my > 4) {
@@ -93,7 +104,9 @@ function drawGem(scene: Scene, g: Gem, x: number, y: number, opacity: number): v
   }
   // Phase from position, so neighbours don't pulse in step.
   const pulse = scale * (1 + 0.12 * Math.sin(scene.view.clock * 4 + g.x * 0.13 + g.y * 0.07));
-  scene.gems.push(texture, x, y, pulse, pulse, 0, WHITE, opacity);
+  // The five-fold one turns, slowly.
+  const turn = g.multiplier === 5 ? scene.view.clock * 1.5 : 0;
+  scene.gems.push(texture, x, y, pulse, pulse, turn, WHITE, opacity);
 }
 
 export function drawPickups(scene: Scene, world: World, alpha: number): void {

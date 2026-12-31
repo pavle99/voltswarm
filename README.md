@@ -417,7 +417,7 @@ With Breaker, a critical hit also cracks the enemy for 4 seconds, and a cracked 
 
 Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, and a rarer weapon pick adds damage. Splitter adds whole projectiles, so it is always Epic.
 
-**Luck** is one number, raised by the Workshop and by Fortune cards. More of it means better rarities and a better chance of a fourth Mythic to choose from. The game doesn't say by how much. The chances below are those with no Luck.
+**Luck** is one number, raised by the Workshop and by Fortune cards. More of it means better rarities, a better chance of a fourth Mythic to choose from, more pickups from kills and bigger XP gems. A gem can be worth double (ringed diamond), triple (six-point star) or five times its XP (turning eight-point star in a ring). The timed supply and shrines don't depend on Luck. The game doesn't say by how much. The chances below are those with no Luck.
 
 | Rarity    | Chance | Passive | Weapon damage |
 | --------- | ------ | ------- | ------------- |

@@ -53,6 +53,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A line in words under a stat, across both columns. */
+.vs-statlist dd.vs-stat-note {
+  grid-column: 1 / -1;
+  /* Wraps inside the list instead of widening it. */
+  width: 0;
+  min-width: 100%;
+  color: var(--vs-dim);
+  font-weight: 400;
+  text-align: left;
+}
+
 #ui .vs-statcard {
   position: absolute;
   top: calc(122 * var(--vs-u));

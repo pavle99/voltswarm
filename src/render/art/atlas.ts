@@ -60,6 +60,8 @@ export interface Atlas {
   halo: Texture;
   gem: Texture;
   gemBig: Texture;
+  /** By what Luck multiplied the gem's XP. */
+  luckyGems: Record<2 | 3 | 5, Texture>;
   shot: Texture;
   shotIce: Texture;
   pickups: Record<PickupKind, Texture>;

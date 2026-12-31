@@ -25,6 +25,30 @@ export function bakeItems(bake: Bake) {
     c.fill();
   });
 
+  // Gems that Luck made bigger differ in outline, not only colour: a hoop, a six-point star, a star in a hoop.
+  const hoop = (c: Ctx, color: string): void => {
+    c.beginPath();
+    c.arc(0, 0, BASE.gem * 1.5, 0, Math.PI * 2);
+    c.lineWidth = 3;
+    c.strokeStyle = color;
+    c.stroke();
+  };
+  const starGem = (c: Ctx, points: number[], r: number, rim: string): void => {
+    glowShape(c, (g, size) => polygon(g, points, size), r, rim, "#3fbf2c", 3);
+    dot(c, BASE.gem * 0.3, "#ffffff");
+  };
+  const luckyGems: Record<2 | 3 | 5, Texture> = {
+    2: bake(56, 56, (c) => {
+      glowShape(c, (g, r) => polygon(g, diamond, r), BASE.gem * 0.85, "#d8ff5c", "#62d62a", 4);
+      hoop(c, "#e9ffc4");
+    }),
+    3: bake(56, 56, (c) => starGem(c, regular(6, 0.45, -Math.PI / 2), BASE.gem * 1.6, "#f2ff9a")),
+    5: bake(56, 56, (c) => {
+      starGem(c, regular(8, 0.42), BASE.gem * 1.3, "#ffffff");
+      hoop(c, "#ffffff");
+    }),
+  };
+
   const bakeShot = (rim: string, core: string): Texture =>
     bake(72, 72, (c) => {
       c.shadowColor = rim;
@@ -114,7 +138,7 @@ export function bakeItems(bake: Bake) {
     }
   });
 
-  return { gem, gemBig, shot, shotIce, pickups, pickupRing };
+  return { gem, gemBig, luckyGems, shot, shotIce, pickups, pickupRing };
 }
 
 export function bakeChests(bake: Bake): Texture[] {

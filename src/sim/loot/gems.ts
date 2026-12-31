@@ -1,5 +1,6 @@
 import { DT } from "../constants.ts";
 import { levelCost } from "../endless.ts";
+import { gemMultiplier, luckOf } from "../luck.ts";
 import { canOweMod, isModLevel } from "../mods/choice.ts";
 import { mythicGem } from "../mythics/triggers.ts";
 import { chargeGem } from "../passives/charge.ts";
@@ -15,7 +16,10 @@ const MERGE_CELL = 70;
 /** Which gem holds each cell during one merge. Reused, so merging doesn't allocate every time. */
 const cells = new Map<number, Gem>();
 
-/** Folds each resting gem into the first one found in its cell. The total XP stays the same. */
+/**
+ * Folds each resting gem into the first one found in its cell. The total XP stays the same. Gems that Luck made
+ * bigger only fold into their own kind, so their look stays true and doesn't spread to the whole floor.
+ */
 function mergeGems(world: World): void {
   const { gems } = world;
   cells.clear();
@@ -23,7 +27,8 @@ function mergeGems(world: World): void {
     const g = gems.items[i];
     // Gems already flying to the player are left alone.
     if (g.pulled) continue;
-    const key = Math.floor(g.x / MERGE_CELL) * 100_000 + Math.floor(g.y / MERGE_CELL);
+    const cell = Math.floor(g.x / MERGE_CELL) * 100_000 + Math.floor(g.y / MERGE_CELL);
+    const key = cell * 10 + g.multiplier;
     const into = cells.get(key);
     if (!into) {
       cells.set(key, g);
@@ -39,10 +44,11 @@ export function xpForLevel(level: number): number {
 }
 
 export function dropGem(world: World, x: number, y: number, value: number): void {
+  const multiplier = gemMultiplier(world.rng.gem.next(), luckOf(world));
   const g = world.gems.acquire();
   if (!g) {
     // Full: fold the XP into an existing gem so none is lost.
-    world.gems.items[world.nextId++ % world.gems.count].value += value;
+    world.gems.items[world.nextId++ % world.gems.count].value += value * multiplier;
     return;
   }
   g.x = x;
@@ -50,7 +56,8 @@ export function dropGem(world: World, x: number, y: number, value: number): void
   pushOut(world.terrain, g, 8);
   g.px = g.x;
   g.py = g.y;
-  g.value = value;
+  g.value = value * multiplier;
+  g.multiplier = multiplier;
   g.pulled = false;
   g.speed = PULL_START;
   g.dead = false;

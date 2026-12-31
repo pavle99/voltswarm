@@ -282,6 +282,8 @@ export interface Shot extends Body {
 
 export interface Gem extends Body {
   value: number;
+  /** What Luck multiplied its XP by when it dropped: 1, 2, 3 or 5. `value` already counts it. */
+  multiplier: number;
   /** Set once the gem is flying towards the player. */
   pulled: boolean;
   speed: number;
@@ -413,6 +415,7 @@ export interface World extends GivenState {
     mods: Rng;
     mini: Rng;
     boons: Rng;
+    gem: Rng;
   };
   swarm: SwarmState;
   sites: Pool<Site>;

@@ -1,5 +1,5 @@
 /** The cards that explain an owned weapon, passive or mythic, on the pause screen and on hover in the HUD. */
-import { LUCK_PER_CARD } from "../sim/luck.ts";
+import { LUCK_BRINGS, LUCK_PER_CARD } from "../sim/luck.ts";
 import { CRACK, MOMENTUM, SHOCKWAVE, TARGETING_CRIT } from "../sim/passives/tuning.ts";
 import { hpMultiplier, overcritText } from "../sim/stats.ts";
 import type { EvolutionId, MythicId, PassiveId, Rarity, WeaponId, WeaponState, World } from "../sim/types.ts";
@@ -237,6 +237,7 @@ function passiveCard(world: World, passive: PassiveId): HTMLElement {
     "vs-item vs-passive",
     cardHead(passive, info.name, `Lv ${level}/${info.maxLevel}`),
     el("p", "vs-item-total", passiveTotal(world, passive, level)),
+    ...(passive === "fortune" ? [el("p", "vs-item-text", `Luck brings ${LUCK_BRINGS}.`)] : []),
     levelRows(info.maxLevel, level, (at) => {
       const rarity = history[at - 1] ?? null;
       const mult = rarity ? RARITIES[rarity].passive : 1;
