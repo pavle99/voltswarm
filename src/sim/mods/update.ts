@@ -3,11 +3,12 @@
  * a weapon halfway through a neighbour query can't start another.
  */
 import { modDamage } from "../combat.ts";
+import { DT } from "../constants.ts";
 import { touches } from "../enemies/enemy-core.ts";
 import { eachNear } from "../near.ts";
 import type { Enemy, WeaponId, World } from "../types.ts";
 import type { Patch, Strike } from "./state.ts";
-import { CINDERS, FRACTURE, SPLINTER } from "./tuning.ts";
+import { CINDERS, FRACTURE, LEECH, SPLINTER } from "./tuning.ts";
 
 /** Everything alive that touches the circle. */
 function eachIn(world: World, x: number, y: number, radius: number, hit: (e: Enemy) => void): void {
@@ -47,8 +48,17 @@ function echoes(world: World): void {
   }
 }
 
+function refillLeech(world: World): void {
+  const state = world.modState;
+  const rate = world.player.maxHp * LEECH.share;
+  // At low max HP two seconds come to less than one repair, which must still be payable.
+  const most = Math.max(LEECH.heal, rate * LEECH.seconds);
+  state.repairs = Math.min(most, state.repairs + rate * DT);
+}
+
 export function updateMods(world: World): void {
   const state = world.modState;
+  refillLeech(world);
   if (world.weapons.some((w) => w.mods?.includes("echo"))) echoes(world);
   for (const s of state.strikes) (s.burst ? burst : jump)(world, s);
   state.strikes.length = 0;
