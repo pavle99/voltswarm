@@ -8,6 +8,7 @@ import type { ModifierId, World } from "../src/sim/types.ts";
 import { WEAPON_STEP } from "../src/sim/upgrades/boon-info.ts";
 import { chooseUpgrade, openPending, openWaiting, rerollOffers, waitingCount } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
+import { boonsKey } from "../src/ui/build-key.ts";
 import { finished } from "./build-world.ts";
 
 function endless(modifiers: ModifierId[] = []): World {
@@ -102,4 +103,11 @@ test("a run saved on the choice loads, and so does one saved before the steps ex
   delete w.boons.grown;
   delete w.boons.extra;
   expect(restoreRun(serializeRun(w))!.boons).toEqual(w.boons);
+});
+
+test("a step changes the fingerprint the HUD redraws its build by", () => {
+  const w = choice();
+  const before = boonsKey(w);
+  w.boons.extra = { plating: 1 };
+  expect(boonsKey(w)).not.toBe(before);
 });

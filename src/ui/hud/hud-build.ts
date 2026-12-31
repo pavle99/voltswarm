@@ -28,9 +28,14 @@ function hudTile(
 }
 
 function weaponMarks(state: EvolveState, level: number, max: number): Node[] {
-  if (state === "evolved") return [el("b", "", "★")];
-  return [pips(level, max), ...(state === "ready" ? [el("b", "", "●")] : [])];
+  // Steps taken in endless put the level past what the pips can show.
+  const past = level > max ? String(level) : "";
+  if (state === "evolved") return [el("b", "", `★${past}`)];
+  const mark = (state === "ready" ? "●" : "") + past;
+  return [pips(Math.min(level, max), max), ...(mark ? [el("b", "", mark)] : [])];
 }
+
+const stepsOf = ({ boons }: World, id: WeaponId | PassiveId): number => boons.extra?.[id] ?? 0;
 
 const modNames = ({ mods = [] }: WeaponState): string =>
   mods.length ? `. Mods: ${mods.map((id) => MOD_INFO[id].name).join(", ")}` : "";
@@ -41,7 +46,9 @@ function modMarks({ mods = [] }: WeaponState): Node[] {
 }
 
 function hudWeapon(world: World, w: WeaponState): HTMLElement {
-  const { state, name, level, max, note } = weaponProgress(world, w);
+  const progress = weaponProgress(world, w);
+  const { state, name, max, note } = progress;
+  const level = progress.level + stepsOf(world, w.id);
   const tile = hudTile(
     world,
     w.id,
@@ -53,10 +60,12 @@ function hudWeapon(world: World, w: WeaponState): HTMLElement {
 }
 
 function hudPassive(world: World, id: PassiveId): HTMLElement {
-  const level = world.passives[id]!;
+  const steps = stepsOf(world, id);
+  const level = world.passives[id]! + steps;
   const { name, maxLevel } = PASSIVE_INFO[id];
-  const tile = hudTile(world, id, "vs-hud-item vs-passive", `${name}, level ${level} of ${maxLevel}`);
-  tile.prepend(icon(id), el("b", "", level < maxLevel ? String(level) : "✓"));
+  const of = steps ? `, past ${maxLevel}` : ` of ${maxLevel}`;
+  const tile = hudTile(world, id, "vs-hud-item vs-passive", `${name}, level ${level}${of}`);
+  tile.prepend(icon(id), el("b", "", level < maxLevel || steps ? String(level) : "✓"));
   return tile;
 }
 

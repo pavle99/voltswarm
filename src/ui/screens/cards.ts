@@ -150,9 +150,10 @@ function boonFace(offer: Offer): Face {
 /** An endless step past the last level of a weapon or passive: which of the two, and how far it is. */
 function extraFace(offer: Offer, world: World | null): Face {
   const weapon = world?.weapons.find((w) => w.id === offer.id);
+  const kind = offer.id in WEAPON_INFO ? "weapon" : "passive";
   return {
-    rarityClass: "",
-    kind: offer.id in WEAPON_INFO ? "weapon" : "passive",
+    rarityClass: ` vs-step-${kind}`,
+    kind,
     art: weapon?.evolved ?? offer.id,
     badge: [],
     level: `Level ${offer.level} · past ${offer.maxLevel}`,
