@@ -45,7 +45,8 @@ function mythicHint(world: World | null): string {
 function levelUpHead(offers: readonly Offer[], world: World | null): HTMLElement[] {
   if (sortOf(offers) === "level") return [heading("h2", "Level up")];
   if (sortOf(offers) === "boon") {
-    const hint = "With everything built, every third level is a choice. Locked cards wait for a normal level-up";
+    const often = world?.endless ? "every level" : "every third level";
+    const hint = `With everything built, ${often} is a choice. Locked cards wait for a normal level-up`;
     return [heading("h2", "Overdrive"), el("p", "vs-boon-slot", hint)];
   }
   if (sortOf(offers) === "mod") {
