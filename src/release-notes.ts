@@ -16,6 +16,19 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.15.0",
+    date: "2026-12-31",
+    title: "Overcrit",
+    added: [
+      "Overcrit: crit chance no longer stops at 75%. From 100% every hit crits, and anything above that is the chance to crit twice, then three times. Double crits show in orange, triple crits in red.",
+      "Reticle, a new card in the choice of three: +10% crit chance, as many times as you like.",
+    ],
+    changed: [
+      "The choice of three that came every third level in endless now also comes before the boss, once everything you have is maxed. It mixes weapons and stats, with at least one of each.",
+      "Targeting adds 12% crit chance a level instead of 8%. Crit chance past 75% no longer turns into critical damage.",
+    ],
+  },
+  {
     version: "0.14.0",
     date: "2026-12-31",
     title: "Ten threat levels",
