@@ -1,4 +1,5 @@
 import { DT } from "../../src/sim/constants.ts";
+import { keepGoing } from "../../src/sim/meta/endless.ts";
 /** Plays one whole run without graphics. */
 import type { Loadout } from "../../src/sim/meta/meta.ts";
 import { step } from "../../src/sim/step.ts";
@@ -16,6 +17,8 @@ export interface RunSpec extends BotOptions {
   openAt?: number;
   /** Seconds before the bot's moves reach the ship, as a person's would. */
   reaction?: number;
+  /** Carry on into endless after a win, until the run is lost. */
+  endless?: boolean;
 }
 
 /** won; died before the boss; died to it; ran out of time; or the sim broke. */
@@ -31,11 +34,15 @@ export interface RunReport {
   damage: Partial<Record<DamageSource, number>>;
   /** What elites did to the player, by phase of the run. */
   elites: EliteTally;
+  /** How long a won run lasted in endless and the levels it gained there, if it was played on. */
+  endless?: { seconds: number; levels: number };
   error?: string;
 }
 
 /** Longer than any run can last, so a stuck one is reported instead of hanging. */
 const TICK_LIMIT = 700 * 60;
+/** Added for endless: an hour. A run that gets there is taken to go on forever. */
+const ENDLESS_LIMIT = 3600 * 60;
 
 /** How a lost run was lost. */
 function lossOf(world: World): Outcome {
@@ -91,7 +98,8 @@ const unfinished = (world: World): string | undefined =>
 function drive(world: World, spec: RunSpec, elites: EliteTally): string | undefined {
   let input: Input = { x: 0, y: 0 };
   const pending: Pending = [];
-  for (let i = 0; i < TICK_LIMIT; i++) {
+  const limit = TICK_LIMIT + (spec.endless ? ENDLESS_LIMIT : 0);
+  for (let i = 0; i < limit; i++) {
     if (isOver(world)) return undefined;
     if (world.status !== "playing") resolve(world, spec);
     else input = tick(world, spec, input, pending, elites);
@@ -117,6 +125,15 @@ function reportOf(seed: string, world: World | null, elites: EliteTally, error: 
   };
 }
 
+/** Goes on from a win the way the player would, until that is lost too. */
+function playOn(world: World, spec: RunSpec, elites: EliteTally, report: RunReport): RunReport {
+  const level = world.player.level;
+  if (!spec.endless || report.outcome !== "won" || !keepGoing(world)) return report;
+  const error = drive(world, spec, elites);
+  const endless = { seconds: world.time - report.time, levels: world.player.level - level };
+  return { ...report, endless, outcome: error ? "crash" : report.outcome, error };
+}
+
 export function playRun(spec: RunSpec): RunReport {
   let world: World | null = null;
   let error: string | undefined;
@@ -127,5 +144,11 @@ export function playRun(spec: RunSpec): RunReport {
   } catch (e) {
     error = describe(e);
   }
-  return reportOf(spec.seed, world, elites, error);
+  const report = reportOf(spec.seed, world, elites, error);
+  if (!world || error) return report;
+  try {
+    return playOn(world, spec, elites, report);
+  } catch (e) {
+    return { ...report, outcome: "crash", error: describe(e) };
+  }
 }
