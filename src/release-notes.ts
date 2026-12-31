@@ -16,6 +16,17 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.18.0",
+    date: "2026-12-31",
+    title: "Endless growth",
+    added: [
+      "Weapons and passives go past level 5 in endless. Once your build is full, every level offers three cards: steps for what you own, and stats. They replace the automatic Amplifies and the choice of three there.",
+      "Every level gained in endless also adds 2% max HP, whatever card you take.",
+      "“Pick level-ups for me in endless”, a new setting that takes those cards for you so the game doesn't stop. Weapon mods and Mythics are still yours to choose. It's off to begin with.",
+    ],
+    changed: ["Levels in endless cost the same every time instead of more and more, so they keep coming."],
+  },
+  {
     version: "0.17.0",
     date: "2026-12-31",
     title: "What an upgrade really gives",
