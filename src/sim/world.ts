@@ -18,7 +18,7 @@ import { createSwarm } from "./enemies/swarms.ts";
 import { EventQueue } from "./events.ts";
 import { createFloor } from "./floor/plates.ts";
 import { SpatialGrid } from "./grid.ts";
-import { xpForLevel } from "./loot/gems.ts";
+import { xpForLevel } from "./loot/level-price.ts";
 import { defaultLoadout, type Loadout } from "./meta/meta.ts";
 import { rulesFor } from "./meta/modifiers.ts";
 import { applyThreat } from "./meta/threat.ts";

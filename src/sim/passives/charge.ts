@@ -1,11 +1,11 @@
 /** Magnet's charge, filled by the gems collected. Apart from the pulse it pays for, which needs combat.ts. */
-import { levelCost } from "../endless.ts";
+import { xpForLevel } from "../loot/level-price.ts";
 import type { World } from "../types.ts";
 import { SHOCKWAVE } from "./tuning.ts";
 
-/** Worth of gems one pulse takes. It grows with the level, as the gems do; endless's dearer levels don't count. */
+/** Worth of gems one pulse takes. It grows with the level, as the gems do; endless's fixed price doesn't count. */
 export const chargeNeeded = (world: World): number =>
-  Math.max(SHOCKWAVE.least, (world.player.xpToNext / levelCost(world)) * SHOCKWAVE.share);
+  Math.max(SHOCKWAVE.least, (world.endless ? xpForLevel(world.player.level) : world.player.xpToNext) * SHOCKWAVE.share);
 
 export function chargeGem(world: World, value: number): void {
   if (!world.power.magnet) return;

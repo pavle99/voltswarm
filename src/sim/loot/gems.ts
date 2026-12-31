@@ -1,11 +1,12 @@
 import { DT } from "../constants.ts";
-import { levelCost } from "../endless.ts";
+import { ENDLESS_LEVEL_XP } from "../endless.ts";
 import { gemMultiplier, luckOf } from "../luck.ts";
 import { canOweMod, isModLevel } from "../mods/choice.ts";
 import { mythicGem } from "../mythics/triggers.ts";
 import { chargeGem } from "../passives/charge.ts";
 import { pushOut } from "../terrain/cover.ts";
 import type { Gem, World } from "../types.ts";
+import { xpForLevel } from "./level-price.ts";
 
 const PULL_START = 120;
 const PULL_ACCEL = 1400;
@@ -39,10 +40,6 @@ function mergeGems(world: World): void {
   }
 }
 
-export function xpForLevel(level: number): number {
-  return Math.floor(5 + (level - 1) * 5 + (level - 1) ** 2 * 0.5);
-}
-
 export function dropGem(world: World, x: number, y: number, value: number): void {
   const multiplier = gemMultiplier(world.rng.gem.next(), luckOf(world));
   const g = world.gems.acquire();
@@ -74,10 +71,12 @@ function oweMod(world: World): void {
 export function gainXp(world: World, amount: number): void {
   const p = world.player;
   p.xp += amount;
+  // A run saved in endless before the price was fixed still carries the old one.
+  if (world.endless) p.xpToNext = ENDLESS_LEVEL_XP;
   while (p.xp >= p.xpToNext) {
     p.xp -= p.xpToNext;
     p.level++;
-    p.xpToNext = xpForLevel(p.level) * levelCost(world);
+    p.xpToNext = world.endless ? ENDLESS_LEVEL_XP : xpForLevel(p.level);
     world.pendingLevels++;
     // Once every weapon is full, levels stop owing a mod.
     if (isModLevel(p.level) && canOweMod(world)) oweMod(world);
