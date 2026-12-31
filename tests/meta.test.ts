@@ -248,3 +248,22 @@ test("a profile from before the new starts keeps everything", () => {
     threats: { ...old.threats, foundry: 0 },
   });
 });
+
+test("Collector reaches two and a half times the pickup radius at five ranks", () => {
+  const radius = (rank: number) => {
+    const loadout = defaultLoadout();
+    loadout.ranks.collector = rank;
+    return createWorld("meta", [], loadout).stats.pickupRadius;
+  };
+  expect(radius(5)).toBeCloseTo(radius(0) * 2.5);
+});
+
+test("a profile with the three ranks Collector used to stop at keeps them and can buy two more", () => {
+  const old = parseProfile({ version: 1, charge: 90, ranks: { collector: 3 } });
+  expect(old.ranks.collector).toBe(3);
+  expect(createWorld("meta", [], loadoutFor(old)).stats.pickupRadius).toBeCloseTo(80 * 1.9);
+  const full = buy(buy(old, "collector")!, "collector")!;
+  expect(full.charge).toBe(0);
+  expect(full.ranks.collector).toBe(5);
+  expect(refund(full).charge).toBe(150);
+});

@@ -108,7 +108,7 @@ export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
   hull: { name: "Hull", step: 5, unit: "%", effect: "max HP", max: 5, cost: 15 },
   coils: { name: "Coils", step: 3, unit: "%", effect: "damage", max: 5, cost: 20 },
   drive: { name: "Drive", step: 2, unit: "%", effect: "move speed", max: 5, cost: 15 },
-  collector: { name: "Collector", step: 10, unit: "%", effect: "pickup radius", max: 3, cost: 10 },
+  collector: { name: "Collector", step: 30, unit: "%", effect: "pickup radius", max: 5, cost: 10 },
   optics: { name: "Optics", step: 2, unit: "%", effect: "critical hit chance", max: 5, cost: 20 },
   luck: { name: "Luck", step: LUCK_PER_RANK, unit: "", effect: "Luck", max: 5, cost: 25 },
   reflex: { name: "Reflex", step: -7, unit: "%", effect: "ability cooldown", max: 3, cost: 25 },
