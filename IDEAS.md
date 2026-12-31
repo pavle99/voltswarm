@@ -29,10 +29,6 @@ Since 0.18.0 the ship keeps growing after the win, and a run lasts about twice a
 - **A harder middle.** The first recorded run (Threat 8, 7:27 in endless) was at full health almost until the end, with more than half of the time at 5×. If that turns out to be boring, enemies could ramp up sooner (`src/sim/endless.ts`).
 - **No endless endless.** A few strong builds of the bot last 40 minutes to an hour. Enemy damage could grow faster late on.
 
-## Slow down when health runs low
-
-The game drops to 1× by itself when a boss arrives. It could do the same when health falls below half, because at 5× an elite can take 40% of it in half a second.
-
 ## More for the ten threat levels
 
 A bot with a person's reactions wins about 16% at Threat 10 on The Grid, and about 5% on The Rift and The Foundry (0.18.0). New weapons, upgrades and Mythics are meant to catch up with it.

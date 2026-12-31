@@ -16,6 +16,14 @@ const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.18.1",
+    date: "2027-01-01",
+    title: "Slower when it matters",
+    added: [
+      "The game drops to 1× by itself when a hit leaves you below half health, as it does when a boss arrives. Speed up again and it leaves you alone until your health has been back above three quarters.",
+    ],
+  },
+  {
     version: "0.18.0",
     date: "2026-12-31",
     title: "Endless growth",
