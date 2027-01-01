@@ -98,7 +98,7 @@ export function computeStats(
       (glass ? REACTOR.damage : 1) *
       (twin ? 1 + TWIN.damage : 1),
     critChance: BASE_STATS.critChance + 0.02 * ranks.optics + TARGETING_CRIT * power("targeting") + boons.critChance,
-    critMul: BASE_STATS.critMul + 0.3 * power("breaker"),
+    critMul: BASE_STATS.critMul + 0.3 * power("breaker") + boons.critMul,
     extraProjectiles: (world.passives.splitter ?? 0) + (twin ? TWIN.projectiles : 0),
     regen: rules.healDrops ? regen : 0,
   };

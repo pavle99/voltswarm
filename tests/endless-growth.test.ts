@@ -6,6 +6,7 @@ import { keepGoing } from "../src/sim/meta/endless.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import type { ModifierId, World } from "../src/sim/types.ts";
 import { WEAPON_STEP } from "../src/sim/upgrades/boon-info.ts";
+import { boonOffers } from "../src/sim/upgrades/boon-offer.ts";
 import { chooseUpgrade, openPending, openWaiting, rerollOffers, waitingCount } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 import { boonsKey } from "../src/ui/build-key.ts";
@@ -72,6 +73,30 @@ test("every endless level offers three cards, with a weapon and something that i
     rerollOffers(w);
   }
   expect([...kinds].toSorted()).toEqual(["boon", "extra"]);
+});
+
+test("the third card is a weapon as often as it was with six stats to choose from", () => {
+  const w = choice();
+  // Three weapons, five passives and six stats: two and ten are left for it after one of each.
+  let second = 0;
+  const deals = 6000;
+  for (let i = 0; i < deals; i++) {
+    const weapons = boonOffers(w).filter((o) => w.weapons.some((owned) => owned.id === o.id));
+    if (weapons.length === 2) second++;
+  }
+  expect(second / deals).toBeCloseTo(2 / 12, 1);
+  expect(Math.abs(second / deals - 2 / 12)).toBeLessThan(0.02);
+});
+
+test("Warhead and Charm are among the endless cards, Charm five times at most", () => {
+  const w = choice();
+  const offered = (id: string): boolean => {
+    for (let i = 0; i < 200; i++) if (boonOffers(w).some((o) => o.id === id)) return true;
+    return false;
+  };
+  expect([offered("warhead"), offered("charm")]).toEqual([true, true]);
+  w.boons.taken = { charm: 5, warhead: 40 };
+  expect([offered("warhead"), offered("charm")]).toEqual([true, false]);
 });
 
 test("a step past the last level adds damage or power and leaves the level alone", () => {

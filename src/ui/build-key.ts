@@ -2,7 +2,7 @@
 import { MYTHIC_SLOTS } from "../sim/constants.ts";
 import { MOD_IDS, MOST_MODS } from "../sim/mods/info.ts";
 import type { WeaponId, World } from "../sim/types.ts";
-import { BOON_IDS } from "../sim/upgrades/boon-info.ts";
+import { BOON_IDS, BOON_INFO, type BoonId } from "../sim/upgrades/boon-info.ts";
 import { MYTHIC_IDS } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_IDS, WEAPON_IDS } from "./ids.ts";
 
@@ -13,12 +13,15 @@ const WEAPON_BASE = 7;
 const MYTHIC_BASE = MYTHIC_IDS.length + 1;
 /** More banishes than a run can hold. */
 const BANISH_BASE = 16;
-/** One more than the most any chosen upgrade with a limit can be taken. The one without a limit comes first. */
-const BOON_BASE = 11;
 /** Whole percents of weapon bonus, wrapping round: one card adds far less than this. */
 const BOOST_BASE = 512;
-/** More endless steps than a run is likely to reach, wrapping round past that. */
-const STEP_BASE = 4096;
+/** More endless steps, or chosen upgrades of a kind without a limit, than a run is likely to reach, wrapping round past that. */
+const OPEN_BASE = 4096;
+/** What each chosen upgrade needs: one more than the most it can be taken. */
+const BOON_BASES = BOON_IDS.map((id): [BoonId, number] => {
+  const { max } = BOON_INFO[id];
+  return [id, Number.isFinite(max) ? max + 1 : OPEN_BASE];
+});
 
 function weaponKey(world: World, id: WeaponId): number {
   for (const w of world.weapons) if (w.id === id) return w.level + (w.evolved ? 1 : 0);
@@ -61,9 +64,9 @@ export function modsKey({ weapons }: World): number {
 /** The chosen upgrades, and how many endless steps were taken. */
 export function boonsKey({ boons }: World): number {
   let key = 0;
-  for (const id of BOON_IDS) key = key * BOON_BASE + (boons.taken[id] ?? 0);
+  for (const [id, base] of BOON_BASES) key = key * base + ((boons.taken[id] ?? 0) % base);
   // Steps are only ever added, so their total tells every change.
   let steps = 0;
   for (const id in boons.extra) steps += boons.extra[id as WeaponId]!;
-  return key * STEP_BASE + (steps % STEP_BASE);
+  return key * OPEN_BASE + (steps % OPEN_BASE);
 }
