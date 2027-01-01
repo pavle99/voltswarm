@@ -86,13 +86,17 @@ test("from 40% health up it is as it was", () => {
   expect(w.player.hp).toBe(80 + LEECH.seconds);
 });
 
-test("with no repair it repairs nothing", () => {
+test("with no repair it keeps its small repair, with no boost and no shield", () => {
   const w = hurt("arc");
   w.rules.healDrops = false;
   w.player.hp = 10;
   wait(w, 60);
   kill(w, LEECH.kills * 20);
-  expect(w.player.hp).toBe(10);
+  expect(w.player.hp).toBe(10 + LEECH.seconds);
+
+  w.player.hp = w.player.maxHp;
+  kill(w, LEECH.kills * 20);
+  expect(w.player.shield).toBe(0);
 });
 
 test("kills at full health, with the shield full, are not saved up", () => {

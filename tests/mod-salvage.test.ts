@@ -55,7 +55,7 @@ test("an ordinary enemy repairs nothing", () => {
   expect(w.player.hp).toBe(100);
 });
 
-test("with no repair it does nothing and is never offered, and neither is Leech", () => {
+test("with no repair it does nothing and is never offered", () => {
   const [w, e] = hunt("arc");
   w.rules.healDrops = false;
   hit(w, e, "arc", 5000);
@@ -64,8 +64,7 @@ test("with no repair it does nothing and is never offered, and neither is Leech"
   w.weapons = [{ id: "arc", level: 1, boost: 1, timer: 0 }];
   const offered = modPairs(w).map((p) => p.mod);
   expect(offered).not.toContain("salvage");
-  expect(offered).not.toContain("leech");
   expect(drawMods(w, 20).map((o) => o.id)).not.toContain("salvage");
   w.rules.healDrops = true;
-  expect(modPairs(w).map((p) => p.mod)).toEqual(expect.arrayContaining(["salvage", "leech"]));
+  expect(modPairs(w).map((p) => p.mod)).toContain("salvage");
 });

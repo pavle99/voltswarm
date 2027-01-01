@@ -58,8 +58,8 @@ export function salvage(world: World, e: Enemy): void {
 }
 
 /** What Leech goes by now: more of it for a player low on health. */
-export function leechNow({ player }: World): { boosted: boolean; heal: number; share: number } {
-  const boosted = player.hp < player.maxHp * LEECH.low.below;
+export function leechNow({ player, rules }: World): { boosted: boolean; heal: number; share: number } {
+  const boosted = rules.healDrops && player.hp < player.maxHp * LEECH.low.below;
   const { heal, share } = boosted ? LEECH.low : LEECH;
   return { boosted, heal, share };
 }
@@ -69,7 +69,7 @@ function leech(world: World): void {
   const { player, modState } = world;
   const { boosted, heal } = leechNow(world);
   const amount = Math.min(heal, Math.floor(modState.repairs));
-  if (!world.rules.healDrops || !canRepair(world) || amount < 1) return;
+  if (!canRepair(world) || amount < 1) return;
   modState.repairs -= amount;
   repair(world, amount);
   if (boosted) world.events.push("leech", player.x, player.y, amount);
