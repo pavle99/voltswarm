@@ -36,6 +36,7 @@ export function statRows(world: World): [string, string][] {
   const overcrit = overcritText(s.critChance);
   return [
     ["Health", `${Math.max(Math.ceil(p.hp), 0)} / ${Math.round(p.maxHp)}`],
+    ...(s.regen > 0 ? [["Repair", `${s.regen.toFixed(1)} HP/s`] as [string, string]] : []),
     ...(p.shield > 0 ? [["Shield", `+${Math.ceil(p.shield)}`] as [string, string]] : []),
     ...(taken < 1 ? [["Damage taken", change(taken)] as [string, string]] : []),
     ["Damage", change(s.damageMul * surge)],

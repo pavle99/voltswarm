@@ -151,10 +151,23 @@
 
 .vs-upgrades {
   display: grid;
-  /* Wide enough that each of a card's two lines stays on one. */
-  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  /* There are twelve, so four, three or two to a row leaves none short. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
+}
+
+/* Wide enough that each of a card's two lines stays on one. */
+@media (max-width: 800px) {
+  .vs-upgrades {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .vs-upgrades {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .vs-upgrade {

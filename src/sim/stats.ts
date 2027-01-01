@@ -1,7 +1,7 @@
 /** The player's numbers: base values, then ship, Workshop ranks and passives. */
 import { SHIPS, UPGRADES, type Loadout } from "./meta/meta.ts";
 import { HORIZON, REACTOR, TWIN } from "./mythics/tuning.ts";
-import { TARGETING_CRIT } from "./passives/tuning.ts";
+import { REGENERATOR, TARGETING_CRIT } from "./passives/tuning.ts";
 import type { PassiveId, Rules, World } from "./types.ts";
 import { boonStats, ENDLESS_HP_PER_LEVEL } from "./upgrades/boon-info.ts";
 
@@ -19,6 +19,8 @@ export interface Stats {
   critChance: number;
   critMul: number;
   extraProjectiles: number;
+  /** HP repaired a second, by Nanites and Regenerator together. */
+  regen: number;
 }
 
 export const BASE_STATS: Readonly<Stats> = {
@@ -30,6 +32,7 @@ export const BASE_STATS: Readonly<Stats> = {
   critChance: 0.1,
   critMul: 2,
   extraProjectiles: 0,
+  regen: 0,
 };
 
 /** How many crits a hit with this much chance gets. `roll` is from 0 to 1. */
@@ -65,6 +68,14 @@ export function computeStats(
   const power = (id: PassiveId) => world.power[id] ?? 0;
   const glass = world.mythics.includes("reactor");
   const twin = world.mythics.includes("twin");
+  const maxHp = Math.round(
+    (BASE_STATS.maxHp + 20 * power("plating") + boons.maxHp) *
+      hpMultiplier(loadout, rules) *
+      (glass ? REACTOR.hp : 1) *
+      ENDLESS_HP_PER_LEVEL ** (world.boons.grown ?? 0),
+  );
+  // A run saved before Nanites has no rank for it.
+  const regen = UPGRADES.nanites.step * (ranks.nanites ?? 0) + REGENERATOR.share * power("regenerator") * maxHp;
   return {
     moveSpeed:
       BASE_STATS.moveSpeed *
@@ -73,12 +84,7 @@ export function computeStats(
       (1 + 0.08 * power("thrusters")) *
       (world.mythics.includes("horizon") ? HORIZON.speed : 1) *
       boons.moveSpeed,
-    maxHp: Math.round(
-      (BASE_STATS.maxHp + 20 * power("plating") + boons.maxHp) *
-        hpMultiplier(loadout, rules) *
-        (glass ? REACTOR.hp : 1) *
-        ENDLESS_HP_PER_LEVEL ** (world.boons.grown ?? 0),
-    ),
+    maxHp,
     pickupRadius:
       BASE_STATS.pickupRadius *
       (1 + (UPGRADES.collector.step / 100) * ranks.collector) *
@@ -94,5 +100,6 @@ export function computeStats(
     critChance: BASE_STATS.critChance + 0.02 * ranks.optics + TARGETING_CRIT * power("targeting") + boons.critChance,
     critMul: BASE_STATS.critMul + 0.3 * power("breaker"),
     extraProjectiles: (world.passives.splitter ?? 0) + (twin ? TWIN.projectiles : 0),
+    regen: rules.healDrops ? regen : 0,
   };
 }

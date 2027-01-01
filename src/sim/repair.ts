@@ -1,7 +1,8 @@
 /**
- * Every way health comes back goes through here. What doesn't fit becomes a shield, which hits use up before
+ * Every way health comes back goes through here. What a repair doesn't fit becomes a shield, which hits use up before
  * health and which otherwise stays.
  */
+import { DT } from "./constants.ts";
 import type { World } from "./types.ts";
 
 /** The most shield, as a share of max HP. */
@@ -20,6 +21,11 @@ export function repair(world: World, amount: number): void {
   p.hp = Math.min(p.maxHp, p.hp + amount);
   // A run that allows no repair has no shield either, whatever little it does give back.
   if (over > 0 && world.rules.healDrops) p.shield = Math.min(shieldCap(world), p.shield + over);
+}
+
+/** One tick of `stats.regen`. Unlike other repair it only fills what is missing and never builds a shield. */
+export function regen({ player, stats }: World): void {
+  if (player.hp < player.maxHp) player.hp = Math.min(player.maxHp, player.hp + stats.regen * DT);
 }
 
 /** Takes what it can of a hit onto the shield, and returns what is left for health. */

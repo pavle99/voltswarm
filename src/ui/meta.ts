@@ -284,7 +284,8 @@ function sellButton(profile: Profile, id: UpgradeId, onSell: () => void): HTMLBu
 /** What that many ranks add up to, such as +15%, -7% or +2. */
 function gain(id: UpgradeId, ranks: number): string {
   const { step, unit } = UPGRADES[id];
-  const total = step * ranks;
+  // Rounded, or three ranks of 0.1 come to 0.30000000000000004.
+  const total = Math.round(step * ranks * 10) / 10;
   return `${total > 0 ? "+" : ""}${total || 0}${unit}`;
 }
 

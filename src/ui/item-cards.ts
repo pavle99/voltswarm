@@ -1,5 +1,6 @@
 /** The cards that explain an owned weapon, passive or mythic, on the pause screen and on hover in the HUD. */
 import { LUCK_BRINGS, LUCK_PER_CARD } from "../sim/luck.ts";
+import { regenShare } from "../sim/passives/text.ts";
 import { CRACK, MOMENTUM, SHOCKWAVE, TARGETING_CRIT } from "../sim/passives/tuning.ts";
 import { hpMultiplier, overcritText } from "../sim/stats.ts";
 import type { EvolutionId, MythicId, PassiveId, Rarity, WeaponId, WeaponState, World } from "../sim/types.ts";
@@ -79,6 +80,7 @@ function passiveGain(world: World, id: PassiveId, power: number, levels: number)
     targeting: () => `${percent(100 * TARGETING_CRIT * power)} crit chance`,
     breaker: () => `${percent(30 * power)} crit damage · ${percent(100 * CRACK.damage * power)} on cracked`,
     fortune: () => `+${Math.round(LUCK_PER_CARD * power)} Luck`,
+    regenerator: () => `+${regenShare(power)} max HP repair a second`,
     splitter: () => `+${levels} projectiles`,
   };
   return text[id]();
