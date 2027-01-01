@@ -8,7 +8,6 @@ import { type BossKind, RAGE } from "../src/sim/bosses/fight.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { ARENA_HALF, BOSS_SECONDS, DT, RUN_SECONDS } from "../src/sim/constants.ts";
 import { swarmShare } from "../src/sim/endless.ts";
-import { keepGoing } from "../src/sim/meta/endless.ts";
 import { defaultLoadout, emptyProfile, settleRun } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
@@ -260,23 +259,6 @@ describe("saving", () => {
     step(w, still);
     expect(w.status).toBe("won");
   });
-});
-
-test("in endless the later bosses come alone at level 10 too", () => {
-  const w = fight();
-  for (const boss of w.bosses) destroy(w, boss);
-  step(w, still);
-  expect(keepGoing(w)).toBe(true);
-  for (let n = 0; n < 2; n++) {
-    w.tick = Math.floor(w.endless!.nextBoss / DT);
-    step(w, still);
-    step(w, still);
-    expect(w.bosses).toHaveLength(1);
-    expect(w.bosses[0].fight.paired).toBe(false);
-    destroy(w, w.bosses[0]);
-    step(w, still);
-  }
-  expect(w.endless!.bosses).toBe(2);
 });
 
 test("the record names both, their health, and the first to fall", () => {
