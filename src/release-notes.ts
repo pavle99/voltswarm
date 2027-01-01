@@ -16,6 +16,17 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.28.0",
+    date: "2027-01-01",
+    title: "Better caches at high Threat",
+    added: [
+      "From Threat 6, a Rare upgrade in a cache can be Epic instead: a 20% chance at Threat 6, and always at Threat 10. Run setup shows the chance.",
+    ],
+    changed: [
+      "Swarm pays ×1.1 or ×1.2, and its extra kills no longer add to the score by themselves. If you've already started endless with it, that run is paid the old way.",
+    ],
+  },
+  {
     version: "0.27.0",
     date: "2027-01-01",
     title: "Mirage",
