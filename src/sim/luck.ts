@@ -1,6 +1,6 @@
 /**
  * Luck: one number to the player, who is never told what it is worth. Each Workshop rank and each Fortune card
- * adds to it. 50 is the most the Workshop gives, 200 the most with five Legendary Fortune cards on top.
+ * adds to it. 70 is the most the Workshop gives, 220 the most with five Legendary Fortune cards on top.
  *
  * It decides these, and nothing else (not the timed supply, chest sizes, shrines or how often Mythic choices
  * come):

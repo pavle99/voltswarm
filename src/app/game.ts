@@ -87,8 +87,8 @@ export class Game {
 
   /** Pays at once for goals the profile shows were reached before. */
   private creditPast(): void {
-    const credit = creditProfile(this.profile);
-    if (!credit.achieved.length) return;
+    const credit = creditProfile(this.profile, loadHistory());
+    if (!credit.earned) return;
     this.profile = credit.profile;
     saveProfile(this.profile);
     this.ui.setCredit(credit);

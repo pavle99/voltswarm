@@ -1,5 +1,5 @@
 /**
- * Weapon mastery: three ranks for each weapon, bought with Charge. A rank opens an option for that
+ * Weapon mastery: four ranks for each weapon, bought with Charge. A rank opens an option for that
  * weapon and never just adds damage. Ranks can be refunded at full price. The daily run has none.
  */
 import type { WeaponId, World } from "../types.ts";
@@ -11,10 +11,11 @@ import { START_WEAPONS, startUnlock } from "./start-weapons.ts";
 export const SIGNATURE_RANK = 1;
 export const READY_RANK = 2;
 export const THIRD_RANK = 3;
-export const MASTERY_COSTS = [150, 300, 600] as const;
+export const SLOT_RANK = 4;
+export const MASTERY_COSTS = [150, 300, 600, 1200] as const;
 export const MASTERY_MAX = MASTERY_COSTS.length;
 /** Won runs with the weapon evolved that each rank asks for. The first asks for a level instead. */
-const WINS_NEEDED = [0, 1, 3] as const;
+const WINS_NEEDED = [0, 1, 3, 5] as const;
 
 export type MasteryRanks = Partial<Record<WeaponId, number>>;
 
@@ -35,8 +36,8 @@ export const masteryRank = ({ loadout }: Pick<World, "loadout">, weapon: WeaponI
 /** Every rank of every weapon, for the headless runs and tests. */
 export const fullMastery = (): MasteryRanks => Object.fromEntries(START_WEAPONS.map((id) => [id, MASTERY_MAX]));
 
-/** A saved whole number from 1 to `max`, else nothing. */
-function tally(saved: unknown, max: number): Partial<Record<WeaponId, number>> {
+/** A saved whole number from 1 to `max` for each weapon that has one. */
+export function tally(saved: unknown, max: number): Partial<Record<WeaponId, number>> {
   const from = (saved ?? {}) as Partial<Record<WeaponId, unknown>>;
   const out: Partial<Record<WeaponId, number>> = {};
   for (const id of START_WEAPONS) {

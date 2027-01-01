@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 
 import { updateMiniBoss } from "../src/sim/bosses/reaver.ts";
 import { gainXp } from "../src/sim/loot/gems.ts";
-import { fullMastery } from "../src/sim/meta/mastery.ts";
+import { THIRD_RANK } from "../src/sim/meta/mastery.ts";
 import { emptyProfile, loadoutFor } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
@@ -75,7 +75,8 @@ test("the levels that owe no mod count towards the endless choice", () => {
 });
 
 test("a ready-made mod is not added for a slot a waiting mod has", () => {
-  const mastered = () => createWorld("ready", [], { ...loadoutFor(emptyProfile()), mastery: fullMastery() });
+  // Up to the third rank, so the weapon has two slots.
+  const mastered = () => createWorld("ready", [], { ...loadoutFor(emptyProfile()), mastery: { arc: THIRD_RANK } });
   const evolved = (hold: boolean): World => {
     const world = mastered();
     world.queue.hold = hold;
