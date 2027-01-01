@@ -1,7 +1,7 @@
-import { masteryRank, READY_RANK, SIGNATURE_RANK } from "../meta/mastery.ts";
+import { masteryRank, READY_RANK, SIGNATURE_RANK, SLOT_RANK } from "../meta/mastery.ts";
 /** The choice of a mod: when one is owed, what its three cards say and what taking one does. */
 import type { Offer, WeaponState, World } from "../types.ts";
-import { isSignature, MOD_IDS, MOD_INFO, type ModId, MODS_PER_WEAPON, takes } from "./info.ts";
+import { isSignature, MOD_IDS, MOD_INFO, type ModId, MODS_PER_WEAPON, MOST_MODS, takes } from "./info.ts";
 
 /** The levels that owe a choice, five of them by the end of a won run, and how often more follow. */
 const MOD_LEVELS = [32, 37, 42, 47, 53];
@@ -21,10 +21,15 @@ interface Pair {
 const opened = (world: World, weapon: WeaponState, mod: ModId): boolean =>
   isSignature(mod) ? masteryRank(world, weapon.id) >= SIGNATURE_RANK : world.loadout.mods.includes(mod);
 
+/** How many mods the weapon has room for. */
+const slotsFor = (world: World, weapon: WeaponState): number =>
+  masteryRank(world, weapon.id) >= SLOT_RANK ? MOST_MODS : MODS_PER_WEAPON;
+
 function pairsFor(world: World, weapon: WeaponState): Pair[] {
-  return MOD_IDS.filter((mod) => takes(weapon, mod) && !world.banished.has(mod) && opened(world, weapon, mod)).map(
-    (mod) => ({ weapon, mod }),
-  );
+  const slots = slotsFor(world, weapon);
+  return MOD_IDS.filter(
+    (mod) => takes(weapon, mod, slots) && !world.banished.has(mod) && opened(world, weapon, mod),
+  ).map((mod) => ({ weapon, mod }));
 }
 
 /**
@@ -39,7 +44,7 @@ export function modPairs(world: World): Pair[] {
 /** How many more mods the weapons can take between them. */
 const modRoom = (world: World): number =>
   world.weapons.reduce(
-    (sum, w) => sum + Math.min(MODS_PER_WEAPON - (w.mods?.length ?? 0), pairsFor(world, w).length),
+    (sum, w) => sum + Math.min(slotsFor(world, w) - (w.mods?.length ?? 0), pairsFor(world, w).length),
     0,
   );
 
@@ -72,10 +77,10 @@ export function readyMade(world: World, weapon: WeaponState): void {
   world.pendingMods++;
 }
 
-function card({ weapon, mod }: Pair): Offer {
+function card(world: World, { weapon, mod }: Pair): Offer {
   const { name, description } = MOD_INFO[mod];
   const level = (weapon.mods?.length ?? 0) + 1;
-  const about = { name, description, level, maxLevel: MODS_PER_WEAPON, isNew: false };
+  const about = { name, description, level, maxLevel: slotsFor(world, weapon), isNew: false };
   return { kind: "mod", id: mod, weapon: weapon.id, rarity: "common", ...about };
 }
 
@@ -96,7 +101,7 @@ export function drawMods(world: World, count = CARDS, seen: readonly Offer[] = [
     const newMod = left.filter((p) => !offers.some((o) => o.id === p.mod));
     const newBoth = newMod.filter((p) => !offers.some((o) => o.weapon === p.weapon.id));
     const from = [newBoth, newMod, left].find((list) => list.length > 0)!;
-    offers.push(card(from[world.rng.mods.int(from.length)]));
+    offers.push(card(world, from[world.rng.mods.int(from.length)]));
   }
   return offers;
 }
@@ -104,7 +109,7 @@ export function drawMods(world: World, count = CARDS, seen: readonly Offer[] = [
 /** One card in place of a banished one, or null when every other is already on the table. */
 export function spareMod(world: World, others: readonly Offer[]): Offer | null {
   const left = modPairs(world).filter((p) => !others.some((o) => same(o, p)));
-  return left.length > 0 ? card(left[world.rng.mods.int(left.length)]) : null;
+  return left.length > 0 ? card(world, left[world.rng.mods.int(left.length)]) : null;
 }
 
 export const choosingMod = (world: World): boolean => world.offers[0]?.kind === "mod";

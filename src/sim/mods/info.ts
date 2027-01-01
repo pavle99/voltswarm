@@ -65,6 +65,8 @@ export const isSignature = (mod: ModId): boolean => SIGNATURES.has(mod);
 export const SHARED_MOD_IDS = MOD_IDS.filter((mod): mod is Exclude<ModId, SignatureId> => !isSignature(mod));
 
 export const MODS_PER_WEAPON = 2;
+/** With mastery's last rank. */
+export const MOST_MODS = MODS_PER_WEAPON + 1;
 
 /** Orbit's blades have no recharge to slow down, and they shove already. */
 const NEVER: Partial<Record<ModId, readonly WeaponId[]>> = { overload: ["orbit"], repulsor: ["orbit"] };
@@ -72,6 +74,6 @@ const NEVER: Partial<Record<ModId, readonly WeaponId[]>> = { overload: ["orbit"]
 export const suits = (mod: ModId, weapon: WeaponId): boolean =>
   isSignature(mod) ? SIGNATURE_MODS[weapon] === mod : !NEVER[mod]?.includes(weapon);
 
-/** Whether this weapon can still take this mod. */
-export const takes = (weapon: WeaponState, mod: ModId): boolean =>
-  (weapon.mods?.length ?? 0) < MODS_PER_WEAPON && !weapon.mods?.includes(mod) && suits(mod, weapon.id);
+/** Whether this weapon, with room for `slots` mods, can still take this one. */
+export const takes = (weapon: WeaponState, mod: ModId, slots = MODS_PER_WEAPON): boolean =>
+  (weapon.mods?.length ?? 0) < slots && !weapon.mods?.includes(mod) && suits(mod, weapon.id);

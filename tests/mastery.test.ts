@@ -35,12 +35,12 @@ function earned(charge: number): Profile {
   const p = emptyProfile();
   p.charge = charge;
   p.mastery.maxed = [...START_WEAPONS];
-  p.mastery.wins = Object.fromEntries(START_WEAPONS.map((id) => [id, 3]));
+  p.mastery.wins = Object.fromEntries(START_WEAPONS.map((id) => [id, 5]));
   return p;
 }
 
 test("ranks are bought in order, cost what they say and are left alone by an upgrade refund", () => {
-  let p = earned(2000);
+  let p = earned(3000);
   for (const [i, cost] of MASTERY_COSTS.entries()) {
     const before = p.charge;
     p = buyMastery(p, "orbit")!;
@@ -113,7 +113,7 @@ test("an old profile has no ranks and loses nothing, and a bad one is cleaned up
   const bad = parseProfile({
     mastery: { ranks: { arc: 9, orbit: -1, bogus: 2, pulse: "3" }, maxed: ["arc", "bogus"], wins: { arc: 2.7 } },
   });
-  expect(bad.mastery).toStrictEqual({ ranks: { arc: 3 }, maxed: ["arc"], wins: { arc: 2 } });
+  expect(bad.mastery).toStrictEqual({ ranks: { arc: 4 }, maxed: ["arc"], wins: { arc: 2 } });
 });
 
 test("the daily run has no mastery, whatever the player owns", () => {

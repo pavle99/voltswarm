@@ -1,6 +1,6 @@
 /** A fingerprint of the build. No DOM, so it can be tested in Node. */
 import { MYTHIC_SLOTS } from "../sim/constants.ts";
-import { MOD_IDS, MODS_PER_WEAPON } from "../sim/mods/info.ts";
+import { MOD_IDS, MOST_MODS } from "../sim/mods/info.ts";
 import type { WeaponId, World } from "../sim/types.ts";
 import { BOON_IDS } from "../sim/upgrades/boon-info.ts";
 import { MYTHIC_IDS } from "../sim/upgrades/mythics.ts";
@@ -50,7 +50,7 @@ export function passivesKey(world: World): number {
 export function modsKey({ weapons }: World): number {
   let key = 0;
   for (const w of weapons) {
-    for (let i = 0; i < MODS_PER_WEAPON; i++) {
+    for (let i = 0; i < MOST_MODS; i++) {
       const mod = w.mods?.[i];
       key = key * (MOD_IDS.length + 1) + (mod ? MOD_IDS.indexOf(mod) + 1 : 0);
     }

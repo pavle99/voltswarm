@@ -1,4 +1,4 @@
-/** The Workshop's Mastery tab: a card per weapon with its three ranks. */
+/** The Workshop's Mastery tab: a card per weapon with its four ranks. */
 import {
   MASTERY_COSTS,
   MASTERY_MAX,
@@ -6,6 +6,7 @@ import {
   masteryNeed,
   READY_RANK,
   SIGNATURE_RANK,
+  SLOT_RANK,
   THIRD_RANK,
 } from "../../sim/meta/mastery.ts";
 import type { Profile } from "../../sim/meta/meta.ts";
@@ -35,6 +36,9 @@ function rankInfo(weapon: WeaponId, rank: number): Rank {
   if (rank === READY_RANK) {
     const about = "When this weapon evolves, choose a mod for it at once, if it has room for one.";
     return { name: "Ready-made", art: "copy", about };
+  }
+  if (rank === SLOT_RANK) {
+    return { name: "Third mod", art: "slot", about: "This weapon has room for a third mod." };
   }
   const form = THIRD[weapon];
   const { name, description } = EVOLUTIONS[form];
@@ -113,7 +117,7 @@ interface MasteryCallbacks {
 }
 
 function card(profile: Profile, weapon: WeaponId, callbacks: MasteryCallbacks): HTMLElement {
-  const ranks = [SIGNATURE_RANK, READY_RANK, THIRD_RANK];
+  const ranks = [SIGNATURE_RANK, READY_RANK, THIRD_RANK, SLOT_RANK];
   const owned = profile.mastery.ranks[weapon] ?? 0;
   const buy = buyButton(profile, weapon, (id) => callbacks.onMaster(id));
   const sell = sellButton(profile, weapon, (id) => callbacks.onUnmaster(id));
