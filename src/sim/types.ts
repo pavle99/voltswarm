@@ -440,7 +440,7 @@ export interface World extends GivenState, PickedState {
   rerolls: number;
   banishes: number;
   locks: number;
-  banished: Set<WeaponId | PassiveId | MythicId | ModId>;
+  banished: Set<WeaponId | PassiveId | MythicId | ModId | BoonId>;
   mythics: MythicId[];
   /** The Phoenix Core went off. It is gone from `mythics` and can't come up again. */
   phoenixSpent: boolean;
@@ -486,7 +486,7 @@ export interface World extends GivenState, PickedState {
   grid: SpatialGrid;
   events: EventQueue;
   offers: Offer[];
-  /** Locked cards put aside while a Mythic choice is open. */
+  /** Locked cards put aside while a choice of Mythics, mods or endless upgrades is open. */
   held: Offer[];
   pendingLevels: number;
   /** Mod choices owed. */

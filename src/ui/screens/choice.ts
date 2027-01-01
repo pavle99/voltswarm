@@ -20,10 +20,11 @@ const CONFIRM_KEYS = new Set(["Space", "Enter", "NumpadEnter"]);
 const HINTS = {
   take: "Click a card, press its number, or use ← → and Space",
   banish: "Pick the upgrade to remove from this run",
+  banishBoon: "Pick the upgrade no later Overdrive should offer. You keep what it gave you",
   lock: "Pick a card to keep for later, or a locked one to release it",
 };
 
-/** A choice of Mythics, mods or endless upgrades never holds other cards, and nothing in them can be locked. */
+/** A choice of Mythics, mods or endless upgrades never holds other cards. */
 type Sort = "level" | "mythic" | "mod" | "boon";
 
 function sortOf(offers: readonly Offer[]): Sort {
@@ -50,7 +51,8 @@ function levelUpHead(offers: readonly Offer[], world: World | null): HTMLElement
   if (sortOf(offers) === "level") return [heading("h2", "Level up")];
   if (sortOf(offers) === "boon") {
     const often = world?.endless ? "every level" : "every third level";
-    const hint = `With everything built, ${often} is a choice. Locked cards wait for a normal level-up`;
+    const aside = world?.held.length ? ". Cards you locked before wait for a normal level-up" : "";
+    const hint = `With everything built, ${often} is a choice. A card locked here waits for the next one${aside}`;
     return [heading("h2", "Overdrive"), el("p", "vs-boon-slot", hint)];
   }
   if (sortOf(offers) === "mod") {
@@ -94,10 +96,19 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
   const idle = (): boolean => screen.mode() === "levelup" && !picked;
   const anyLocked = (): boolean => offered.some((o) => o.locked);
 
+  /** Whether the tool does anything to this card. */
+  const works: Record<Tool, (offer: Offer) => boolean> = {
+    banish: (offer) => {
+      const world = latest();
+      return world !== null && canBanish(world, offer);
+    },
+    lock: canLock,
+  };
+
   const usable = {
     // A Repair card is all there is: a reroll would be refused, after the screen had stopped listening.
     reroll: (): boolean => charges.rerolls > 0 && !healOnly(offered) && !offered.every(stays),
-    banish: (): boolean => charges.banishes > 0 && offered.some(canBanish),
+    banish: (): boolean => charges.banishes > 0 && offered.some(works.banish),
     lock: (): boolean => offered.some(canLock) && (charges.locks > 0 || anyLocked()),
   };
 
@@ -117,7 +128,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     },
     // A card the tool would be wasted on does nothing.
     banish(index: number): void {
-      if (!canBanish(offered[index])) return;
+      if (!works.banish(offered[index])) return;
       picked = true;
       callbacks.onBanish(index);
     },
@@ -153,11 +164,16 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     const wrap = screen.overlay.querySelector(".vs-levelup-wrap");
     wrap?.classList.toggle("vs-banishing", tool === "banish");
     wrap?.classList.toggle("vs-locking", tool === "lock");
+    screen.overlay.querySelectorAll(".vs-card").forEach((card, i) => {
+      card.classList.toggle("vs-off", tool !== null && !works[tool](offered[i]));
+      card.classList.toggle("vs-locked", !!offered[i].locked);
+    });
   }
 
   function paintHint(): void {
     const hint = screen.overlay.querySelector(".vs-hint");
-    if (hint) hint.textContent = HINTS[tool ?? "take"];
+    if (!hint) return;
+    hint.textContent = HINTS[tool === "banish" && sortOf(offered) === "boon" ? "banishBoon" : (tool ?? "take")];
   }
 
   function setTool(next: Tool | null): void {
@@ -166,9 +182,6 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     paintTool();
     paintHint();
     refreshTools();
-    screen.overlay
-      .querySelectorAll(".vs-card")
-      .forEach((card, i) => card.classList.toggle("vs-locked", !!offered[i]?.locked));
   }
 
   const toggleTool = (next: Tool): void => setTool(tool === next ? null : next);
@@ -179,6 +192,10 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     b.disabled = !usable[name]();
     b.setAttribute("aria-pressed", String(tool === name));
     b.querySelector("b")!.textContent = String(count);
+    // Out of charges, which looks different from having nothing here to use one on.
+    const spent = count === 0 && b.disabled;
+    b.classList.toggle("vs-spent", spent);
+    b.querySelector<HTMLElement>(".vs-spent-note")!.hidden = !spent;
   }
 
   function refreshTools(): void {
@@ -190,7 +207,14 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
   function chargeButtons(): HTMLElement[] {
     if (healOnly(offered)) return [];
     const make = (name: string, label: string, key: string, onClick: () => void) =>
-      button(`vs-toggle vs-tool-${name}`, onClick, el("span", "", label), el("b"), el("kbd", "", key));
+      button(
+        `vs-toggle vs-tool-${name}`,
+        onClick,
+        el("span", "", label),
+        el("b"),
+        el("span", "vs-spent-note", "used up"),
+        el("kbd", "", key),
+      );
     return [
       make("reroll", "Reroll", "R", reroll),
       make("banish", "Banish", "B", () => toggleTool("banish")),

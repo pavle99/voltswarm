@@ -76,6 +76,8 @@ export interface BoonState {
   grown?: number;
   /** Endless steps taken past each weapon's or passive's level. Missing in runs saved before this. */
   extra?: Partial<Record<WeaponId | PassiveId, number>>;
+  /** Cards locked in one choice, for the next. Those of normal level-ups wait elsewhere. Missing when there are none. */
+  kept?: Offer[];
 }
 
 /** What one of those steps adds: damage to a weapon, or this share of a Common card to a passive. */

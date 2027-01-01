@@ -3,8 +3,8 @@ import type { ModId } from "../mods/info.ts";
 import type { MythicId, Offer, PassiveId, World, WeaponId } from "../types.ts";
 import { applyHeal, applyOffer } from "./apply.ts";
 import { autoPicks, notePicked, pickCard, takenForYou } from "./auto-pick.ts";
-import { isBoon } from "./boon-info.ts";
-import { boonDue, boonOffers, choosingBoon, openedMods } from "./boon-offer.ts";
+import { type BoonId, isBoon } from "./boon-info.ts";
+import { boonDue, boonOffers, canBanishBoon, choosingBoon, dealBoons, openedMods, takeKept } from "./boon-offer.ts";
 import { cacheForms, chestReward } from "./cache.ts";
 import { makeOffers, spareCard } from "./deal.ts";
 import { refreshKept, refreshLocked } from "./kept.ts";
@@ -12,17 +12,18 @@ import { choosingMythic, drawMythics, mythicLevel, mythicMoment, mythicOffers } 
 import { giveQuiet, onlyAmplifyLeft, takeQuietLevels } from "./quiet-levels.ts";
 import { noteGiven, quietAmplify } from "./quiet.ts";
 
-/** An evolution comes back by itself, and Amplify is only there when nothing better is: banishing either gains nothing. */
-export const canBanish = (offer: Offer): boolean =>
-  offer.kind === "weapon" || offer.kind === "passive" || offer.kind === "mythic" || offer.kind === "mod";
+/**
+ * An evolution comes back by itself, and a normal level-up's Amplify is only there when nothing better is: banishing
+ * either gains nothing. The last thing a choice of endless upgrades could show has to stay.
+ */
+export function canBanish(world: World, offer: Offer): boolean {
+  if (isBoon(offer)) return canBanishBoon(world, offer);
+  return offer.kind === "weapon" || offer.kind === "passive" || offer.kind === "mythic" || offer.kind === "mod";
+}
 
-/** A lock would be wasted on an evolution, a Mythic, a mod or an endless upgrade. A rare Amplify card can be worth one. */
+/** A lock would be wasted on an evolution, a Mythic or a mod. A rare Amplify card can be worth one. */
 export const canLock = (offer: Offer): boolean =>
-  !isBoon(offer) &&
-  offer.kind !== "evolution" &&
-  offer.kind !== "heal" &&
-  offer.kind !== "mythic" &&
-  offer.kind !== "mod";
+  offer.kind !== "evolution" && offer.kind !== "heal" && offer.kind !== "mythic" && offer.kind !== "mod";
 
 /** Throws the unlocked cards away for new ones. Amplify cards come back with a new rarity. */
 export function rerollOffers(world: World): void {
@@ -36,7 +37,12 @@ export function rerollOffers(world: World): void {
 function redraw(world: World): Offer[] {
   const { offers } = world;
   if (choosingMod(world)) return drawMods(world, offers.length, offers);
-  if (choosingBoon(world)) return boonOffers(world, offers);
+  if (choosingBoon(world))
+    return boonOffers(
+      world,
+      offers,
+      offers.filter((o) => o.locked),
+    );
   return choosingMythic(world) ? drawMythics(world, offers.length, offers) : makeOffers(world);
 }
 
@@ -56,13 +62,17 @@ export function toggleLock(world: World, index: number): void {
 /** Removes one card's upgrade from the rest of the run and deals a replacement. */
 export function banishOffer(world: World, index: number): void {
   const offer = world.offers[index];
-  if (world.status !== "levelup" || world.banishes <= 0 || !offer || !canBanish(offer)) return;
+  if (world.status !== "levelup" || world.banishes <= 0 || !offer || !canBanish(world, offer)) return;
   world.banishes--;
   // As unlocking it first would: one that came from an earlier level-up was used.
   if (offer.locked === "new") world.locks++;
-  world.banished.add(offer.id as WeaponId | PassiveId | MythicId | ModId);
+  world.banished.add(offer.id as WeaponId | PassiveId | MythicId | ModId | BoonId);
   if (offer.kind === "mod") {
     banishMod(world, index);
+    return;
+  }
+  if (isBoon(offer)) {
+    banishBoon(world, index);
     return;
   }
   const others = world.offers.filter((_, i) => i !== index);
@@ -87,6 +97,17 @@ function banishMod(world: World, index: number): void {
   returnHeld(world);
   world.status = "playing";
   openPending(world);
+}
+
+/** An endless upgrade goes, and another takes its place if there is one. */
+function banishBoon(world: World, index: number): void {
+  const { id } = world.offers[index];
+  const others = world.offers.filter((_, i) => i !== index);
+  world.offers = others.toSpliced(index, 0, ...dealBoons(world, [], others));
+  // A banished weapon gets no Amplify, so one locked at a normal level-up is no use any more.
+  const held = world.held.filter((o) => o.id !== id);
+  world.locks += world.held.length - held.length;
+  world.held = held;
 }
 
 function spareMythic(world: World, others: Offer[]): Offer | null {
@@ -151,22 +172,35 @@ function openModChoice(world: World): boolean {
 /** The level that is waiting becomes a choice of endless upgrades. */
 function openBoonChoice(world: World): void {
   world.boons.quiet = 0;
-  openAside(world, boonOffers(world), "boonOffer");
+  openAside(world, boonOffers(world, [], takeKept(world)), "boonOffer");
 }
 
 /** Opens an endless choice that was put by. */
 function openBanked(world: World): boolean {
   if (world.queue.banked === 0) return false;
-  openAside(world, boonOffers(world), "boonOffer");
-  return true;
+  const offers = boonOffers(world, [], takeKept(world));
+  if (offers.length > 0) {
+    openAside(world, offers, "boonOffer");
+    return true;
+  }
+  // The choices before it took the last there was, so it is a level like any other.
+  world.queue.banked--;
+  world.pendingLevels++;
+  return false;
 }
 
 /** Takes the pending levels that leave nothing to choose, then offers the next that does. */
 function openLevels(world: World): void {
   takeQuietLevels(world);
   if (openBanked(world) || world.pendingLevels === 0) return;
-  if (onlyAmplifyLeft(world) && boonDue(world)) openBoonChoice(world);
-  else openLevelUp(world);
+  const nothingElse = onlyAmplifyLeft(world);
+  if (nothingElse && boonDue(world)) {
+    openBoonChoice(world);
+    return;
+  }
+  // With every weapon banished a level has only Repair to give. The choice of three still comes in its turn.
+  if (nothingElse && !openedMods(world)) world.boons.quiet++;
+  openLevelUp(world);
 }
 
 export function openLevelUp(world: World): void {
@@ -334,7 +368,12 @@ function takeOffer(world: World, offer: Offer): void {
   else world.pendingLevels--;
   world.queue.keptLevel = false;
   // Locked cards wait for the next level-up.
-  world.offers = world.offers.flatMap((o, slot) => (o !== offer && o.locked ? [{ ...o, locked: "held", slot }] : []));
+  const kept: Offer[] = world.offers.flatMap((o, slot) =>
+    o !== offer && o.locked ? [{ ...o, locked: "held", slot }] : [],
+  );
+  // Those of an endless choice wait for the next one of their own.
+  if (isBoon(offer) && kept.length > 0) world.boons.kept = kept;
+  world.offers = isBoon(offer) ? [] : kept;
   returnHeld(world);
   refreshLocked(world);
   world.status = "playing";

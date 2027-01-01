@@ -10,6 +10,7 @@ import { EVOLUTIONS } from "./evolutions.ts";
 import { PASSIVE_INFO } from "./passive-info.ts";
 import { WEAPON_INFO } from "./weapon-info.ts";
 
+const CARDS = 3;
 /** Automatic Amplifies between two choices. */
 const QUIET_BETWEEN = 2;
 /** The Amplify card is never below Epic, and this often it is Legendary. */
@@ -49,7 +50,7 @@ export function openedMods({ player, pendingLevels, boons }: World): boolean {
 
 /** Whether the level now being handed out, which has nothing but Amplify to offer, brings the choice instead. */
 export const boonDue = (world: World): boolean =>
-  world.endless !== null || (world.boons.quiet >= QUIET_BETWEEN && !openedMods(world));
+  (world.endless !== null || (world.boons.quiet >= QUIET_BETWEEN && !openedMods(world))) && idsLeft(world).length > 0;
 
 /** An automatic Amplify was given for the level now being handed out. */
 export function countQuiet(world: World): void {
@@ -76,7 +77,8 @@ function describe(world: World, id: BoonId): string {
   return `${BOON_INFO[id].total(1)}${repair}.`;
 }
 
-const open = (world: World, id: BoonId): boolean => (world.boons.taken[id] ?? 0) < BOON_INFO[id].max;
+const open = (world: World, id: BoonId): boolean =>
+  !world.banished.has(id) && (world.boons.taken[id] ?? 0) < BOON_INFO[id].max;
 
 /** A stat of a role that `shown` has none of. Every role is as likely as the next, however many it holds. */
 function statCard(world: World, seen: readonly Offer[], shown: readonly Offer[]): Offer[] {
@@ -115,20 +117,38 @@ function passiveStep(world: World, id: PassiveId): Offer {
   return { kind: "extra", id, rarity: "common", name, description, level, maxLevel, isNew: false };
 }
 
-/** The passives and stats that still have a step to give. */
-function otherSteps(world: World): Offer[] {
-  const passives = (Object.keys(PASSIVE_INFO) as PassiveId[]).filter(
+/** The passives that still have a step to give, which only endless does. */
+const passivesLeft = (world: World): PassiveId[] =>
+  (Object.keys(PASSIVE_INFO) as PassiveId[]).filter(
     (id) => (world.passives[id] ?? 0) > 0 && !world.banished.has(id) && steps(world, id) < PASSIVE_STEPS[id],
   );
-  const stats = BOON_IDS.filter((id) => open(world, id));
-  return [...passives.map((id) => passiveStep(world, id)), ...stats.map((id) => statOffer(world, id))];
-}
+
+const statsLeft = (world: World): BoonId[] => BOON_IDS.filter((id) => open(world, id));
+
+const otherSteps = (world: World): Offer[] => [
+  ...passivesLeft(world).map((id) => passiveStep(world, id)),
+  ...statsLeft(world).map((id) => statOffer(world, id)),
+];
+
+/** Everything a choice could be about now. */
+const idsLeft = (world: World): Offer["id"][] => [
+  ...amplifiable(world, []).map((w) => w.id),
+  ...(world.endless ? passivesLeft(world) : []),
+  ...statsLeft(world),
+];
+
+/** Something has to be left for the next choice. */
+export const canBanishBoon = (world: World, offer: Offer): boolean => idsLeft(world).some((id) => id !== offer.id);
+
+const isWeapon = ({ id }: Offer): boolean => id in WEAPON_INFO;
 
 /** At least one weapon and at least one that is not, weapons first. None is among `seen` if there is another. */
-function endlessOffers(world: World, seen: readonly Offer[]): Offer[] {
+function endlessCards(world: World, seen: readonly Offer[], kept: readonly Offer[]): Offer[] {
   const rng = world.rng.boons;
-  const owned = amplifiable(world, []);
-  const others = [...unseen(otherSteps(world), (o) => o.id, seen)];
+  const isKept = (id: Offer["id"]): boolean => kept.some((o) => o.id === id);
+  const owned = amplifiable(world, []).filter((w) => !isKept(w.id));
+  const steppable = otherSteps(world).filter((o) => !isKept(o.id));
+  const others = [...unseen(steppable, (o) => o.id, seen)];
   const fresh = [...unseen(owned, (w) => w.id, seen)];
   let counted = others.filter((o) => !UNCOUNTED.has(o.id)).length;
   const weapons: Offer[] = [];
@@ -142,9 +162,9 @@ function endlessOffers(world: World, seen: readonly Offer[]): Offer[] {
     rest.push(...others.splice(rng.int(others.length), 1));
     counted = Math.max(0, counted - 1);
   };
-  if (fresh.length > 0) takeWeapon();
-  if (others.length > 0) takeOther();
-  while (weapons.length + rest.length < 3 && fresh.length + others.length > 0) {
+  if (fresh.length > 0 && !kept.some(isWeapon)) takeWeapon();
+  if (others.length > 0 && kept.every(isWeapon)) takeOther();
+  while (kept.length + weapons.length + rest.length < CARDS && fresh.length + others.length > 0) {
     const weaponNext = fresh.length > 0 && rng.int(fresh.length + counted) < fresh.length;
     if (weaponNext || others.length === 0) takeWeapon();
     else takeOther();
@@ -152,20 +172,55 @@ function endlessOffers(world: World, seen: readonly Offer[]): Offer[] {
   return [...weapons, ...rest];
 }
 
-/**
- * Three cards, weapons first: at least one Amplify and one stat, and the third either. None of them is
- * among `seen` if there is another.
- */
-export function boonOffers(world: World, seen: readonly Offer[] = []): Offer[] {
-  if (world.endless) return endlessOffers(world, seen);
-  const weapons = amplifyCard(world, seen, []);
-  const stats = statCard(world, seen, []);
-  if (world.rng.boons.next() < SECOND_WEAPON_CHANCE) weapons.push(...amplifyCard(world, seen, weapons));
-  while (weapons.length + stats.length < 3) {
-    const stat = statCard(world, seen, stats);
-    const more = stat.length > 0 ? stat : amplifyCard(world, seen, weapons);
-    if (more.length === 0) break;
-    (stat.length > 0 ? stats : weapons).push(...more);
-  }
+/** At least one Amplify and one stat, and the third either. */
+function amplifyAndStats(world: World, seen: readonly Offer[], kept: readonly Offer[]): Offer[] {
+  const weapons: Offer[] = [];
+  const stats: Offer[] = [];
+  const shown = (): Offer[] => [...kept, ...weapons, ...stats];
+  const room = (): boolean => shown().length < CARDS;
+  /** Adds a card, if there is one left. */
+  const add = (to: Offer[], draw: typeof statCard): boolean => {
+    const card = draw(world, seen, shown());
+    to.push(...card);
+    return card.length > 0;
+  };
+  if (!kept.some(isWeapon)) add(weapons, amplifyCard);
+  if (kept.every(isWeapon)) add(stats, statCard);
+  if (room() && world.rng.boons.next() < SECOND_WEAPON_CHANCE) add(weapons, amplifyCard);
+  while (room()) if (!add(stats, statCard) && !add(weapons, amplifyCard)) break;
   return [...weapons, ...stats];
+}
+
+/** The cards that go with `kept` to make up a choice, weapons first. None is among `seen` if there is another. */
+export const dealBoons = (world: World, seen: readonly Offer[], kept: readonly Offer[]): Offer[] =>
+  (world.endless ? endlessCards : amplifyAndStats)(world, seen, kept);
+
+/** A choice of three, in place of the cards in `seen`. Those in `kept` are on it, each where it was. */
+export function boonOffers(world: World, seen: readonly Offer[] = [], kept: readonly Offer[] = []): Offer[] {
+  const offers = dealBoons(world, seen, kept);
+  for (const offer of kept) {
+    offers.splice(offer.slot ?? seen.indexOf(offer), 0, offer);
+    delete offer.slot;
+  }
+  return offers;
+}
+
+/** A card locked in an earlier choice as it reads now, or null if it can't be taken any more. */
+function upToDate(world: World, { kind, id, rarity, times }: Offer): Offer | null {
+  if (kind === "boon") return open(world, id as BoonId) ? statOffer(world, id as BoonId) : null;
+  const weapon = amplifiable(world, []).find((w) => w.id === id);
+  if (weapon) return kind === "amplify" ? amplifyOffer(weapon, rarity, times) : weaponStep(world, weapon);
+  return passivesLeft(world).includes(id as PassiveId) ? passiveStep(world, id as PassiveId) : null;
+}
+
+/** The cards locked in the last choice, for the one that opens now. One that is no use any more hands its lock back. */
+export function takeKept(world: World): Offer[] {
+  const { kept = [] } = world.boons;
+  delete world.boons.kept;
+  return kept.flatMap((card) => {
+    const now = upToDate(world, card);
+    if (now) return [{ ...now, locked: card.locked, slot: card.slot }];
+    world.locks++;
+    return [];
+  });
 }

@@ -9,6 +9,7 @@ import { startLoop } from "../src/loop.ts";
 import { DT } from "../src/sim/constants.ts";
 import { defaultLoadout } from "../src/sim/meta/meta.ts";
 import type { WeaponId, World } from "../src/sim/types.ts";
+import { BOON_IDS } from "../src/sim/upgrades/boon-info.ts";
 import { PASSIVE_INFO } from "../src/sim/upgrades/passive-info.ts";
 import { openWaiting, waitingCount } from "../src/sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
@@ -120,26 +121,49 @@ test("banishing the last mod closes the screen and the run goes on", () => {
   expect(game.playing).toBe(true);
 });
 
-test("endless upgrades: reroll works, banish and lock are switched off", () => {
-  const { game, world, cards, names, tool, left, click, press } = openChoice((w) => {
-    const { weapons, passives } = finished();
-    Object.assign(w, { weapons, passives, pendingLevels: 1 });
-    w.endless = { from: 0, points: 0, bosses: 0, nextBoss: 1e9 };
-    w.boons.quiet = 2;
-  });
-  expect(cards()).toHaveLength(3);
-  expect([tool("reroll").disabled, tool("banish").disabled, tool("lock").disabled]).toStrictEqual([false, true, true]);
+const overdrive = (w: World): void => {
+  const { weapons, passives } = finished();
+  Object.assign(w, { weapons, passives, pendingLevels: 1, banishes: 1, rerolls: 1, locks: 1 });
+  w.endless = { from: 0, points: 0, bosses: 0, nextBoss: 1e9 };
+};
+const spent = (button: FakeNode): boolean => !button.querySelector(".vs-spent-note")!.hidden;
+
+test("Overdrive: lock, banish and reroll work, and each button says when it is used up", () => {
+  const { game, world, cards, names, tool, left, click, press } = openChoice(overdrive);
   const before = names();
-  press("KeyB");
+  const tools = ["reroll", "banish", "lock"];
+  expect(tools.map((t) => tool(t).disabled || spent(tool(t)))).toStrictEqual([false, false, false]);
   press("KeyC");
+  press("Digit1");
+  expect([left("lock"), world.offers[0].locked]).toStrictEqual([0, "new"]);
+  // The locked card can still be released, so the button is not done yet.
+  expect([tool("lock").disabled, spent(tool("lock"))]).toStrictEqual([false, false]);
+  press("KeyB");
+  click(cards()[2]);
+  expect(left("banish")).toBe(0);
+  expect([tool("banish").disabled, spent(tool("banish"))]).toStrictEqual([true, true]);
+  expect(names().slice(0, 2)).toStrictEqual(before.slice(0, 2));
+  expect(names()[2]).not.toBe(before[2]);
   press("KeyR");
-  expect(left("reroll")).toBe(0);
-  expect(left("banish")).toBe(4);
-  names().forEach((name, i) => expect(name).not.toBe(before[i]));
+  expect([left("reroll"), spent(tool("reroll")), names()[0]]).toStrictEqual([0, true, before[0]]);
   click(cards()[1]);
-  expect(Object.values(world.boons.taken)).toStrictEqual([1]);
-  expect(ui.mode()).toBe("none");
-  expect(game.playing).toBe(true);
+  expect([ui.mode(), game.playing]).toStrictEqual(["none", true]);
+  expect(world.boons.kept).toMatchObject([{ locked: "held", slot: 0 }]);
+});
+
+test("a tool with charges but nothing to use them on is off, and not used up", () => {
+  const { tool } = openChoice((w) => {
+    overdrive(w);
+    // One weapon is all there is.
+    w.weapons.length = 1;
+    for (const id of [
+      ...Object.keys(WEAPON_INFO).filter((other) => other !== w.weapons[0].id),
+      ...Object.keys(PASSIVE_INFO),
+    ])
+      w.banished.add(id as WeaponId);
+    for (const id of BOON_IDS) w.banished.add(id);
+  });
+  expect([tool("banish").disabled, spent(tool("banish"))]).toStrictEqual([true, false]);
 });
 
 test("R on a Repair card does nothing, and the card can still be taken", () => {

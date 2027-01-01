@@ -250,7 +250,7 @@ Destroying the boss (both, at Threat 10) wins the run, and it is paid at once: C
 
 An endless run can be saved and continued like any other. Restarting it gives up what the endless part has earned, not the win.
 
-An endless run levels fast. **Pick level-ups for me in endless** in the settings takes those level-ups for you, so the game doesn't stop. It is off to begin with and does nothing before the win. It takes the rarest card, at random between equals. In a [choice of three](#choice-of-three) with a stat card, which has no rarity, every card has the same chance. [Weapon mods](#weapon-mods) and Mythics still open for you. With [level-ups opened by you](#opening-level-ups-yourself) as well, only those two wait, and normal level-ups behind a waiting Mythic wait with it. Level-ups already waiting when you switch it on, or when endless begins, are taken too. A note under your ship says what was picked.
+An endless run levels fast. **Pick level-ups for me in endless** in the settings takes those level-ups for you, so the game doesn't stop. It is off to begin with and does nothing before the win. It takes a card you locked first, and otherwise the rarest, at random between equals. In a [choice of three](#choice-of-three) with a stat card, which has no rarity, every card has the same chance. [Weapon mods](#weapon-mods) and Mythics still open for you. With [level-ups opened by you](#opening-level-ups-yourself) as well, only those two wait, and normal level-ups behind a waiting Mythic wait with it. Level-ups already waiting when you switch it on, or when endless begins, are taken too. A note under your ship says what was picked.
 
 ### Past level 5
 
@@ -259,7 +259,7 @@ Once nothing but [Amplify](#amplify) would be left to offer, every endless level
 - A weapon step adds 35% damage to that weapon.
 - A passive step is worth half a Common card. Plating, Overcharge, Targeting and Breaker have no limit; Fortune takes 10 steps, Capacitor 6, Thrusters, Magnet and Regenerator 4, and Splitter none.
 
-Reroll deals new cards. Banish and Lock are switched off, and with [level-ups opened by you](#opening-level-ups-yourself) the choices wait. Mod choices, Mythics and caches work as before.
+[Reroll, Banish and Lock](#choice-of-three) work as in the choice of three below, and with [level-ups opened by you](#opening-level-ups-yourself) the choices wait. Mod choices, Mythics and caches work as before.
 
 ### Choice of three
 
@@ -277,7 +277,13 @@ Late in a run, usually from about 7:00, nearly every level is an automatic [Ampl
 | Tractor  | utility   | +40% pickup radius                                                                  | 3       |
 | Charm    | utility   | +10 [Luck](#rarities)                                                               | 5       |
 
-The weapon on an Amplify card is drawn by how much damage each has done this run, and a banished weapon is never on one. Two stats are always of different roles. Reroll deals three new cards, mixed afresh. Banish and Lock are switched off here, and cards you had locked wait for the next normal level-up.
+The weapon on an Amplify card is drawn by how much damage each has done this run, and a banished weapon is never on one. Two stats are always of different roles.
+
+The screen is called Overdrive. Its buttons use the same charges as [everywhere else](#level-up-tools):
+
+- **Reroll** deals new cards, mixed afresh, in place of those that aren't locked.
+- **Banish** keeps a stat, a passive's further steps, or a weapon's further steps and Amplify out of the rest of the run. You keep what it already gave you. The last thing a choice could show can't be banished. With every weapon banished, a level that would have given an Amplify has a Repair card instead, and every third is still a choice.
+- **Lock** keeps a card for the next Overdrive, where its level is brought up to date. If it can't be taken any more by then, you get the lock back. Cards locked at a normal level-up wait for the next normal one.
 
 ## Evolutions
 
