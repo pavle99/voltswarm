@@ -31,6 +31,7 @@ const HELP = `Plays whole runs without graphics and summarises them.
   --upgrades        max out the Workshop
   --mastery         every weapon at full mastery; without it only the weapons of third forms in --evolve are
   --endless         carry on after a win, and report how long that lasts
+  --pick-levels     with --endless, the game takes endless level-ups at random, as its setting does
   --events          go for shrines, zones and the split
   --open-at N       play with "Open level-ups yourself" on, and open them once N are waiting
   --reaction S      the bot's moves reach the ship this many real seconds later (default 0; 0.25 is like a person)
@@ -103,6 +104,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
       mastery: { type: "boolean", default: false },
       events: { type: "boolean", default: false },
       endless: { type: "boolean", default: false },
+      "pick-levels": { type: "boolean", default: false },
       "open-at": { type: "string" },
       reaction: { type: "string", default: "0" },
       jobs: { type: "string", default: String(Math.max(1, availableParallelism() - 1)) },
@@ -124,6 +126,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
     mythics,
     events: values.events,
     endless: values.endless,
+    pick: values["pick-levels"],
     openAt,
     reaction,
   }));
