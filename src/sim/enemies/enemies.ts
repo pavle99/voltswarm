@@ -1,5 +1,6 @@
 import { clampToArena } from "../arena.ts";
 import { DT } from "../constants.ts";
+import { markOf } from "../decoy/lure.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
 import { speedScale } from "../scaling.ts";
@@ -65,9 +66,9 @@ export function updateEnemies(world: World): void {
 
 /** One enemy's own movement for this tick, with haste and slow applied. */
 function drive(world: World, e: Enemy): void {
-  const { player } = world;
-  const dx = player.x - e.x;
-  const dy = player.y - e.y;
+  const mark = markOf(world, e);
+  const dx = mark.x - e.x;
+  const dy = mark.y - e.y;
   const dist = Math.hypot(dx, dy) || 1;
   if (e.haste > 0) e.haste -= DT;
   let speed = e.haste > 0 ? e.speed * HASTE_SPEED : e.speed;

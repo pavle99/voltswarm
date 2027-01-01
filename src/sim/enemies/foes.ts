@@ -1,5 +1,6 @@
 /** Behaviour of the late-run enemies: the spitter, the herald and the cluster. */
 import { DT, VIEW_HEIGHT } from "../constants.ts";
+import { markOf } from "../decoy/lure.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale, hpScale } from "../scaling.ts";
 import { tagShot } from "../shot-source.ts";
@@ -49,7 +50,9 @@ export function updateSpitter(world: World, e: Enemy, dx: number, dy: number, di
       if (e.phaseT <= 0) setPhase(e, "chase", AIM_PAUSE);
       break;
     default:
-      keepDistance(e, nx, ny, inSight ? dist : Infinity, speed);
+      // One lured by a decoy does not back away from it: that would take it out of the lure and in again.
+      const apart = markOf(world, e) === world.player ? dist : Math.max(dist, KEEP_NEAR);
+      keepDistance(e, nx, ny, inSight ? apart : Infinity, speed);
       if (e.phaseT <= 0 && dist < FIRE_RANGE && inSight) {
         e.dirX = nx;
         e.dirY = ny;

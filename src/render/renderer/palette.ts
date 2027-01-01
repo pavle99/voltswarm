@@ -64,6 +64,8 @@ export const REAVER_COLORS: Record<StageId, number> = {
 export const MYTHIC_COLOR = bgr(0xff4d5e);
 export const SHIELD_COLOR = bgr(0x9fdcff);
 export const SLAM_COLOR = bgr(0xffb13d);
+/** Mirage's decoys and its trait. */
+export const DECOY_COLOR = bgr(0x6dffc4);
 export const UNDERTOW_BACK = bgr(0xffd35c);
 export const SURGE_COLOR = bgr(PICKUP_COLORS.surge);
 export const ICE_COLOR = bgr(PICKUP_COLORS.stasis);

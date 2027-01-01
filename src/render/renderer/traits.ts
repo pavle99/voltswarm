@@ -4,7 +4,7 @@ import type { ShipId } from "../../sim/meta/meta.ts";
 import { QUAKE } from "../../sim/traits/tuning.ts";
 import type { World } from "../../sim/types.ts";
 import { bgr, WHITE } from "../layer.ts";
-import { PLAYER_COLOR, SLAM_COLOR, TAU } from "./palette.ts";
+import { DECOY_COLOR, PLAYER_COLOR, SLAM_COLOR, TAU } from "./palette.ts";
 import type { Handler, Scene } from "./scene.ts";
 
 const VEIL_COLOR = bgr(0xb98bff);
@@ -63,10 +63,21 @@ const quakeGauge: Gauge = (scene, charge, x, y) => {
   if (charge > 0) scene.fx.circle(scene.atlas.line, x, y, QUAKE.reach, 2, SLAM_COLOR, 0.06 + 0.2 * charge);
 };
 
-/** Spark's trait keeps no state to show. */
-const GAUGES: Partial<Record<ShipId, Gauge>> = { wisp: veilGauge, bastion: quakeGauge };
+/** Ready, it turns bright with a thin white line over it. */
+const afterimageGauge: Gauge = (scene, charge, x, y) => {
+  arc(scene, x, y, RADIUS, 1, 2, GAUGE_BACK, 0.7);
+  arc(scene, x, y, RADIUS, charge, 3, DECOY_COLOR, charge < 1 ? 0.6 : 0.95);
+  if (charge >= 1) arc(scene, x, y, RADIUS, 1, 1, WHITE, 0.8);
+};
 
-/** How far the veil or the quake has got. */
+/** Spark's trait keeps no state to show. */
+const GAUGES: Partial<Record<ShipId, Gauge>> = {
+  wisp: veilGauge,
+  bastion: quakeGauge,
+  mirage: afterimageGauge,
+};
+
+/** How far the veil, the quake or the next decoy has got. */
 export function drawTraitGauge(scene: Scene, world: World, x: number, y: number): void {
   GAUGES[world.loadout.ship]?.(scene, world.trait.charge, x, y);
 }
@@ -87,6 +98,17 @@ export const TRAIT_EVENTS: Partial<Record<EventType, Handler>> = {
     fx.wave(e.x, e.y, RADIUS, 110, 0.4, 7, VEIL_COLOR);
     fx.wave(e.x, e.y, 10, 70, 0.3, 3, WHITE);
     fx.burst(e.x, e.y, 30, 380, 0.45, 4, VEIL_COLOR, true);
+    view.jolt(0.3);
+  },
+  decoy: ({ effects: fx }, e) => {
+    fx.wave(e.x, e.y, 55, 12, 0.3, 4, DECOY_COLOR);
+    fx.burst(e.x, e.y, 12, 200, 0.35, 3, DECOY_COLOR, true);
+  },
+  decoyBurst: ({ effects: fx, view }, e) => {
+    fx.wave(e.x, e.y, 15, e.value, 0.35, 10, DECOY_COLOR);
+    fx.wave(e.x, e.y, 10, e.value * 0.7, 0.25, 4, WHITE);
+    fx.burst(e.x, e.y, 36, 480, 0.45, 4.5, DECOY_COLOR, true);
+    fx.pop(e.x, e.y, e.value * 0.7, 0.25, DECOY_COLOR, view.flashed(0.5, 0.15));
     view.jolt(0.3);
   },
   quake: ({ effects: fx, view }, e) => {

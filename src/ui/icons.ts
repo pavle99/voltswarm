@@ -13,6 +13,7 @@ export type IconName =
   | EvolutionId
   | ModId
   | BoonId
+  | "decoy"
   | "copy"
   | "slot"
   | "shrine"
@@ -33,6 +34,8 @@ const ICONS: Record<IconName, string> = {
   drones:
     '<path d="M12 3l3 6-3-1.500L9 9zM5 12l3 6-3-1.500L2 18zM19 12l3 6-3-1.500-3 1.500z"/><path d="M12 12v3M9 18h6"/>',
   harpoon: '<path d="M21 3l-8 1.500 6.500 6.500zM16 8l-7 7"/><path d="M9 15c-3 0-5 1-5 3s3 3 5 1"/>',
+  // Mirage's ability: a ship and the see-through one behind it.
+  decoy: '<path d="M21 12 11 6l2 6-2 6z"/><path d="M10 7 3 12l7 5" stroke-dasharray="2.500 2.500"/>',
   // Passives
   thrusters: '<path d="M5 12l7-8 7 8M5 19l7-8 7 8"/>',
   plating: '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM12 8v8M8 12h8"/>',

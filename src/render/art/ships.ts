@@ -52,6 +52,20 @@ export const HULLS: Record<ShipId, Hull> = {
       { points: [0.15, -0.62, 0.15, -0.82, -0.6, -0.82, -0.6, -0.62], color: "#ffb13d" },
     ],
   },
+  // The decoy ship: two prongs ahead of a notched body, as if it were seen double.
+  mirage: {
+    outline: [
+      0.4, 0, 1.3, 0.34, 0.45, 0.5, 0.25, 0.98, -0.65, 0.9, -1.15, 0.36, -0.6, 0, -1.15, -0.36, -0.65, -0.9, 0.25,
+      -0.98, 0.45, -0.5, 1.3, -0.34,
+    ],
+    rim: "#6dffc4",
+    fill: "#0c4a3c",
+    details: [
+      { points: [0.2, 0, -0.15, 0.3, -0.5, 0, -0.15, -0.3], color: "#ffffff" },
+      { points: [0.05, 0.5, -0.2, 0.7, -0.45, 0.5, -0.2, 0.34], color: "#6dffc4" },
+      { points: [0.05, -0.5, -0.2, -0.7, -0.45, -0.5, -0.2, -0.34], color: "#6dffc4" },
+    ],
+  },
 };
 
 export interface Trail {
@@ -90,6 +104,17 @@ export const TRAILS: Record<ShipId, Trail> = {
       { offset: 10, width: 8 },
     ],
     weave: 0,
+    back: 0.9,
+  },
+  mirage: {
+    color: 0x3fe8a8,
+    alpha: 0.6,
+    points: 14,
+    strands: [
+      { offset: -8, width: 5 },
+      { offset: 8, width: 5 },
+    ],
+    weave: 2,
     back: 0.9,
   },
 };

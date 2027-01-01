@@ -76,6 +76,8 @@ export const SFX = {
   veilBreak: 71,
   quake: 72,
   magnetPulse: 73,
+  decoy: 74,
+  decoyBurst: 75,
 } as const;
 
 export type SfxId = (typeof SFX)[keyof typeof SFX];
@@ -160,6 +162,8 @@ export const SFX_RULES: readonly SoundRule[] = [
   { interval: 0.2, duration: 0.5, priority: 2 }, // veilBreak
   { interval: 0.3, duration: 0.6, priority: 1 }, // quake
   { interval: 0.3, duration: 0.45, priority: 1 }, // magnetPulse
+  { interval: 0.2, duration: 0.4, priority: 1 }, // decoy
+  { interval: 0.2, duration: 0.5, priority: 2 }, // decoyBurst
 ];
 
 /** `step` is the pickup streak count; `heavy` marks a big enemy's death. */
