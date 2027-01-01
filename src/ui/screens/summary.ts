@@ -8,7 +8,7 @@ import { buildList, damageList, modifierList } from "../build.ts";
 import { deathReport } from "../death.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
-import { payout } from "../meta.ts";
+import { payout } from "../payout.ts";
 import { heading, headline, scroller, section, statGrid } from "../pieces.ts";
 import { runLabel } from "../threat.ts";
 import type { UiCallbacks } from "../types.ts";
