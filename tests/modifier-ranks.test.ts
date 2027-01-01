@@ -6,6 +6,7 @@ import { damageEnemy, modDamage } from "../src/sim/combat.ts";
 import { BOSS_SECONDS, DT, SCAR_MOST, SCAR_STEP } from "../src/sim/constants.ts";
 import { bossDue, overloadAt } from "../src/sim/endless.ts";
 import { addEnemy, makeElite } from "../src/sim/enemies/enemy-core.ts";
+import { crowded } from "../src/sim/enemies/spawner.ts";
 import { dailyModifiers } from "../src/sim/meta/daily.ts";
 import {
   isModifierPick,
@@ -20,6 +21,7 @@ import {
 import type { ModifierId, ModifierPick } from "../src/sim/meta/rules.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
+import { damageScale, hpScale, speedScale } from "../src/sim/scaling.ts";
 import { computeStats, scarShare } from "../src/sim/stats.ts";
 import { step } from "../src/sim/step.ts";
 import type { Offer, World } from "../src/sim/types.ts";
@@ -232,4 +234,18 @@ test("Blackout lights enemies near the ship, fades them further out and shows no
   expect(sightFade(sight * 0.85, 0, sight)).toBeLessThan(1);
   expect(sightFade(0, sight, sight)).toBe(0);
   expect(sightFade(5000, 0, Infinity)).toBe(1);
+});
+
+test("an earlier boss meets enemies grown as far as the usual one does", () => {
+  const early = BOSS_SECONDS - 120;
+  expect(hpScale(early, early)).toBeCloseTo(hpScale(BOSS_SECONDS));
+  expect(speedScale(early, early)).toBeCloseTo(speedScale(BOSS_SECONDS));
+  expect(damageScale(early, early)).toBeCloseTo(damageScale(BOSS_SECONDS));
+});
+
+test("the higher Swarm rank stops adding enemies short of the limit", () => {
+  const world = createWorld("cap", ["swarm:2"]);
+  let n = 0;
+  while (!crowded(world)) addEnemy(world, "drifter", n++ % 900, 0);
+  expect(world.enemies.count).toBe(1750);
 });

@@ -52,8 +52,8 @@ export const MODIFIERS: Record<ModifierId, ModifierInfo> = {
     ranks: one("The whole game runs 30% faster.", 1.35, (r) => void (r.timeScale *= 1.3)),
   },
   hardened: { name: "Hardened", ranks: [hardened(1.5, 1.25), hardened(2, 1.5), hardened(2.5, 1.75)] },
-  swarm: { name: "Swarm", ranks: [swarm(1.5, 1.25), swarm(2, 1.45)] },
-  frenzy: { name: "Frenzy", ranks: [frenzy(1.25, 1.25, 1.35), frenzy(1.35, 1.45, 1.65), frenzy(1.45, 1.65, 2)] },
+  swarm: { name: "Swarm", ranks: [swarm(1.5, 1.25), swarm(2, 1.3)] },
+  frenzy: { name: "Frenzy", ranks: [frenzy(1.25, 1.25, 1.35), frenzy(1.35, 1.45, 1.65), frenzy(1.45, 1.65, 2.25)] },
   fragile: { name: "Fragile", ranks: one("Your max health is halved.", 1.5, (r) => void (r.playerHp *= 0.5)) },
   famine: {
     name: "Famine",
@@ -76,15 +76,19 @@ export const MODIFIERS: Record<ModifierId, ModifierInfo> = {
   },
   draft: {
     name: "Short Draft",
-    ranks: one("Two cards instead of three to choose from.", 1.25, (r) => void (r.cards = 2)),
+    ranks: one("Two cards instead of three to choose from.", 1.3, (r) => void (r.cards = 2)),
   },
   early: {
     name: "Early Boss",
-    ranks: one("The boss comes at 7:00 instead of 9:00.", 1.35, (r) => void (r.bossAt = EARLY_BOSS_SECONDS)),
+    ranks: one(
+      "The boss comes at 7:00 instead of 9:00, and enemies grow faster.",
+      1.35,
+      (r) => void (r.bossAt = EARLY_BOSS_SECONDS),
+    ),
   },
   blackout: {
     name: "Blackout",
-    ranks: one("You only see enemies close to your ship.", 1.25, (r) => void (r.sight = BLACKOUT_SIGHT)),
+    ranks: one("You only see enemies close to your ship.", 1.2, (r) => void (r.sight = BLACKOUT_SIGHT)),
   },
 };
 

@@ -289,7 +289,7 @@
   flex: 1;
 }
 
-.vs-ranks {
+.vs-mod-tiers {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -297,7 +297,7 @@
   color: var(--vs-dim);
 }
 
-#ui .vs-rank {
+#ui .vs-mod-tier {
   flex: 1;
   padding: 3px 0;
   font-size: 12px;
@@ -307,7 +307,7 @@
   border-color: var(--vs-line);
 }
 
-#ui .vs-rank[aria-pressed="true"] {
+#ui .vs-mod-tier[aria-pressed="true"] {
   color: var(--vs-pink);
   background: rgb(255 79 163 / 0.14);
   border-color: var(--vs-pink);

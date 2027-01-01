@@ -16,6 +16,8 @@ const OPENING_SECONDS = 12;
 const OPENING_SCALE = 0.55;
 /** Spawning pauses above this so a weak build is not buried forever. */
 const MAX_ALIVE = 1100;
+/** However many enemies a modifier asks for, the crowd stops growing here, short of the pool's limit. */
+const MOST_ALIVE = 1750;
 /** From this time on, a ring closes in every SURGE_EVERY seconds: drifters at first, with darts and bulwarks late. */
 export const FIRST_SURGE = 120;
 export const SURGE_EVERY = 45;
@@ -115,7 +117,8 @@ function surge(world: World): void {
 }
 
 /** As many alive as there may be. */
-export const crowded = (world: World): boolean => world.enemies.count >= MAX_ALIVE * world.rules.spawnRate;
+export const crowded = (world: World): boolean =>
+  world.enemies.count >= Math.min(MAX_ALIVE * world.rules.spawnRate, MOST_ALIVE);
 
 function spawnOne(world: World): void {
   // Always draw all three numbers so the sequence does not depend on pool state.

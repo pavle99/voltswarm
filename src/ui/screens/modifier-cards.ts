@@ -8,9 +8,9 @@ import { icon } from "../icons.ts";
 export type Chosen = Map<ModifierId, number>;
 
 function rankButtons(id: ModifierId, choose: (rank: number) => void): HTMLButtonElement[] {
-  return RANK_NUMERALS.slice(0, maxRank(id)).map((numeral, i) => {
-    const b = button("vs-rank", () => choose(i + 1), numeral);
-    b.setAttribute("aria-label", `${MODIFIERS[id].name} ${numeral}`);
+  return RANK_NUMERALS.slice(1, maxRank(id) + 1).map((numeral, i) => {
+    const b = button("vs-mod-tier", () => choose(i + 1), numeral);
+    b.setAttribute("aria-label", MODIFIERS[id].name + numeral);
     b.dataset.choice = `mod-${id}-${i + 1}`;
     return b;
   });
@@ -43,7 +43,7 @@ function modifierCard(id: ModifierId, chosen: Chosen, onChange: () => void): HTM
   show();
 
   if (!ranks.length) return card;
-  const row = el("div", "vs-ranks", el("span", "", "Rank"), ...ranks);
+  const row = el("div", "vs-mod-tiers", el("span", "", "Rank"), ...ranks);
   return el("div", "vs-mod-ranked", card, row);
 }
 
