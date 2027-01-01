@@ -1,4 +1,7 @@
-/** The types an elite can have: their names, when they first come and what they don't go with. */
+/**
+ * The types an elite can have: their names, when they first come and what they don't go with. From
+ * Threat 9 an elite has two.
+ */
 import type { EnemyKind } from "../types.ts";
 
 export type Affix = "shielded" | "splitting" | "volatile" | "warding" | "hunter" | "pulling";
@@ -54,14 +57,33 @@ export const VOLATILE = { radius: 200, fuse: 1.4, damage: 24 };
 /** An elite's type and what it needs to act on it, as every enemy carries it. */
 export type Affixed = typeof NO_AFFIX;
 
-/** How an event carries a type: 0 for none. */
-export const affixCode = (affix: Affix | null): number => (affix ? AFFIXES.indexOf(affix) + 1 : 0);
-export const affixOf = (code: number): Affix | null => AFFIXES[code - 1] ?? null;
+/** Two that would be unfair together, on one elite or on two that arrive at once: dragged into a blast. */
+export const clash = (a: Affix, b: Affix): boolean =>
+  (a === "pulling" && b === "volatile") || (a === "volatile" && b === "pulling");
+
+const affixCode = (affix: Affix | null): number => (affix ? AFFIXES.indexOf(affix) + 1 : 0);
+/** Room in a code for each of the two. */
+const PLACE = 10;
+
+/** How an event carries an elite's types: 0 for none. */
+export const affixCodes = (first: Affix | null, second: Affix | null = null): number =>
+  affixCode(first) + PLACE * affixCode(second);
+export const affixesOf = (code: number): Affix[] =>
+  [code % PLACE, Math.floor(code / PLACE)].flatMap((n) => AFFIXES[n - 1] ?? []);
+
+export const hasAffix = (e: Affixed, affix: Affix): boolean => e.affix === affix || e.affix2 === affix;
+/** The type whose attack it is on, or makes next. */
+export const attacking = (e: Affixed): Affix | null => (e.turn ? e.affix2 : e.affix);
 
 /** What a type adds to an enemy. Every enemy carries these, at rest on a plain one. */
 export const NO_AFFIX = {
   /** An elite's type. The pieces of a splitting elite keep it without being elites. */
   affix: null as Affix | null,
+  /** The second type of an elite that has two. */
+  affix2: null as Affix | null,
+  /** Which of the two attacks next (1 for the second), and whether one of them has been made. */
+  turn: 0 as 0 | 1,
+  opened: false,
   /** 0 at rest, 1 showing what is about to happen, 2 doing it. */
   affixStep: 0 as 0 | 1 | 2,
   /** Seconds left of that step. */

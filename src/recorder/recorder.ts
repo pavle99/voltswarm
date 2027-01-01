@@ -5,7 +5,7 @@
 import { VERSION } from "../release-notes.ts";
 import type { BossKind } from "../sim/bosses/fight.ts";
 import { RUN_SECONDS } from "../sim/constants.ts";
-import { affixOf } from "../sim/enemies/affix-info.ts";
+import { affixesOf } from "../sim/enemies/affix-info.ts";
 import type { EventType, GameEvent } from "../sim/events.ts";
 import type { World } from "../sim/types.ts";
 import { picksSince } from "../sim/upgrades/auto-pick.ts";
@@ -221,10 +221,11 @@ export class RunRecorder {
 
   private event({ type, kind, value }: GameEvent): void {
     const field = LOGGED[type];
-    const affix = type === "elite" || type === "eliteDown" ? affixOf(value) : null;
+    const [affix, affix2] = type === "elite" || type === "eliteDown" ? affixesOf(value) : [];
     // "mythic" is the line of a choice; this is one arriving, by a choice or a shrine.
     const name = type === "mythic" ? "mythicGained" : type;
-    if (field !== undefined) this.log(name, { ...(field && { [field]: kind }), ...(affix && { affix }) });
+    if (field !== undefined)
+      this.log(name, { ...(field && { [field]: kind }), ...(affix && { affix }), ...(affix2 && { affix2 }) });
   }
 
   private watchSetting(run: Tracked): void {

@@ -5,11 +5,27 @@ import { AFFIX_HEX } from "../render/renderer/palette.ts";
 import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
 import { arrivals } from "../sim/bosses/fight.ts";
-import { type Affix, AFFIX_INFO, affixOf } from "../sim/enemies/affix-info.ts";
+import { type Affix, AFFIX_INFO, affixesOf } from "../sim/enemies/affix-info.ts";
 import type { World } from "../sim/types.ts";
-import { arrivalCard, type createAnnouncer, rageCard, REAVER_CARD } from "../ui/hud/announce.ts";
+import { arrivalCard, type BossCard, type createAnnouncer, rageCard, REAVER_CARD } from "../ui/hud/announce.ts";
 
 type Announcer = ReturnType<typeof createAnnouncer>;
+
+/** The card for the elites among this tick's events, if any arrived. */
+export function eliteCard(world: World): BossCard | null {
+  const elites: Affix[][] = [];
+  for (let i = 0; i < world.events.count; i++) {
+    const { type, value } = world.events.items[i];
+    const types = type === "elite" ? affixesOf(value) : [];
+    if (types.length > 0) elites.push(types);
+  }
+  if (elites.length === 0) return null;
+  const types = elites.flat();
+  const name = elites.map((own) => own.map((a) => AFFIX_INFO[a].name).join(" + ")).join(" & ");
+  const color = `#${AFFIX_HEX[types[0]].toString(16).padStart(6, "0")}`;
+  const hint = types.map((a) => AFFIX_INFO[a].attack).join(" · ");
+  return { title: elites.length > 1 ? "Elites" : "Elite", name, color, hint };
+}
 
 /** Hit stop, the boss warning, its name card and its half-health beat. */
 export class Beats {
@@ -65,19 +81,10 @@ export class Beats {
     this.elites(world);
   }
 
-  /** Names the type of whatever elite just arrived, both if two did. */
+  /** Names the types of whatever elite just arrived, both elites if two did. */
   private elites(world: World): void {
-    const types: Affix[] = [];
-    for (let i = 0; i < world.events.count; i++) {
-      const { type, value } = world.events.items[i];
-      const affix = type === "elite" ? affixOf(value) : null;
-      if (affix) types.push(affix);
-    }
-    if (types.length === 0) return;
-    const name = types.map((a) => AFFIX_INFO[a].name).join(" + ");
-    const color = `#${AFFIX_HEX[types[0]].toString(16).padStart(6, "0")}`;
-    const hint = types.map((a) => AFFIX_INFO[a].attack).join(" · ");
-    this.announcer.arrive({ title: types.length > 1 ? "Elites" : "Elite", name, color, hint });
+    const card = eliteCard(world);
+    if (card) this.announcer.arrive(card);
   }
 
   private warning(world: World): void {

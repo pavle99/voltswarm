@@ -1,5 +1,5 @@
 /** Enemies, their telegraphs and their health bars. */
-import { WARD } from "../../sim/enemies/affix-info.ts";
+import { hasAffix, WARD } from "../../sim/enemies/affix-info.ts";
 import { breedOf } from "../../sim/enemies/breeds.ts";
 import { FIRE_RANGE, HERALD_RADIUS } from "../../sim/enemies/foes.ts";
 import { burstRadius, PULL_RADIUS } from "../../sim/enemies/rift.ts";
@@ -117,7 +117,7 @@ const PHASE_MARGINS: Partial<Record<EnemyPhase, (e: Enemy) => number>> = {
 
 function cullMargin(e: Enemy): number {
   // Its field reaches far past its body.
-  if (e.affix === "warding") return WARD.radius;
+  if (hasAffix(e, "warding")) return WARD.radius;
   const wide = PHASE_MARGINS[e.phase];
   if (wide) return wide(e);
   return e.kind === "herald" ? HERALD_RADIUS : 60;
@@ -318,9 +318,15 @@ function drawHealthBar(scene: Scene, e: Enemy, x: number, y: number): void {
 
 const typed = (e: Enemy): boolean => e.elite || e.affix !== null;
 
+/** How far up the bar sits, in radii. A second type's shapes circle further out. */
+function barLift(e: Enemy): number {
+  if (e.affix2) return 2.85;
+  return e.elite ? 2 : 1.5;
+}
+
 /** Higher and wider for an elite, clear of its shape, with the type's badge beside it. */
 function drawTypedBar(scene: Scene, e: Enemy, x: number, y: number): void {
-  const up = y - e.radius * (e.elite ? 2 : 1.5) - 8;
+  const up = y - e.radius * barLift(e) - 8;
   const width = e.radius * (e.elite ? 2.4 : 1.8);
   drawBar(scene, x, up, width, e.hp / e.maxHp);
   drawLockedHealth(scene, e, x, up, width);

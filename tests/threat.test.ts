@@ -31,7 +31,7 @@ test("each level adds to the ones below", () => {
   expect(rules.enemySpeed).toBeCloseTo(1.05 * 1.1);
   expect(rules.enemyDamage).toBeCloseTo(1.15 * 1.1);
   expect(rules.pickupRate).toBe(0.5);
-  expect(rules.eliteGap).toBeCloseTo(0.7 * 0.8);
+  expect(rules.eliteGap).toBeCloseTo(0.7);
   expect(rules.healDrops).toBe(true);
 });
 

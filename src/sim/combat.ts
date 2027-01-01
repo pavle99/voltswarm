@@ -3,7 +3,7 @@ import { guardHit } from "./bosses/guard.ts";
 import { reaverHit } from "./bosses/reaver-state.ts";
 import { DT } from "./constants.ts";
 import { leaveBlast, pastLock, shieldTakes, splitElite, splitOf, wardShare } from "./enemies/affix-hits.ts";
-import { affixCode } from "./enemies/affix-info.ts";
+import { affixCodes } from "./enemies/affix-info.ts";
 import { breedOf } from "./enemies/breeds.ts";
 import { anchored } from "./enemies/enemy-core.ts";
 import { splitCluster } from "./enemies/foes.ts";
@@ -48,7 +48,7 @@ function kill(world: World, e: Enemy): void {
   leaveBlast(world, e);
   if (e.elite) {
     world.eliteKills++;
-    dropChest(world, e.x, e.y, false, affixCode(e.affix));
+    dropChest(world, e.x, e.y, false, affixCodes(e.affix, e.affix2));
   }
 }
 
