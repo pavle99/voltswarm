@@ -52,7 +52,7 @@ export const MODIFIERS: Record<ModifierId, ModifierInfo> = {
     ranks: one("The whole game runs 30% faster.", 1.35, (r) => void (r.timeScale *= 1.3)),
   },
   hardened: { name: "Hardened", ranks: [hardened(1.5, 1.25), hardened(2, 1.5), hardened(2.5, 1.75)] },
-  swarm: { name: "Swarm", ranks: [swarm(1.5, 1.25), swarm(2, 1.3)] },
+  swarm: { name: "Swarm", ranks: [swarm(1.5, 1.1), swarm(2, 1.2)] },
   frenzy: { name: "Frenzy", ranks: [frenzy(1.25, 1.25, 1.35), frenzy(1.35, 1.45, 1.65), frenzy(1.45, 1.65, 2.25)] },
   fragile: { name: "Fragile", ranks: one("Your max health is halved.", 1.5, (r) => void (r.playerHp *= 0.5)) },
   famine: {
@@ -158,9 +158,12 @@ export function runMultiplier(world: World): number {
   return world.status === "lost" && !world.endless ? Math.min(full, LOSS_CAP) : full;
 }
 
-/** Points for what was done so far, before the win and the multiplier. */
-export const basePoints = (world: World): number =>
-  world.kills * 10 + world.player.level * 100 + Math.floor(world.time) * 5;
+/**
+ * Points for what was done so far, before the win and the multiplier. More enemies from a modifier mean more
+ * kills, so each is worth that much less: Swarm pays through its bonus alone. `share` is how much less.
+ */
+export const basePoints = (world: World, share = rulesFor(world.modifiers).spawnRate): number =>
+  (world.kills * 10) / share + world.player.level * 100 + Math.floor(world.time) * 5;
 
 const WIN_POINTS = 20000;
 /** What each threat level adds to the points for a win. */

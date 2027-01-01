@@ -1,5 +1,6 @@
 /** What a cache holds. */
 import { luckOf } from "../luck.ts";
+import { cacheEpicChance } from "../meta/threat.ts";
 import type { Offer, Rarity, World } from "../types.ts";
 import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
 import { candidatesFor, levelOf, offerFor, repairOffer } from "./deal.ts";
@@ -11,8 +12,8 @@ import { fits } from "./slots.ts";
 export const cacheForms = (reward: readonly Offer[]): Offer[] => reward.filter((o) => o.kind === "evolution");
 
 /**
- * What a chest holds: one to three different upgrades, Rare or better, all of them
- * granted. They build on what the player already has, so none is unwanted. Amplify cards make up the
+ * What a chest holds: one to three different upgrades, Rare or better (more of them Epic from Threat 6), all
+ * of them granted. They build on what the player already has, so none is unwanted. Amplify cards make up the
  * number once there are too few, mostly for the weapons that do the most damage.
  * A ready evolution is always inside, as a card per path, of which one is chosen first (see claimChest).
  * Every chest reward is decided here.
@@ -23,9 +24,12 @@ export function chestReward(world: World): Offer[] {
   const open = candidatesFor(world);
   const owned = open.filter((c) => levelOf(world, c.kind, c.id) > 0);
   let candidates = owned.length > 0 ? owned : open;
+  const epic = cacheEpicChance(world.loadout.threat);
   const roll = (): Rarity => {
     const rolled = rarityFor(rng.next(), luckOf(world));
-    return rolled === "common" || rolled === "uncommon" ? "rare" : rolled;
+    if (rolled === "epic" || rolled === "legendary") return rolled;
+    // Below Threat 6 no number is drawn, so those runs play as they always have.
+    return epic > 0 && rng.next() < epic ? "epic" : "rare";
   };
   const reward: Offer[] = evolutionOffers(world);
   // The paths together count as one of the chest's upgrades.

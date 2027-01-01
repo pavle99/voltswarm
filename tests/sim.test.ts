@@ -24,6 +24,7 @@ test("the summary counts wins, deaths and damage", () => {
     forms: [],
     damage: { arc: 30, pulse: 10 },
     mythics: 3,
+    health: 0.6,
     elites: newTally(),
   };
   const text = summarize([
@@ -31,6 +32,7 @@ test("the summary counts wins, deaths and damage", () => {
     { ...run, outcome: "died", time: 200 },
   ]);
   expect(text).toContain("Won 50% of 2 runs");
+  expect(text).toContain("Average health 60.0%");
   expect(text).toContain("Deaths before the boss: median 3:20");
   expect(text).toContain("Four Mythics at the end: 50%, the fourth came at 5:20");
   expect(text).toContain("arc 75%, pulse 25%");
