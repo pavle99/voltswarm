@@ -1,6 +1,7 @@
 import { damageEnemy } from "../combat.ts";
 import { ARENA_HALF, BOMB_RADIUS, DT, STASIS_SECONDS, SURGE_SECONDS } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
+import { repair } from "../repair.ts";
 import { hpScale } from "../scaling.ts";
 import type { PickupKind, World } from "../types.ts";
 import { addPickup, PICKUP_KINDS, pickPickupKind } from "./drops.ts";
@@ -49,7 +50,7 @@ export function applyPickup(world: World, kind: PickupKind): void {
   world.events.push("collect", p.x, p.y, 0, kind);
   switch (kind) {
     case "heal":
-      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * HEAL_FRACTION));
+      repair(world, Math.round(p.maxHp * HEAL_FRACTION));
       break;
     case "magnet":
       for (let i = 0; i < world.gems.count; i++) {

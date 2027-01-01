@@ -151,7 +151,8 @@ function offerPickups(world: World, offer: Offering): void {
   const { player: p, pickups } = world;
   for (let i = 0; i < pickups.count; i++) {
     const item = pickups.items[i];
-    if (item.kind !== "heal" || p.hp < p.maxHp * 0.75) offer(item.x, item.y, item.kind === "heal" ? 7 : 3);
+    const hurt = p.hp < p.maxHp * 0.75;
+    if (item.kind !== "heal" || hurt || p.shield === 0) offer(item.x, item.y, item.kind === "heal" && hurt ? 7 : 3);
   }
 }
 

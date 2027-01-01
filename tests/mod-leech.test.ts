@@ -4,6 +4,7 @@ import { DT } from "../src/sim/constants.ts";
 import { modHit } from "../src/sim/mods/hits.ts";
 import { LEECH } from "../src/sim/mods/tuning.ts";
 import { updateMods } from "../src/sim/mods/update.ts";
+import { shieldCap } from "../src/sim/repair.ts";
 import type { WeaponId, World } from "../src/sim/types.ts";
 import { dummy, emptyWorld } from "./mythic-world.ts";
 
@@ -94,10 +95,11 @@ test("with no repair it repairs nothing", () => {
   expect(w.player.hp).toBe(10);
 });
 
-test("kills at full health are not saved up", () => {
+test("kills at full health, with the shield full, are not saved up", () => {
   const w = hurt("arc");
   wait(w, 60);
   w.player.hp = w.player.maxHp;
+  w.player.shield = shieldCap(w);
   kill(w, LEECH.kills * 10);
   w.player.hp = 100;
   kill(w, LEECH.kills - 1);

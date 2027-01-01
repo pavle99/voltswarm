@@ -6,7 +6,7 @@ import { CULL } from "../src/sim/mods/tuning.ts";
 import type { EvolutionId, WeaponId, World } from "../src/sim/types.ts";
 import { PATHS } from "../src/sim/upgrades/evolutions.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
-import { dummy, emptyWorld, run, seen as eventsSeen } from "./mythic-world.ts";
+import { crown, dummy, emptyWorld, run, seen as eventsSeen } from "./mythic-world.ts";
 
 const WEAPONS = Object.keys(WEAPON_INFO) as WeaponId[];
 type Form = [WeaponId, EvolutionId | undefined];
@@ -50,7 +50,7 @@ function fight(weapon: WeaponId, evolved: EvolutionId | undefined, mods: ModId[]
   w.player.hp = 1;
   // Long enough for the slowest weapon to hit one enemy five times over.
   for (let tick = 0; tick < 1800; tick++) {
-    if (elite) for (let i = 0; i < w.enemies.count; i++) w.enemies.items[i].elite = true;
+    if (elite) crown(w);
     run(w, 1, { x: Math.sin(tick / 40), y: Math.cos(tick / 40) });
     // A bomb picked up would hurt the crowd with no weapon behind it.
     w.pickups.count = 0;

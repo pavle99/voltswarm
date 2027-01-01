@@ -8,7 +8,7 @@ import type { Enemy, EvolutionId, World } from "../src/sim/types.ts";
 import type { Hook } from "../src/sim/weapons/hook-state.ts";
 import { WRECKER } from "../src/sim/weapons/wrecker.ts";
 import { createWorld } from "../src/sim/world.ts";
-import { dummy, emptyWorld, lost, run, seen } from "./mythic-world.ts";
+import { crown, dummy, emptyWorld, lost, run, seen } from "./mythic-world.ts";
 
 function armed(evolved: EvolutionId | undefined, ...mods: ModId[]): World {
   const w = emptyWorld();
@@ -179,7 +179,7 @@ function fight(mods: ModId[], hp: number, elite = false) {
   };
   for (let tick = 0; tick < 1500; tick++) {
     while (w.enemies.count < 60) dummy(w, ...spot(made++), hp, "drifter");
-    if (elite) for (let i = 0; i < w.enemies.count; i++) w.enemies.items[i].elite = true;
+    if (elite) crown(w);
     run(w, 1, { x: Math.sin(tick / 40), y: Math.cos(tick / 40) });
     w.pickups.count = 0;
     hits += seen(w, "hit");

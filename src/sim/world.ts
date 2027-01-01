@@ -160,6 +160,7 @@ export function createWorld(
       radius: 14,
       hp: maxHp,
       maxHp,
+      shield: 0,
       level: 1,
       xp: 0,
       xpToNext: xpForLevel(1),

@@ -12,6 +12,7 @@ import { rememberHit } from "./last-hits.ts";
 import { dropChest } from "./loot/chests.ts";
 import { applyPickup } from "./loot/pickups.ts";
 import { ruleNow } from "./meta/threat.ts";
+import { repair } from "./repair.ts";
 import type { Rng } from "./rng.ts";
 import { hpScale } from "./scaling.ts";
 import { pushOut } from "./terrain/cover.ts";
@@ -229,7 +230,7 @@ function calm(world: World): void {
   const p = world.player;
   if (!world.rules.healDrops) applyPickup(world, "magnet");
   else {
-    p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * CALM_HEAL));
+    repair(world, Math.round(p.maxHp * CALM_HEAL));
     world.events.push("collect", p.x, p.y, 0, "heal");
   }
 }

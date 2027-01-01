@@ -8,7 +8,7 @@ import type { EvolutionId, World } from "../src/sim/types.ts";
 import { AEGIS } from "../src/sim/weapons/aegis.ts";
 import { PAYLOAD } from "../src/sim/weapons/payload.ts";
 import { createWorld } from "../src/sim/world.ts";
-import { dummy, emptyWorld, lost, run, seen } from "./mythic-world.ts";
+import { crown, dummy, emptyWorld, lost, run, seen } from "./mythic-world.ts";
 
 function armed(evolved: EvolutionId | undefined, ...mods: ModId[]): World {
   const w = emptyWorld();
@@ -118,7 +118,7 @@ function fight(mods: ModId[], hp: number, elite = false) {
       const r = 70 + 30 * (made++ % 5);
       dummy(w, w.player.x + Math.cos(a) * r, w.player.y + Math.sin(a) * r, hp, "drifter");
     }
-    if (elite) for (let i = 0; i < w.enemies.count; i++) w.enemies.items[i].elite = true;
+    if (elite) crown(w);
     run(w, 1);
     w.pickups.count = 0;
     hits += seen(w, "hit");

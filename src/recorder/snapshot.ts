@@ -32,6 +32,7 @@ function bigOnes(world: World): { boss?: number; reaver?: number } {
 export const sample = (world: World, speed: number) => ({
   hp: tenth(world.player.hp),
   maxHp: world.player.maxHp,
+  shield: tenth(world.player.shield),
   level: world.player.level,
   xp: Math.round(world.player.xp),
   kills: world.kills,
@@ -59,6 +60,7 @@ export const summary = (world: World) => ({
   level: world.player.level,
   kills: world.kills,
   hp: tenth(world.player.hp),
+  shield: tenth(world.player.shield),
   ...build(world),
   damageBy: damageBy(world),
 });

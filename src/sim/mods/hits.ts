@@ -1,6 +1,6 @@
 /** What a mod does at the moment its weapon hits. Anything that hurts again is queued for the end of the tick. */
 import { DT } from "../constants.ts";
-import { repair } from "../repair.ts";
+import { canRepair, repair } from "../repair.ts";
 import type { DamageSource, Enemy, WeaponState, World } from "../types.ts";
 import {
   CHILL,
@@ -69,7 +69,7 @@ function leech(world: World): void {
   const { player, modState } = world;
   const { boosted, heal } = leechNow(world);
   const amount = Math.min(heal, Math.floor(modState.repairs));
-  if (!world.rules.healDrops || player.hp >= player.maxHp || amount < 1) return;
+  if (!world.rules.healDrops || !canRepair(world) || amount < 1) return;
   modState.repairs -= amount;
   repair(world, amount);
   if (boosted) world.events.push("leech", player.x, player.y, amount);

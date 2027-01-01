@@ -42,3 +42,8 @@ export function run(w: World, ticks: number, input: Input = { x: 0, y: 0 }): voi
 export const seen = (w: World, type: string, kind?: string): number =>
   w.events.items.slice(0, w.events.count).filter((e) => e.type === type && (kind === undefined || e.kind === kind))
     .length;
+
+/** Makes every enemy out there an elite. */
+export function crown(w: World): void {
+  for (let i = 0; i < w.enemies.count; i++) w.enemies.items[i].elite = true;
+}

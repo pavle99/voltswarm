@@ -79,7 +79,7 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; the timer and boss bar top centre; kills and game speed top right; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Hover a weapon there (or Tab to it), in a run, on a card choice or while paused, for its level or evolved form, damage, mods, and where its bonus damage came from: level-up cards, caches and automatic Amplifies (a run saved before 0.17 shows the part it can't tell apart as "earlier"). Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Stats from the choice of three](#choice-of-three) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Hover a weapon there (or Tab to it), in a run, on a card choice or while paused, for its level or evolved form, damage, mods, and where its bonus damage came from: level-up cards, caches and automatic Amplifies (a run saved before 0.17 shows the part it can't tell apart as "earlier"). Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Stats from the choice of three](#choice-of-three) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship, with any [shield](#shield) after it. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
 The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
@@ -114,13 +114,19 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 - **Boss**: a telegraphed dash and a telegraphed ring of shots.
 - **Mini-boss**: [the Reaver](#the-reaver), about halfway through.
 - **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
-  - Repair: 30% of max HP back.
+  - Repair: 30% of max HP back. Past full health it builds a [shield](#shield), so it is worth taking at full too.
   - Magnet: pulls in every gem.
   - Surge: double damage for 10 seconds (not for Chain Reaction).
   - Overload: blasts everything nearby.
   - Stasis: freezes the swarm and all shots for 5 seconds. The boss is not affected.
 - Enemies get tougher, faster and more numerous over time. From 2:00 a ring of Drifters closes in every 45 seconds.
 - **The second half.** From 4:00 until the boss, the swarm steps up beyond that steady growth: health, speed and damage climb faster, tougher kinds take the place of Drifters, more Spitters and Heralds can be alive at once, and the closing rings get denser, with Darts and Bulwarks in them.
+
+### Shield
+
+Any repair that would go past full health builds a shield instead, up to 10% of max HP: pickups, the Calm beacon, the Repair card, Leech, Salvage, max HP taken with repair, and the full repair a boss gives in [endless](#endless). Hits use it up before health, and it stays until they do. It shows as a pale rim and block on the health bar, and as a number after your health.
+
+A hit that only takes shield is still a hit, with its moment of safety and its place on the death screen. The drop to 1× looks at health alone, and a shrine takes its price from health. Where a run allows no repair ([Famine](#modifiers), or [threat level](#threat-levels) 10) there is no shield.
 
 ## Elite types
 

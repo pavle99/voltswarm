@@ -354,6 +354,8 @@ export interface Player extends Body {
   radius: number;
   hp: number;
   maxHp: number;
+  /** Built by repair past full health, and used up by hits before it. */
+  shield: number;
   level: number;
   xp: number;
   xpToNext: number;
