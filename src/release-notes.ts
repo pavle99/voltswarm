@@ -16,6 +16,16 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.20.0",
+    date: "2027-01-01",
+    title: "Ways to heal",
+    added: [
+      "Salvage, a new weapon mod: it repairs 10% of your max HP when an elite that weapon hit is destroyed.",
+      "Shields: repair past full health now builds a shield, up to 10% of your max HP. Hits use it up before your health.",
+    ],
+    changed: ["Below 40% health, Leech repairs 4 HP at a time, up to 2% of your max HP a second."],
+  },
+  {
     version: "0.19.0",
     date: "2027-01-01",
     title: "Two bosses and the Warlords",
