@@ -1,10 +1,11 @@
 /**
  * Each ship's own trait, always on. Spark zaps what it dashes through, Wisp turns near misses
- * into a veil, Bastion turns a crowd into a quake. All of it is plain state in world.trait.
+ * into a veil, Bastion turns a crowd into a quake, Mirage throws off a decoy when hit. All of it is plain state in world.trait.
  */
 import { damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { airborne, dashCooldown } from "../dash.ts";
+import { AFTERIMAGE } from "../decoy/tuning.ts";
 import { anchored, MAX_ENEMY_RADIUS, touches } from "../enemies/enemy-core.ts";
 import type { ShipId } from "../meta/meta.ts";
 import { strength } from "../mythics/strength.ts";
@@ -16,6 +17,10 @@ export const TRAITS: Record<ShipId, { name: string; description: string }> = {
   spark: { name: "Jumpstart", description: "Dashing through enemies zaps them and brings the dash back sooner." },
   wisp: { name: "Slip Veil", description: "Near misses raise a veil that takes the next hit." },
   bastion: { name: "Quake", description: "A crowd around you builds up to a shockwave. Slamming into one helps." },
+  mirage: {
+    name: "Afterimage",
+    description: `A hit that costs health throws off a decoy by itself, at most every ${AFTERIMAGE.seconds} seconds.`,
+  },
 };
 
 /** Elites, the Reaver and the boss press harder than one enemy each. */
@@ -153,10 +158,17 @@ function updateQuake(world: World): void {
   quake(world);
 }
 
+/** Only gets ready here: what sets it off is a hit (decoy/decoy.ts). */
+function updateAfterimage({ trait }: World): void {
+  trait.charge = Math.min(1, trait.charge + DT / AFTERIMAGE.seconds);
+  if (trait.charge >= FULL) trait.charge = 1;
+}
+
 const UPDATES: Record<ShipId, (world: World) => void> = {
   spark: updateArcDash,
   wisp: updateVeil,
   bastion: updateQuake,
+  mirage: updateAfterimage,
 };
 
 /** Needs this tick's enemy grid, and runs before the Mythics, so its kills set them off. */

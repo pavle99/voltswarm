@@ -170,6 +170,7 @@ export function createWorld(
     },
     dash: { cooldown: 0, ticks: 0, vx: 0, vy: 0, landed: false },
     trait: { charge: 0, sweeping: false, zapped: [], bossRearm: 0 },
+    decoys: [],
     passiveState: createPassiveState(),
     stats,
     weapons: [{ id: loadout.weapon, level: 1, boost: 1, timer: 0.5 }],

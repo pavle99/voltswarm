@@ -1,10 +1,12 @@
 /**
  * The Space ability, one per ship. Spark dashes, Wisp blinks, Bastion leaps and lands in a
- * shockwave. All of it is plain state in world.dash, so a saved run resumes mid-move.
+ * shockwave, and Mirage dashes a little way and leaves a decoy. All of it is plain state in world.dash, so a saved run resumes mid-move.
  */
 import { clampToArena } from "./arena.ts";
 import { damageEnemy } from "./combat.ts";
 import { DT } from "./constants.ts";
+import { placeDecoy } from "./decoy/decoy.ts";
+import type { Decoy } from "./decoy/lure.ts";
 import { MAX_ENEMY_RADIUS } from "./enemies/enemy-core.ts";
 import type { ShipId } from "./meta/meta.ts";
 import { ruleNow } from "./meta/threat.ts";
@@ -14,6 +16,11 @@ import { hpScale } from "./scaling.ts";
 import { dashThrough } from "./terrain/fuse.ts";
 import { slamCharge } from "./traits/slam.ts";
 import type { Enemy, World } from "./types.ts";
+
+export interface DecoyState {
+  /** Mirage's decoys, standing or just gone. */
+  decoys: Decoy[];
+}
 
 /** The ship's Space ability. */
 export interface DashState {
@@ -44,6 +51,7 @@ export const DASHES: Record<ShipId, DashInfo> = {
   wisp: { name: "Blink", cooldown: 4, distance: 230, ticks: 0, invuln: 0.35 },
   // Safe for the whole flight and a moment after, so the landing isn't a trap.
   bastion: { name: "Leap", cooldown: 6, distance: 210, ticks: 33, invuln: 0.8 },
+  mirage: { name: "Decoy", cooldown: 7, distance: 150, ticks: 8, invuln: 0.35 },
 };
 
 /** Cooldown taken off per Workshop rank. */
@@ -80,6 +88,7 @@ export function dashMove(world: World, pressed: boolean): boolean {
     const { x: tx, y: ty } = dashThrough(world, aimX, aimY);
     world.events.push("dash", p.x, p.y, 0, ship, tx, ty);
     tearRift(world, p.x, p.y, tx, ty);
+    if (ship === "mirage") placeDecoy(world, p.x, p.y);
     if (info.ticks === 0) {
       // Teleport: nothing to interpolate.
       p.x = p.px = tx;

@@ -4,7 +4,15 @@ import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 
 import { fullMastery, type MasteryRanks, THIRD_RANK } from "../../src/sim/meta/mastery.ts";
-import { defaultLoadout, type Loadout, SHIPS, STAGE_IDS, UPGRADE_IDS, UPGRADES } from "../../src/sim/meta/meta.ts";
+import {
+  defaultLoadout,
+  type Loadout,
+  type ShipId,
+  SHIPS,
+  STAGE_IDS,
+  UPGRADE_IDS,
+  UPGRADES,
+} from "../../src/sim/meta/meta.ts";
 import { MODIFIER_IDS } from "../../src/sim/meta/modifiers.ts";
 import { START_WEAPONS } from "../../src/sim/meta/start-weapons.ts";
 import { MAX_THREAT } from "../../src/sim/meta/threat.ts";
@@ -73,7 +81,7 @@ type LoadoutFlags = Record<"ship" | "weapon" | "boss" | "stage" | "threat", stri
 function loadoutFrom(values: LoadoutFlags, evolve: readonly EvolutionId[]): Loadout {
   const loadout: Loadout = {
     ...defaultLoadout(),
-    ship: oneOf("ship", values.ship, ["spark", "wisp", "bastion"]),
+    ship: oneOf("ship", values.ship, Object.keys(SHIPS) as ShipId[]),
     weapon: oneOf("weapon", values.weapon, START_WEAPONS),
     boss: oneOf("boss", values.boss, ["core", "matriarch"]),
     stage: oneOf("stage", values.stage, STAGE_IDS),

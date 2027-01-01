@@ -25,6 +25,7 @@ import { Layer, MAX_CIRCLE_SEGMENTS, WHITE } from "../layer.ts";
 import { SiteView } from "../sites.ts";
 import { TerrainView } from "../terrain.ts";
 import { updateAftershocks } from "./deaths.ts";
+import { DECOY_PARTICLES, drawDecoys } from "./decoys.ts";
 import { DRONE_PARTICLES, drawDrones } from "./drones.ts";
 import { drawEmbers, EMBER_PARTICLES } from "./embers.ts";
 import { drawEnemies } from "./enemies.ts";
@@ -95,6 +96,7 @@ const FX_EXTRA =
   HARPOON_PARTICLES.fx +
   MYTHIC_GROUND_PARTICLES.fx +
   MYTHIC_PARTICLES.fx +
+  DECOY_PARTICLES.fx +
   MASTERY_PARTICLES.fx +
   STRAND_PARTICLES;
 
@@ -139,6 +141,7 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView; terrain: Terrai
         DRONE_PARTICLES.top +
         HARPOON_PARTICLES.top +
         MYTHIC_PARTICLES.top +
+        DECOY_PARTICLES.top +
         MASTERY_PARTICLES.top +
         32,
       base,
@@ -151,7 +154,12 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView; terrain: Terrai
 }
 
 function cutShips({ ships }: Atlas): Record<ShipId, Piece[]> {
-  return { spark: cutPieces(ships.spark), wisp: cutPieces(ships.wisp), bastion: cutPieces(ships.bastion) };
+  return {
+    spark: cutPieces(ships.spark),
+    wisp: cutPieces(ships.wisp),
+    bastion: cutPieces(ships.bastion),
+    mirage: cutPieces(ships.mirage),
+  };
 }
 
 function cutEnemies(atlas: Atlas): Map<KillKind, Piece[]> {
@@ -363,6 +371,7 @@ class PixiRenderer implements Renderer {
     drawDrones(scene, world, alpha);
     drawMastery(scene, world, alpha);
     drawMythics(scene, world, alpha);
+    drawDecoys(scene, world);
     drawPlayer(scene, world, alpha);
     // Last, so nothing of the player's covers an enemy shot.
     drawShots(scene, world, alpha);

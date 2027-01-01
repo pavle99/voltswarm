@@ -222,6 +222,17 @@ const SOUNDS: Record<SfxId, (voice: Voice) => void> = {
     tone(ctx, out, "triangle", 130 * jitter, 520, t, 0.16, 0.12, 0.05, 1800);
     tone(ctx, out, "sine", 520 * jitter, 65, t + 0.12, 0.32, 0.18, 0.01);
   },
+  // two detuned copies of one note, drifting apart
+  [SFX.decoy]: ({ ctx, out, t, jitter }) => {
+    tone(ctx, out, "triangle", 740 * jitter, 520, t, 0.3, 0.09, 0.01, 3000);
+    tone(ctx, out, "triangle", 752 * jitter, 900, t + 0.04, 0.3, 0.07, 0.01, 3000);
+  },
+  // the copy folding in on itself, then bursting
+  [SFX.decoyBurst]: ({ ctx, out, buf, t, jitter }) => {
+    tone(ctx, out, "sine", 900 * jitter, 70, t, 0.16, 0.16, 0.002);
+    tone(ctx, out, "sine", 190 * jitter, 42, t + 0.08, 0.4, 0.28, 0.004);
+    noise(ctx, out, buf, "bandpass", 2600, 300, t + 0.08, 0.3, 0.2, 1.2);
+  },
   // a small pane breaking
   [SFX.shardBreak]: ({ ctx, out, buf, t, jitter }) => {
     noise(ctx, out, buf, "highpass", 6500 * jitter, 3800, t, 0.09, 0.07);

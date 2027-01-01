@@ -7,6 +7,7 @@ import { clampToArena } from "../arena.ts";
 import { radialShot } from "../bosses/boss-shots.ts";
 import { DT } from "../constants.ts";
 import { airborne } from "../dash.ts";
+import { markOf } from "../decoy/lure.ts";
 import { chargePlate, floorTaken, plateAt, plateX, plateY } from "../floor/plates.ts";
 import { hurtPlayer } from "../player.ts";
 import { damageScale, lateShare } from "../scaling.ts";
@@ -107,7 +108,7 @@ const WIRE_DAMAGE = 1.2;
 
 /** (dirX, dirY) becomes the wire's far end, in world units. It is fixed from the first warning. */
 function string(world: World, e: Enemy): void {
-  const p = world.player;
+  const p = markOf(world, e);
   const dx = p.x + p.faceX * WIRE_AHEAD - e.x;
   const dy = p.y + p.faceY * WIRE_AHEAD - e.y;
   const length = Math.hypot(dx, dy) || 1;
@@ -166,7 +167,8 @@ function updateStoker(world: World, e: Enemy, dx: number, dy: number, dist: numb
   if (dist > STOKER_KEEP) moveAlong(e, dx / dist, dy / dist, speed);
   if (e.phaseT > 0 || dist > STOKE_RANGE || floorTaken(world)) return;
   // (dirX, dirY) is the middle of the plate it is lighting.
-  const plate = plateAt(world.player.x, world.player.y);
+  const mark = markOf(world, e);
+  const plate = plateAt(mark.x, mark.y);
   e.dirX = plateX(plate);
   e.dirY = plateY(plate);
   setPhase(e, "stoke", STOKE_SECONDS);

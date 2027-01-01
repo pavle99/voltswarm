@@ -5,6 +5,7 @@
 import { clampToArena } from "../arena.ts";
 import { DT } from "../constants.ts";
 import { airborne } from "../dash.ts";
+import { markOf } from "../decoy/lure.ts";
 import { hurtPlayer } from "../player.ts";
 import { lateShare } from "../scaling.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
@@ -58,7 +59,7 @@ export function updateBlinker(world: World, e: Enemy, dx: number, dy: number, di
     default:
       if (dist > 2) moveAlong(e, dx / dist, dy / dist, speed);
       if (e.phaseT <= 0 && dist > BLINK_MIN && dist < BLINK_MAX) {
-        const p = world.player;
+        const p = markOf(world, e);
         // Spread by id, so a group does not land on one point. No randomness needed.
         const angle = Math.atan2(p.faceY, p.faceX) + ((e.id % 5) - 2) * 0.45;
         e.dirX = clampToArena(p.x + Math.cos(angle) * BLINK_AHEAD, e.radius);
@@ -132,7 +133,9 @@ export function updateSiphon(world: World, e: Enemy, dx: number, dy: number, dis
     case "pull": {
       const p = world.player;
       // A leap is over the pull, and a dash simply outruns it.
-      if (dist < PULL_RADIUS && dist > e.radius + p.radius && !airborne(world)) {
+      // One lured by a decoy has hold of that, and of nothing it could drag.
+      const held = markOf(world, e) === p && !airborne(world);
+      if (held && dist < PULL_RADIUS && dist > e.radius + p.radius) {
         p.x = clampToArena(p.x - (dx / dist) * PULL_SPEED * DT, p.radius);
         p.y = clampToArena(p.y - (dy / dist) * PULL_SPEED * DT, p.radius);
       }

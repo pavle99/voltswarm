@@ -1,6 +1,6 @@
 import type { BossFight } from "./bosses/fight.ts";
 import type { MiniBoss } from "./bosses/reaver-state.ts";
-import type { DashState } from "./dash.ts";
+import type { DashState, DecoyState } from "./dash.ts";
 import type { EliteBlast } from "./enemies/affix-hits.ts";
 import type { Affixed } from "./enemies/affix-info.ts";
 import type { KinKind, KinPhase } from "./enemies/breeds.ts";
@@ -81,7 +81,7 @@ export type EvolutionId =
   | "aegis"
   | "wrecker";
 /** What dealt a hit, for the damage breakdown on the summary. */
-export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "floor" | "reactor" | "trait" | "magnet";
+export type DamageSource = WeaponId | MythicId | "bomb" | "dash" | "decoy" | "floor" | "reactor" | "trait" | "magnet";
 export type EnemyKind =
   | "drifter"
   | "dart"
@@ -404,7 +404,7 @@ export interface Input extends QueueInput {
   dash?: boolean;
 }
 
-export interface World extends GivenState, PickedState {
+export interface World extends GivenState, PickedState, DecoyState {
   seed: string;
   /** The UTC day of a daily run, else null. */
   daily: string | null;

@@ -135,6 +135,8 @@ test("a profile saved in 0.18.1 loads with nothing lost", () => {
   const loaded = parseProfile(JSON.parse(JSON.stringify(old)));
   expect(loaded).toStrictEqual({
     ...old,
+    // Its 9 open on the grid is a win at Threat 8, so it has Mirage.
+    unlocked: ["wisp", "rift", "foundry", "mirage"],
     ranks: { ...(old.ranks as object), shrine: 0, nanites: 0 },
     bounties: {},
     records: emptyProfile().records,
