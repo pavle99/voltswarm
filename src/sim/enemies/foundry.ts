@@ -14,8 +14,8 @@ import type { Enemy, EnemyKind, World } from "../types.ts";
 import { moveAlong, setPhase } from "./enemy-core.ts";
 
 /** Dynamos join after 45 seconds, then pylons (1:45), darts (2:00), bulwarks (3:00) and stokers (3:20). */
-export function pickFoundryKind(time: number, roll: number): EnemyKind {
-  const late = lateShare(time);
+export function pickFoundryKind(time: number, roll: number, bossAt?: number): EnemyKind {
+  const late = lateShare(time, bossAt);
   const dynamo = time < 45 ? 0 : Math.min(0.07, 0.025 + (time - 45) / 9000) + 0.06 * late;
   const pylon = time < 105 ? 0 : Math.min(0.03, 0.008 + (time - 105) / 9000) + 0.02 * late;
   const dart = time < 120 ? 0 : Math.min(0.2, 0.08 + (time - 120) / 2000) + 0.07 * late;
@@ -69,7 +69,7 @@ export function soak(world: World, e: Enemy): void {
 
 function vent(world: World, e: Enemy): void {
   const first = Math.atan2(e.dirY, e.dirX);
-  const damage = VENT_DAMAGE * damageScale(world.time);
+  const damage = VENT_DAMAGE * damageScale(world.time, world.rules.bossAt);
   world.events.push("vent", e.x, e.y, 0, e.kind);
   for (let i = 0; i < VENT_SHOTS; i++) {
     const a = first + (i / VENT_SHOTS) * Math.PI * 2;

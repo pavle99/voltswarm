@@ -6,6 +6,9 @@ export const VIEW_HEIGHT = 900;
 export const RUN_SECONDS = 600;
 export const BOSS_SECONDS = 540;
 export const MAX_ENEMIES = 2500;
+/** Share of max HP that Scarred takes with every hit that costs health, and the most it takes in all. */
+export const SCAR_STEP = 0.02;
+export const SCAR_MOST = 0.5;
 export const MAX_SHOTS = 600;
 export const MAX_GEMS = 1500;
 export const MAX_RINGS = 32;

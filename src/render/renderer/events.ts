@@ -3,6 +3,7 @@ import { INTRO_SECONDS } from "../../feel.ts";
 import { BOMB_RADIUS } from "../../sim/constants.ts";
 import type { EventType, GameEvent } from "../../sim/events.ts";
 import type { PickupKind, World } from "../../sim/types.ts";
+import { sightFade } from "../clarity.ts";
 import type { NumberStyle } from "../effects/number-pool.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { bossDown, enemyKilled, shipDown } from "./deaths.ts";
@@ -267,12 +268,24 @@ function shieldRaised(scene: Scene, e: GameEvent, world: World): void {
   view.jolt(0.5);
 }
 
+/** What says where an enemy is: numbers, sparks and deaths. */
+const TELLS: ReadonlySet<EventType> = new Set(["hit", "crit", "kill"]);
+
+/** Seen from anywhere. */
+const ALWAYS_SEEN: ReadonlySet<string> = new Set(["boss", "reaver"]);
+
+/** Blackout: nothing of that kind from the dark. */
+function hidden(e: GameEvent, { player, rules }: World): boolean {
+  const tells = TELLS.has(e.type) && !ALWAYS_SEEN.has(e.kind);
+  return tells && sightFade(e.x - player.x, e.y - player.y, rules.sight) === 0;
+}
+
 /** Reads world.events without clearing it. */
 export function readEvents(scene: Scene, world: World): void {
   const { events } = world;
   for (let i = 0; i < events.count; i++) {
     const e = events.items[i];
-    HANDLERS[e.type]?.(scene, e, world);
+    if (!hidden(e, world)) HANDLERS[e.type]?.(scene, e, world);
   }
 }
 

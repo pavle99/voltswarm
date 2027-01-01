@@ -2,7 +2,7 @@
 import { ARENA_HALF, DT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import type { Rng } from "../rng.ts";
-import { hpScale } from "../scaling.ts";
+import { hpScale, scheduled } from "../scaling.ts";
 import { openWay } from "../terrain/cover.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
 import { addEnemy, setPhase } from "./enemy-core.ts";
@@ -34,20 +34,20 @@ const RUSH_SECONDS = 4.5;
 const FROM_SIDE = 1050;
 const FROM_ABOVE = 650;
 
-export function createSwarm(rng: Rng): SwarmState {
+export function createSwarm(rng: Rng, bossAt: number): SwarmState {
   const first = rng.int(SWARM_KINDS.length);
-  return { next: swarmTick(rng, 0), count: 0, first, strikeAt: 0, kind: "ring", dirX: 1, dirY: 0 };
+  return { next: swarmTick(rng, 0, bossAt), count: 0, first, strikeAt: 0, kind: "ring", dirX: 1, dirY: 0 };
 }
 
-function swarmTick(rng: Rng, index: number): number {
-  return Math.round((SWARM_TIMES[index] + rng.range(-JITTER, JITTER)) / DT);
+function swarmTick(rng: Rng, index: number, bossAt: number): number {
+  return Math.round((scheduled(SWARM_TIMES[index], bossAt) + rng.range(-JITTER, JITTER)) / DT);
 }
 
 /** The tick of the event after the one that just came, or Infinity when that was the last. */
 function nextSwarm(world: World): number {
   const { rng, swarm, tick, endless } = world;
   if (endless) return tick + Math.round((ENDLESS_EVERY + rng.swarm.range(-JITTER, JITTER)) / DT);
-  return swarm.count < SWARM_TIMES.length ? swarmTick(rng.swarm, swarm.count) : swarm.next;
+  return swarm.count < SWARM_TIMES.length ? swarmTick(rng.swarm, swarm.count, world.rules.bossAt) : swarm.next;
 }
 
 export function updateSwarms(world: World): void {
@@ -155,7 +155,7 @@ function march(
   // Points outside the arena are dropped, not squeezed along the edge.
   if (Math.abs(x) > ARENA_HALF || Math.abs(y) > ARENA_HALF) return;
   if (world.endless && crowded(world)) return;
-  const e: Enemy | null = addEnemy(world, kind, x, y, hpScale(world.time));
+  const e: Enemy | null = addEnemy(world, kind, x, y, hpScale(world.time, world.rules.bossAt));
   if (!e) return;
   setPhase(e, "march", seconds);
   e.dirX = dirX;

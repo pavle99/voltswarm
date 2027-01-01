@@ -28,7 +28,7 @@ function brood(world: World, boss: Enemy): void {
       i % 4 === 0 ? "dart" : "drifter",
       boss.x + Math.cos(a) * 110,
       boss.y + Math.sin(a) * 110,
-      hpScale(world.time),
+      hpScale(world.time, world.rules.bossAt),
     );
   }
 }

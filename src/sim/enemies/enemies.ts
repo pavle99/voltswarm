@@ -115,7 +115,7 @@ function updateMarch(world: World, e: Enemy, pace: number): void {
   moveAlong(e, e.dirX, e.dirY, e.speed * pace);
   e.phaseT -= DT;
   if (e.phaseT > 0) return;
-  e.speed = ENEMY_KINDS[e.kind].speed * speedScale(world.time) * ruleNow(world, "enemySpeed");
+  e.speed = ENEMY_KINDS[e.kind].speed * speedScale(world.time, world.rules.bossAt) * ruleNow(world, "enemySpeed");
   setPhase(e, "chase", 1);
 }
 

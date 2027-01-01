@@ -5,6 +5,7 @@ import { defaultLoadout } from "../src/sim/meta/meta.ts";
 import {
   LOSS_CAP,
   MODIFIER_IDS,
+  ORIGINAL_IDS,
   rulesFor,
   runMultiplier,
   runScore,
@@ -34,7 +35,7 @@ test("threat and modifiers multiply each other", () => {
   const levels = Array.from({ length: MAX_THREAT + 1 }, (_, level) => scoreMultiplier([], level));
   expect(levels).toStrictEqual([1, 1.25, 1.5, 1.75, 2, 2.25, 2.75, 3.25, 4, 5, 6]);
   expect(scoreMultiplier(["overclock", "fragile"], 6)).toBeCloseTo(2.75 * 1.35 * 1.5);
-  expect(scoreMultiplier(MODIFIER_IDS)).toBeCloseTo(1.35 * 1.25 * 1.25 * 1.35 * 1.4 * 1.5);
+  expect(scoreMultiplier(ORIGINAL_IDS)).toBeCloseTo(1.35 * 1.25 * 1.25 * 1.35 * 1.4 * 1.5);
 });
 
 test("a lost run is paid at no more than the cap, and a won or endless one in full", () => {

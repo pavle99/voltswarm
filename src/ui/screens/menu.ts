@@ -2,16 +2,24 @@
 import { VERSION } from "../../release-notes.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../../settings.ts";
 import { bossesOf } from "../../sim/bosses/fight.ts";
+import { BOSS_SECONDS, RUN_SECONDS } from "../../sim/constants.ts";
 import type { Credit } from "../../sim/meta/credit.ts";
 import { dailyKey, dailyModifiers } from "../../sim/meta/daily.ts";
 import type { HistoryEntry } from "../../sim/meta/history.ts";
 import { SHIPS, type Profile } from "../../sim/meta/meta.ts";
-import { LOSS_CAP, MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "../../sim/meta/modifiers.ts";
-import type { ModifierId } from "../../sim/types.ts";
+import {
+  LOSS_CAP,
+  MODIFIER_IDS,
+  MODIFIERS,
+  modifierInfo,
+  pickOf,
+  rulesFor,
+  scoreMultiplier,
+} from "../../sim/meta/modifiers.ts";
+import type { ModifierPick } from "../../sim/meta/rules.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
 import { BOSS_CARDS } from "../hud/announce.ts";
-import { icon } from "../icons.ts";
 import { chargeLabel, loadoutPicker, threatPicker, workshopPanel, type Equip } from "../meta.ts";
 import { heading, scroller, section } from "../pieces.ts";
 import type { Screen } from "../screen.ts";
@@ -20,6 +28,7 @@ import type { SavedRun, UiCallbacks } from "../types.ts";
 import { achievementsPanel, creditNote } from "./achievements.ts";
 import { helpPanel } from "./help.ts";
 import { historyPanel } from "./history.ts";
+import { modifierCards, type Chosen } from "./modifier-cards.ts";
 import { newsLink, newsPanel } from "./news.ts";
 import type { Toggles } from "./toggles.ts";
 
@@ -39,6 +48,8 @@ function runKind({ daily, endless }: SavedRun): string {
   return endless ? " endless" : "";
 }
 
+const clock = (seconds: number): string => `${seconds / 60}:00`;
+
 export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallbacks) {
   const state: MenuState = {
     profile: null,
@@ -49,7 +60,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
     seen: VERSION,
   };
   // Start screen choices, remembered while the page is open.
-  const chosen = new Set<ModifierId>();
+  const chosen: Chosen = new Map();
   let seedText = "";
 
   function continueButton(): HTMLButtonElement {
@@ -154,7 +165,8 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
     callbacks.onSeeNews();
   }
 
-  const selectedModifiers = (): ModifierId[] => MODIFIER_IDS.filter((id) => chosen.has(id));
+  const selectedModifiers = (): ModifierPick[] =>
+    MODIFIER_IDS.filter((id) => chosen.has(id)).map((id) => pickOf(id, chosen.get(id)));
 
   /** Starts a run with what Run setup holds. */
   function startButton(label: string, className: string): { b: HTMLButtonElement; begin: () => void } {
@@ -198,7 +210,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
       WEAPON_INFO[weapon].name,
       // The other stages bring their own.
       ...(stage === "grid" ? [bosses.join(" + ")] : []),
-      ...selectedModifiers().map((id) => MODIFIERS[id].name),
+      ...selectedModifiers().map((pick) => modifierInfo(pick).name),
       ...(seedText.trim() ? [`Seed ${seedText.trim()}`] : []),
     ];
     return el(
@@ -219,6 +231,12 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
     return [note];
   }
 
+  function goalText(): string {
+    const { bossAt } = rulesFor(selectedModifiers());
+    const overload = bossAt + RUN_SECONDS - BOSS_SECONDS;
+    return `Survive, grow, and destroy the boss that arrives at ${clock(bossAt)}. At ${clock(overload)} the arena overloads.`;
+  }
+
   function startPanel(settings: Settings): HTMLElement {
     const { saved } = state;
     const primary = saved ? "vs-button vs-start" : "vs-button vs-primary vs-start";
@@ -226,12 +244,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
     return el(
       "div",
       "vs-start-screen",
-      el(
-        "header",
-        "vs-hero",
-        heading("h1", "Voltswarm", "vs-logo"),
-        el("p", "vs-goal", "Survive, grow, and destroy the boss that arrives at 9:00. At 10:00 the arena overloads."),
-      ),
+      el("header", "vs-hero", heading("h1", "Voltswarm", "vs-logo"), el("p", "vs-goal", goalText())),
       el("div", "vs-row vs-launch", ...(saved ? [continueButton()] : []), start.b),
       setupSummary(),
       ...creditNotes(),
@@ -268,29 +281,6 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
     return seed;
   }
 
-  function modifierCards(onToggle: () => void): HTMLElement {
-    const cards = el("div", "vs-mods");
-    for (const id of MODIFIER_IDS) {
-      const info = MODIFIERS[id];
-      const card = button(
-        "vs-mod",
-        () => {
-          if (!chosen.delete(id)) chosen.add(id);
-          card.setAttribute("aria-pressed", String(chosen.has(id)));
-          onToggle();
-        },
-        icon(id),
-        el("span", "vs-mod-name", info.name),
-        el("span", "vs-mod-bonus", `×${info.factor}`),
-        el("span", "vs-mod-text", info.description),
-      );
-      card.dataset.choice = `mod-${id}`;
-      card.setAttribute("aria-pressed", String(chosen.has(id)));
-      cards.append(card);
-    }
-    return cards;
-  }
-
   function setupPanel(): HTMLElement {
     const start = startButton("Start", state.saved ? "vs-button vs-start" : "vs-button vs-primary vs-start");
     const total = totalOutput();
@@ -314,7 +304,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
           section("Loadout", loadoutPicker(state.profile!, onEquip)),
           section("Threat: tougher enemies, higher score", threatPicker(state.profile!, onEquip)),
         ),
-        section("Modifiers: harder run, higher score", modifierCards(refresh)),
+        section("Modifiers: harder run, higher score", modifierCards(chosen, refresh)),
       ),
       limit,
       el(

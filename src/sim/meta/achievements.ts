@@ -1,10 +1,10 @@
 /** One-time goals. Each is checked when a run, or its endless part, is settled and pays its Charge once. */
-import { BOSS_SECONDS } from "../constants.ts";
 import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
-import type { ModifierId, StageId, World } from "../types.ts";
+import type { StageId, World } from "../types.ts";
 import { slotsUsed } from "../upgrades/slots.ts";
 import type { Profile } from "./meta.ts";
-import { MODIFIER_IDS } from "./modifiers.ts";
+import { ORIGINAL_IDS } from "./modifiers.ts";
+import type { ModifierId } from "./rules.ts";
 import { START_WEAPONS } from "./start-weapons.ts";
 import { MAX_THREAT } from "./threat.ts";
 
@@ -78,6 +78,8 @@ const OVERTIME_SECONDS = 480;
 const ENCORE_BOSSES = 3;
 /** Seconds from the boss arriving that Short Circuit allows. */
 const QUICK_SECONDS = 25;
+/** How many modifiers Full Load asks for: all there were when it was made. */
+const FULL_LOAD = ORIGINAL_IDS.length;
 /** The floating point noise a multiplier may carry. */
 const EPSILON = 1e-9;
 
@@ -88,7 +90,7 @@ const wonOn = (w: World, stage: StageId): boolean => won(w) && w.loadout.stage =
  * How score multipliers added up while there were five threat levels. `records.oldMultiplier` is from that
  * time, and is the only record that can stand as proof of a win.
  */
-const OLD_BONUSES: Record<ModifierId, number> = {
+const OLD_BONUSES: Partial<Record<ModifierId, number>> = {
   overclock: 0.25,
   hardened: 0.25,
   swarm: 0.25,
@@ -107,7 +109,7 @@ function oldMost(modifiers: number, threat: number): number {
 
 /** The threat level an old record shows by being out of reach of modifiers alone. */
 function oldThreatWon({ records }: Profile): number {
-  const beyond = records.oldMultiplier - oldMost(MODIFIER_IDS.length, 0);
+  const beyond = records.oldMultiplier - oldMost(ORIGINAL_IDS.length, 0);
   return Math.min(OLD_MAX_THREAT, Math.ceil(beyond / OLD_THREAT_BONUS - EPSILON));
 }
 
@@ -279,11 +281,11 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
   threat10: threatGoal(MAX_THREAT, "Last One Standing", 250),
   overload6: {
     name: "Full Load",
-    description: "Win with all six modifiers on.",
+    description: "Win with any six modifiers on.",
     group: "climb",
     reward: 250,
-    done: (w) => won(w) && w.modifiers.length >= MODIFIER_IDS.length,
-    proven: (p) => oldWonWith(MODIFIER_IDS.length, p),
+    done: (w) => won(w) && w.modifiers.length >= FULL_LOAD,
+    proven: (p) => oldWonWith(FULL_LOAD, p),
   },
   overtime: {
     name: "Overtime",
@@ -316,7 +318,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     description: `Destroy the boss within ${QUICK_SECONDS} seconds of its arrival.`,
     group: "style",
     reward: 50,
-    done: (w) => won(w) && w.time - BOSS_SECONDS <= QUICK_SECONDS,
+    done: (w) => won(w) && w.time - w.rules.bossAt <= QUICK_SECONDS,
     proven: ({ records }) => records.fastestBoss > 0 && records.fastestBoss <= QUICK_SECONDS,
     progress: ({ records }) =>
       records.fastestBoss ? { value: records.fastestBoss, goal: QUICK_SECONDS, unit: "fight" } : null,

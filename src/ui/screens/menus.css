@@ -279,6 +279,40 @@
   border-color: var(--vs-line);
 }
 
+.vs-mod-ranked {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#ui .vs-mod-ranked > .vs-mod {
+  flex: 1;
+}
+
+.vs-ranks {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--vs-dim);
+}
+
+#ui .vs-rank {
+  flex: 1;
+  padding: 3px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vs-dim);
+  background: rgb(8 13 28 / 0.85);
+  border-color: var(--vs-line);
+}
+
+#ui .vs-rank[aria-pressed="true"] {
+  color: var(--vs-pink);
+  background: rgb(255 79 163 / 0.14);
+  border-color: var(--vs-pink);
+}
+
 .vs-mod-name {
   font-weight: 700;
   color: var(--vs-text);

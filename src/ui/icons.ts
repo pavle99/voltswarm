@@ -1,6 +1,7 @@
+import type { ModifierId } from "../sim/meta/rules.ts";
 /** Inline icons on a 24×24 grid, drawn with the current text colour. */
 import type { ModId } from "../sim/mods/info.ts";
-import type { EvolutionId, ModifierId, MythicId, PassiveId, PickupKind, WeaponId } from "../sim/types.ts";
+import type { EvolutionId, MythicId, PassiveId, PickupKind, WeaponId } from "../sim/types.ts";
 import type { BoonId } from "../sim/upgrades/boon-info.ts";
 
 export type IconName =
@@ -141,6 +142,13 @@ const ICONS: Record<IconName, string> = {
   fragile:
     '<path d="M12 21C6 17 3 13.500 3 9a4.500 4.500 0 0 1 9-1.500A4.500 4.500 0 0 1 21 9c0 4.500-3 8-9 12z"/><path d="M12 7.500 9.500 12l5 2-2.500 6"/>',
   famine: '<circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800M12 8v3M10.500 9.500h3"/>',
+  scarred:
+    '<path d="M12 21C6 17 3 13.500 3 9a4.500 4.500 0 0 1 9-1.500A4.500 4.500 0 0 1 21 9c0 4.500-3 8-9 12z"/><path d="M7 15l10-7M9 11l2 3M13 9l2 3"/>',
+  shielded: '<path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z"/><circle cx="12" cy="11" r="3"/>',
+  draft: '<path d="M3 5h7v14H3zM14 5h7v14h-7z"/>',
+  early: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5H8M17 2l4 4M21 2v4h-4"/>',
+  blackout:
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-dasharray="1 2"/><circle cx="12" cy="12" r="9.500" stroke-dasharray="3 3"/>',
   copy: '<path d="M9 9h11v11H9zM15 5V4H4v11h1"/>',
   shrine:
     '<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="2"/><path d="M12 5v2M12 17v2M5 12h2M17 12h2"/>',

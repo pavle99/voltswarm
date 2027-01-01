@@ -1,8 +1,10 @@
 /** The player's numbers: base values, then ship, Workshop ranks and passives. */
+import { SCAR_MOST, SCAR_STEP } from "./constants.ts";
 import { SHIPS, UPGRADES, type Loadout } from "./meta/meta.ts";
+import type { Rules } from "./meta/rules.ts";
 import { HORIZON, REACTOR, TWIN } from "./mythics/tuning.ts";
 import { REGENERATOR, TARGETING_CRIT } from "./passives/tuning.ts";
-import type { PassiveId, Rules, World } from "./types.ts";
+import type { PassiveId, World } from "./types.ts";
 import { boonStats, ENDLESS_HP_PER_LEVEL } from "./upgrades/boon-info.ts";
 
 /** Derived from passives. */
@@ -54,13 +56,16 @@ export function overcritText(chance: number): string {
   return rest === 0 ? always : `${always}, ${rest}%${times(sure + 1)}`;
 }
 
+/** What Scarred has left of max HP: 1 without it, and never less than its floor. */
+export const scarShare = (scars: number): number => 1 - Math.min(SCAR_MOST, SCAR_STEP * scars);
+
 /** Applied on top of any HP gained, so ship, Hull and Fragile scale it alike. */
 export function hpMultiplier(loadout: Loadout, rules: Rules): number {
   return (1 + 0.05 * loadout.ranks.hull) * SHIPS[loadout.ship].hp * rules.playerHp;
 }
 
 export function computeStats(
-  world: Pick<World, "loadout" | "rules" | "power" | "passives" | "mythics" | "boons">,
+  world: Pick<World, "loadout" | "rules" | "power" | "passives" | "mythics" | "boons" | "scars">,
 ): Stats {
   const { loadout, rules } = world;
   const { ranks } = loadout;
@@ -72,7 +77,8 @@ export function computeStats(
     (BASE_STATS.maxHp + 20 * power("plating") + boons.maxHp) *
       hpMultiplier(loadout, rules) *
       (glass ? REACTOR.hp : 1) *
-      ENDLESS_HP_PER_LEVEL ** (world.boons.grown ?? 0),
+      ENDLESS_HP_PER_LEVEL ** (world.boons.grown ?? 0) *
+      scarShare(world.scars),
   );
   // A run saved before Nanites has no rank for it.
   const regen = UPGRADES.nanites.step * (ranks.nanites ?? 0) + REGENERATOR.share * power("regenerator") * maxHp;

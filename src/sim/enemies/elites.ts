@@ -55,7 +55,7 @@ function arrive(world: World, kind: EnemyKind, angle: number, beside: readonly A
   if (Math.abs(y + dy) > ARENA_HALF) dy = -dy;
   const affix = pickAffix(world, kind, world.rng.affix.next(), beside);
   const affix2 = world.rules.twinElites && affix ? secondAffix(world, kind, [...beside, affix]) : null;
-  const e = addEnemy(world, kind, x + dx, y + dy, hpScale(world.time));
+  const e = addEnemy(world, kind, x + dx, y + dy, hpScale(world.time, world.rules.bossAt));
   if (!e) return [];
   makeElite(e);
   if (world.endless) e.damage *= ENDLESS_DAMAGE;
@@ -70,12 +70,12 @@ export function updateElites(world: World): void {
   if (world.bossSpawned || world.time < world.nextElite || world.time > bossDue(world) - LAST_CALL) return;
   const rng = world.rng.elite;
   const angle = rng.range(0, Math.PI * 2);
-  const kind = pickKind(world.time + KIND_LEAD, rng.next(), world.loadout.stage);
+  const kind = pickKind(world.time + KIND_LEAD, rng.next(), world.loadout.stage, world.rules.bossAt);
   world.nextElite = world.time + rng.range(ELITE_GAP_MIN, ELITE_GAP_MAX) * world.rules.eliteGap;
   const first = arrive(world, kind, angle, []);
   // A partner rolls on the types' own stream, so the timer's rolls stay the same with or without it.
   const own = world.rng.affix;
   if (world.time < PAIR_FROM || own.next() >= PAIR_CHANCE) return;
-  const other = pickKind(world.time + KIND_LEAD, own.next(), world.loadout.stage);
+  const other = pickKind(world.time + KIND_LEAD, own.next(), world.loadout.stage, world.rules.bossAt);
   arrive(world, other, angle + own.range(0.6, 1.4) * Math.PI, first);
 }

@@ -19,7 +19,8 @@ import { createDailyWorld, dailyKey } from "../sim/meta/daily.ts";
 import { type EndlessResult, keepGoing, settleEndless } from "../sim/meta/endless.ts";
 import { recordEndless, recordRun } from "../sim/meta/history.ts";
 import { loadoutFor, settleRun, type Profile, type RunResult } from "../sim/meta/meta.ts";
-import type { ModifierId, Offer, World } from "../sim/types.ts";
+import type { ModifierPick } from "../sim/meta/rules.ts";
+import type { Offer, World } from "../sim/types.ts";
 import { createWorld } from "../sim/world.ts";
 import { createAnnouncer, ENDLESS_CARD } from "../ui/hud/announce.ts";
 import type { Ui, UiCallbacks } from "../ui/types.ts";
@@ -50,7 +51,7 @@ export class Game {
   shownOffers: Offer[] | null = null;
   overFor = 0;
   summaryShown = false;
-  modifiers: readonly ModifierId[] = [];
+  modifiers: readonly ModifierPick[] = [];
   private unsaved = 0;
   private risenFor = 0;
   /** Fast-forward right now. The one the player chose, kept across runs, is `settings.speed`. */

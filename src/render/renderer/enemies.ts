@@ -8,7 +8,7 @@ import type { Enemy, EnemyKind, EnemyPhase, World } from "../../sim/types.ts";
 import { type EnemyTextures, type PartKind } from "../art/bake.ts";
 import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { enemyPose, PART_LIMIT, type Pose } from "../art/parts.ts";
-import { SOFT_FLASH_RADIUS } from "../clarity.ts";
+import { sightFade, SOFT_FLASH_RADIUS } from "../clarity.ts";
 import { bgr, WHITE } from "../layer.ts";
 import { drawBoss, progress, type Telegraph } from "./boss.ts";
 import {
@@ -55,6 +55,10 @@ const TOUGH: ReadonlySet<EnemyKind> = new Set(["bulwark", "cluster", "herald", "
 const pose: Pose = { sx: 1, sy: 1, partAngle: 0, partScale: 1 };
 /** How the enemy being drawn turns and how big it is. Reused for every enemy. */
 const look: Look = { rotation: 0, scale: 1 };
+/** How far the enemy being drawn is lit, which Blackout lowers away from the ship. */
+let lit = 1;
+/** Below this the bars and shapes that would give an enemy away are left out. */
+const SHOWS = 0.5;
 
 export function drawEnemies(scene: Scene, world: World, alpha: number): void {
   const { items, count } = world.enemies;
@@ -63,6 +67,7 @@ export function drawEnemies(scene: Scene, world: World, alpha: number): void {
     if (e.dead) continue;
     const x = lerp(e.px, e.x, alpha);
     const y = lerp(e.py, e.y, alpha);
+    lit = litness(world, e, x, y);
     drawCrack(scene, world, e, x, y);
     const special = SPECIAL[e.kind];
     if (special) special(scene, world, e, x, y, alpha);
@@ -71,9 +76,14 @@ export function drawEnemies(scene: Scene, world: World, alpha: number): void {
   drawEliteBlasts(scene, world);
 }
 
+/** The boss and the mini-boss are seen from anywhere. */
+function litness({ player, rules }: World, e: Enemy, x: number, y: number): number {
+  return SPECIAL[e.kind] ? 1 : sightFade(x - player.x, y - player.y, rules.sight);
+}
+
 /** Over the body and the player's effects, under every warning. */
 function drawCrack(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
-  if (!isCracked(world, e) || !scene.view.visible(x, y, e.radius)) return;
+  if (lit < SHOWS || !isCracked(world, e) || !scene.view.visible(x, y, e.radius)) return;
   const scale = e.radius / BASE.enemy;
   scene.bars.push(scene.atlas.crack, x, y, scale, scale, e.id, WHITE, crackOpacity(world, e));
 }
@@ -89,7 +99,7 @@ function crackOpacity(world: World, e: Enemy): number {
 const SPECIAL: Partial<Record<EnemyKind, typeof drawReaver>> = { boss: drawBoss, reaver: drawReaver };
 
 function drawEnemy(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
-  markEliteOffscreen(scene, e, x, y);
+  markElite(scene, world, e, x, y);
   // Before culling: a landing spot, a wire or a plate can be on screen when its enemy is not.
   FAR_WARNINGS[e.phase]?.(scene, e, x, y, progress(e));
   drawAffixWarning(scene, world, e, x, y);
@@ -127,11 +137,30 @@ function drawBody(scene: Scene, world: World, e: Enemy, x: number, y: number): v
   const kind = e.kind as Exclude<EnemyKind, "boss" | "reaver">;
   look.rotation = 0;
   look.scale = e.radius / BASE.enemy;
+  // Also in the dark: its warnings are drawn here.
   STANCES[kind](scene, world, e, x, y, look);
-  if (e.elite || e.affix) drawEliteAura(scene, world, e, x, y);
+  if (lit > 0) drawSeen(scene, world, e, x, y);
+}
+
+function drawSeen(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
+  const shows = lit >= SHOWS;
+  if (shows && typed(e)) drawEliteAura(scene, world, e, x, y);
   enemyPose(pose, e.kind, e.phase, progress(e), scene.view.spin, e.id);
   drawShape(scene, world, e, x, y);
-  drawHealthBar(scene, e, x, y);
+  drawCoat(scene, e, x, y);
+  if (shows) drawHealthBar(scene, e, x, y);
+}
+
+/** In the dark only an arrival is announced: anywhere else the arrow would give the elite away. */
+function markElite(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
+  if (world.rules.sight === Infinity || e.incoming) markEliteOffscreen(scene, e, x, y);
+}
+
+/** Upright whatever the enemy does, so a swarm's shells read as one thing. */
+function drawCoat(scene: Scene, e: Enemy, x: number, y: number): void {
+  if (!e.coat) return;
+  const size = (e.radius / BASE.enemy) * pose.sx;
+  scene.enemies.push(scene.atlas.coat, x, y, size, size, 0, WHITE, lit);
 }
 
 /** Sets the look of one kind and draws whatever warns of its attack. */
@@ -264,7 +293,7 @@ function drawShape(scene: Scene, world: World, e: Enemy, x: number, y: number): 
   const jointed = isJointed(world, e);
   const set: EnemyTextures = jointed ? scene.atlas.shells[kind as PartKind] : scene.atlas[kind];
   const state = textureState(scene, world, e, x, y);
-  scene.enemies.push(set[state], x, y, look.scale * pose.sx, look.scale * pose.sy, look.rotation, tint, 1);
+  scene.enemies.push(set[state], x, y, look.scale * pose.sx, look.scale * pose.sy, look.rotation, tint, lit);
   if (jointed) drawParts(scene, e, x, y, state, tint);
 }
 
@@ -297,15 +326,15 @@ function drawParts(scene: Scene, e: Enemy, x: number, y: number, state: keyof En
   const part = scene.atlas.parts[e.kind as PartKind][state];
   const { scale, rotation } = look;
   if (e.kind === "spitter") {
-    scene.enemies.push(part, x, y, scale, scale, rotation + pose.partAngle, tint, 1);
-    scene.enemies.push(part, x, y, scale, -scale, rotation - pose.partAngle, tint, 1);
+    scene.enemies.push(part, x, y, scale, scale, rotation + pose.partAngle, tint, lit);
+    scene.enemies.push(part, x, y, scale, -scale, rotation - pose.partAngle, tint, lit);
     return;
   }
   const size = scale * pose.partScale;
   // A stoker's fire stays in its mouth, and some breeds' parts are fixed to the body.
   const turn = TURNS_WITH_BODY.has(e.kind) ? rotation + pose.partAngle : pose.partAngle;
   const angle = e.kind === "stoker" ? rotation : turn;
-  scene.enemies.push(part, x, y, size, size, angle, tint, 1);
+  scene.enemies.push(part, x, y, size, size, angle, tint, lit);
 }
 
 /** Only the tough ones, and only once hurt; elites wear theirs from the start. */

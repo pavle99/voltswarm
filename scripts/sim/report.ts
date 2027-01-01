@@ -1,5 +1,4 @@
 /** Turns many runs into the few numbers worth comparing. */
-import { BOSS_SECONDS } from "../../src/sim/constants.ts";
 import { tallyLine } from "./elite-tally.ts";
 import { lifetimeLines } from "./lifetimes.ts";
 import type { RunReport } from "./run.ts";
@@ -22,7 +21,7 @@ function timingLines(runs: readonly RunReport[]): string[] {
   if (early.length > 0)
     lines.push(`Deaths before the boss: median ${clock(median(early))}, earliest ${clock(Math.min(...early))}`);
 
-  const fights = runs.filter((r) => r.outcome === "won").map((r) => r.time - BOSS_SECONDS);
+  const fights = runs.filter((r) => r.outcome === "won").map((r) => r.time - r.bossAt);
   if (fights.length > 0)
     lines.push(`Boss fights won: median ${median(fights).toFixed(1)}s, fastest ${Math.min(...fights).toFixed(1)}s`);
   return lines;

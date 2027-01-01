@@ -34,7 +34,7 @@ function supply(world: World): void {
 function bomb(world: World): void {
   const { x, y } = world.player;
   const inBlast = (tx: number, ty: number) => (tx - x) ** 2 + (ty - y) ** 2 < BOMB_RADIUS * BOMB_RADIUS;
-  const damage = BOMB_DAMAGE * hpScale(world.time) * ruleNow(world, "enemyHp");
+  const damage = BOMB_DAMAGE * hpScale(world.time, world.rules.bossAt) * ruleNow(world, "enemyHp");
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
     if (inBlast(e.x, e.y)) damageEnemy(world, e, e.kind === "boss" ? BOMB_BOSS_DAMAGE : damage, "bomb", 0, 0, false);

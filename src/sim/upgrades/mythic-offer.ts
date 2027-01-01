@@ -6,7 +6,6 @@ import { MYTHIC_IDS, MYTHIC_INFO } from "./mythics.ts";
 
 /** Reaching these levels brings a choice of Mythics instead of the usual cards: about 2:30, 5:15 and 7:15. */
 export const MYTHIC_LEVELS: readonly number[] = [12, 24, 36];
-const CHOICES = 3;
 
 /** Mythics the run could still make use of: not owned, not banished, and not a Phoenix that already rose. */
 export const usefulMythics = (world: World): MythicId[] =>
@@ -66,7 +65,7 @@ export function drawMythics(world: World, count: number, seen: readonly Offer[] 
 
 export function mythicOffers(world: World): Offer[] {
   const extra = world.rng.mythic.next() < fourthMythicChance(luckOf(world)) ? 1 : 0;
-  return drawMythics(world, CHOICES + extra);
+  return drawMythics(world, world.rules.cards + extra);
 }
 
 /** Nothing to do for a shrine yet: its own slot held the Phoenix that just rose, and waits for the successor. */

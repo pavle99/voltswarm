@@ -3,7 +3,7 @@
  * minutes. In a normal run `world.endless` is null and everything here changes nothing.
  */
 import { pairFight } from "./bosses/fight.ts";
-import { BOSS_SECONDS, DT } from "./constants.ts";
+import { BOSS_SECONDS, DT, RUN_SECONDS } from "./constants.ts";
 import type { World } from "./types.ts";
 
 /** Seconds from the start of endless, or a boss's end, to the next boss. With the fight itself that is a little over 2 minutes. */
@@ -69,10 +69,17 @@ export function endlessGrowth(world: World, rule: "enemyHp" | "enemySpeed" | "en
 }
 
 /** Seconds into the run at which the next boss arrives. */
-export const bossDue = (world: World): number => world.endless?.nextBoss ?? BOSS_SECONDS;
+export const bossDue = (world: World): number => world.endless?.nextBoss ?? world.rules.bossAt;
 
-/** The time that sets how many enemies come. It stands still in endless. */
-export const crowdTime = (world: World): number => Math.min(world.time, world.endless?.from ?? Infinity);
+/** Seconds into a normal run at which the arena overloads: the same while after the boss as ever. */
+export const overloadAt = (world: World): number => world.rules.bossAt + RUN_SECONDS - BOSS_SECONDS;
+
+/**
+ * The time that sets how many enemies come. It stands still in endless, as late there as after the usual boss:
+ * an earlier one must not thin out what comes after it.
+ */
+export const crowdTime = (world: World): number =>
+  world.endless ? Math.min(world.time, world.endless.from + BOSS_SECONDS - world.rules.bossAt) : world.time;
 
 /** A boss fight gets a thinner swarm. In endless it thickens again bit by bit once the boss is gone. */
 export function swarmShare(world: World): number {

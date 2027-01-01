@@ -4,6 +4,7 @@ import type { ShipId } from "../../sim/meta/meta.ts";
 import type { PickupKind } from "../../sim/types.ts";
 import { createBaker, type EnemyTextures, type PartKind } from "./bake.ts";
 import { bakeBosses } from "./boss-textures.ts";
+import { bakeCoat } from "./coat-texture.ts";
 import { bakeCrack } from "./crack-texture.ts";
 import { bakeDrones } from "./drone-textures.ts";
 import { bakeEffects } from "./effect-textures.ts";
@@ -79,6 +80,8 @@ export interface Atlas {
   harpoons: ReturnType<typeof bakeHarpoons>;
   mythics: ReturnType<typeof bakeMythics>;
   crack: Texture;
+  /** The shell Shielded puts on an enemy. */
+  coat: Texture;
   spark: Texture;
   line: Texture;
   solid: Texture;
@@ -119,6 +122,7 @@ export function createAtlas(): Atlas {
   const reaver = bakeReaver(bake);
   const kin = bakeKin(bake);
   const crack = bakeCrack(bake, BASE.enemy);
+  const coat = bakeCoat(bake, BASE.enemy);
 
   source.update();
   return {
@@ -139,5 +143,6 @@ export function createAtlas(): Atlas {
     ...reaver,
     mythics,
     crack,
+    coat,
   };
 }
