@@ -12,6 +12,7 @@ export type ModId =
   | "cull"
   | "leech"
   | "opener"
+  | "salvage"
   | SignatureId;
 
 /** The mods only one weapon can take, which its first mastery rank opens. */
@@ -36,6 +37,7 @@ export const MOD_INFO: Record<ModId, { name: string; description: string }> = {
   cull: { name: "Cull", description: "Finishes off enemies below 7% health." },
   leech: { name: "Leech", description: "Every 10th kill repairs 1 HP, up to 0.5% of max HP a second." },
   opener: { name: "Opener", description: "+35% damage to enemies above 70% health." },
+  salvage: { name: "Salvage", description: "An elite it hit in the last 4 s repairs 10% of max HP when destroyed." },
   grounding: { name: "Grounding", description: "The last enemy a bolt reaches is stopped in its tracks." },
   parry: { name: "Parry", description: "Blades catch enemy shots and throw a spark back for each." },
   harvest: { name: "Harvest", description: "Rings drag the XP gems they pass over towards you." },
@@ -65,6 +67,9 @@ export const isSignature = (mod: ModId): boolean => SIGNATURES.has(mod);
 export const SHARED_MOD_IDS = MOD_IDS.filter((mod): mod is Exclude<ModId, SignatureId> => !isSignature(mod));
 
 export const MODS_PER_WEAPON = 2;
+
+/** The mods that only repair, which a run without repair never offers. */
+export const REPAIR_MODS: ReadonlySet<ModId> = new Set(["leech", "salvage"]);
 
 /** Orbit's blades have no recharge to slow down, and they shove already. */
 const NEVER: Partial<Record<ModId, readonly WeaponId[]>> = { overload: ["orbit"], repulsor: ["orbit"] };

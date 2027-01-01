@@ -10,7 +10,7 @@ import { plateShare } from "./enemies/kin.ts";
 import { dropChest } from "./loot/chests.ts";
 import { maybeDrop } from "./loot/drops.ts";
 import { dropGem } from "./loot/gems.ts";
-import { modded, modHit, modPower, shove } from "./mods/hits.ts";
+import { markSalvage, modded, modHit, modPower, salvage, shove } from "./mods/hits.ts";
 import { CULL } from "./mods/tuning.ts";
 import { damageAgainst, fireRate } from "./mythics/bonus.ts";
 import { mythicHit, mythicKill } from "./mythics/triggers.ts";
@@ -47,6 +47,7 @@ function kill(world: World, e: Enemy): void {
   leaveBlast(world, e);
   if (e.elite) {
     world.eliteKills++;
+    salvage(world, e);
     dropChest(world, e.x, e.y, false, affixCode(e.affix));
   }
 }
@@ -72,6 +73,7 @@ function wound(world: World, e: Enemy, amount: number, source: DamageSource): nu
   // Overkill doesn't count.
   world.damageBy[source] = (world.damageBy[source] ?? 0) + amount - past + Math.min(off, Math.max(e.hp, 0));
   e.hp -= off;
+  if (e.elite) markSalvage(world, e, source);
   e.flash = HIT_FLASH;
   return shown;
 }

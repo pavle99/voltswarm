@@ -165,7 +165,7 @@ function regroup(w: World, spot: (i: number) => [number, number]): void {
 }
 
 /** A crowd round a ship on the move, replaced as it falls. */
-function fight(mods: ModId[], hp: number) {
+function fight(mods: ModId[], hp: number, elite = false) {
   const w = armed("wrecker", ...mods);
   w.player.hp = 1;
   let made = 0;
@@ -179,6 +179,7 @@ function fight(mods: ModId[], hp: number) {
   };
   for (let tick = 0; tick < 1500; tick++) {
     while (w.enemies.count < 60) dummy(w, ...spot(made++), hp, "drifter");
+    if (elite) for (let i = 0; i < w.enemies.count; i++) w.enemies.items[i].elite = true;
     run(w, 1, { x: Math.sin(tick / 40), y: Math.cos(tick / 40) });
     w.pickups.count = 0;
     hits += seen(w, "hit");
@@ -214,6 +215,7 @@ const WORKS: Record<Exclude<ModId, SignatureId>, () => void> = {
     expect(fought.kills).toBeGreaterThanOrEqual(110);
     expect(fought.healed).toBe(true);
   },
+  salvage: () => expect(fight(["salvage"], 30, true).healed).toBe(true),
   chill: () => expect(fight(["chill"], 1e7).slowed).toBe(true),
   repulsor: () => expect(fight(["repulsor"], 1e7).reach).not.toBe(fight([], 1e7).reach),
 };

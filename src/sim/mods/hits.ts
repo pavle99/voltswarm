@@ -1,6 +1,20 @@
 /** What a mod does at the moment its weapon hits. Anything that hurts again is queued for the end of the tick. */
+import { DT } from "../constants.ts";
+import { repair } from "../repair.ts";
 import type { DamageSource, Enemy, WeaponState, World } from "../types.ts";
-import { CHILL, CINDERS, ECHO, FRACTURE, LEECH, MOST_STRIKES, OPENER, OVERLOAD, REPULSOR, SPLINTER } from "./tuning.ts";
+import {
+  CHILL,
+  CINDERS,
+  ECHO,
+  FRACTURE,
+  LEECH,
+  MOST_STRIKES,
+  OPENER,
+  OVERLOAD,
+  REPULSOR,
+  SALVAGE,
+  SPLINTER,
+} from "./tuning.ts";
 
 /** The weapon behind this damage, if it has mods. */
 export function modded(world: World, source: DamageSource): WeaponState | null {
@@ -30,12 +44,25 @@ function strike(world: World, e: Enemy, damage: number, weapon: WeaponState, bur
   strikes.push({ x: e.x, y: e.y, damage, source: weapon.id, burst, from: e.id });
 }
 
+/** Marks an elite as Salvage's for a while. Whatever its weapon does to it counts. */
+export function markSalvage(world: World, e: Enemy, source: DamageSource): void {
+  if (modded(world, source)?.mods!.includes("salvage")) e.salvageUntil = world.tick + Math.round(SALVAGE.seconds / DT);
+}
+
+/** One mark per elite, so two Salvage mods repair no more than one. */
+export function salvage(world: World, e: Enemy): void {
+  if (world.tick >= e.salvageUntil || !world.rules.healDrops) return;
+  const { player } = world;
+  repair(world, Math.round(player.maxHp * SALVAGE.share));
+  world.events.push("collect", player.x, player.y, 0, "heal");
+}
+
 /** Leech pays out of what has refilled. A repair that finds too little, or nothing to mend, is lost. */
-function repair(world: World): void {
+function leech(world: World): void {
   const { player, modState } = world;
   if (player.hp >= player.maxHp || modState.repairs < LEECH.heal) return;
   modState.repairs -= LEECH.heal;
-  player.hp = Math.min(player.maxHp, player.hp + LEECH.heal);
+  repair(world, LEECH.heal);
 }
 
 function onKill(world: World, weapon: WeaponState, e: Enemy, dealt: number): void {
@@ -46,7 +73,7 @@ function onKill(world: World, weapon: WeaponState, e: Enemy, dealt: number): voi
   }
   if (weapon.mods!.includes("leech") && ++state.kills >= LEECH.kills) {
     state.kills = 0;
-    repair(world);
+    leech(world);
   }
 }
 

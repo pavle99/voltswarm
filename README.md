@@ -316,8 +316,11 @@ A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (fro
 | Cull     | finishes off enemies below 7% health       |
 | Leech    | every 10th kill repairs 1 HP, capped       |
 | Opener   | +35% damage to enemies above 70% health    |
+| Salvage  | repairs 10% of max HP when elites fall     |
 
-All Leech mods share one cap of 0.5% of max HP a second, so more of them fill it sooner but don't raise it. About two seconds of it can be saved up (always at least 1 HP), and kills at full health or over the cap are lost. [Famine](#modifiers) leaves Leech working.
+All Leech mods share one cap of 0.5% of max HP a second, so more of them fill it sooner but don't raise it. About two seconds of it can be saved up (always at least 1 HP), and kills at full health or over the cap are lost. Salvage repairs 10% of max HP when an [elite](#elite-types) it hit in the last 4 seconds is destroyed, whatever finishes it off. Two weapons with it still repair once for one elite.
+
+Where a run allows no repair ([Famine](#modifiers), or [threat level](#threat-levels) 10), Leech and Salvage are not offered and repair nothing.
 
 Four of them have to be earned first, each with an [achievement](#achievements): Fracture by winning on The Rift, Chill by winning on The Foundry, Overload by winning at Threat 3 or higher, and Echo by destroying three bosses in one endless run. The daily run has all ten.
 

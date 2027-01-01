@@ -339,6 +339,7 @@ const MOD_WORTH: Record<ModId, number> = {
   echo: 0.9,
   overload: 0.85,
   opener: 0.8,
+  salvage: 0.9,
   splinter: 0.8,
   repulsor: 0.75,
   grounding: 0.9,

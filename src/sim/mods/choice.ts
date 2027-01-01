@@ -1,7 +1,7 @@
 import { masteryRank, READY_RANK, SIGNATURE_RANK } from "../meta/mastery.ts";
 /** The choice of a mod: when one is owed, what its three cards say and what taking one does. */
 import type { Offer, WeaponState, World } from "../types.ts";
-import { isSignature, MOD_IDS, MOD_INFO, type ModId, MODS_PER_WEAPON, takes } from "./info.ts";
+import { isSignature, MOD_IDS, MOD_INFO, type ModId, MODS_PER_WEAPON, REPAIR_MODS, takes } from "./info.ts";
 
 /** The levels that owe a choice, five of them by the end of a won run, and how often more follow. */
 const MOD_LEVELS = [32, 37, 42, 47, 53];
@@ -18,8 +18,10 @@ interface Pair {
 }
 
 /** A signature mod comes with its weapon's mastery, the others with the loadout. */
-const opened = (world: World, weapon: WeaponState, mod: ModId): boolean =>
-  isSignature(mod) ? masteryRank(world, weapon.id) >= SIGNATURE_RANK : world.loadout.mods.includes(mod);
+function opened(world: World, weapon: WeaponState, mod: ModId): boolean {
+  if (REPAIR_MODS.has(mod) && !world.rules.healDrops) return false;
+  return isSignature(mod) ? masteryRank(world, weapon.id) >= SIGNATURE_RANK : world.loadout.mods.includes(mod);
+}
 
 function pairsFor(world: World, weapon: WeaponState): Pair[] {
   return MOD_IDS.filter((mod) => takes(weapon, mod) && !world.banished.has(mod) && opened(world, weapon, mod)).map(

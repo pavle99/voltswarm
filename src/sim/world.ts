@@ -63,6 +63,7 @@ function createEnemy(): Enemy {
     slow: 0,
     crackedUntil: 0,
     modHits: 0,
+    salvageUntil: 0,
     shoveAt: 0,
     echo: 0,
     echoAt: 0,

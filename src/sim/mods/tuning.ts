@@ -9,6 +9,8 @@ export const SPLINTER = { every: 5, range: 170, share: 0.5 };
 export const CULL = { below: 0.07, elite: 0.03 };
 /** `share` of max HP a second is the most all Leech mods repair together, and `seconds` of it can be saved up. */
 export const LEECH = { kills: 10, heal: 1, share: 0.005, seconds: 2 };
+/** An elite hit within `seconds` of falling repairs `share` of max HP. */
+export const SALVAGE = { seconds: 4, share: 0.1 };
 export const OPENER = { above: 0.7, power: 1.35 };
 /** Bursts and jumps that can wait for the end of one tick. */
 export const MOST_STRIKES = 48;
