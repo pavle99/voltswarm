@@ -99,10 +99,11 @@ export class Screen {
   private leanToBoss(world: World, dt: number): void {
     const view = this.view;
     view.intro = Math.max(0, view.intro - dt);
-    const boss = world.boss;
-    if (!(view.intro > 0) || !boss || !view.shakeEnabled) return;
-    const dx = boss.x - view.camX;
-    const dy = boss.y - view.camY;
+    const { bosses } = world;
+    if (!(view.intro > 0) || bosses.length === 0 || !view.shakeEnabled) return;
+    // Towards the middle of two.
+    const dx = bosses.reduce((sum, b) => sum + b.x, 0) / bosses.length - view.camX;
+    const dy = bosses.reduce((sum, b) => sum + b.y, 0) / bosses.length - view.camY;
     const lean = leanShare(dx, dy, view.intro);
     view.camX += dx * lean;
     view.camY += dy * lean;

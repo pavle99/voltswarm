@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
 import { step } from "../src/sim/step.ts";
 import { createWorld } from "../src/sim/world.ts";
@@ -41,11 +42,10 @@ test("overlapping echo rings cannot re-hit a large enemy every tick", () => {
   w.weapons = [{ id: "pulse", level: 5, boost: 1, timer: 0 }];
   w.stats.extraProjectiles = 3;
   w.godMode = true;
-  addEnemy(w, "boss", 200, 0);
-  w.boss = w.enemies.items[0]!;
+  const boss = enterFight(w, addEnemy(w, "boss", 200, 0)!, "core");
   w.bossSpawned = true;
-  w.boss.phaseT = 1e9;
-  w.boss.speed = 0;
+  boss.phaseT = 1e9;
+  boss.speed = 0;
   let hits = 0;
   for (let i = 0; i < 110; i++) {
     step(w, still);

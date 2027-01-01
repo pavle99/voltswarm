@@ -80,7 +80,7 @@ export function tryRevive(world: World): boolean {
 }
 
 function landBlast(world: World, b: World["blasts"][number]): void {
-  const { grid, enemies, boss } = world;
+  const { grid, enemies, bosses } = world;
   world.events.push("blast", b.x, b.y, b.radius, b.source);
   const n = grid.query(b.x, b.y, b.radius);
   for (let k = 0; k < n; k++) {
@@ -89,8 +89,9 @@ function landBlast(world: World, b: World["blasts"][number]): void {
       damageEnemy(world, e, b.damage, b.source, 0, 0, false);
     }
   }
-  if (boss && !boss.dead && Math.hypot(boss.x - b.x, boss.y - b.y) <= b.radius + boss.radius) {
-    damageEnemy(world, boss, b.damage, b.source, 0, 0, false);
+  for (const boss of bosses) {
+    if (!boss.dead && Math.hypot(boss.x - b.x, boss.y - b.y) <= b.radius + boss.radius)
+      damageEnemy(world, boss, b.damage, b.source, 0, 0, false);
   }
 }
 

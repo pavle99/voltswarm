@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { spawnBoss, updateBoss } from "../src/sim/bosses/boss.ts";
+import { spawnBoss, updateBosses } from "../src/sim/bosses/boss.ts";
 import { spawnStress } from "../src/sim/enemies/spawner.ts";
 import {
   buy,
@@ -151,7 +151,7 @@ test("the Matriarch births a brood and sprays a spiral", () => {
   const w = createWorld("matriarch", [], { ...defaultLoadout(), boss: "matriarch" });
   w.time = 540;
   spawnBoss(w);
-  for (let i = 0; i < 60 * 12; i++) updateBoss(w);
+  for (let i = 0; i < 60 * 12; i++) updateBosses(w);
   expect(w.enemies.count).toBeGreaterThan(1);
   expect(w.shots.count).toBeGreaterThan(0);
 });

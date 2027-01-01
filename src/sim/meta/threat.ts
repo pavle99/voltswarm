@@ -82,17 +82,18 @@ export const THREATS: readonly ThreatInfo[] = [
   },
   {
     name: "Warlords",
-    description: "Enemies have 20% more health, and elites come 20% sooner after each other.",
+    description: "Every elite has two types at once and makes the attacks of both. Enemies have 20% more health.",
     apply: (r) => {
+      r.twinElites = true;
       r.enemyHp *= 1.2;
-      r.eliteGap *= 0.8;
     },
     late: {},
   },
   {
     name: "Last Stand",
-    description: "No Repair pickups.",
-    apply: (r) => void (r.healDrops = false),
+    description: "Two bosses arrive at once, and you have to destroy both.",
+    // Who comes along is in bosses/fight.ts.
+    apply: () => {},
     late: {},
   },
 ];

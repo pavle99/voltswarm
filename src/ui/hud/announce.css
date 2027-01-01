@@ -38,6 +38,11 @@
   animation: vs-bosscard-in 0.45s var(--vs-ease);
 }
 
+/* Two bosses bring two health bars, which push the timers below them down to where the card would be. */
+.vs-bosscard.vs-paircard {
+  top: calc(24% + 76 * var(--vs-u));
+}
+
 .vs-bosscard b {
   font-size: calc(48 * var(--vs-u));
   letter-spacing: 0.3em;

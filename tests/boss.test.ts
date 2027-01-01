@@ -23,12 +23,12 @@ function beforeBoss() {
 
 test("the boss arrives on time and uses both telegraphed attacks", () => {
   const w = beforeBoss();
-  expect(w.boss).toBeTruthy();
+  expect(w.bosses).toHaveLength(1);
   const phases = new Set<string>();
   let shots = 0;
   for (let i = 0; i < 1500; i++) {
     step(w, still);
-    phases.add(w.boss!.phase);
+    phases.add(w.bosses[0].phase);
     shots = Math.max(shots, w.shots.count);
     w.events.clear();
   }
@@ -40,9 +40,9 @@ test("killing the boss wins the run", () => {
   const w = beforeBoss();
   // A hit per shield, then the killing one.
   for (let i = 0; i <= GATES.length; i++) {
-    w.guard.shield = 0;
-    w.guard.room = 1e9;
-    damageEnemy(w, w.boss!, 1e9, "arc");
+    w.bosses[0].fight.guard.shield = 0;
+    w.bosses[0].fight.guard.room = 1e9;
+    damageEnemy(w, w.bosses[0], 1e9, "arc");
   }
   step(w, still);
   expect(w.status).toBe("won");
@@ -50,11 +50,11 @@ test("killing the boss wins the run", () => {
 
 test("a huge hit only takes the boss down to its next shield", () => {
   const w = beforeBoss();
-  const boss = w.boss!;
-  w.guard.room = 1e9;
+  const boss = w.bosses[0];
+  w.bosses[0].fight.guard.room = 1e9;
   damageEnemy(w, boss, 1e9, "arc");
   expect(boss.hp).toBeCloseTo((boss.maxHp * 2) / 3);
-  expect(w.guard.shield).toBe(SHIELD_SECONDS);
+  expect(w.bosses[0].fight.guard.shield).toBe(SHIELD_SECONDS);
   damageEnemy(w, boss, 1e9, "arc");
   expect(boss.hp).toBeCloseTo((boss.maxHp * 2) / 3);
   const before = w.enemies.count;
@@ -64,9 +64,9 @@ test("a huge hit only takes the boss down to its next shield", () => {
 
 test("damage above the boss rate mostly glances off", () => {
   const w = beforeBoss();
-  const boss = w.boss!;
+  const boss = w.bosses[0];
   w.stats.critChance = 0;
-  w.guard.room = 100;
+  w.bosses[0].fight.guard.room = 100;
   // The fight has only begun: nothing beyond the rate gets through yet.
   damageEnemy(w, boss, 1100, "arc");
   expect(boss.maxHp - boss.hp).toBeCloseTo(100);
@@ -99,7 +99,7 @@ function fightSeconds(perSecond: number, evolved: EvolutionId | undefined, stage
   w.weapons.push({ id: "arc", level: 5, boost: 1, timer: 1e9, evolved });
   w.stats.critChance = 0;
   while (w.status === "playing" && w.time < RUN_SECONDS) {
-    if (w.boss) damageEnemy(w, w.boss, perSecond * DT * w.boss.maxHp, "arc");
+    for (const b of w.bosses) damageEnemy(w, b, perSecond * DT * b.maxHp, "arc");
     step(w, still);
     w.events.clear();
   }
@@ -121,11 +121,11 @@ test("however strong the build, a boss lasts about 30 seconds, or 19 against a s
 
 test("a boss that arrives later keeps the same pace", () => {
   const w = beforeBoss();
-  const boss = w.boss!;
+  const boss = w.bosses[0];
   w.stats.critChance = 0;
   w.time = BOSS_SECONDS + 300;
   armGuard(w, boss);
-  w.guard.room = 0;
+  w.bosses[0].fight.guard.room = 0;
   damageEnemy(w, boss, 1000, "arc");
   expect(boss.hp).toBe(boss.maxHp);
   w.time += 10;

@@ -66,6 +66,7 @@ export function rulesFor(modifiers: readonly ModifierId[]): Rules {
     playerHp: 1,
     pickupRate: 1,
     healDrops: true,
+    twinElites: false,
     bossHp: 1,
     eliteGap: 1,
   };

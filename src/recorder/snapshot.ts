@@ -1,4 +1,5 @@
 /** The parts of a run that go into its record, as plain data. Reads only. */
+import type { BossKind } from "../sim/bosses/fight.ts";
 import type { Offer, World } from "../sim/types.ts";
 
 const tenth = (n: number): number => Math.round(n * 10) / 10;
@@ -17,10 +18,18 @@ export const build = (world: World) => ({
 export const offerList = (offers: readonly Offer[]) =>
   offers.map((o) => ({ kind: o.kind, id: o.id, rarity: o.rarity, level: o.level, locked: o.locked, times: o.times }));
 
-/** The mini-boss or boss on the field, if any. */
-function bigOnes(world: World): { boss?: number; reaver?: number } {
-  const found: { boss?: number; reaver?: number } = {};
-  if (world.boss && !world.boss.dead) found.boss = Math.ceil(world.boss.hp);
+interface BigOnes {
+  boss?: number;
+  bosses?: Partial<Record<BossKind, number>>;
+  reaver?: number;
+}
+
+/** The mini-boss or the bosses on the field, if any. */
+function bigOnes(world: World): BigOnes {
+  const found: BigOnes = {};
+  const { bosses } = world;
+  if (bosses.length > 0) found.boss = bosses.reduce((sum, b) => sum + Math.ceil(b.hp), 0);
+  if (bosses.length > 1) found.bosses = Object.fromEntries(bosses.map((b) => [b.fight.kind, Math.ceil(b.hp)]));
   if (world.miniBoss.status !== "here") return found;
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];

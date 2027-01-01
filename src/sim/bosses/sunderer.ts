@@ -3,15 +3,14 @@ import { airborne } from "../dash.ts";
 import { setPhase } from "../enemies/enemy-core.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
-import type { Enemy, World } from "../types.ts";
+import type { Boss, Enemy, World } from "../types.ts";
 /**
  * The Rift's boss. It splits the arena with cleaves along spokes through itself, and collapses
  * circles under the player one after another. Below half health the cleave strikes twice and
  * the collapses come faster and throw shots.
  */
-import { aim, stalk } from "./boss-chase.ts";
+import { aim, chaseSeconds, stalk } from "./boss-chase.ts";
 import { radialShot } from "./boss-shots.ts";
-import { chaseSeconds } from "./guard.ts";
 
 export const CLEAVE_LENGTH = 1400;
 export const CLEAVE_HALF_WIDTH = 34;
@@ -102,10 +101,10 @@ function collapse(world: World, boss: Enemy): void {
   }
 }
 
-function chase(world: World, boss: Enemy): void {
+function chase(world: World, boss: Boss): void {
   if (!stalk(world, boss)) return;
-  // bossNova doubles as "the collapse is next".
-  if (world.bossNova) {
+  // `second` stands for "the collapse is next".
+  if (boss.fight.second) {
     setPhase(boss, "collapse", enraged(boss) ? ENRAGED_COLLAPSE : (COLLAPSES * STEP_TICKS) / 60);
     mark(world, boss);
   } else {
@@ -114,7 +113,7 @@ function chase(world: World, boss: Enemy): void {
     boss.dirY = aim.y;
     setPhase(boss, "cleaveWindup", enraged(boss) ? CLEAVE_WINDUP_ENRAGED : CLEAVE_WINDUP);
   }
-  world.bossNova = !world.bossNova;
+  boss.fight.second = !boss.fight.second;
   world.events.push("bossWindup", boss.x, boss.y);
 }
 
@@ -144,7 +143,7 @@ function tickCollapse(world: World, boss: Enemy): void {
 }
 
 /** Cycle: chase, then alternately a cleave or a run of collapses, each shown first. */
-export function updateSunderer(world: World, boss: Enemy): void {
+export function updateSunderer(world: World, boss: Boss): void {
   boss.phaseT -= DT;
   const done = boss.phaseT <= 0;
   switch (boss.phase) {
@@ -164,6 +163,6 @@ export function updateSunderer(world: World, boss: Enemy): void {
       tickCollapse(world, boss);
       break;
     default:
-      if (done) setPhase(boss, "chase", chaseSeconds(world, 2.2));
+      if (done) setPhase(boss, "chase", chaseSeconds(world, boss, 2.2));
   }
 }

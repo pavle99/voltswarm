@@ -77,13 +77,13 @@ function cut(
   rehit: number,
   form: WeaponState["evolved"],
 ): void {
-  const { grid, enemies, boss } = world;
+  const { grid, enemies, bosses } = world;
   const n = grid.query(x, y, size + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) {
     const e = enemies.items[grid.found[k]];
     if (e.kind !== "boss" && cuts(e, x, y, size)) hit(world, e, damage, rehit, form);
   }
-  if (boss && cuts(boss, x, y, size)) hit(world, boss, damage, rehit, form);
+  for (const boss of bosses) if (cuts(boss, x, y, size)) hit(world, boss, damage, rehit, form);
 }
 
 /** Blades circling the player, cutting whatever they touch. */

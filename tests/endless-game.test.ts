@@ -25,7 +25,8 @@ vi.mock("../src/ui/ui.ts", () => ({
 }));
 vi.mock("../src/ui/hud/announce.ts", () => ({
   ENDLESS_CARD: { name: "Endless", title: "" },
-  bossCard: () => ({ name: "", title: "" }),
+  arrivalCard: () => ({ name: "", title: "" }),
+  rageCard: () => ({ name: "", title: "" }),
   createAnnouncer: () => ({ arrive() {}, warn() {}, clear() {}, tick() {} }),
 }));
 vi.mock("../src/input.ts", () => ({ createInput: () => ({ read: () => ({ x: 0, y: 0, dash: false }) }) }));
@@ -83,7 +84,7 @@ function win(page: Page): void {
   frame();
   game.persist();
   expect(store.has(RUN_KEY)).toBe(true);
-  world.boss!.dead = true;
+  world.bosses[0].dead = true;
   frame();
   frame(2);
 }

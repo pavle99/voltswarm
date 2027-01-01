@@ -55,10 +55,9 @@ function rotated(loadout: Loadout): Loadout {
 function awaitBoss(world: World): void {
   // Healing is scarce this late. Without this a win on the last of its health would end moments later.
   world.player.hp = world.player.maxHp;
-  world.boss = null;
+  world.bosses = [];
   world.bossSpawned = false;
-  world.guard.shield = 0;
-  // Everything that shows or drives the boss reads it from the loadout.
+  // Everything that shows or drives the next boss reads it from the loadout.
   world.loadout = rotated(world.loadout);
   world.endless!.nextBoss = world.time + BOSS_GAP;
 }

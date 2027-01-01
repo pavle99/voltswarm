@@ -32,7 +32,8 @@ vi.mock("../src/ui/ui.ts", () => ({
 vi.mock("../src/ui/hud/announce.ts", () => ({
   ENDLESS_CARD: { name: "", title: "" },
   REAVER_CARD: { name: "", title: "" },
-  bossCard: () => ({ name: "", title: "" }),
+  arrivalCard: () => ({ name: "", title: "" }),
+  rageCard: () => ({ name: "", title: "" }),
   createAnnouncer: () => ({ arrive() {}, warn() {}, clear() {}, tick() {} }),
 }));
 vi.mock("../src/input.ts", () => ({ createInput: () => ({ read: () => ({ x: 0, y: 0, dash: false }) }) }));
@@ -92,7 +93,7 @@ const bossDue = (world: World): void => jumpTo(world, BOSS_SECONDS);
 
 /** Fells the boss and goes on, to one tick before the next one. */
 function onToEndless({ game, press, frame }: Page): void {
-  game.world.boss!.dead = true;
+  game.world.bosses[0].dead = true;
   frame();
   frame(2);
   press.onKeepGoing();
@@ -125,10 +126,10 @@ test("every endless boss drops it again, and nothing in between does", () => {
     expect(game.world.endless!.bosses).toBe(bosses);
     game.setSpeed(5);
     frame();
-    expect(game.world.boss).not.toBe(null);
+    expect(game.world.bosses).toHaveLength(1);
     expect(game.speed).toBe(1);
     game.setSpeed(3);
-    game.world.boss!.dead = true;
+    game.world.bosses[0].dead = true;
     frame();
     frame();
     expect(game.speed).toBe(3);
@@ -193,7 +194,7 @@ test("at 1x an arrival changes nothing", () => {
   button.length = 0;
   bossDue(game.world);
   frame();
-  expect(game.world.boss).not.toBe(null);
+  expect(game.world.bosses).toHaveLength(1);
   expect(game.speed).toBe(1);
   expect(button).toStrictEqual([]);
 });

@@ -1,7 +1,7 @@
 /** What Thrusters, Magnet and Breaker do beyond their plain stat. */
 import { expect, test } from "vitest";
 
-import { armGuard } from "../src/sim/bosses/guard.ts";
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { SECONDS_TO_KILL as REAVER_SECONDS } from "../src/sim/bosses/reaver-state.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { dropGem } from "../src/sim/loot/gems.ts";
@@ -159,13 +159,12 @@ test("without Breaker nothing cracks", () => {
 test("a crack does not get around the boss's guard", () => {
   const w = owning("breaker", 15);
   const boss = dummy(w, 300, 0, 24_000, "boss");
-  w.boss = boss;
-  armGuard(w, boss);
+  enterFight(w, boss, "core");
   crit(w, boss);
-  const { room } = w.guard;
+  const { room } = w.bosses[0].fight.guard;
   // A share of what is over the rate leaks through, as for any hit.
   expect(hit(w, boss)).toBeCloseTo(Math.min(100 * (1 + CRACK.damage * 15), room));
-  w.guard.room = 0;
+  w.bosses[0].fight.guard.room = 0;
   expect(hit(w, boss)).toBeLessThanOrEqual(100 * (1 + CRACK.damage * 15) * 0.04 + 1e-9);
 });
 

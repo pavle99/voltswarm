@@ -17,7 +17,7 @@ function chestSize(roll: number, rich: boolean): number {
   return rich || roll < CHEST_TWO ? 2 : 1;
 }
 
-/** `affix` is the fallen elite's type, for whoever reads the event. */
+/** `affix` is the fallen elite's types (affixCodes), for whoever reads the event. */
 export function dropChest(world: World, x: number, y: number, rich = false, affix = 0): void {
   const chest = world.chests.acquire();
   if (!chest) return;

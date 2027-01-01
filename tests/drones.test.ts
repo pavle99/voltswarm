@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { computeStats } from "../src/sim/stats.ts";
@@ -34,10 +35,10 @@ function dummy(w: World, x: number, y: number, kind: EnemyKind = "bulwark", hp =
 
 function addBoss(w: World, x: number, y: number): Enemy {
   const boss = dummy(w, x, y, "boss", 1e9);
-  w.boss = boss;
+  enterFight(w, boss, "core");
   w.bossSpawned = true;
   boss.phaseT = 1e9;
-  w.guard.room = 1e9;
+  w.bosses[0].fight.guard.room = 1e9;
   return boss;
 }
 

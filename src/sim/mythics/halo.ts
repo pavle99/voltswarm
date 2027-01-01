@@ -30,9 +30,9 @@ function grow(world: World): void {
 }
 
 function meetsEnemy(world: World, x: number, y: number): boolean {
-  const { grid, enemies, boss } = world;
+  const { grid, enemies, bosses } = world;
   const hit = (e: Enemy): boolean => !e.dead && touches(e, x, y, HALO.size);
-  if (boss && hit(boss)) return true;
+  if (bosses.some(hit)) return true;
   const n = grid.query(x, y, HALO.size + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) if (hit(enemies.items[grid.found[k]])) return true;
   return false;

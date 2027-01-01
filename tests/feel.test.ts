@@ -56,11 +56,11 @@ test("the half-health beat fires once, and not for a run loaded past it", () => 
   const world = createWorld("phase");
   spawnBoss(world);
   const watch = new PhaseWatch();
-  expect(watch.crossed(world)).toBe(false);
-  world.boss!.hp = world.boss!.maxHp * 0.4;
-  expect(watch.crossed(world)).toBe(true);
-  expect(watch.crossed(world)).toBe(false);
-  expect(new PhaseWatch().crossed(world)).toBe(false);
+  expect(watch.crossed(world)).toBeNull();
+  world.bosses[0].hp = world.bosses[0].maxHp * 0.4;
+  expect(watch.crossed(world)).toBe(world.bosses[0]);
+  expect(watch.crossed(world)).toBeNull();
+  expect(new PhaseWatch().crossed(world)).toBeNull();
 });
 
 test("the camera lean starts and ends at rest", () => {

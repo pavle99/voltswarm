@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import type { ModId } from "../src/sim/mods/info.ts";
 import type { Enemy, EvolutionId, World } from "../src/sim/types.ts";
@@ -67,10 +68,10 @@ test("a boss across several wires takes each, up to a limit", () => {
     const w = armed("tripwire");
     lay(w, ...spots);
     const boss = dummy(w, 300, 100, 1e6, "boss");
-    w.boss = boss;
+    enterFight(w, boss, "core");
     w.bossSpawned = true;
     boss.phaseT = 1e9;
-    w.guard.room = 1e9;
+    w.bosses[0].fight.guard.room = 1e9;
     boss.radius = 70;
     run(w, 24);
     return lost(boss);

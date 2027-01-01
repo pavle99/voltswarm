@@ -2,6 +2,7 @@
 import { expect, test } from "vitest";
 
 import { radialShot } from "../src/sim/bosses/boss-shots.ts";
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { updateSunderer } from "../src/sim/bosses/sunderer.ts";
 import { DT } from "../src/sim/constants.ts";
 import { updateDash } from "../src/sim/dash.ts";
@@ -52,7 +53,7 @@ test("shots and boss attacks hit as hard as the level does by now", () => {
 
 test("both Sunderer attacks hit as hard as the level does by now", () => {
   const hurtBy = (attack: "cleaveWindup" | "collapse") => (w: World) => {
-    const boss = addEnemy(w, "boss", 200, 0)!;
+    const boss = enterFight(w, addEnemy(w, "boss", 200, 0)!, "sunderer");
     w.player.hp = w.player.maxHp = 1e6;
     for (let i = 0; i < 1800; i++) {
       const { hp } = w.player;

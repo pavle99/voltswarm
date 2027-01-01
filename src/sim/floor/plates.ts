@@ -42,8 +42,8 @@ export const circuitOf = (plate: number): number =>
 /** Which half of the checkerboard a plate belongs to. */
 export const sideOf = (plate: number): number => ((plate % PLATE_COLS) + Math.floor(plate / PLATE_COLS)) % 2;
 
-/** The boss is playing the whole floor, so nobody else can charge a plate. */
-export const floorTaken = (world: World): boolean => world.boss?.phase === "board" && !world.boss.dead;
+/** A boss is playing the whole floor, so nobody else can charge a plate. */
+export const floorTaken = (world: World): boolean => world.bosses.some((b) => b.phase === "board" && !b.dead);
 
 /** Starts a plate's countdown. One already charging keeps its own. */
 export function chargePlate(floor: Floor, plate: number, seconds: number): void {

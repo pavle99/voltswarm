@@ -1,8 +1,9 @@
+import { isBoss } from "./bosses/fight.ts";
 import { guardHit } from "./bosses/guard.ts";
 import { reaverHit } from "./bosses/reaver-state.ts";
 import { DT } from "./constants.ts";
 import { leaveBlast, pastLock, shieldTakes, splitElite, splitOf, wardShare } from "./enemies/affix-hits.ts";
-import { affixCode } from "./enemies/affix-info.ts";
+import { affixCodes } from "./enemies/affix-info.ts";
 import { breedOf } from "./enemies/breeds.ts";
 import { anchored } from "./enemies/enemy-core.ts";
 import { splitCluster } from "./enemies/foes.ts";
@@ -47,7 +48,7 @@ function kill(world: World, e: Enemy): void {
   leaveBlast(world, e);
   if (e.elite) {
     world.eliteKills++;
-    dropChest(world, e.x, e.y, false, affixCode(e.affix));
+    dropChest(world, e.x, e.y, false, affixCodes(e.affix, e.affix2));
   }
 }
 
@@ -57,7 +58,7 @@ const bonusAgainst = (world: World, e: Enemy): number =>
 
 /** What a boss or the Reaver lets through of a hit. Anything else takes all of it. */
 function through(world: World, e: Enemy, amount: number, source: DamageSource): number {
-  if (e.kind === "boss") return guardHit(world, e, amount, source);
+  if (isBoss(e)) return guardHit(world, e, amount, source);
   return e.kind === "reaver" ? reaverHit(world, amount) : amount * wardShare(e);
 }
 

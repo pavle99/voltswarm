@@ -1,10 +1,11 @@
 import { DT } from "../constants.ts";
 import { addEnemy, setPhase } from "../enemies/enemy-core.ts";
 import { hpScale } from "../scaling.ts";
-import type { Enemy, World } from "../types.ts";
+import type { Boss, Enemy, World } from "../types.ts";
 /** The second boss: slow, but fills the arena with her brood and spirals of shots. */
 import { stalk } from "./boss-chase.ts";
 import { radialShot } from "./boss-shots.ts";
+import { haste } from "./fight.ts";
 
 const BROOD_WINDUP = 1;
 const BROOD_SIZE = 16;
@@ -41,17 +42,17 @@ function volley(world: World, boss: Enemy): void {
   }
 }
 
-function chase(world: World, boss: Enemy): void {
+function chase(world: World, boss: Boss): void {
   if (!stalk(world, boss)) return;
-  // bossNova doubles as "the spiral is next".
-  if (world.bossNova) setPhase(boss, "spiralWindup", SPIRAL_WINDUP);
+  // `second` stands for "the spiral is next".
+  if (boss.fight.second) setPhase(boss, "spiralWindup", SPIRAL_WINDUP);
   else setPhase(boss, "broodWindup", BROOD_WINDUP);
-  world.bossNova = !world.bossNova;
+  boss.fight.second = !boss.fight.second;
   world.events.push("bossWindup", boss.x, boss.y);
 }
 
 /** Cycle: chase, then alternately a brood or a spiral, each announced first. */
-export function updateMatriarch(world: World, boss: Enemy): void {
+export function updateMatriarch(world: World, boss: Boss): void {
   boss.phaseT -= DT;
   const done = boss.phaseT <= 0;
   switch (boss.phase) {
@@ -76,6 +77,6 @@ export function updateMatriarch(world: World, boss: Enemy): void {
       if (done) setPhase(boss, "recover", 0.8);
       break;
     default:
-      if (done) setPhase(boss, "chase", boss.hp < boss.maxHp / 2 ? 1.4 : 2.4);
+      if (done) setPhase(boss, "chase", (boss.hp < boss.maxHp / 2 ? 1.4 : 2.4) * haste(world, boss));
   }
 }

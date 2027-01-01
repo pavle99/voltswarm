@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { DT, MAX_EMBERS } from "../src/sim/constants.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
@@ -118,10 +119,10 @@ test("sparks reach the boss", () => {
   const w = armed(5);
   trail(w, 40);
   const boss = dummy(w, 60, 220, "boss");
-  w.boss = boss;
+  enterFight(w, boss, "core");
   w.bossSpawned = true;
   boss.phaseT = 1e9;
-  w.guard.room = 1e9;
+  w.bosses[0].fight.guard.room = 1e9;
   for (let i = 0; i < 40; i++) updateWeapons(w);
   expect(lost(boss)).toBeGreaterThan(0);
 });
@@ -194,10 +195,10 @@ test("Afterburner goes for the boss first", () => {
   const w = armed(5, "afterburner");
   const tough = dummy(w, 100, 120, "bulwark", 1e9);
   const boss = dummy(w, 100, -200, "boss");
-  w.boss = boss;
+  enterFight(w, boss, "core");
   w.bossSpawned = true;
   boss.phaseT = 1e9;
-  w.guard.room = 1e9;
+  w.bosses[0].fight.guard.room = 1e9;
   run(w, 12, right);
   updateWeapons(w);
   expect(lost(boss)).toBeGreaterThan(0);
