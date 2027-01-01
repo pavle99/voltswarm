@@ -1,10 +1,12 @@
 import { expect, test } from "vitest";
 
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
+import type { Offer } from "../src/sim/types.ts";
 import { amplifyBonus } from "../src/sim/upgrades/amplify.ts";
 import { HEAL } from "../src/sim/upgrades/apply.ts";
+import { notePicked } from "../src/sim/upgrades/auto-pick.ts";
 import { openPending } from "../src/sim/upgrades/upgrades.ts";
-import { AmplifyTally, NOTE_SECONDS } from "../src/ui/hud/amplify-tally.ts";
+import { AmplifyTally, NOTE_SECONDS, stepText } from "../src/ui/hud/amplify-tally.ts";
 import { finished } from "./build-world.ts";
 
 function watching() {
@@ -60,4 +62,43 @@ test("a save from before the totals were kept still loads", () => {
   delete saved.plain.amplified;
   saved.plain.quiet = { id: "arc", bonus: 0.1, tick: 5 };
   expect(restoreRun(JSON.stringify(saved))?.amplified).toStrictEqual({});
+});
+
+/** What the note says after these cards were taken for the player while it was up. */
+function noteFor(...cards: [kind: Offer["kind"], id: Offer["id"], level: number][]): string {
+  const { w, tally } = watching();
+  for (const [kind, id, level] of cards) {
+    const isNew = kind === "evolution" || (level === 1 && kind !== "boon");
+    notePicked(w, { kind, id, level, isNew, rarity: "common", name: id, description: "", maxLevel: 5 });
+    tally.update(w, 1);
+  }
+  return [...tally.gains.values()].map(stepText).join(", ");
+}
+
+test("levels read as a step from the first to the last, however many cards they took", () => {
+  expect(noteFor(["weapon", "arc", 4])).toBe("Lv 3 → 4");
+  expect(noteFor(["passive", "magnet", 2], ["passive", "magnet", 3])).toBe("Lv 1 → 3");
+  expect(noteFor(["boon", "boosters", 2])).toBe("Lv 1 → 2");
+});
+
+test("steps past the last level go on from the levels before them", () => {
+  expect(noteFor(["extra", "lance", 7], ["extra", "lance", 8])).toBe("Lv 6 → 8");
+  expect(noteFor(["weapon", "lance", 5], ["extra", "lance", 6])).toBe("Lv 4 → 6");
+});
+
+test("a new card says so, and how far it went", () => {
+  expect(noteFor(["weapon", "arc", 1])).toBe("new");
+  expect(noteFor(["boon", "boosters", 1])).toBe("new");
+  expect(noteFor(["weapon", "arc", 1], ["weapon", "arc", 2], ["weapon", "arc", 3])).toBe("new → Lv 3");
+  expect(noteFor(["weapon", "arc", 5], ["evolution", "stormweb", 5])).toBe("Lv 4 → 5, evolved");
+});
+
+test("the next note starts from the level the last one ended at", () => {
+  const { w, tally } = watching();
+  const card = { kind: "extra", id: "lance", rarity: "common", name: "", description: "", maxLevel: 5 } as const;
+  for (const level of [6, 7]) {
+    notePicked(w, { ...card, level, isNew: false });
+    tally.update(w, NOTE_SECONDS + 1);
+  }
+  expect(stepText(tally.gains.get("card:lance")!)).toBe("Lv 6 → 7");
 });

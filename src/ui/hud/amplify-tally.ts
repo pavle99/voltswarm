@@ -14,6 +14,16 @@ export interface Gain {
   times: number;
   /** A card taken for the player that is no Amplify or Repair: the newest of its kind. */
   card?: Offer;
+  /** The level before the first of those cards, 0 for something new. */
+  from?: number;
+}
+
+/** What a card's line says: the levels it went through, however many cards that took. */
+export function stepText({ card, from = 0 }: Gain): string {
+  if (!card) return "";
+  if (card.kind === "evolution") return "evolved";
+  if (from > 0) return `Lv ${from} → ${card.level}`;
+  return card.level > 1 ? `new → Lv ${card.level}` : "new";
 }
 
 /** An Amplify or a Repair goes by what it is for. Any other card has a line of its own. */
@@ -73,7 +83,8 @@ export class AmplifyTally {
 
   private add(line: Line, amount: number, times: number, card?: Offer): void {
     const gain = this.gains.get(line) ?? { amount: 0, times: 0 };
-    this.gains.set(line, { amount: gain.amount + amount, times: gain.times + times, ...(card && { card }) });
+    const levels = card && { card, from: gain.from ?? card.level - 1 };
+    this.gains.set(line, { amount: gain.amount + amount, times: gain.times + times, ...levels });
     this.left = NOTE_SECONDS;
   }
 }

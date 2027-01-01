@@ -5,7 +5,7 @@ import { el } from "../dom.ts";
 import { icon, type IconName } from "../icons.ts";
 import { weaponName } from "../mod-text.ts";
 import type { Point } from "../types.ts";
-import { AmplifyTally, type Gain, type Line } from "./amplify-tally.ts";
+import { AmplifyTally, type Gain, type Line, stepText } from "./amplify-tally.ts";
 
 /** A weapon goes by the icon of the form it has now. */
 const artOf = (world: World, id: Offer["id"]): IconName => world.weapons.find((w) => w.id === id)?.evolved ?? id;
@@ -40,14 +40,11 @@ export function amplifyNote() {
     return value;
   }
 
-  const gained = (line: Line, { amount, card }: Gain): string => {
-    if (!card) return line === "heal" ? `+${amount} HP` : `+${Math.round(amount * 100)}%`;
-    if (card.kind === "evolution") return "evolved";
-    return card.isNew ? "new" : `Lv ${card.level}`;
+  const reads = (line: Line, gain: Gain): string => {
+    if (gain.card) return stepText(gain);
+    const given = line === "heal" ? `+${gain.amount} HP` : `+${Math.round(gain.amount * 100)}%`;
+    return gain.times > 1 ? `${given} ×${gain.times}` : given;
   };
-
-  const reads = (line: Line, gain: Gain): string =>
-    gain.times > 1 ? `${gained(line, gain)} ×${gain.times}` : gained(line, gain);
 
   function redraw(world: World): void {
     root.hidden = tally.gains.size === 0;

@@ -1,4 +1,4 @@
-/** Damage per second and in total, for the whole ship and its biggest sources, in a corner of the HUD. */
+/** Damage in total and per second, for the whole ship and its biggest sources, in a corner of the HUD. */
 import type { DamageSource, World } from "../../sim/types.ts";
 import { damageRows, damageTotal, sourceIcon, sourceKind, sourceName } from "../damage-sources.ts";
 import type { DamageWindow } from "../damage-window.ts";
@@ -32,7 +32,7 @@ function line() {
   const rate = counter("vs-dps-rate");
   const total = counter("vs-dps-total");
   const fill = el("i");
-  const root = el("li", "", mark, name.node, rate.node, total.node, el("span", "vs-dps-bar", fill));
+  const root = el("li", "", mark, name.node, total.node, rate.node, el("span", "vs-dps-bar", fill));
   root.hidden = true;
   let drawn = "";
   let filled = -1;
@@ -60,13 +60,13 @@ function line() {
 }
 
 export function damagePanel(rates: DamageWindow) {
-  const rate = counter("vs-dps-all");
   const total = counter("vs-dps-sum");
+  const rate = counter("vs-dps-all");
   const lines = Array.from({ length: LINES + 1 }, line);
   const root = el(
     "aside",
     "vs-dps",
-    el("div", "vs-dps-head", rate.node, el("small", "", "DPS"), total.node, el("small", "", "total")),
+    el("div", "vs-dps-head", total.node, rate.node, el("small", "", "total"), el("small", "", "DPS")),
     el("ul", "", ...lines.map((l) => l.root)),
   );
   root.setAttribute("aria-label", "Damage");
