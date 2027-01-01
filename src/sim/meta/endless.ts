@@ -52,7 +52,7 @@ function rotated(loadout: Loadout): Loadout {
   return { ...loadout, boss: ids[(ids.indexOf(loadout.boss) + 1) % ids.length] };
 }
 
-/** Clears the stage of the boss that just fell, restores the player and sets when the next one comes. */
+/** Clears the stage of whatever boss just fell, restores the player and sets when the next one comes. */
 function awaitBoss(world: World): void {
   // Healing is scarce this late. Without this a win on the last of its health would end moments later.
   repair(world, world.player.maxHp);
@@ -81,9 +81,9 @@ export function keepGoing(world: World): boolean {
   return true;
 }
 
-/** An endless boss fell: count it and carry on. */
-export function endlessBossDown(world: World): void {
-  world.endless!.bosses++;
+/** An endless boss fight is over: count the `fallen` and carry on. */
+export function endlessBossDown(world: World, fallen: number): void {
+  world.endless!.bosses += fallen;
   awaitBoss(world);
   // Its timer ran on through the fight, so one would be due at once.
   world.nextElite = Math.max(world.nextElite, world.time + BOSS_CALM);

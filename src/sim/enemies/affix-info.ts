@@ -48,9 +48,16 @@ export const RUSH = { range: 480, windup: 1, speed: 340, past: 90, seconds: 1.3,
 export const LOCK = { near: 700, floor: 0.2, seconds: 7 };
 /**
  * Elites in endless aren't locked, and this share is what their bodies and the attacks above do there:
- * they get to attack far more often than they used to, and endless is not to get harder for it.
+ * they get to attack far more often than they used to, and endless is not to get harder for it. ELITE_GUARD
+ * gives them more time still, which this makes up for.
  */
-export const ENDLESS_DAMAGE = 0.45;
+export const ENDLESS_DAMAGE = 0.2;
+/**
+ * What keeps an elite in endless from being gone before it was seen: it takes full damage for about
+ * `seconds` from its first hit to its last, however strong the build, with `bank` of them saved up so that a
+ * heavy shot lands. Of a hit beyond that only `glance` of its health counts: next to nothing, but still a hit.
+ */
+export const ELITE_GUARD = { seconds: 4.5, bank: 0.5, glance: 1 / 50_000 };
 /** `damage` is before time and difficulty scaling. */
 export const VOLATILE = { radius: 200, fuse: 1.4, damage: 24 };
 
@@ -99,4 +106,7 @@ export const NO_AFFIX = {
   incoming: false,
   /** Seconds the elite still can't be destroyed; 0 once it can. See LOCK. */
   lock: 0,
+  /** In endless: damage it still took in full at the last hit, and the tick of that hit. See ELITE_GUARD. */
+  room: 0,
+  roomAt: 0,
 };

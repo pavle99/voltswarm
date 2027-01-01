@@ -2,7 +2,7 @@
  * How the game carries on after a won run: enemies keep growing, and a boss comes back every few
  * minutes. In a normal run `world.endless` is null and everything here changes nothing.
  */
-import { arrivals } from "./bosses/fight.ts";
+import { pairFight } from "./bosses/fight.ts";
 import { BOSS_SECONDS, DT } from "./constants.ts";
 import type { World } from "./types.ts";
 
@@ -33,7 +33,7 @@ export const ENDLESS_LEVEL_XP = 3000;
 
 /** The share of the normal swarm during a boss fight, and the seconds it takes to come back in full after one. */
 const FIGHT_SHARE = 0.2;
-/** The same with two bosses at once. */
+/** The same with two bosses at once. In endless, where far more comes, two get no more of it than one. */
 const PAIR_SHARE = 0.4;
 const RETURN_SECONDS = 45;
 /** No closing ring and no elite comes this soon after a boss fell. What was due then waits. */
@@ -42,6 +42,8 @@ export const BOSS_CALM = 15;
 const MINI_SHARE = 0.65;
 /** A boss left alive this long loses the thinner swarm over the same time again, so dodging it forever is no way out. */
 const FIGHT_PATIENCE = 60;
+/** Two take that much longer to bring down, however strong the build. */
+const PAIR_PATIENCE = 100;
 
 /** Minutes since the win; 0 in a normal run. */
 function endlessMinutes(world: World): number {
@@ -74,13 +76,15 @@ export const crowdTime = (world: World): number => Math.min(world.time, world.en
 
 /** A boss fight gets a thinner swarm. In endless it thickens again bit by bit once the boss is gone. */
 export function swarmShare(world: World): number {
+  const pair = pairFight(world);
   if (!world.endless) {
-    if (world.bossSpawned) return arrivals(world).length > 1 ? PAIR_SHARE : FIGHT_SHARE;
+    if (world.bossSpawned) return pair ? PAIR_SHARE : FIGHT_SHARE;
     return world.miniBoss.status === "here" ? MINI_SHARE : 1;
   }
   const { nextBoss } = world.endless;
+  const patience = pair ? PAIR_PATIENCE : FIGHT_PATIENCE;
   const late = world.bossSpawned
-    ? (world.time - nextBoss - FIGHT_PATIENCE) / FIGHT_PATIENCE
+    ? (world.time - nextBoss - patience) / patience
     : (world.time - nextBoss + BOSS_GAP) / RETURN_SECONDS;
   return FIGHT_SHARE + (1 - FIGHT_SHARE) * Math.min(1, Math.max(0, late));
 }

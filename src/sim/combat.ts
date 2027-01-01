@@ -2,7 +2,7 @@ import { isBoss } from "./bosses/fight.ts";
 import { guardHit } from "./bosses/guard.ts";
 import { reaverHit } from "./bosses/reaver-state.ts";
 import { DT } from "./constants.ts";
-import { leaveBlast, pastLock, shieldTakes, splitElite, splitOf, wardShare } from "./enemies/affix-hits.ts";
+import { eliteHit, leaveBlast, pastLock, shieldTakes, splitElite, splitOf, wardShare } from "./enemies/affix-hits.ts";
 import { affixCodes } from "./enemies/affix-info.ts";
 import { breedOf } from "./enemies/breeds.ts";
 import { anchored } from "./enemies/enemy-core.ts";
@@ -57,10 +57,10 @@ function kill(world: World, e: Enemy): void {
 const bonusAgainst = (world: World, e: Enemy): number =>
   world.stats.damageMul * (world.buffs.surge > 0 ? 2 : 1) * damageAgainst(world, e) * passiveBonus(world, e);
 
-/** What a boss or the Reaver lets through of a hit. Anything else takes all of it. */
+/** What a boss, the Reaver or an elite in endless lets through of a hit. Anything else takes all of it. */
 function through(world: World, e: Enemy, amount: number, source: DamageSource): number {
   if (isBoss(e)) return guardHit(world, e, amount, source);
-  return e.kind === "reaver" ? reaverHit(world, amount) : amount * wardShare(e);
+  return e.kind === "reaver" ? reaverHit(world, amount) : eliteHit(world, e, amount * wardShare(e));
 }
 
 /**
