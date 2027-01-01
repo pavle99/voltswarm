@@ -190,7 +190,6 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
     // After the clock, to be drawn over its shade. No z-index: that would put it over the screens.
     xp.root,
     speed,
-    waiting.root,
     el(
       "div",
       "vs-hud-center",
@@ -204,7 +203,7 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
     ),
     amplify.root,
     // Before the build, whose hover cards go over it.
-    damage.root,
+    el("div", "vs-hud-left", damage.root, waiting.root),
     build,
     mods,
   );

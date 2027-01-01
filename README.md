@@ -90,7 +90,7 @@ A card for a new weapon or passive says which slot it would take. On level-up, â
 
 Under the speed button: the run's total damage, what the whole ship does a second right now, and the six biggest sources by total, with the same two numbers and a bar for their share, measured against the biggest. Everything that does damage counts, such as Mythics, Overload, the ship's trait and the Foundry's floor. Whatever is left goes into **Other**. Damage per second covers the last 5 seconds of game time, so the game speed doesn't change it, and it starts again from nothing when a saved run is continued. The numbers change four times a second, the order once.
 
-**T** or the settings switch it off and on, also while level-up cards are open. It is on to begin with. With the Tab card open it moves to the left side, under the XP bar, with the badge for waiting level-ups beside it (above it in a window under 1000px wide). Beside four cards in a window under 1440px wide it drops the names.
+**T** or the settings switch it off and on, also while level-up cards are open. It is on to begin with. With the Tab card open it moves to the left side, under the XP bar, with the badge for waiting level-ups under it. Beside four cards in a window under 1440px wide it drops the names.
 
 A weapon's hover card has the same numbers for that weapon. The pause and end screens show the total and the run's average above the list of sources.
 
