@@ -2,18 +2,13 @@ import { cooldown, damageEnemy } from "../combat.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
 import { ground, holdGrounded } from "./arc-grounding.ts";
 import { updateFaraday } from "./faraday.ts";
+import { bossInReach } from "./focus.ts";
 
 const RANGE = 340;
 const JUMP = 185;
 
 export function arcStats(level: number) {
   return { damage: 14 + 18 * (level - 1), targets: 2 + level, cooldown: 1.15 - 0.08 * (level - 1) };
-}
-
-/** The boss, unless there is none, it is dead or this bolt has hit it. */
-function unstruckBoss(world: World, hit: Set<number>): Enemy | null {
-  const boss = world.boss;
-  return boss && !boss.dead && !hit.has(boss.id) ? boss : null;
 }
 
 /** Closest living enemy within range that this bolt has not hit yet. */
@@ -30,11 +25,13 @@ function nearest(world: World, x: number, y: number, range: number, hit: Set<num
       bestD = d;
     }
   }
-  // The boss is large, so measure to its edge.
-  const boss = unstruckBoss(world, hit);
-  if (boss) {
+  // Bosses are large, so measure to their edge.
+  for (const boss of world.bosses) {
+    if (boss.dead || hit.has(boss.id)) continue;
     const edge = Math.max(0, Math.hypot(boss.x - x, boss.y - y) - boss.radius);
-    if (edge < range && (!best || edge * edge < bestD)) return boss;
+    if (edge >= range || (best && edge * edge >= bestD)) continue;
+    best = boss;
+    bestD = edge * edge;
   }
   return best;
 }
@@ -105,20 +102,14 @@ export const STORM = {
   splashDamage: 80,
 };
 
-/** The boss, if it is alive and its edge is within Thunderhead's range. */
-function stormBoss(world: World, x: number, y: number): Enemy | null {
-  const boss = world.boss;
-  return boss && !boss.dead && Math.hypot(boss.x - x, boss.y - y) - boss.radius < STORM.range ? boss : null;
-}
-
 /** More health wins; among equals the lower rank does. */
 function outranks(e: Enemy, rank: number, best: Enemy | null, bestRank: number): boolean {
   return !best || e.maxHp > best.maxHp || (e.maxHp === best.maxHp && rank < bestRank);
 }
 
-/** The boss if in range, else the enemy with the most health; ties stay on the current one, then go to the nearest. */
+/** A boss if one is in range, else the enemy with the most health; ties stay on the current one, then go to the nearest. */
 function toughest(world: World, x: number, y: number, current: number | undefined): Enemy | null {
-  const boss = stormBoss(world, x, y);
+  const boss = bossInReach(world, x, y, STORM.range);
   if (boss) return boss;
   const { enemies, grid } = world;
   const n = grid.query(x, y, STORM.range);

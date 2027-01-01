@@ -1,4 +1,4 @@
-import type { BossGuard } from "./bosses/guard.ts";
+import type { BossFight } from "./bosses/fight.ts";
 import type { MiniBoss } from "./bosses/reaver-state.ts";
 import type { DashState } from "./dash.ts";
 import type { EliteBlast } from "./enemies/affix-hits.ts";
@@ -203,7 +203,13 @@ export interface Enemy extends Body, Affixed {
   echoAt: number;
   echoFrom: WeaponId | "";
   near: Near;
+  /** Only a boss has one. */
+  fight: BossFight | null;
   dead: boolean;
+}
+
+export interface Boss extends Enemy {
+  fight: BossFight;
 }
 
 /** shrine: health for a mythic. zone: hold it for a cache. onslaught / calm: the two sides of a split. */
@@ -504,15 +510,13 @@ export interface World extends GivenState, PickedState {
   chestsOpened: number;
   /** Health actually removed, per source. */
   damageBy: Partial<Record<DamageSource, number>>;
-  boss: Enemy | null;
+  /** The living bosses; see bosses/fight.ts. */
+  bosses: Boss[];
   miniBoss: MiniBoss;
-  guard: BossGuard;
   /** Only the Foundry has one. */
   floor: Floor | null;
   terrain: Terrain;
   bossSpawned: boolean;
-  /** The boss alternates attacks: true when a ring of shots is due. */
-  bossNova: boolean;
   spawnBudget: number;
   nextId: number;
   hits: import("./last-hits.ts").Hit[];

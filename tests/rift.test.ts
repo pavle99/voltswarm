@@ -137,7 +137,7 @@ function beforeBoss(boss: "core" | "matriarch" = "core"): World {
 
 test("the rift boss ignores the chosen boss and uses both attacks, harder below half", () => {
   const w = beforeBoss("matriarch");
-  const boss = w.boss!;
+  const boss = w.bosses[0];
   expect(boss.maxHp).toBeGreaterThan(0);
   const watch = () => {
     const phases = new Set<string>();
@@ -170,7 +170,7 @@ test("standing still under either boss attack hurts", () => {
   const w = beforeBoss();
   w.godMode = false;
   w.player.hp = w.player.maxHp = 1e9;
-  const boss = w.boss!;
+  const boss = w.bosses[0];
   const hurtBy = new Set<string>();
   for (let i = 0; i < 1200; i++) {
     const before = w.player.hp;
@@ -189,7 +189,7 @@ test("the boss health rule applies", () => {
   tough.godMode = true;
   tough.tick = Math.floor(BOSS_SECONDS / DT);
   step(tough, still);
-  expect(tough.boss!.maxHp).toBeCloseTo(w.boss!.maxHp * 2);
+  expect(tough.bosses[0].maxHp).toBeCloseTo(w.bosses[0].maxHp * 2);
 });
 
 function play(w: World, ticks: number): void {
@@ -219,8 +219,8 @@ test("a restored rift run carries on exactly, mid-telegraph and mid-boss", () =>
   // Jump to the boss rather than playing there, then save in the middle of both attacks.
   w.tick = Math.floor(BOSS_SECONDS / DT);
   for (const wanted of ["cleaveWindup", "collapse"]) {
-    for (let i = 0; i < 900 && w.boss?.phase !== wanted; i++) play(w, 1);
-    expect(w.boss?.phase).toBe(wanted);
+    for (let i = 0; i < 900 && w.bosses[0]?.phase !== wanted; i++) play(w, 1);
+    expect(w.bosses[0]?.phase).toBe(wanted);
     play(w, 20);
     check();
   }

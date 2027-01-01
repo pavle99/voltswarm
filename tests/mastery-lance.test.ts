@@ -1,6 +1,7 @@
 /** Prism and Afterglow. */
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import type { ModId } from "../src/sim/mods/info.ts";
 import type { Enemy, EvolutionId, World } from "../src/sim/types.ts";
@@ -41,8 +42,8 @@ test("the beam goes for the boss first", () => {
   const w = armed("prism");
   at(w, 80, 0);
   const boss = dummy(w, w.player.x - 300, w.player.y, 1e6, "boss");
-  w.boss = boss;
-  w.guard.room = 1e6;
+  enterFight(w, boss, "core");
+  w.bosses[0].fight.guard.room = 1e6;
   run(w, 1);
   expect(lost(boss)).toBeCloseTo(PRISM.damage);
 });

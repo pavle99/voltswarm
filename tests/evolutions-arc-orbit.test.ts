@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { computeStats } from "../src/sim/stats.ts";
@@ -70,7 +71,7 @@ test("Thunderhead goes for the boss first", () => {
   const w = evolved("arc", "thunderhead");
   post(w, 100, 0);
   const boss = addEnemy(w, "boss", 300, 0)!;
-  w.boss = boss;
+  enterFight(w, boss, "core");
   w.bossSpawned = true;
   step(w, still);
   expect(w.weapons[0].target).toBe(boss.id);

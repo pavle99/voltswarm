@@ -1,9 +1,11 @@
 /** Wake: the ship lays a burning trail as it moves, and sparks jump from it. Standing still lays nothing. */
+import { isBoss } from "../bosses/fight.ts";
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { airborne } from "../dash.ts";
 import { MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
 import type { Ember, Enemy, World, WeaponState } from "../types.ts";
+import { bossFirst } from "./focus.ts";
 import { rekindle } from "./rekindle.ts";
 import { SNARE, updateSnare } from "./snare.ts";
 import { closestEmber, gapTo, onEmber, throwSparks } from "./wake-sparks.ts";
@@ -99,7 +101,7 @@ const burnt = new Set<number>();
 
 const due = (e: Enemy, turn: number): boolean => e.id % TURNS === turn && !e.dead && !burnt.has(e.id);
 
-/** Burns the enemies on one ember that have not burnt this turn. The boss is handled apart. */
+/** Burns the enemies on one ember that have not burnt this turn. Bosses are handled apart. */
 function burnOn(world: World, weapon: WeaponState, ember: Ember, damage: number, turn: number): void {
   const { enemies, grid } = world;
   const n = grid.query(ember.x, ember.y, ember.width + MAX_ENEMY_RADIUS);
@@ -114,19 +116,23 @@ function burnOn(world: World, weapon: WeaponState, ember: Ember, damage: number,
 
 /** Burns this turn's share of the enemies on the trail, each once however many embers it touches. */
 function burn(world: World, weapon: WeaponState, damage: number, turn: number): void {
-  const { embers, boss } = world;
+  const { embers, bosses } = world;
   burnt.clear();
   for (let i = 0; i < embers.count; i++) burnOn(world, weapon, embers.items[i], damage, turn);
-  if (boss && due(boss, turn) && gapTo(world, boss) <= 0) {
+  for (const boss of bosses) {
+    if (!due(boss, turn) || gapTo(world, boss) > 0) continue;
     burnt.add(boss.id);
     damageEnemy(world, boss, damage, "wake");
   }
   if (burnt.size > 0) world.events.push("fire", world.player.x, world.player.y, 0, "wake");
 }
 
-/** The boss first, then the most health. */
-const outranks = (e: Enemy, best: Enemy | null): boolean =>
-  !best || (best.kind !== "boss" && (e.kind === "boss" || e.maxHp > best.maxHp));
+/** A boss first, then the most health. */
+function outranks(e: Enemy, best: Enemy | null): boolean {
+  if (!best) return true;
+  if (isBoss(best)) return isBoss(e) && bossFirst(e, best);
+  return isBoss(e) || e.maxHp > best.maxHp;
+}
 
 const touching: Enemy[] = [];
 

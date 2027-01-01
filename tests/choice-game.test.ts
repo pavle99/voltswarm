@@ -56,7 +56,8 @@ vi.mock("../src/ui/ui.ts", async () => {
 });
 vi.mock("../src/ui/hud/announce.ts", () => ({
   ENDLESS_CARD: { name: "", title: "" },
-  bossCard: () => ({ name: "", title: "" }),
+  arrivalCard: () => ({ name: "", title: "" }),
+  rageCard: () => ({ name: "", title: "" }),
   createAnnouncer: () => ({ arrive() {}, warn() {}, clear() {}, tick() {} }),
 }));
 vi.mock("../src/input.ts", () => ({ createInput: () => ({ read: () => ({ x: 0, y: 0, dash: false }) }) }));

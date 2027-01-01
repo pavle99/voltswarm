@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { ARENA_HALF } from "../src/sim/constants.ts";
 import { DASHES } from "../src/sim/dash.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
@@ -248,7 +249,7 @@ describe("a reactor", () => {
     w.godMode = true;
     step(w, still);
     const boss = addEnemy(w, "boss", 200, 0)!;
-    w.boss = boss;
+    enterFight(w, boss, "core");
     boss.speed = 0;
     wait(w, FUSE_SECONDS + 0.1);
     expect(boss.hp).toBeLessThan(boss.maxHp);

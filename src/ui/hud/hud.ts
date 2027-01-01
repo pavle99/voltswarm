@@ -1,3 +1,4 @@
+import type { BossKind } from "../../sim/bosses/fight.ts";
 import { STASIS_SECONDS, SURGE_SECONDS } from "../../sim/constants.ts";
 import { PICKUP_INFO } from "../../sim/loot/pickup-info.ts";
 import type { World } from "../../sim/types.ts";
@@ -11,7 +12,7 @@ import { threatList } from "../meta.ts";
 import { runLabel } from "../threat.ts";
 import type { Point } from "../types.ts";
 import { amplifyNote } from "./amplify-note.ts";
-import { bossCard } from "./announce.ts";
+import { BOSS_CARDS } from "./announce.ts";
 import { hudBuild } from "./hud-build.ts";
 import { miniBossHud } from "./miniboss.ts";
 import { waitingBadge } from "./waiting.ts";
@@ -124,18 +125,31 @@ function runChips({ modifiers, loadout: { stage, threat } }: World): HTMLElement
   return chips;
 }
 
-const bossName = (world: World): string => bossCard(world).name.toUpperCase();
-
 /** How often a second the Mythics' numbers are refreshed on an open hover card. */
 const LIVE_RATE = 4;
 
-const bossFillOf = ({ boss }: World): number => (boss && !boss.dead ? permille(boss.hp, boss.maxHp) : -1);
+/** The health bar of one kind of boss, shown while it is on the field. */
+function bossBar(kind: BossKind) {
+  const { root, fill, label } = bar("vs-boss");
+  label.textContent = BOSS_CARDS[kind].name.toUpperCase();
+  root.hidden = true;
+  const fillChanged = latch(-1);
+  const shieldChanged = latch(false);
+  return {
+    root,
+    update(world: World): void {
+      const boss = world.bosses.find((b) => b.fight.kind === kind && !b.dead);
+      const nextFill = boss ? permille(boss.hp, boss.maxHp) : -1;
+      if (fillChanged(nextFill)) showFill(root, fill, nextFill);
+      const shielded = boss !== undefined && boss.fight.guard.shield > 0;
+      if (shieldChanged(shielded)) root.classList.toggle("vs-shielded", shielded);
+    },
+  };
+}
 
 export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
   const xp = bar("vs-xp");
-  const boss = bar("vs-boss");
-  boss.label.textContent = "BOSS";
-  boss.root.hidden = true;
+  const bosses = (Object.keys(BOSS_CARDS) as BossKind[]).map(bossBar);
   const surge = buff("surge", SURGE_SECONDS);
   const stasis = buff("stasis", STASIS_SECONDS);
   const swarm = swarmBanner();
@@ -174,7 +188,7 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
     el(
       "div",
       "vs-hud-center",
-      boss.root,
+      ...bosses.map((b) => b.root),
       reaver.bar,
       surge.root,
       stasis.root,
@@ -195,9 +209,6 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
   const secondsChanged = latch(-1);
   const killsChanged = latch(-1);
   const endlessChanged = latch(false);
-  const bossNameChanged = latch("");
-  const bossChanged = latch(-1);
-  const shieldChanged = latch(false);
   const weaponsChanged = latch(-1);
   const passivesChanged = latch(-1);
   const liveChanged = latch(-1);
@@ -222,16 +233,6 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
     if (killsChanged(world.kills)) killValue.textContent = String(world.kills);
   }
 
-  function updateBoss(world: World): void {
-    // In endless the bosses take turns.
-    const name = bossName(world);
-    if (bossNameChanged(name)) boss.label.textContent = name;
-    const nextBoss = bossFillOf(world);
-    if (bossChanged(nextBoss)) showFill(boss.root, boss.fill, nextBoss);
-    const shielded = world.guard.shield > 0;
-    if (shieldChanged(shielded)) boss.root.classList.toggle("vs-shielded", shielded);
-  }
-
   function buildChanged(world: World): boolean {
     // All of them every time: each remembers what it saw last.
     const weapons = weaponsChanged(weaponsKey(world));
@@ -252,7 +253,7 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
     updateLive(world);
     updateXp(world.player);
     updateCounters(world);
-    updateBoss(world);
+    for (const boss of bosses) boss.update(world);
 
     surge.update(world.buffs.surge);
     stasis.update(world.buffs.stasis);

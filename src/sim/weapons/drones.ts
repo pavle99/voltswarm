@@ -1,4 +1,5 @@
 /** Drones: small craft that leave the ship, ram enemies of their own choosing and come back to recharge. */
+import { isBoss } from "../bosses/fight.ts";
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { MAX_ENEMY_RADIUS, touches } from "../enemies/enemy-core.ts";
@@ -6,7 +7,7 @@ import type { Enemy, World, WeaponState } from "../types.ts";
 import { updateAegis } from "./aegis.ts";
 import { coast, flyHome, flyTo, hover } from "./drone-flight.ts";
 import { MAX_DRONES, muster, type Drone } from "./drone-state.ts";
-import { distanceInReach, toughest } from "./focus.ts";
+import { bossInReach, toughest } from "./focus.ts";
 import { burst, PAYLOAD } from "./payload.ts";
 
 interface Form {
@@ -138,10 +139,10 @@ function nextTarget(d: Drone): Enemy | null {
   return best;
 }
 
-/** The enemy the whole pack is after: the boss, else the one it is already on, else the toughest. */
+/** The enemy the whole pack is after: a boss, else the one it is already on, else the toughest. */
 function prey(world: World, weapon: WeaponState): Enemy | null {
-  const { boss, player } = world;
-  if (boss && distanceInReach(boss, player.x, player.y, WOLFPACK.reach) >= 0) return boss;
+  const boss = bossInReach(world, world.player.x, world.player.y, WOLFPACK.reach);
+  if (boss) return boss;
   return near.find((e) => e.id === weapon.target && !e.dead) ?? toughest(world, WOLFPACK.reach);
 }
 
@@ -191,9 +192,10 @@ function canBite(d: Drone, e: Enemy, size: number): boolean {
 
 /** What the drone runs into: its target if that is there, else any. */
 function touched(world: World, d: Drone, size: number): Enemy | null {
-  const { enemies, grid, boss } = world;
-  // Too big for the grid query's margin.
-  if (boss && canBite(d, boss, size)) return boss;
+  const { enemies, grid, bosses } = world;
+  // Too big for the grid query's margin. One it is not after only gets in the way.
+  const inWay = bosses.filter((b) => canBite(d, b, size));
+  if (inWay.length > 0) return inWay.find((b) => b.id === d.target) ?? inWay[0];
   let any: Enemy | null = null;
   const n = grid.query(d.x, d.y, size + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) {
@@ -217,13 +219,17 @@ function force(weapon: WeaponState, stats: Form, e: Enemy): number {
 
 /** A heavy drone hurts everything around it but the pack's target, which only takes real bites. */
 function shove(world: World, d: Drone, damage: number, spared: Enemy, target: number | undefined): void {
-  const { enemies, grid } = world;
+  const { enemies, grid, bosses } = world;
   const n = grid.query(d.x, d.y, WOLFPACK.wide + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) {
     const e = enemies.items[grid.found[k]];
     if (e === spared || e.dead || e.kind === "boss" || e.id === target) continue;
     if (touches(e, d.x, d.y, WOLFPACK.wide)) damageEnemy(world, e, damage, "drones");
   }
+  if (!isBoss(spared)) return;
+  for (const boss of bosses)
+    if (boss !== spared && boss.id !== target && touches(boss, d.x, d.y, WOLFPACK.wide))
+      damageEnemy(world, boss, damage, "drones");
 }
 
 /** Payload: a bite this close to the end of the flight is the last one. It bursts and the drone turns back. */

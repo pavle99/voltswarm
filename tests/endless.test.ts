@@ -35,7 +35,7 @@ function won(loadout: Partial<Loadout> = {}, modifiers: ModifierId[] = []): Worl
   w.kills = 4000;
   w.player.level = 40;
   spawnBoss(w);
-  w.boss!.dead = true;
+  w.bosses[0].dead = true;
   step(w, still);
   expect(w.status).toBe("won");
   return w;
@@ -62,11 +62,11 @@ function nextBoss(w: World): void {
   w.enemies.clear();
   jump(w, bossDue(w));
   step(w, still);
-  expect(w.boss).toBeTruthy();
+  expect(w.bosses).toHaveLength(1);
 }
 
 function fellBoss(w: World): void {
-  w.boss!.dead = true;
+  w.bosses[0].dead = true;
   step(w, still);
 }
 
@@ -110,7 +110,7 @@ test("going on keeps the build, the place and the swarm, restores health and sta
   expect(w.player.hp).toBe(w.player.maxHp);
   expect(w.status).toBe("playing");
   expect(w.shots.count).toBe(0);
-  expect(w.boss).toBe(null);
+  expect(w.bosses).toHaveLength(0);
   hurtPlayer(w, 1e9);
   expect(w.status).toBe("playing");
   for (let i = 0; i < 60; i++) step(w, still);
@@ -240,7 +240,7 @@ test.each([false, true])("a saved endless run carries on and pays the same (boss
   fellBoss(w);
   if (withBoss) nextBoss(w);
   play(w, 300);
-  expect(w.boss !== null).toBe(withBoss);
+  expect(w.bosses.length > 0).toBe(withBoss);
   const copy = restoreRun(serializeRun(w))!;
   expect(copy.endless).toStrictEqual(w.endless);
   expect(copy.endless!.bosses).toBe(1);
@@ -315,7 +315,7 @@ test("endless has no overload, with or without a boss alive", () => {
     step(w, still);
     expect(w.status).toBe("playing");
   }
-  expect(w.boss).toBeTruthy();
+  expect(w.bosses).toHaveLength(1);
 });
 
 test("levels have one fixed price once the run goes on, and no XP is lost", () => {
@@ -345,14 +345,14 @@ test("bosses keep returning, tougher each time, and take turns on the Grid", () 
     const { boss } = w.loadout;
     expect(boss).not.toBe(seen.at(-1));
     seen.push(boss);
-    expect(w.boss!.maxHp).toBeGreaterThan(health.get(boss) ?? 0);
-    health.set(boss, w.boss!.maxHp);
+    expect(w.bosses[0].maxHp).toBeGreaterThan(health.get(boss) ?? 0);
+    health.set(boss, w.bosses[0].maxHp);
     expect(swarmShare(w)).toBeLessThan(1);
     fellBoss(w);
     expect(w.status).toBe("playing");
     expect(w.endless!.bosses).toBe(i);
     expect(w.bossSpawned).toBe(false);
-    expect(w.boss).toBe(null);
+    expect(w.bosses).toHaveLength(0);
     expect(w.player.hp).toBe(w.player.maxHp);
     // The full swarm is back well before the next one.
     jump(w, (w.time + bossDue(w)) / 2);
@@ -388,11 +388,11 @@ test("elites, swarm events and sites carry on between bosses, before and after t
   w.godMode = true;
   for (let round = 0; round < 2; round++) {
     const seen = new Set<string>();
-    while (!w.boss) {
+    while (w.bosses.length === 0) {
       step(w, still);
       for (let i = 0; i < w.events.count; i++) seen.add(w.events.items[i].type);
       w.events.clear();
-      if (!w.boss && w.tick % 60 === 0) w.enemies.clear();
+      if (w.bosses.length === 0 && w.tick % 60 === 0) w.enemies.clear();
     }
     for (const type of ["elite", "swarm", "site"]) expect(seen.has(type), `${type}, round ${round}`).toBe(true);
     fellBoss(w);
@@ -428,11 +428,11 @@ test("the warning and the half-health beat come for every boss", () => {
     expect(warningDue(w)).toBe(true);
     nextBoss(w);
     expect(warningDue(w)).toBe(false);
-    expect(watch.crossed(w)).toBe(false);
-    w.boss!.hp = w.boss!.maxHp * 0.4;
-    expect(watch.crossed(w)).toBe(true);
-    expect(watch.crossed(w)).toBe(false);
+    expect(watch.crossed(w)).toBeNull();
+    w.bosses[0].hp = w.bosses[0].maxHp * 0.4;
+    expect(watch.crossed(w)).toBe(w.bosses[0]);
+    expect(watch.crossed(w)).toBeNull();
     fellBoss(w);
-    expect(watch.crossed(w)).toBe(false);
+    expect(watch.crossed(w)).toBeNull();
   }
 });

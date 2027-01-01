@@ -177,7 +177,6 @@ export function damagePlayerOnContact(world: World): void {
       return;
     }
   }
-  const boss = world.boss;
-  if (boss && !boss.dead && touches(boss, player.x, player.y, player.radius))
-    hurtPlayer(world, boss.damage, "boss contact");
+  const boss = world.bosses.find((b) => !b.dead && touches(b, player.x, player.y, player.radius));
+  if (boss) hurtPlayer(world, boss.damage, "boss contact");
 }

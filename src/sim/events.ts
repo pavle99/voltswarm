@@ -14,6 +14,7 @@ export type EventType =
   | "choose" // upgrade picked
   | "bossShield" // the boss at (x, y) raised a shield
   | "evolve" // a weapon evolved; kind = evolution id
+  | "bossRage" // the boss at (x, y) fights on alone after the one it came with fell
   | "bossSpawn"
   | "bossWindup" // boss starts telegraphing
   | "bossAttack"

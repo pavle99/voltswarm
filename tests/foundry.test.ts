@@ -193,7 +193,7 @@ function atBoss(): World {
 
 test("the turbine plays the board and the arms, harder below half", () => {
   const w = atBoss();
-  const boss = w.boss!;
+  const boss = w.bosses[0];
   const watch = () => {
     const sides: number[] = [];
     let arms = 0;
@@ -223,10 +223,10 @@ test("the turbine plays the board and the arms, harder below half", () => {
 
 test("the arms start with the player between two of them, and burn on touch", () => {
   const w = atBoss();
-  const boss = w.boss!;
+  const boss = w.bosses[0];
   boss.x = w.player.x + 300;
   boss.y = w.player.y;
-  w.bossNova = true;
+  boss.fight.second = true;
   setPhase(boss, "chase", DT);
   updateTurbine(w, boss);
   expect(boss.phase).toBe("armsWindup");
@@ -263,8 +263,8 @@ test("a restored foundry run carries on exactly, mid-charge and mid-boss", () =>
   check();
   w.tick = Math.floor(BOSS_SECONDS / DT);
   for (const wanted of ["board", "arms"]) {
-    for (let i = 0; i < 900 && w.boss?.phase !== wanted; i++) play(w, 1);
-    expect(w.boss?.phase).toBe(wanted);
+    for (let i = 0; i < 900 && w.bosses[0]?.phase !== wanted; i++) play(w, 1);
+    expect(w.bosses[0]?.phase).toBe(wanted);
     play(w, 20);
     check();
   }
@@ -296,9 +296,9 @@ test("the Foundry goes on after a win: the floor keeps its rhythm and the Turbin
   let boards = 0;
   for (let i = 0; i < 20 / DT; i++) {
     step(w, still);
-    if (w.boss?.phase === "board") boards++;
+    if (w.bosses[0]?.phase === "board") boards++;
   }
-  expect(w.boss?.kind).toBe("boss");
+  expect(w.bosses[0]?.kind).toBe("boss");
   expect(boards).toBeGreaterThan(0);
   expect(w.loadout.stage).toBe("foundry");
 });

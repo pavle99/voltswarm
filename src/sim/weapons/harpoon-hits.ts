@@ -1,4 +1,5 @@
 /** Whom the harpoons hold, whom they go for, and what a swinging catch runs over. */
+import { isBoss } from "../bosses/fight.ts";
 import { damageEnemy } from "../combat.ts";
 import { interruptAffix } from "../enemies/affixes.ts";
 import { anchored, MAX_ENEMY_RADIUS, setPhase, touches } from "../enemies/enemy-core.ts";
@@ -107,7 +108,7 @@ const due = (world: World, e: Enemy, every: number): boolean =>
 
 /** Runs over everything the hook and its catch touch. Returns the toughest survivor that could be caught. */
 export function plough(world: World, h: Hook, damage: number, every = GAP, wide = 0): Enemy | null {
-  const { enemies, grid, player, boss } = world;
+  const { enemies, grid, player, bosses } = world;
   const radius = ploughRadius(h.size) + wide;
   const amount = damage * h.share * ploughWeight(h.size);
   let best: Enemy | null = null;
@@ -120,7 +121,8 @@ export function plough(world: World, h: Hook, damage: number, every = GAP, wide 
     damageEnemy(world, e, amount, "harpoon", ((e.x - player.x) / d) * KNOCK, ((e.y - player.y) / d) * KNOCK);
     if (!e.dead && d >= CATCH_FROM && (!best || e.maxHp > best.maxHp)) best = e;
   }
-  if (boss && due(world, boss, every) && touches(boss, h.x, h.y, radius)) damageEnemy(world, boss, amount, "harpoon");
+  for (const boss of bosses)
+    if (due(world, boss, every) && touches(boss, h.x, h.y, radius)) damageEnemy(world, boss, amount, "harpoon");
   return best;
 }
 
@@ -133,4 +135,8 @@ export function splash(world: World, from: Enemy, radius: number, damage: number
     if (e === from || e.kind === "boss" || !touches(e, from.x, from.y, from.radius + radius)) continue;
     damageEnemy(world, e, damage, "harpoon");
   }
+  if (!isBoss(from)) return;
+  for (const boss of world.bosses)
+    if (boss !== from && touches(boss, from.x, from.y, from.radius + radius))
+      damageEnemy(world, boss, damage, "harpoon");
 }

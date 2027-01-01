@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { armGuard, FASTEST_KILL_SECONDS, tickGuard } from "../src/sim/bosses/guard.ts";
+import { enterFight } from "../src/sim/bosses/fight.ts";
+import { FASTEST_KILL_SECONDS, tickGuard } from "../src/sim/bosses/guard.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { DT } from "../src/sim/constants.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
@@ -43,12 +44,11 @@ describe("a fastest boss kill that can no longer happen", () => {
     // Endless damage from a focus form, every tick: the quickest any boss can fall.
     const w = createWorld("record");
     w.weapons = [{ id: "arc", level: 5, boost: 1, timer: 0, evolved: "thunderhead" }];
-    const boss = addEnemy(w, "boss", 500, 0)!;
-    armGuard(w, boss);
+    const boss = enterFight(w, addEnemy(w, "boss", 500, 0)!, "core");
     let ticks = 0;
     while (!boss.dead && ticks < 60 / DT) {
       w.time = ++ticks * DT;
-      tickGuard(w, boss);
+      tickGuard(boss);
       damageEnemy(w, boss, 1e9, "arc");
     }
     expect(ticks * DT).toBeGreaterThanOrEqual(FASTEST_KILL_SECONDS - DT);

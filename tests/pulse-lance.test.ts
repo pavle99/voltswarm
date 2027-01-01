@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { addEnemy } from "../src/sim/enemies/enemy-core.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
@@ -68,11 +69,11 @@ test("Nova crushes the toughest enemy and the boss, splashes the rest and leaves
   const tough = dummy(w, 200, 0, "bulwark", 2e6);
   const weak = dummy(w, -200, 0);
   const boss = dummy(w, 0, 250, "boss");
-  w.boss = boss;
+  enterFight(w, boss, "core");
   w.bossSpawned = true;
   boss.phaseT = 1e9;
   // Past the boss's own damage limit, which is tested with the boss.
-  w.guard.room = 1e9;
+  w.bosses[0].fight.guard.room = 1e9;
   Object.assign(w.shots.acquire()!, { x: 0, y: -300, vx: 0, vy: 0, radius: 6, damage: 1, life: 100 });
   run(w, 2);
   // The boss comes first, so the tough one is only splashed.

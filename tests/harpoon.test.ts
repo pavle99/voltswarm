@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { ARENA_HALF, DT } from "../src/sim/constants.ts";
 import { addEnemy, setPhase } from "../src/sim/enemies/enemy-core.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
@@ -34,7 +35,7 @@ function dummy(w: World, x: number, y: number, kind: EnemyKind = "drifter", hp =
 
 function addBoss(w: World, x: number, y: number): Enemy {
   const boss = dummy(w, x, y, "boss", 1e9);
-  w.boss = boss;
+  enterFight(w, boss, "core");
   w.bossSpawned = true;
   boss.phaseT = 1e9;
   return boss;
@@ -199,7 +200,7 @@ test("the boss stays where it is and takes charges until the ship is too far awa
   const w = armed(5);
   const boss = addBoss(w, 300, 0);
   boss.speed = 0;
-  w.guard.room = 1e9;
+  w.bosses[0].fight.guard.room = 1e9;
   run(w, 60);
   expect(holding(w, boss)).toBe(true);
   expect(away(w, boss)).toBeGreaterThan(250);
@@ -324,10 +325,10 @@ test("the Impaler's side harpoons add little on the boss", () => {
     const w = armed(5, "impaler");
     const boss = addBoss(w, 250, 0);
     boss.speed = 0;
-    w.guard.room = 1e9;
+    w.bosses[0].fight.guard.room = 1e9;
     w.stats.extraProjectiles = extra;
     run(w, 180, () => {
-      w.guard.room = 1e9;
+      w.bosses[0].fight.guard.room = 1e9;
     });
     return lost(boss);
   };

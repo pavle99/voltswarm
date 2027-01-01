@@ -3,6 +3,7 @@
  * It only ever reads the world.
  */
 import { VERSION } from "../release-notes.ts";
+import type { BossKind } from "../sim/bosses/fight.ts";
 import { RUN_SECONDS } from "../sim/constants.ts";
 import { affixOf } from "../sim/enemies/affix-info.ts";
 import type { EventType, GameEvent } from "../sim/events.ts";
@@ -43,11 +44,7 @@ const LOGGED: Partial<Record<EventType, string>> = {
   miniWindup: "attack",
 };
 
-/** The boss that is really there: the Rift and the Foundry bring their own, whatever was picked. */
-function bossOf({ loadout }: World): string {
-  if (loadout.stage === "rift") return "sunderer";
-  return loadout.stage === "foundry" ? "turbine" : loadout.boss;
-}
+const kindsOut = (world: World): BossKind[] => world.bosses.map((b) => b.fight.kind);
 
 interface Tracked {
   world: World;
@@ -65,6 +62,8 @@ interface Tracked {
   picked: number;
   mini: World["miniBoss"]["status"];
   bossSpawned: boolean;
+  /** The bosses on the field. */
+  out: BossKind[];
   bosses: number;
   endless: boolean;
   cheated: boolean;
@@ -180,6 +179,7 @@ export class RunRecorder {
       picked: world.picked.total,
       mini: world.miniBoss.status,
       bossSpawned: world.bossSpawned,
+      out: kindsOut(world),
       bosses: world.endless?.bosses ?? 0,
       endless: world.endless !== null,
       cheated: false,
@@ -299,8 +299,12 @@ export class RunRecorder {
 
   private watchBoss(run: Tracked): void {
     const { world } = run;
-    if (world.bossSpawned && !run.bossSpawned) this.log("bossArrived", { boss: bossOf(world) });
+    const out = kindsOut(world);
+    if (world.bossSpawned && !run.bossSpawned) for (const boss of out) this.log("bossArrived", { boss });
     run.bossSpawned = world.bossSpawned;
+    // One of two, that is: the last one is the "end" line.
+    if (out.length > 0) for (const boss of run.out) if (!out.includes(boss)) this.log("bossDown", { boss });
+    run.out = out;
     const bosses = world.endless?.bosses ?? 0;
     // The winning kill of a normal run is the "end" line.
     if (bosses > run.bosses) this.log("bossBeaten", { bosses });

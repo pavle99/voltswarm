@@ -74,7 +74,7 @@ export function goOff(world: World, m: Mine, chain: number, wait = 0): void {
 
 /** Heads for the closest enemy in range. True when one is close enough to go off. */
 function senses(world: World, m: Mine): boolean {
-  const { grid, enemies, boss } = world;
+  const { grid, enemies, bosses } = world;
   let gap = SENSE;
   m.hunting = false;
   const consider = (e: Enemy): void => {
@@ -85,7 +85,7 @@ function senses(world: World, m: Mine): boolean {
     m.toX = e.x;
     m.toY = e.y;
   };
-  if (boss) consider(boss);
+  for (const boss of bosses) consider(boss);
   const n = grid.query(m.x, m.y, SENSE + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) consider(enemies.items[grid.found[k]]);
   return gap <= TRIGGER;

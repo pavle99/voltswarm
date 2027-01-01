@@ -24,15 +24,15 @@ const BOSS_WEIGHT = 4;
 /** Sums of shares fall just short of 1. */
 const FULL = 1 - 1e-9;
 
-/** Every enemy the query finds, and the boss, which is too big for its margin. */
+/** Every enemy the query finds, and the bosses, which are too big for its margin. */
 function around(world: World, radius: number, visit: (e: Enemy) => void): void {
-  const { grid, enemies, boss, player } = world;
+  const { grid, enemies, bosses, player } = world;
   const n = grid.query(player.x, player.y, radius + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) {
     const e = enemies.items[grid.found[k]];
     if (e.kind !== "boss" && !e.dead) visit(e);
   }
-  if (boss && !boss.dead) visit(boss);
+  for (const boss of bosses) if (!boss.dead) visit(boss);
 }
 
 const gapTo = (world: World, x: number, y: number, radius: number): number =>
@@ -77,14 +77,14 @@ function pass(world: World, thing: Body & { near: Near; radius: number }): boole
   return true;
 }
 
-/** The boss stays on the field, so it counts again after a while. */
-function passBoss(world: World): void {
-  const { boss, trait } = world;
+/** A boss stays on the field, so it counts again after a while. */
+function passBosses(world: World): void {
+  const { bosses, trait } = world;
   if (trait.bossRearm > 0) {
     trait.bossRearm -= DT;
-    if (trait.bossRearm <= 0 && boss) boss.near = 0;
+    if (trait.bossRearm <= 0) for (const boss of bosses) boss.near = 0;
   }
-  if (boss && !boss.dead && pass(world, boss)) trait.bossRearm = VEIL.bossRearm;
+  for (const boss of bosses) if (!boss.dead && pass(world, boss)) trait.bossRearm = VEIL.bossRearm;
 }
 
 function updateVeil(world: World): void {
@@ -94,7 +94,7 @@ function updateVeil(world: World): void {
     if (e.kind !== "boss" && !e.dead) pass(world, e);
   }
   for (let i = 0; i < shots.count; i++) pass(world, shots.items[i]);
-  passBoss(world);
+  passBosses(world);
 }
 
 /** Takes a hit that is about to land, if a veil is up. */
@@ -110,13 +110,13 @@ export function veilTakes(world: World): boolean {
   return true;
 }
 
-function spendClose({ enemies, shots, boss }: World): void {
+function spendClose({ enemies, shots, bosses }: World): void {
   const spend = (t: { near: Near }) => {
     if (t.near === 1) t.near = 2;
   };
   for (let i = 0; i < enemies.count; i++) spend(enemies.items[i]);
   for (let i = 0; i < shots.count; i++) spend(shots.items[i]);
-  if (boss) spend(boss);
+  bosses.forEach(spend);
 }
 
 /** How many are pressing around the ship, as far as they count. */

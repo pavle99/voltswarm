@@ -111,13 +111,13 @@ function moveRing(world: World, ring: Ring): void {
 }
 
 function strikeSwept(world: World, ring: Ring): void {
-  const { grid, enemies, boss } = world;
+  const { grid, enemies, bosses } = world;
   const n = grid.query(ring.x, ring.y, ring.radius + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) {
     const e = enemies.items[grid.found[k]];
     if (e.kind !== "boss") strike(world, ring, e);
   }
-  if (boss) strike(world, ring, boss);
+  for (const boss of bosses) strike(world, ring, boss);
   if (ring.undertow) eraseShots(world, ring);
 }
 

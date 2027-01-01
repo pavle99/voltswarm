@@ -1,7 +1,7 @@
 /** Limpet's charges: they leap onto tough enemies, ride along and blow up together. */
 import { damageEnemy } from "../combat.ts";
 import type { Enemy, World } from "../types.ts";
-import { distanceInReach } from "./focus.ts";
+import { bossInReach, distanceInReach } from "./focus.ts";
 import { pull } from "./lodestone.ts";
 import { blastAt, leaveBlast } from "./mine-blast.ts";
 import { fly, enterPhase, type Mine } from "./mine-state.ts";
@@ -34,18 +34,19 @@ function bind(world: World, id: number, damage: number): void {
 }
 
 /**
- * The boss if it is in reach, else the enemy with the most health to start with that the charges
+ * A boss if one is in reach, else the enemy with the most health to start with that the charges
  * on it won't kill yet; the nearest among equals. Call tallyCharges first.
  */
 export function pickHost(world: World, x: number, y: number, reach: number): Enemy | null {
+  const boss = bossInReach(world, x, y, reach);
+  if (boss) return boss;
   let best: Enemy | null = null;
   let bestDistance = Infinity;
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
-    if (best && e.maxHp < best.maxHp && e.kind !== "boss") continue;
+    if (best && e.maxHp < best.maxHp) continue;
     const d = distanceInReach(e, x, y, reach);
     if (d < 0) continue;
-    if (e.kind === "boss") return e;
     if ((bound.get(e.id) ?? 0) >= e.hp + e.shield || (best && e.maxHp === best.maxHp && d >= bestDistance)) continue;
     best = e;
     bestDistance = d;

@@ -9,6 +9,7 @@ import { recordChoices } from "../src/recorder/choices.ts";
 import { RunRecorder, type Sink, type Watched } from "../src/recorder/recorder.ts";
 import { VERSION } from "../src/release-notes.ts";
 import { radialShot } from "../src/sim/bosses/boss-shots.ts";
+import { spawnBoss } from "../src/sim/bosses/boss.ts";
 import { defaultLoadout } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
@@ -97,7 +98,7 @@ test.each([
   const { game, recorder, of } = setup();
   game.world = createWorld("rec", [], { ...defaultLoadout(), stage, boss: "matriarch" });
   recorder.observe(game);
-  game.world.bossSpawned = true;
+  spawnBoss(game.world);
   recorder.observe(game);
   expect(of("bossArrived")).toMatchObject([{ boss }]);
 });

@@ -1,7 +1,7 @@
 /** Prism, lance's third form: one beam that bounces from enemy to enemy, lighter with every bounce. */
 import { cooldown, damageEnemy } from "../combat.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
-import { distanceInReach } from "./focus.ts";
+import { bossInReach, distanceInReach } from "./focus.ts";
 import { layBurn } from "./lance-afterglow.ts";
 
 export const PRISM = {
@@ -20,15 +20,16 @@ export const PRISM = {
 /** Struck by the shot being traced. */
 const struck = new Set<number>();
 
-/** The nearest enemy, by its edge, that this shot has not crossed yet. The boss goes first if `bossFirst`. */
+/** The nearest enemy, by its edge, that this shot has not crossed yet. A boss goes first if `bossFirst`. */
 function nextEnemy(world: World, x: number, y: number, range: number, bossFirst: boolean): Enemy | null {
+  const boss = bossFirst && bossInReach(world, x, y, range, struck);
+  if (boss) return boss;
   let best: Enemy | null = null;
   let gap = Infinity;
   for (let i = 0; i < world.enemies.count; i++) {
     const e = world.enemies.items[i];
     const d = distanceInReach(e, x, y, range);
     if (d < 0 || struck.has(e.id)) continue;
-    if (bossFirst && e.kind === "boss") return e;
     if (d - e.radius >= gap) continue;
     best = e;
     gap = d - e.radius;

@@ -1,5 +1,6 @@
 /** The boss and the warnings of its attacks. */
 import { INTRO_SECONDS } from "../../feel.ts";
+import { type BossKind, isBoss } from "../../sim/bosses/fight.ts";
 import {
   CLEAVE_HALF_WIDTH,
   CLEAVE_LENGTH,
@@ -7,9 +8,10 @@ import {
   COLLAPSE_RADIUS,
   collapseProgress,
 } from "../../sim/bosses/sunderer.ts";
-import type { Enemy, EnemyPhase, World } from "../../sim/types.ts";
+import type { Boss, Enemy, EnemyPhase, World } from "../../sim/types.ts";
 import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { WHITE } from "../layer.ts";
+import { drawArrowHead } from "./arrows.ts";
 import { RIFT_COLOR, SHIELD_COLOR, TAU, WARN_COLOR, WARN_HOT } from "./palette.ts";
 import type { Scene } from "./scene.ts";
 import { drawArms, drawBoard } from "./turbine.ts";
@@ -67,27 +69,34 @@ const TELEGRAPHS: Partial<Record<EnemyPhase, BossTelegraph>> = {
 };
 
 /** Atlas names of each boss's body and core. */
-const CORES = {
-  boss: "bossCore",
-  matriarch: "matriarchCore",
-  sunderer: "sundererCore",
-  turbine: "turbineCore",
-} as const;
+const SHAPES = {
+  core: { hull: "boss", core: "bossCore" },
+  matriarch: { hull: "matriarch", core: "matriarchCore" },
+  sunderer: { hull: "sunderer", core: "sundererCore" },
+  turbine: { hull: "turbine", core: "turbineCore" },
+} as const satisfies Record<BossKind, unknown>;
 
-function bossShape(world: World): keyof typeof CORES {
-  if (world.loadout.stage === "rift") return "sunderer";
-  if (world.loadout.stage === "foundry") return "turbine";
-  return world.loadout.boss === "matriarch" ? "matriarch" : "boss";
+/** With two about, where the one out of sight is: the player can't keep both on screen. */
+function markOffscreen(scene: Scene, e: Boss, x: number, y: number): void {
+  const { atlas, view, arrows } = scene;
+  if (!e.fight.paired || view.visible(x, y, e.radius)) return;
+  const { ax, ay } = view.edgePoint(x, y);
+  const ring = 24 / BASE.pickupRing;
+  const icon = 15 / BASE.boss;
+  arrows.push(atlas.pickupRing, ax, ay, ring, ring, -view.clock * 2, WARN_COLOR, 1);
+  arrows.push(atlas[SHAPES[e.fight.kind].hull].normal, ax, ay, icon, icon, 0, WHITE, 1);
+  drawArrowHead(scene, ax, ay, x, y, 37, 20 / BASE.arrow, WARN_COLOR, 1);
 }
 
 /** Stasis does not stop the boss, so it keeps its colours and keeps turning. */
 export function drawBoss(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
-  const shape = bossShape(world);
+  if (!isBoss(e)) return;
+  markOffscreen(scene, e, x, y);
   const t = progress(e);
   TELEGRAPHS[e.phase]?.(scene, e, x, y, t, world);
   if (!scene.view.visible(x, y, e.radius * 2)) return;
-  if (world.guard.shield > 0) drawShield(scene, e, x, y);
-  drawHull(scene, world, e, x, y, t, shape);
+  if (e.fight.guard.shield > 0) drawShield(scene, e, x, y);
+  drawHull(scene, world, e, x, y, t);
 }
 
 function drawShield(scene: Scene, e: Enemy, x: number, y: number): void {
@@ -98,40 +107,25 @@ function drawShield(scene: Scene, e: Enemy, x: number, y: number): void {
   warnings.circle(atlas.line, x, y, radius, 5, SHIELD_COLOR, 0.9);
 }
 
-function drawHull(
-  scene: Scene,
-  world: World,
-  e: Enemy,
-  x: number,
-  y: number,
-  t: number,
-  shape: keyof typeof CORES,
-): void {
+function drawHull(scene: Scene, world: World, e: Boss, x: number, y: number, t: number): void {
   const { atlas, view, armour } = scene;
-  const set = atlas[shape];
+  const shape = SHAPES[e.fight.kind];
+  const set = atlas[shape.hull];
   const time = view.lastTime;
   // Arrives oversized and settles: never drawn smaller than its hitbox.
   const arriving = Math.max(0, (view.intro - INTRO_SECONDS * 0.6) / (INTRO_SECONDS * 0.4));
   const scale = (e.radius / BASE.boss) * (1 + 0.7 * arriving * arriving);
   const rotation = time * 0.5;
   scene.boss.push(set.normal, x, y, scale, scale, rotation, WHITE, 1);
-  armour.drawCore(world, scene.boss, atlas, atlas[CORES[shape]], e, x, y, scale, time, view.clock, view.flashEnabled);
-  drawHitFlash(scene, e, x, y, scale, rotation, shape);
+  armour.drawCore(scene.boss, atlas, atlas[shape.core], e, x, y, scale, time, view.clock, view.flashEnabled);
+  drawHitFlash(scene, e, x, y, scale, rotation);
   armour.draw(world, e, x, y, scale, time, t, view.flashEnabled);
 }
 
 /** A flash on every hit would strobe something this big, so it is blended over the normal shape. */
-function drawHitFlash(
-  scene: Scene,
-  e: Enemy,
-  x: number,
-  y: number,
-  scale: number,
-  rotation: number,
-  shape: keyof typeof CORES,
-): void {
+function drawHitFlash(scene: Scene, e: Boss, x: number, y: number, scale: number, rotation: number): void {
   if (e.flash <= 0) return;
-  const set = scene.atlas[shape];
+  const set = scene.atlas[SHAPES[e.fight.kind].hull];
   const texture = scene.view.flashEnabled ? set.flash : set.soft;
   scene.boss.push(texture, x, y, scale, scale, rotation, WHITE, scene.view.flashed(0.45, 0.25));
 }

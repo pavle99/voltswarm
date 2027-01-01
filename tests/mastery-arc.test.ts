@@ -1,6 +1,7 @@
 /** Faraday Cage and Grounding. */
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import type { ModId } from "../src/sim/mods/info.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
@@ -55,8 +56,8 @@ test("shots that reach the cage burn up", () => {
 test("the boss is struck when the player gets close", () => {
   const w = armed("faraday");
   const boss = near(w, FARADAY.radius + 40, 1e6, "boss");
-  w.boss = boss;
-  w.guard.room = 1e6;
+  enterFight(w, boss, "core");
+  w.bosses[0].fight.guard.room = 1e6;
   run(w, 1);
   expect(lost(boss)).toBeGreaterThan(0);
 });

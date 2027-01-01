@@ -111,6 +111,7 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   block: SFX.hit,
   kill: SFX.kill,
   bossShield: SFX.bossPhase,
+  bossRage: SFX.bossPhase,
   revive: SFX.collectBomb,
   elite: SFX.bossWindup,
   eliteDown: SFX.drop,

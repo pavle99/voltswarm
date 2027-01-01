@@ -4,7 +4,7 @@
  */
 import { bossDue } from "./sim/endless.ts";
 import type { EventQueue } from "./sim/events.ts";
-import type { World } from "./sim/types.ts";
+import type { Boss, World } from "./sim/types.ts";
 
 /** Real seconds each big moment freezes the game. */
 export const HIT_STOP = { elite: 0.07, bomb: 0.08, enrage: 0.12, bossDeath: 0.22 } as const;
@@ -58,28 +58,25 @@ export function warningDue(world: World): boolean {
 /** Whether the Reaver or a boss is out. It turns true in the very tick one arrives. */
 export const bossFight = (world: World): boolean => world.bossSpawned || world.miniBoss.status === "here";
 
-const belowHalf = (world: World): boolean => {
-  const boss = world.boss;
-  return boss !== null && !boss.dead && boss.hp < boss.maxHp / 2;
-};
+const belowHalf = (boss: Boss): boolean => !boss.dead && boss.hp < boss.maxHp / 2;
 
 /** Says once per boss when it drops below half health. A loaded run already past it stays quiet. */
 export class PhaseWatch {
   private world: World | null = null;
-  private boss = -1;
-  private done = false;
+  /** Every boss seen so far, by id, and whether it has been below half. */
+  private readonly past = new Map<number, boolean>();
 
-  crossed(world: World): boolean {
-    const boss = world.boss?.id ?? -1;
-    if (world !== this.world || boss !== this.boss) {
-      this.world = world;
-      this.boss = boss;
-      this.done = belowHalf(world);
-      return false;
+  /** The boss that just did, if any. Should two in one frame, the other follows in the next. */
+  crossed(world: World): Boss | null {
+    if (world !== this.world) this.past.clear();
+    this.world = world;
+    for (const boss of world.bosses) {
+      const past = this.past.get(boss.id);
+      if (past || (past === false && !belowHalf(boss))) continue;
+      this.past.set(boss.id, belowHalf(boss));
+      if (past === false) return boss;
     }
-    if (this.done || !belowHalf(world)) return false;
-    this.done = true;
-    return true;
+    return null;
   }
 }
 

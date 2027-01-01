@@ -4,7 +4,7 @@ import { DT, MAX_BLADES } from "../constants.ts";
 import { touches } from "../enemies/enemy-core.ts";
 import { eachNear } from "../near.ts";
 import type { Blade, Enemy, World, WeaponState } from "../types.ts";
-import { distanceInReach } from "./focus.ts";
+import { bossInReach, distanceInReach } from "./focus.ts";
 import { parry } from "./orbit-parry.ts";
 import type { Flight } from "./orbit-rig.ts";
 
@@ -34,8 +34,8 @@ const flying = (f: Flight): boolean => f.ticks > 0;
 function pick(world: World): Enemy | null {
   const { x, y } = world.player;
   const { flights, thrown } = world.rigs.orbit;
-  const boss = world.boss;
-  if (boss && thrown % 2 === 0 && distanceInReach(boss, x, y, BOOMERANG.range) >= 0) return boss;
+  const boss = thrown % 2 === 0 && bossInReach(world, x, y, BOOMERANG.range);
+  if (boss) return boss;
   let best: Enemy | null = null;
   let bestScore = Infinity;
   eachNear(world, x, y, BOOMERANG.range, (e) => {

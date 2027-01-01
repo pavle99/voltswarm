@@ -115,11 +115,12 @@ function addBossAttack(total: number, boss: Enemy, x: number, y: number, r: numb
 
 function addBoss(total: number, world: World, x: number, y: number): number {
   const r = world.player.radius;
-  const { boss } = world;
-  if (!boss || boss.dead) return total;
-  const d = Math.hypot(x - boss.x, y - boss.y);
-  if (d < boss.radius + r + 90) total += (boss.radius + r + 90 - d) / 2;
-  return addBossAttack(total, boss, x, y, r);
+  for (const boss of world.bosses) {
+    const d = Math.hypot(x - boss.x, y - boss.y);
+    if (d < boss.radius + r + 90) total += (boss.radius + r + 90 - d) / 2;
+    total = addBossAttack(total, boss, x, y, r);
+  }
+  return total;
 }
 
 /** How bad it is to be at (x, y) in `t` seconds. */
@@ -170,10 +171,11 @@ function offerSites(world: World, offer: Offering): void {
   }
 }
 
-/** Weapons only reach so far: keep the boss in range. */
+/** Weapons only reach so far: keep a boss in range. */
 function offerBoss(world: World, offer: Offering): void {
-  const { player: p, boss } = world;
-  if (boss && !boss.dead && Math.hypot(boss.x - p.x, boss.y - p.y) > 260) offer(boss.x, boss.y, 20);
+  const { player: p, bosses } = world;
+  const far = (b: Enemy): boolean => Math.hypot(b.x - p.x, b.y - p.y) > 260;
+  if (bosses.every(far)) for (const boss of bosses) offer(boss.x, boss.y, 20);
 }
 
 /** The one spot worth walking to right now, and how much it is worth. */

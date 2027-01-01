@@ -64,7 +64,7 @@ test("it is announced about half past four to five and arrives three seconds lat
   run(w, 1);
   expect(seen(w, "miniSpawn")).toBe(1);
   expect(findReaver(w)).toBeTruthy();
-  expect(w.boss).toBeNull();
+  expect(w.bosses).toHaveLength(0);
   expect(w.bossSpawned).toBe(false);
 });
 
@@ -241,7 +241,7 @@ test("left alive it leaves without a reward and never meets the boss", () => {
   expect(w.enemies.items.slice(0, w.enemies.count).some((e) => e.kind === "reaver")).toBe(false);
   w.tick = ticks(BOSS_SECONDS) - 1;
   run(w, 2);
-  expect(w.boss).toBeTruthy();
+  expect(w.bosses).toHaveLength(1);
   expect(findReaver(w)).toBeNull();
 });
 

@@ -66,6 +66,6 @@ export function foundryDanger(world: World, aimX: number, aimY: number, t: numbe
   const y = clampToArena(aimY, r);
   let total = floorDanger(world, x, y, t);
   for (const e of warning) total += warningDanger(e, x, y, r);
-  if (world.boss && !world.boss.dead) total += armsDanger(world.boss, x, y, t, r);
+  for (const boss of world.bosses) total += armsDanger(boss, x, y, t, r);
   return total;
 }
