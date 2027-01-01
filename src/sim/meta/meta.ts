@@ -132,7 +132,7 @@ export const SHIPS: Record<ShipId, { name: string; description: string; hp: numb
   spark: { name: "Spark", description: "No strengths, no weaknesses. Space: dash.", hp: 1, speed: 1 },
   wisp: { name: "Wisp", description: "20% faster, 30% less HP. Space: blink.", hp: 0.7, speed: 1.2 },
   bastion: { name: "Bastion", description: "20% more HP, 15% slower. Space: leap and slam.", hp: 1.2, speed: 0.85 },
-  mirage: { name: "Mirage", description: "10% less HP. Space: dash and leave a decoy.", hp: 0.9, speed: 1 },
+  mirage: { name: "Mirage", description: "Space: dash and leave a decoy.", hp: 1, speed: 1 },
 };
 
 export const BOSSES: Record<BossId, { name: string; description: string }> = {

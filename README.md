@@ -96,17 +96,22 @@ A weapon's hover card has the same numbers for that weapon. The pause and end sc
 
 ## Ship abilities
 
-**Space** uses your ship's ability. Spark dashes in the direction you're moving (or facing) and can't be hurt for an instant. Wisp blinks straight there, leaving an afterimage. Bastion leaps over the swarm, untouchable in the air, and lands in a shockwave that damages and throws back enemies. The HUD shows when it's ready again, and the Workshop's Reflex upgrade shortens the cooldown.
+**Space** uses your ship's ability. Spark dashes in the direction you're moving (or facing) and can't be hurt for an instant. Wisp blinks straight there, leaving an afterimage. Bastion leaps over the swarm, untouchable in the air, and lands in a shockwave that damages and throws back enemies. Mirage dashes a short way and leaves a [decoy](#mirages-decoy) behind. The HUD shows when it's ready again, and the Workshop's Reflex upgrade shortens the cooldown.
 
 Each ship also has a trait of its own, always on. Its ship card in **Run setup** and the pause screen say which.
 
-| Ship    | Trait     | What it does                                                                                                                                         |
-| ------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spark   | Jumpstart | dashing through enemies zaps each one once, and each zap takes a little off the dash cooldown, up to a limit per dash                                |
-| Wisp    | Slip Veil | enemies, the boss and shots that come close and leave without hitting you fill a veil. A full one takes the next hit and keeps you safe for a second |
-| Bastion | Quake     | enemies crowding around you fill a gauge, elites and the boss faster, and so does landing a slam on them. Full, it sends out a shockwave             |
+| Ship    | Trait      | What it does                                                                                                                                         |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spark   | Jumpstart  | dashing through enemies zaps each one once, and each zap takes a little off the dash cooldown, up to a limit per dash                                |
+| Wisp    | Slip Veil  | enemies, the boss and shots that come close and leave without hitting you fill a veil. A full one takes the next hit and keeps you safe for a second |
+| Bastion | Quake      | enemies crowding around you fill a gauge, elites and the boss faster, and so does landing a slam on them. Full, it sends out a shockwave             |
+| Mirage  | Afterimage | a hit that costs health throws a decoy toward where enemies press hardest, at most every 12 seconds. Standing still, you still get it                |
 
-The veil and the quake show how far they are as an arc around the ship, and Bastion's also draws the ground that counts as crowded. A full veil doubles the arc. The quake and the zap grow with damage bonuses from Glass Reactor, Siege Core and the like, but can't crit.
+The veil, the quake and the afterimage show how far they are as an arc around the ship, and Bastion's also draws the ground that counts as crowded. A full veil doubles the arc. The quake and the zap grow with damage bonuses from Glass Reactor, Siege Core and the like, but can't crit.
+
+### Mirage's decoy
+
+A decoy is a see-through copy of the ship inside a ring that runs out. For 2.5 seconds, common enemies close to it go for it instead of you: they walk and lunge at it, shoot at it, blink next to it and wire to it. Then it explodes, damaging and throwing back everything around it, bosses included, and the enemies turn back to you a few at a time. The explosion grows as the run goes on. Elites, the Reaver and bosses are never fooled, and a swarm on the march holds its course until the march ends. A lured Siphon doesn't drag you.
 
 ## The game
 
@@ -529,6 +534,7 @@ A weapon already unlocked as a start counts as taken to level 5. Arc starts unlo
 | Start with any weapon but Arc            | take that weapon to level 5      |
 | Wisp (faster, less HP)                   | survive 5 minutes                |
 | Bastion (more HP, slower)                | destroy 3,000 enemies in one run |
+| Mirage (leaves decoys)                   | win at Threat 6 or higher        |
 | Lance (one more weapon, a piercing beam) | win with a modifier on           |
 | Matriarch (second boss)                  | win with two modifiers on        |
 
