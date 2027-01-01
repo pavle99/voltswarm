@@ -25,7 +25,7 @@ export const ENDLESS_LEVEL_XP = 3000;
 /** The share of the normal swarm during a boss fight, and the seconds it takes to come back in full after one. */
 const FIGHT_SHARE = 0.2;
 /** The same with two bosses at once. */
-const PAIR_SHARE = 0.35;
+const PAIR_SHARE = 0.4;
 const RETURN_SECONDS = 45;
 /** No closing ring and no elite comes this soon after a boss fell. What was due then waits. */
 export const BOSS_CALM = 15;

@@ -14,6 +14,8 @@ export interface BossCard {
   color?: string;
   /** A line under the name: what an elite is about to try. */
   hint?: string;
+  /** Two bosses arrived: the card sits lower, clear of what is under their two health bars. */
+  pair?: boolean;
 }
 
 /** Shown when a won run goes on. */
@@ -32,7 +34,7 @@ export const BOSS_CARDS: Record<BossKind, BossCard> = {
 /** One card for whoever arrived, both names on it if two did. */
 export function arrivalCard(kinds: readonly BossKind[]): BossCard {
   if (kinds.length === 1) return BOSS_CARDS[kinds[0]];
-  return { name: kinds.map((kind) => BOSS_CARDS[kind].name).join(" + "), title: "Destroy them both" };
+  return { name: kinds.map((kind) => BOSS_CARDS[kind].name).join(" + "), title: "Destroy them both", pair: true };
 }
 
 /** Its partner fell, and it fights on. */
@@ -66,6 +68,7 @@ export function createAnnouncer(root: HTMLElement) {
       if (elite && left > 0 && !card.classList.contains("vs-elitecard")) return;
       if (!elite) warning.hidden = true;
       card.classList.toggle("vs-elitecard", elite);
+      card.classList.toggle("vs-paircard", boss.pair === true);
       card.style.setProperty("--vs-elite", boss.color ?? "");
       name.textContent = boss.name;
       title.textContent = boss.title;
