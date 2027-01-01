@@ -142,12 +142,14 @@ export const canBanishBoon = (world: World, offer: Offer): boolean => idsLeft(wo
 
 const isWeapon = ({ id }: Offer): boolean => id in WEAPON_INFO;
 
+const notOn = <T extends { id: Offer["id"] }>(kept: readonly Offer[], list: readonly T[]): T[] =>
+  list.filter(({ id }) => !kept.some((o) => o.id === id));
+
 /** At least one weapon and at least one that is not, weapons first. None is among `seen` if there is another. */
 function endlessCards(world: World, seen: readonly Offer[], kept: readonly Offer[]): Offer[] {
   const rng = world.rng.boons;
-  const isKept = (id: Offer["id"]): boolean => kept.some((o) => o.id === id);
-  const owned = amplifiable(world, []).filter((w) => !isKept(w.id));
-  const steppable = otherSteps(world).filter((o) => !isKept(o.id));
+  const owned = notOn(kept, amplifiable(world, []));
+  const steppable = notOn(kept, otherSteps(world));
   const others = [...unseen(steppable, (o) => o.id, seen)];
   const fresh = [...unseen(owned, (w) => w.id, seen)];
   let counted = others.filter((o) => !UNCOUNTED.has(o.id)).length;
@@ -165,8 +167,9 @@ function endlessCards(world: World, seen: readonly Offer[], kept: readonly Offer
   if (fresh.length > 0 && !kept.some(isWeapon)) takeWeapon();
   if (others.length > 0 && kept.every(isWeapon)) takeOther();
   while (kept.length + weapons.length + rest.length < CARDS && fresh.length + others.length > 0) {
+    // Never more are counted than are left, so without others it is always a weapon.
     const weaponNext = fresh.length > 0 && rng.int(fresh.length + counted) < fresh.length;
-    if (weaponNext || others.length === 0) takeWeapon();
+    if (weaponNext) takeWeapon();
     else takeOther();
   }
   return [...weapons, ...rest];

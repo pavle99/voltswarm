@@ -355,6 +355,16 @@ export function chooseUpgrade(world: World, index: number): void {
   openPending(world);
 }
 
+/** Locked cards wait for the next level-up, and those of an endless choice for the next one of their own. */
+function keepLocked(world: World, taken: Offer): void {
+  const kept: Offer[] = world.offers.flatMap((o, slot) =>
+    o !== taken && o.locked ? [{ ...o, locked: "held", slot }] : [],
+  );
+  const aside = isBoon(taken);
+  if (aside && kept.length > 0) world.boons.kept = kept;
+  world.offers = aside ? [] : kept;
+}
+
 function takeOffer(world: World, offer: Offer): void {
   applyOffer(world, offer);
   world.events.push("choose", world.player.x, world.player.y);
@@ -367,13 +377,7 @@ function takeOffer(world: World, offer: Offer): void {
   else if (world.rebirth && !world.queue.keptLevel) world.rebirth = false;
   else world.pendingLevels--;
   world.queue.keptLevel = false;
-  // Locked cards wait for the next level-up.
-  const kept: Offer[] = world.offers.flatMap((o, slot) =>
-    o !== offer && o.locked ? [{ ...o, locked: "held", slot }] : [],
-  );
-  // Those of an endless choice wait for the next one of their own.
-  if (isBoon(offer) && kept.length > 0) world.boons.kept = kept;
-  world.offers = isBoon(offer) ? [] : kept;
+  keepLocked(world, offer);
   returnHeld(world);
   refreshLocked(world);
   world.status = "playing";
