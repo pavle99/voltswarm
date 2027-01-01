@@ -16,6 +16,18 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.21.0",
+    date: "2027-01-01",
+    title: "Hard wins pay",
+    added: [
+      "Bounties: your first win with each starting weapon at each Threat level pays 10 Charge times the level. Wins still in your History are paid when the game loads.",
+      "More Workshop ranks: wins at Threat 6, 8 and 10 open higher ranks of Hull, Coils and Luck.",
+      "Shrine, a new Workshop upgrade: one more shrine every run, at about 7:45.",
+      "A fourth mastery rank for every weapon: room for a third mod.",
+    ],
+    changed: ["A win adds 10,000 more points for each Threat level, before the multiplier."],
+  },
+  {
     version: "0.20.0",
     date: "2027-01-01",
     title: "Ways to heal",
