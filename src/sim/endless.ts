@@ -13,6 +13,15 @@ const HP_PER_MINUTE = 1.22;
 const DAMAGE_PER_MINUTE = 1.13;
 /** Minutes until enemies are back to what they were at the win. Before that they are weaker, so nobody falls right after it. */
 const BREATHER_MINUTES = 1.5;
+/**
+ * From this many minutes after the win the growth speeds up by itself, so that no build lasts forever.
+ * It starts from nothing and bends away slowly: by minute 15 health is 1.7 times what it would have
+ * been, by minute 20 9 times. Damage bends far less, so that the end is a swarm that won't die, not
+ * one big hit.
+ */
+const OVERRUN_FROM_MINUTES = 10;
+const OVERRUN_HP = 0.022;
+const OVERRUN_DAMAGE = 0.005;
 
 /** How far the mix moves from Drifters to the tougher kinds, and the minutes it takes. */
 const MIX_SHIFT = 0.25;
@@ -36,11 +45,22 @@ function endlessMinutes(world: World): number {
   return world.endless ? Math.max(0, world.time - world.endless.from) / 60 : 0;
 }
 
+/** What the late speed-up multiplies by at a steepness; exactly 1 until it begins. */
+const overrun = (world: World, steepness: number): number =>
+  Math.exp(steepness * Math.max(0, endlessMinutes(world) - OVERRUN_FROM_MINUTES) ** 2);
+
+/**
+ * The late speed-up of enemy health, for enemies and bosses alone. It is not part of endlessGrowth(),
+ * because what the ship deals in step with enemy health (a Mythic, a bomb, the dash) would keep pace
+ * with it.
+ */
+export const endlessOverrun = (world: World): number => overrun(world, OVERRUN_HP);
+
 export function endlessGrowth(world: World, rule: "enemyHp" | "enemySpeed" | "enemyDamage" | "spawnRate"): number {
   if (!world.endless) return 1;
   const minutes = endlessMinutes(world) - BREATHER_MINUTES;
   if (rule === "enemyHp") return HP_PER_MINUTE ** minutes;
-  return rule === "enemyDamage" ? DAMAGE_PER_MINUTE ** minutes : 1;
+  return rule === "enemyDamage" ? DAMAGE_PER_MINUTE ** minutes * overrun(world, OVERRUN_DAMAGE) : 1;
 }
 
 /** Seconds into the run at which the next boss arrives. */

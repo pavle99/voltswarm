@@ -1,5 +1,5 @@
 import { DT, RUN_SECONDS } from "../constants.ts";
-import { bossDue, endlessGrowth } from "../endless.ts";
+import { bossDue, endlessGrowth, endlessOverrun } from "../endless.ts";
 import { addEnemy, moveAlong, setPhase } from "../enemies/enemy-core.ts";
 import { dropChest } from "../loot/chests.ts";
 import { endlessBossDown } from "../meta/endless.ts";
@@ -41,7 +41,7 @@ export function spawnBoss(world: World): void {
     boss.hp = boss.maxHp = boss.maxHp * 0.75;
     boss.speed = 50;
   }
-  boss.hp = boss.maxHp = boss.maxHp * world.rules.bossHp * endlessGrowth(world, "enemyHp");
+  boss.hp = boss.maxHp = boss.maxHp * world.rules.bossHp * endlessGrowth(world, "enemyHp") * endlessOverrun(world);
   setPhase(boss, "chase", 3);
   world.boss = boss;
   armGuard(world, boss);
