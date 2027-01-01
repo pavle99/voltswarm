@@ -16,6 +16,20 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.26.0",
+    date: "2027-01-01",
+    title: "Harder in new ways",
+    added: [
+      "Ranks: Hardened and Frenzy go up to III and Swarm to II. Higher ranks are harder and pay more.",
+      "Scarred: every hit that costs health also takes 2% of your max HP for the rest of the run, down to half.",
+      "Shielded: enemies ignore the first hit they take. Bosses don't.",
+      "Short Draft: two cards instead of three to choose from.",
+      "Early Boss: the boss comes at 7:00 instead of 9:00, and enemies grow faster.",
+      "Blackout: you only see enemies close to your ship.",
+    ],
+    changed: ["Full Load asks for any six modifiers, not all of them."],
+  },
+  {
     version: "0.25.1",
     date: "2027-01-01",
     title: "Your choice counts",
