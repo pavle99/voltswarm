@@ -140,14 +140,11 @@ function drawCacheRing(scene: Scene, e: Enemy, x: number, y: number): void {
 const colorOf = (e: Enemy): number => (e.affix ? COLORS[e.affix] : ELITE_COLOR);
 
 function drawTypes(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
-  if (e.affix) drawType(scene, world, e, e.affix, x, y, 0);
-  if (e.affix2) drawType(scene, world, e, e.affix2, x, y, SECOND_REACH);
+  if (e.affix) drawType(scene, world, e, e.affix, x, y);
+  if (e.affix2) drawSecondType(scene, world, e, e.affix2, x, y);
 }
 
-/** How much further out the second type's shape sits, in radii, so the two don't cross. */
-const SECOND_REACH = 0.55;
-
-function drawType(scene: Scene, world: World, e: Enemy, affix: Affix, x: number, y: number, out: number): void {
+function drawType(scene: Scene, world: World, e: Enemy, affix: Affix, x: number, y: number): void {
   EXTRAS[affix]?.(scene, e, x, y);
   const { reach, width } = sizeOf(scene, e);
   SHAPES[affix]({
@@ -155,12 +152,38 @@ function drawType(scene: Scene, world: World, e: Enemy, affix: Affix, x: number,
     line: scene.atlas.line,
     x,
     y,
-    r: e.radius * (reach + out),
+    r: e.radius * reach,
     turn: turnOf(scene, world, e, affix, x, y),
     width,
     color: COLORS[affix],
-    alpha: affix === "shielded" && spent(e) ? 0.35 : 0.95,
+    alpha: fade(e, affix),
   });
+}
+
+/**
+ * The second type of two: small copies of its shape circling outside the first one's, so the two never
+ * cross.
+ */
+const SATELLITES = { count: 3, orbit: 2.25, size: 0.45, speed: 0.7 };
+
+function drawSecondType(scene: Scene, world: World, e: Enemy, affix: Affix, x: number, y: number): void {
+  EXTRAS[affix]?.(scene, e, x, y);
+  for (let i = 0; i < SATELLITES.count; i++) {
+    const a = scene.view.spin * SATELLITES.speed + (i / SATELLITES.count) * TAU;
+    const sx = x + Math.cos(a) * e.radius * SATELLITES.orbit;
+    const sy = y + Math.sin(a) * e.radius * SATELLITES.orbit;
+    SHAPES[affix]({
+      layer: scene.enemies,
+      line: scene.atlas.line,
+      x: sx,
+      y: sy,
+      r: e.radius * SATELLITES.size,
+      turn: turnOf(scene, world, e, affix, sx, sy),
+      width: 2.5,
+      color: COLORS[affix],
+      alpha: fade(e, affix),
+    });
+  }
 }
 
 /** An elite's shape stands well clear of it and breathes; a splinter's sits close. */
@@ -168,7 +191,7 @@ const sizeOf = (scene: Scene, e: Enemy): { reach: number; width: number } =>
   e.elite ? { reach: 1.65 + 0.07 * beat(scene), width: 3.5 } : { reach: 1.35, width: 2 };
 
 /** A broken shield's shape goes faint. */
-const spent = (e: Enemy): boolean => e.shield <= 0;
+const fade = (e: Enemy, affix: Affix): number => (affix === "shielded" && e.shield <= 0 ? 0.35 : 0.95);
 
 /** The bubble, there for as long as anything is left of the shield. */
 function drawShield(scene: Scene, e: Enemy, x: number, y: number): void {

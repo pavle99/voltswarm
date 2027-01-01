@@ -318,9 +318,9 @@ function drawHealthBar(scene: Scene, e: Enemy, x: number, y: number): void {
 
 const typed = (e: Enemy): boolean => e.elite || e.affix !== null;
 
-/** How far up the bar sits, in radii. A second type's shape is wider still. */
+/** How far up the bar sits, in radii. A second type's shapes circle further out. */
 function barLift(e: Enemy): number {
-  if (e.affix2) return 2.45;
+  if (e.affix2) return 2.85;
   return e.elite ? 2 : 1.5;
 }
 
