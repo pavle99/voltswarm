@@ -16,6 +16,7 @@ import {
  * Progress kept between runs: currency, permanent upgrades, unlocks and records.
  * Pure data and rules; saving it is the caller's job (see src/profile.ts).
  */
+import { type Bounties, claimBounty, parseBounties, runBounty } from "./bounty.ts";
 import { creditMastery, emptyMastery, type Mastery, type MasteryRanks, parseMastery } from "./mastery.ts";
 import { runScore, scoreMultiplier } from "./modifiers.ts";
 import { START_WEAPONS, startUnlock, type StartUnlockId, type StartWeapon } from "./start-weapons.ts";
@@ -31,7 +32,8 @@ export type UpgradeId =
   | "reroll"
   | "banish"
   | "lock"
-  | "reflex";
+  | "reflex"
+  | "shrine";
 export type ShipId = "spark" | "wisp" | "bastion";
 export type BossId = "core" | "matriarch";
 export type UnlockId = StartUnlockId | "wisp" | "bastion" | "lance" | "matriarch" | "rift" | "foundry";
@@ -91,6 +93,7 @@ export interface Profile {
   /** Best score of the latest daily run played; day is '' before the first. */
   daily: { day: string; score: number };
   mastery: Mastery;
+  bounties: Bounties;
 }
 
 interface UpgradeInfo {
@@ -100,21 +103,26 @@ interface UpgradeInfo {
   unit: "%" | "";
   effect: string;
   max: number;
-  /** Rank n costs n times this. */
+  /** Rank n costs n times this, and GATED_COST times more if it is a gated one. */
   cost: number;
+  /** The threat level each of the last ranks asks for a win at. */
+  gates?: readonly number[];
 }
 
+const GATED_COST = 3;
+
 export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
-  hull: { name: "Hull", step: 5, unit: "%", effect: "max HP", max: 5, cost: 15 },
-  coils: { name: "Coils", step: 3, unit: "%", effect: "damage", max: 5, cost: 20 },
+  hull: { name: "Hull", step: 5, unit: "%", effect: "max HP", max: 7, cost: 15, gates: [6, 8] },
+  coils: { name: "Coils", step: 3, unit: "%", effect: "damage", max: 7, cost: 20, gates: [6, 8] },
   drive: { name: "Drive", step: 2, unit: "%", effect: "move speed", max: 5, cost: 15 },
   collector: { name: "Collector", step: 30, unit: "%", effect: "pickup radius", max: 5, cost: 10 },
   optics: { name: "Optics", step: 2, unit: "%", effect: "critical hit chance", max: 5, cost: 20 },
-  luck: { name: "Luck", step: LUCK_PER_RANK, unit: "", effect: "Luck", max: 5, cost: 25 },
+  luck: { name: "Luck", step: LUCK_PER_RANK, unit: "", effect: "Luck", max: 7, cost: 25, gates: [6, 10] },
   reflex: { name: "Reflex", step: -7, unit: "%", effect: "ability cooldown", max: 3, cost: 25 },
   reroll: { name: "Reroll", step: 1, unit: "", effect: "card reroll per run", max: 3, cost: 40 },
   banish: { name: "Banish", step: 1, unit: "", effect: "card removed per run", max: 3, cost: 40 },
   lock: { name: "Lock", step: 1, unit: "", effect: "card lock per run", max: 2, cost: 30 },
+  shrine: { name: "Shrine", step: 1, unit: "", effect: "shrine per run", max: 1, cost: 150 },
 };
 export const UPGRADE_IDS = Object.keys(UPGRADES) as UpgradeId[];
 
@@ -179,6 +187,7 @@ const noRanks = (): Ranks => ({
   banish: 0,
   lock: 0,
   reflex: 0,
+  shrine: 0,
 });
 
 export const defaultLoadout = (): Loadout => ({
@@ -210,6 +219,7 @@ export const emptyProfile = (): Profile => ({
   threats: { grid: 0, rift: 0, foundry: 0 },
   daily: { day: "", score: 0 },
   mastery: emptyMastery(),
+  bounties: {},
 });
 
 export function canUseShip(p: Profile, ship: ShipId): boolean {
@@ -294,6 +304,7 @@ function readHistory(out: Profile, s: Saved): void {
   out.credited = known(out.achievements, s.credited);
   out.weaponWins = known(START_WEAPONS, s.weaponWins);
   out.mastery = parseMastery(s.mastery);
+  out.bounties = parseBounties(s.bounties);
   const daily = (s.daily ?? {}) as Partial<Profile["daily"]>;
   if (typeof daily.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(daily.day))
     out.daily = { day: daily.day, score: count(daily.score) };
@@ -327,15 +338,24 @@ export function parseProfile(saved: unknown): Profile {
   return dropImpossibleRecord(out);
 }
 
-export function upgradeCost(id: UpgradeId, rank: number): number {
-  return UPGRADES[id].cost * (rank + 1);
+/** The threat level a win is needed at before the rank after `rank` can be bought; 0 for none. */
+export function rankGate(id: UpgradeId, rank: number): number {
+  const { max, gates = [] } = UPGRADES[id];
+  return gates[rank - (max - gates.length)] ?? 0;
 }
 
-/** The profile after buying one rank, or null if maxed or unaffordable. */
+/** Whether the wins so far allow the rank after `rank`. */
+export const rankOpen = (p: Profile, id: UpgradeId, rank: number): boolean => threatWon(p) >= rankGate(id, rank);
+
+export function upgradeCost(id: UpgradeId, rank: number): number {
+  return UPGRADES[id].cost * (rank + 1) * (rankGate(id, rank) ? GATED_COST : 1);
+}
+
+/** The profile after buying one rank, or null if maxed, still locked or unaffordable. */
 export function buy(p: Profile, id: UpgradeId): Profile | null {
   const rank = p.ranks[id];
   const cost = upgradeCost(id, rank);
-  if (rank >= UPGRADES[id].max || p.charge < cost) return null;
+  if (rank >= UPGRADES[id].max || !rankOpen(p, id, rank) || p.charge < cost) return null;
   return { ...p, charge: p.charge - cost, ranks: { ...p.ranks, [id]: rank + 1 } };
 }
 
@@ -375,17 +395,20 @@ export interface RunResult {
   unlocked: UnlockId[];
   records: RecordKey[];
   achieved: AchievementId[];
+  /** The part of `earned` that is a bounty. */
+  bounty: number;
 }
 
 /** Pays out a finished run. Runs that used debug tools count for nothing. */
 export function settleRun(p: Profile, world: World): RunResult {
-  if (world.cheated) return { profile: p, earned: 0, unlocked: [], records: [], achieved: [] };
+  if (world.cheated) return { profile: p, earned: 0, unlocked: [], records: [], achieved: [], bounty: 0 };
   const score = runScore(world);
   const { weapon } = world.loadout;
   const firstWith = world.status === "won" && !p.weaponWins.includes(weapon);
   const weaponWins = firstWith ? [...p.weaponWins, weapon] : p.weaponWins;
   const achieved = newlyDone(world, { ...p, weaponWins });
-  const earned = Math.floor(score / 1000) + rewardFor(achieved);
+  const bounty = runBounty(p.bounties, world);
+  const earned = Math.floor(score / 1000) + rewardFor(achieved) + bounty;
   const unlocked = UNLOCK_IDS.filter((id) => !p.unlocked.includes(id) && UNLOCKS[id].done(world));
   const records = { ...p.records };
   const threats = { ...p.threats };
@@ -427,6 +450,7 @@ export function settleRun(p: Profile, world: World): RunResult {
     records,
     threats,
     mastery: creditMastery(p.mastery, world),
+    bounties: bounty ? claimBounty(p.bounties, weapon, world.loadout.threat) : p.bounties,
   };
-  return { profile, earned, unlocked, records: beaten, achieved };
+  return { profile, earned, unlocked, records: beaten, achieved, bounty };
 }

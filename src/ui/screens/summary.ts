@@ -3,6 +3,7 @@ import { canKeepGoing } from "../../sim/meta/endless.ts";
 import type { RunResult } from "../../sim/meta/meta.ts";
 import { runMultiplier, runScore, scoreMultiplier } from "../../sim/meta/modifiers.ts";
 import type { World } from "../../sim/types.ts";
+import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { buildList, damageList, modifierList } from "../build.ts";
 import { deathReport } from "../death.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
@@ -94,6 +95,13 @@ const OUTCOMES = {
   lost: { className: "vs-panel vs-summary vs-lost", title: "Core offline", verdict: "You lost" },
 };
 
+/** The bounty is part of the Charge shown, so the line says how much of it. */
+function bountyNews(world: World, { bounty }: RunResult): string[] {
+  if (!bounty) return [];
+  const name = WEAPON_INFO[world.loadout.weapon].name;
+  return [`Bounty: first win with ${name} at this level (+${bounty.toLocaleString("en-US")})`];
+}
+
 /** `opened` has a line for the threat levels this run unlocked. */
 export function summaryPanel(world: World, result: RunResult, opened: string[], callbacks: UiCallbacks): HTMLElement {
   const { stage, threat } = world.loadout;
@@ -106,7 +114,7 @@ export function summaryPanel(world: World, result: RunResult, opened: string[], 
     scroller(
       ...(world.status === "lost" ? [deathReport(world)] : []),
       headline("Score", runScore(world).toLocaleString("en-US")),
-      payout(result, world.cheated, opened),
+      payout(result, world.cheated, [...bountyNews(world, result), ...opened]),
       runStats(world),
       ...limitNote(world),
       ...(canKeepGoing(world) ? [keepGoing(callbacks)] : []),

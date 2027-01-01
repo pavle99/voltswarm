@@ -11,6 +11,7 @@ import { atCap, crowded, pickKind, spawnRate } from "./enemies/spawner.ts";
 import { rememberHit } from "./last-hits.ts";
 import { dropChest } from "./loot/chests.ts";
 import { applyPickup } from "./loot/pickups.ts";
+import type { Loadout } from "./meta/meta.ts";
 import { ruleNow } from "./meta/threat.ts";
 import { repair } from "./repair.ts";
 import type { Rng } from "./rng.ts";
@@ -29,6 +30,8 @@ export const SITE_SCHEDULE: readonly { kind: "shrine" | "zone" | "split"; at: nu
   { kind: "shrine", at: 320 },
   { kind: "zone", at: 400 },
 ];
+/** The Workshop's extra shrine, in the longest quiet stretch: from the last event to the boss. */
+const EXTRA_SITE = { kind: "shrine", at: 465 } as const;
 const JITTER = 6;
 /** Anything still standing is withdrawn this long before the boss. */
 const CUTOFF_LEAD = 20;
@@ -67,12 +70,20 @@ export interface SiteSchedule {
   count: number;
 }
 
+/** The run's own events. Runs saved before the extra shrine have no rank for it. */
+const scheduleFor = ({ ranks }: Loadout): typeof SITE_SCHEDULE =>
+  ranks.shrine ? [...SITE_SCHEDULE, EXTRA_SITE] : SITE_SCHEDULE;
+
+/** Whether the run has events still to come in its first nine minutes. */
+export const sitesLeft = ({ siteSchedule, loadout }: World): boolean =>
+  siteSchedule.count < scheduleFor(loadout).length;
+
 export function createSchedule(rng: Rng): SiteSchedule {
   return { next: siteTick(rng, 0), count: 0 };
 }
 
-function siteTick(rng: Rng, index: number): number {
-  return Math.round((SITE_SCHEDULE[index].at + rng.range(-JITTER, JITTER)) / DT);
+function siteTick(rng: Rng, index: number, schedule = SITE_SCHEDULE): number {
+  return Math.round((schedule[index].at + rng.range(-JITTER, JITTER)) / DT);
 }
 
 export function shrineCost(world: World): number {
@@ -328,15 +339,23 @@ const OPENERS = { shrine: openShrine, zone: openZone, split: openSplit };
 function nextSite(world: World): number {
   const { rng, siteSchedule, tick, endless } = world;
   if (endless) return tick + Math.round((ENDLESS_EVERY + rng.site.range(-JITTER, JITTER)) / DT);
-  return siteSchedule.count < SITE_SCHEDULE.length ? siteTick(rng.site, siteSchedule.count) : siteSchedule.next;
+  const schedule = scheduleFor(world.loadout);
+  return siteSchedule.count < schedule.length ? siteTick(rng.site, siteSchedule.count, schedule) : siteSchedule.next;
 }
 
 /** Opens the next scheduled site once its time comes. */
 function openScheduled(world: World): void {
   const schedule = world.siteSchedule;
-  if ((!world.endless && schedule.count >= SITE_SCHEDULE.length) || world.tick < schedule.next) return;
+  if ((!world.endless && !sitesLeft(world)) || world.tick < schedule.next) return;
   // Far past its time (a jump ahead): skip it.
-  if (world.tick - schedule.next < 1 / DT) OPENERS[SITE_SCHEDULE[schedule.count % SITE_SCHEDULE.length].kind](world);
+  if (world.tick - schedule.next < 1 / DT) {
+    const events = scheduleFor(world.loadout);
+    // Endless goes round the usual events, as if the extra one had never been.
+    const index = world.endless
+      ? (schedule.count - (events.length - SITE_SCHEDULE.length)) % SITE_SCHEDULE.length
+      : schedule.count;
+    OPENERS[events[index].kind](world);
+  }
   schedule.count++;
   schedule.next = nextSite(world);
 }

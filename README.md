@@ -158,11 +158,12 @@ An elite doesn't turn up unannounced: its name appears with a line on what it do
 
 A few times a run something appears on the map. None of them is required: walk past and it fades. Off screen, a coloured arrow points to it, and bells announce it. All of them are gone before the boss.
 
-| When (about) | Event        |
-| ------------ | ------------ |
-| 1:45, 5:20   | Shrine       |
-| 2:30, 6:40   | Hold zone    |
-| 3:50         | A split path |
+| When (about) | Event                                              |
+| ------------ | -------------------------------------------------- |
+| 1:45, 5:20   | Shrine                                             |
+| 2:30, 6:40   | Hold zone                                          |
+| 3:50         | A split path                                       |
+| 7:45         | Shrine, if bought in the [Workshop](#between-runs) |
 
 - **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. It takes one of your three Mythic slots early; once they are full, the label also names the Mythic you give up for it. It won't take your last hit point: with that much or less, nothing happens.
 - **Hold zone.** Stay inside for 12 seconds. Extra enemies, tougher and quicker than usual, pour in, more of them the longer you hold, and the progress drains while you are outside. It pays out a cache.
@@ -328,7 +329,7 @@ On a screen that is open, an Amplify card can be rerolled and locked. It can't b
 
 ## Weapon mods
 
-A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (from about 5:30 to the end of a won run) opens a choice of three, each card naming the mod and the weapon it goes on. A weapon takes two, never the same one twice, and keeps them when it evolves. Destroying [the Reaver](#the-reaver) brings one more choice. In endless another choice comes every 6 levels until every weapon is full. Reroll shows others and Banish removes a mod from the run; mod cards can't be locked, and cards you had locked wait for the next normal level-up. If no mod fits any more, what you were owed comes as a Legendary Amplify instead.
+A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (from about 5:30 to the end of a won run) opens a choice of three, each card naming the mod and the weapon it goes on. A weapon takes two, or three with the fourth rank of its [mastery](#weapon-mastery), never the same one twice, and keeps them when it evolves. Destroying [the Reaver](#the-reaver) brings one more choice. In endless another choice comes every 6 levels until every weapon is full. Reroll shows others and Banish removes a mod from the run; mod cards can't be locked, and cards you had locked wait for the next normal level-up. If no mod fits any more, what you were owed comes as a Legendary Amplify instead.
 
 | Mod      | What it does                               |
 | -------- | ------------------------------------------ |
@@ -472,19 +473,32 @@ Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, a
 
 ## Between runs
 
-Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements add to it. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
+Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements and [bounties](#bounties) add to it. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
 
-**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+30% pickup radius a rank, ×2.5 at its fifth), Optics (+2% crit chance), Luck (see [Rarities](#rarities)), Reroll, Banish, Lock and Reflex (-7% ability cooldown). Upgrades and [mastery](#weapon-mastery) ranks can be refunded at full price.
+**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+30% pickup radius a rank, ×2.5 at its fifth), Optics (+2% crit chance), Luck (see [Rarities](#rarities)), Reroll, Banish, Lock, Reflex (-7% ability cooldown) and Shrine (150 Charge: one more [shrine](#map-events) every run, at about 7:45; not in endless). Upgrades and [mastery](#weapon-mastery) ranks can be refunded at full price.
+
+Winning at high Threat levels opens further ranks, at about three times the usual price. A win already made on any stage counts, and the card shows what opens a locked rank.
+
+| A win at  | Opens                              |
+| --------- | ---------------------------------- |
+| Threat 6  | a 6th rank of Hull, Coils and Luck |
+| Threat 8  | a 7th rank of Hull and Coils       |
+| Threat 10 | a 7th rank of Luck                 |
+
+### Bounties
+
+The first win with each starting weapon at each Threat level pays 10 Charge times the level, once. A win also pays any unpaid levels below it for that weapon, so a first win at Threat 8 pays 360. Threat 0 has no bounty, and neither daily runs nor runs that used F4 or F6 count. Run setup shows what a win would pay with the chosen weapon and level, and the run summary shows what was paid. Wins from before bounties are paid when the game loads, as far as the [match history](#screens) still holds them.
 
 ### Weapon mastery
 
-The Workshop's **Mastery** tab sells three ranks for each weapon. A rank adds a choice, not damage. Hover one to see what it does. They are bought in order, and can be refunded at full price, one rank at a time (latest first) or all at once. A refund keeps what you've done towards the requirements, so you can buy the rank back.
+The Workshop's **Mastery** tab sells four ranks for each weapon. A rank adds a choice, not damage. Hover one to see what it does. They are bought in order, and can be refunded at full price, one rank at a time (latest first) or all at once. A refund keeps what you've done towards the requirements, so you can buy the rank back.
 
 | Rank | Opens                                                                                   | Needs                                         | Charge |
 | ---- | --------------------------------------------------------------------------------------- | --------------------------------------------- | ------ |
 | 1    | the weapon's [signature mod](#weapon-mods)                                              | a run that took the weapon to level 5         | 150    |
 | 2    | **Ready-made**: when the weapon evolves you choose a mod for it at once, if it has room | a won run holding it evolved                  | 300    |
 | 3    | its [third evolution](#evolutions)                                                      | rank 2, and three won runs holding it evolved | 600    |
+| 4    | **Third mod**: the weapon has room for a third [mod](#weapon-mods)                      | rank 3, and five won runs holding it evolved  | 1,200  |
 
 A weapon already unlocked as a start counts as taken to level 5. Arc starts unlocked, so its first rank needs one more run that takes it there. Wins from before mastery weren't recorded and don't count.
 
@@ -500,7 +514,7 @@ A weapon already unlocked as a start counts as taken to level 5. Arc starts unlo
 
 Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a run. **The Foundry**, the third, opens once you win a run on The Rift. Both bring their own boss, so the boss picker is only there for The Grid.
 
-Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one on that stage. It also opens the other stages up to one level below the level won, so a win at Threat 5 on The Grid opens Threat 4 on The Rift and The Foundry. Those levels don't open a stage that is still locked, and only real wins count for goals. Each level raises the score multiplier, and so Charge, as the table shows. The daily run is always The Grid at Threat 0.
+Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one on that stage. It also opens the other stages up to one level below the level won, so a win at Threat 5 on The Grid opens Threat 4 on The Rift and The Foundry. Those levels don't open a stage that is still locked, and only real wins count for goals. Each level raises the score multiplier, and so Charge, as the table shows. A win also adds 20,000 points before the multiplier, plus 10,000 for each Threat level. The daily run is always The Grid at Threat 0.
 
 Levels 1 to 5 put most of their difficulty in the second half: what one adds is small at first and grows from 4:00 until the boss arrives at 9:00. Levels 6 to 10 are in force from the first second. Levels multiply with each other. The boss hits as hard as the level says, but takes only half of the starting health bonus and none of the growth; Apex is what makes it tougher.
 

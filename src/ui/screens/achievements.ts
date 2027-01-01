@@ -102,14 +102,20 @@ export function achievementsPanel(profile: Profile, onBack: () => void): HTMLEle
   );
 }
 
-export function creditNote({ achieved, earned }: Credit, onClose: () => void): HTMLElement {
+export function creditNote({ achieved, earned, bounty }: Credit, onClose: () => void): HTMLElement {
   const close = button("vs-toggle", onClose, "OK");
   close.dataset.choice = "credit-ok";
   return el(
     "div",
     "vs-credit",
     el("b", "", `+${number(earned)} Charge for what you had already done`),
-    el("p", "", achieved.map((id) => ACHIEVEMENTS[id].name).join(" · ")),
+    el(
+      "p",
+      "",
+      [...achieved.map((id) => ACHIEVEMENTS[id].name), ...(bounty ? [`Bounties for past wins (+${bounty})`] : [])].join(
+        " · ",
+      ),
+    ),
     close,
   );
 }

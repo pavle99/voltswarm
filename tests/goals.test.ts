@@ -130,7 +130,8 @@ const FROM_BEFORE =
 test("a profile saved before the new goals loads with nothing lost", () => {
   const saved = JSON.parse(FROM_BEFORE) as object;
   const loaded = parseProfile(saved);
-  const { credited, weaponWins, mastery, ...rest } = loaded;
+  const { credited, weaponWins, mastery, bounties, ...rest } = loaded;
+  expect(bounties).toStrictEqual({});
   expect(mastery).toStrictEqual(emptyMastery());
   expect(credited).toStrictEqual([]);
   expect(weaponWins).toStrictEqual([]);
@@ -139,6 +140,7 @@ test("a profile saved before the new goals loads with nothing lost", () => {
   const { records } = saved as Profile;
   expect({ ...rest, achievements: [], unlocked: [] }).toStrictEqual({
     ...saved,
+    ranks: { ...(saved as Profile).ranks, shrine: 0 },
     records: { ...records, oldMultiplier: records.topMultiplier },
     achievements: [],
     unlocked: [],
