@@ -654,12 +654,14 @@ It has its own versions of the three common enemies too, in the same places. Swa
 
 Versions are `0.MINOR.PATCH`: minor for new content, patch for fixes, balance and polish. Each one is a git tag (`v0.9.0`). `package.json` in commits before 0.10.0 always says 0.1.0, so go by the tags there.
 
-Every push to `master` goes live, so anything a player can notice needs its version and notes before the push. Merges pushed together can share one. Docs and tooling need none.
+Every merge into `master` that a player can notice gets its own version, notes and tag right away, before the next merge, so the history shows each release next to its work. Docs and tooling need none.
 
-1. Merge the work into `master`.
+Every push to `master` goes live, but a tagged version can wait there until it should. A fix for a waiting version is the next patch.
+
+1. Merge one piece of work into `master`, straight from its branch.
 2. Add the version to the top of `src/release-notes.ts`, written for players, and set the same one in `package.json`. `git log $(git describe --tags --abbrev=0)..` lists what changed. If `VERSION` in `src/sim/meta/save.ts` went up, say that saved runs can't be continued.
 3. Commit, then run `pnpm release`. It runs every check and tags the commit, but doesn't push.
-4. Push with the command it prints, which sends the commit and the tag together.
+4. When it should go live, push with the command it prints, which sends the commit and the tag together. If several versions are waiting, `git push --atomic --follow-tags origin master` sends them all with their tags.
 
 ## Layout
 

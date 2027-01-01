@@ -22,7 +22,9 @@ Every run played on `pnpm dev` is saved to `runs/*.jsonl` (ignored by git). `src
 
 ## Releases
 
-- Every push to `master` goes live. Before pushing anything a player can notice, follow "Releases" in `README.md`: notes, version, `pnpm release`, then push.
+- Release each piece of work right after its merge into `master`, before the next merge, even if the push waits: notes, version, `pnpm release`. See "Releases" in `README.md`.
+- Don't collect several pieces in another branch first, and don't tag them all at the end.
+- Every push to `master` goes live.
 - Write the notes on `master` at release time, not in feature branches, where they would conflict.
 
 ## Before calling a change done
