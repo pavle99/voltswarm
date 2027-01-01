@@ -124,7 +124,7 @@ A decoy is a see-through copy of the ship inside a ring that runs out. For 2.5 s
 - **Late-run enemies.** From 3:00, Spitters hang back near the edge of the screen and fire a shot after showing its path, so step aside. They never fire from off screen. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
 - **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
 - **XP gems.** Destroyed enemies drop gems that give XP. Past 200 on the floor, ones lying close together combine into a bigger one worth the same total. Small gems well beyond your pickup range are drawn dimmer, so they don't hide enemies and shots. Big ones and gems flying to you stay bright.
-- **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold ring, a health bar and a [type](#elite-types) of its own. An arrow in its type's colour points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside and counts as one of them: you choose its form first, on a screen of its own, and then collect the rest. Once there is too little left to upgrade, [Amplify](#amplify) makes up the number, most often for the weapon that has done the most damage. A cache with nothing but Amplify inside (or only Repair) doesn't stop the game: you get it at once, and it shows in the note under your ship.
+- **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold ring, a health bar and a [type](#elite-types) of its own. An arrow in its type's colour points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better, and [from Threat 6](#stages-and-threat-levels) more of them Epic. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside and counts as one of them: you choose its form first, on a screen of its own, and then collect the rest. Once there is too little left to upgrade, [Amplify](#amplify) makes up the number, most often for the weapon that has done the most damage. A cache with nothing but Amplify inside (or only Repair) doesn't stop the game: you get it at once, and it shows in the note under your ship.
 - **Boss**: a telegraphed dash and a telegraphed ring of shots.
 - **Mini-boss**: [the Reaver](#the-reaver), about halfway through.
 - **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
@@ -544,6 +544,8 @@ Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a
 
 Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one on that stage. It also opens the other stages up to one level below the level won, so a win at Threat 5 on The Grid opens Threat 4 on The Rift and The Foundry. Those levels don't open a stage that is still locked, and only real wins count for goals. Each level raises the score multiplier, and so Charge, as the table shows. A win also adds 20,000 points before the multiplier, plus 10,000 for each Threat level. The daily run is always The Grid at Threat 0.
 
+From Threat 6 caches get better too, every one of them: elites', hold zones', Onslaught's and the bosses', in endless as well. Each Rare inside has a chance to be an Epic instead: 20% at Threat 6, 40% at 7, 60% at 8, 80% at 9, and at Threat 10 nothing below Epic is left. Legendary odds don't change, and Run setup shows the chance.
+
 Levels 1 to 5 put most of their difficulty in the second half: what one adds is small at first and grows from 4:00 until the boss arrives at 9:00 (7:00 with [Early Boss](#modifiers)). Levels 6 to 10 are in force from the first second. Levels multiply with each other. The boss hits as hard as the level says, but takes only half of the starting health bonus and none of the growth; Apex is what makes it tougher.
 
 | Level | Name       | Adds                                                                                            | Multiplier |
@@ -569,7 +571,7 @@ Hardened, Swarm and Frenzy have ranks: switch the modifier on, then pick **I**, 
 | ----------- | ---------------------------------------------------------------------------------------------- | --------------------- |
 | Overclock   | the whole game runs 30% faster                                                                 | ×1.35                 |
 | Hardened    | enemies have 50%, 100% or 150% more health (boss half of that)                                 | ×1.25 / ×1.5 / ×1.75  |
-| Swarm       | 50% or 100% more enemies                                                                       | ×1.25 / ×1.3          |
+| Swarm       | 50% or 100% more enemies                                                                       | ×1.1 / ×1.2           |
 | Frenzy      | enemies 25%, 35% or 45% faster and 25%, 45% or 65% harder-hitting (boss: damage only)          | ×1.35 / ×1.65 / ×2.25 |
 | Fragile     | half max HP                                                                                    | ×1.5                  |
 | Famine      | no Repair, half as many pickups                                                                | ×1.4                  |
@@ -578,6 +580,8 @@ Hardened, Swarm and Frenzy have ranks: switch the modifier on, then pick **I**, 
 | Short Draft | two cards instead of three: level-ups, Mythics, weapon mods and Overdrive                      | ×1.3                  |
 | Early Boss  | the boss comes at 7:00 and the arena overloads at 8:00; enemies and map events keep pace       | ×1.35                 |
 | Blackout    | enemies fade out away from the ship; bosses, shots, warnings, pickups and arrows stay in sight | ×1.2                  |
+
+Swarm's extra enemies don't pay on their own: with it on, each kill is worth as much less as there are more of them (two thirds at I, half at II), so what it pays is its bonus. The kill count you see is the true one.
 
 ## Simulated runs
 

@@ -11,7 +11,7 @@ import { xpForLevel } from "../src/sim/loot/level-price.ts";
 import { createDailyWorld } from "../src/sim/meta/daily.ts";
 import { canKeepGoing, keepGoing, settleEndless } from "../src/sim/meta/endless.ts";
 import { defaultLoadout, emptyProfile, type Loadout, parseProfile, settleRun } from "../src/sim/meta/meta.ts";
-import { scoreMultiplier } from "../src/sim/meta/modifiers.ts";
+import { rulesFor, scoreMultiplier } from "../src/sim/meta/modifiers.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { lateThreat, ruleNow } from "../src/sim/meta/threat.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
@@ -167,7 +167,7 @@ test("only points made since the win are paid, whatever the run did before", () 
 test("bosses destroyed and the multiplier add to the endless score", () => {
   const plain = endless();
   const hard = endless({ threat: 4 }, ["swarm"]);
-  for (const w of [plain, hard]) w.kills += 5000;
+  for (const w of [plain, hard]) w.kills += 5000 * rulesFor(w.modifiers).spawnRate;
   const base = settleEndless(emptyProfile(), plain).score;
   expect(settleEndless(emptyProfile(), hard).score).toBe(Math.round(base * scoreMultiplier(["swarm"], 4)));
   plain.endless!.bosses++;
