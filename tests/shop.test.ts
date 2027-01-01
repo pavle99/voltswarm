@@ -135,7 +135,7 @@ test("a profile saved in 0.18.1 loads with nothing lost", () => {
   const loaded = parseProfile(JSON.parse(JSON.stringify(old)));
   expect(loaded).toStrictEqual({
     ...old,
-    ranks: { ...(old.ranks as object), shrine: 0 },
+    ranks: { ...(old.ranks as object), shrine: 0, nanites: 0 },
     bounties: {},
     records: emptyProfile().records,
   });

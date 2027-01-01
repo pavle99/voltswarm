@@ -291,6 +291,8 @@ const PASSIVES: Record<PassiveId, number> = {
   capacitor: 45,
   splitter: 44,
   plating: 40,
+  // Only above Fortune: taken higher, it fills slots that damage and evolutions need.
+  regenerator: 29,
   thrusters: 36,
   breaker: 34,
   magnet: 32,
@@ -365,7 +367,7 @@ function modRank(world: World, offer: Offer): number {
 }
 
 /** The endless cards that keep the ship alive. */
-const TOUGH = new Set<string>(["bulkhead", "dampers", "plating"]);
+const TOUGH = new Set<string>(["bulkhead", "dampers", "plating", "regenerator"]);
 
 function rank(world: World, offer: Offer, options: BotOptions): number {
   const main = mainWeapon(world, options);

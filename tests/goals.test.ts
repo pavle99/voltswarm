@@ -140,7 +140,7 @@ test("a profile saved before the new goals loads with nothing lost", () => {
   const { records } = saved as Profile;
   expect({ ...rest, achievements: [], unlocked: [] }).toStrictEqual({
     ...saved,
-    ranks: { ...(saved as Profile).ranks, shrine: 0 },
+    ranks: { ...(saved as Profile).ranks, shrine: 0, nanites: 0 },
     records: { ...records, oldMultiplier: records.topMultiplier },
     achievements: [],
     unlocked: [],
