@@ -4,6 +4,7 @@ import { keepGoing } from "../../src/sim/meta/endless.ts";
 import type { Loadout } from "../../src/sim/meta/meta.ts";
 import { step } from "../../src/sim/step.ts";
 import type { DamageSource, EvolutionId, Input, ModifierId, World } from "../../src/sim/types.ts";
+import { cacheForms } from "../../src/sim/upgrades/cache.ts";
 import { chooseUpgrade, claimChest, waitingCount } from "../../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../../src/sim/world.ts";
 import { type BotOptions, chooseCard, steer, THINK_EVERY } from "./bot.ts";
@@ -69,7 +70,7 @@ function resolve(world: World, spec: RunSpec, notes: Notes): void {
     const card = chooseCard(world, world.offers, spec);
     notes.lives.take(world, world.offers[card]);
     chooseUpgrade(world, card);
-  } else claimChest(world, chooseCard(world, world.reward, spec));
+  } else claimChest(world, chooseCard(world, cacheForms(world.reward), spec));
 }
 
 /** The setting, and the key once enough are waiting. */

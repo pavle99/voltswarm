@@ -20,8 +20,9 @@ import {
 import { step } from "../src/sim/step.ts";
 import type { MythicId, Site, StageId, World } from "../src/sim/types.ts";
 import { grantMythic } from "../src/sim/upgrades/apply.ts";
+import { chestReward } from "../src/sim/upgrades/cache.ts";
 import { MYTHIC_IDS, MYTHIC_INFO } from "../src/sim/upgrades/mythics.ts";
-import { chestReward, claimChest } from "../src/sim/upgrades/upgrades.ts";
+import { claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 import { seen } from "./mythic-world.ts";
 
@@ -271,7 +272,7 @@ test("a run saved mid-event resumes exactly", () => {
   expect(serializeRun(copy)).toBe(serializeRun(w));
   for (let i = 0; i < 900; i++) {
     for (const x of [w, copy]) {
-      if (x.status === "chest") claimChest(x);
+      if (x.status === "chest") claimChest(x, 0);
       step(x, still);
       x.events.clear();
     }

@@ -250,6 +250,13 @@
   --vs-accent: var(--vs-gold);
 }
 
+/* Which cache the evolution comes from, in its metal. */
+.vs-chest-from {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--vs-accent);
+}
+
 .vs-chest-bronze {
   --vs-accent: #e8894a;
 }

@@ -1,122 +1,26 @@
 // The choice screens as a player uses them: the real game, frame loop and screen, on a stand-in DOM.
 /// <reference lib="dom" />
 /// <reference types="vite/client" />
-import { beforeEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 
-import { uiCallbacks } from "../src/app/callbacks.ts";
 import { loopFor } from "../src/app/frame.ts";
-import { Game } from "../src/app/game.ts";
 import type { Meter } from "../src/app/meter.ts";
-import type { GameAudio } from "../src/audio/audio.ts";
 import { startLoop } from "../src/loop.ts";
-import type { Renderer } from "../src/render/renderer/renderer.ts";
-import { parseSettings } from "../src/settings.ts";
 import { DT } from "../src/sim/constants.ts";
 import { defaultLoadout } from "../src/sim/meta/meta.ts";
 import type { WeaponId, World } from "../src/sim/types.ts";
 import { PASSIVE_INFO } from "../src/sim/upgrades/passive-info.ts";
-import { openPending, openWaiting, waitingCount } from "../src/sim/upgrades/upgrades.ts";
+import { openWaiting, waitingCount } from "../src/sim/upgrades/upgrades.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
-import { type AmplifyTally, NOTE_SECONDS } from "../src/ui/hud/amplify-tally.ts";
-import type { createChoices } from "../src/ui/screens/choice.ts";
+import { NOTE_SECONDS } from "../src/ui/hud/amplify-tally.ts";
 import { finished } from "./build-world.ts";
-import { fakeDocument, FakeNode } from "./fake-dom.ts";
+import { clock, newGame, openChoice, silent } from "./choice-screen.ts";
+import { ui } from "./choice-stand-ins.ts";
+import type { FakeNode } from "./fake-dom.ts";
 
-const { ui } = vi.hoisted(() => ({
-  ui: {} as {
-    overlay: FakeNode;
-    mode: () => string;
-    choices: ReturnType<typeof createChoices>;
-    tally: AmplifyTally;
-  },
-}));
-
-vi.mock("../src/ui/ui.ts", async () => {
-  const { createScreen } = await import("../src/ui/screen.ts");
-  const { createChoices: create } = await import("../src/ui/screens/choice.ts");
-  const { AmplifyTally: Tally } = await import("../src/ui/hud/amplify-tally.ts");
-  return {
-    createUi: (_: unknown, callbacks: Parameters<typeof create>[1]) => {
-      const screen = createScreen({} as HTMLElement, () => undefined);
-      let world: World | null = null;
-      const choices = create(screen, callbacks, () => world, 0);
-      Object.assign(ui, { overlay: screen.overlay, mode: screen.mode, choices, tally: new Tally() });
-      const real: Record<string, unknown> = {
-        showLevelUp: choices.showLevelUp,
-        showChest: choices.showChest,
-        hide: () => screen.close(),
-        updateHud: (next: World, dt: number) => {
-          world = next;
-          ui.tally.update(next, dt);
-        },
-      };
-      return new Proxy(real, { get: (target, name: string) => target[name] ?? (() => undefined) });
-    },
-  };
-});
-vi.mock("../src/ui/hud/announce.ts", () => ({
-  ENDLESS_CARD: { name: "", title: "" },
-  arrivalCard: () => ({ name: "", title: "" }),
-  rageCard: () => ({ name: "", title: "" }),
-  createAnnouncer: () => ({ arrive() {}, warn() {}, clear() {}, tick() {} }),
-}));
-vi.mock("../src/input.ts", () => ({ createInput: () => ({ read: () => ({ x: 0, y: 0, dash: false }) }) }));
-
-let now = 0;
-
-beforeEach(() => {
-  const store = new Map<string, string>();
-  now = 0;
-  vi.spyOn(performance, "now").mockImplementation(() => now);
-  vi.stubGlobal("document", fakeDocument);
-  vi.stubGlobal("HTMLButtonElement", FakeNode);
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => store.set(key, value),
-    removeItem: (key: string) => store.delete(key),
-  });
-});
-
-const silent = (): unknown => new Proxy({}, { get: () => () => undefined });
-
-const newGame = () =>
-  new Game(silent() as Renderer, silent() as GameAudio, parseSettings(null), {} as HTMLElement, uiCallbacks);
-
-/** A run with the choice that `owe` sets up on screen. */
-function openChoice(owe: (world: World) => void, seed = "banish") {
-  const game = newGame();
-  const [tick, render] = loopFor(game, silent() as Meter);
-  /** One tick and the frame that shows it, then long enough for the screen to take input. */
-  const frame = (): void => {
-    tick();
-    render(1, DT);
-    now += 1000;
-  };
-  game.startRun(seed);
-  const { world } = game;
-  Object.assign(world, { banishes: 4, rerolls: 1 });
-  owe(world);
-  // With level-ups waiting, `owe` opens them itself.
-  if (world.status === "playing") openPending(world);
-  // A Phoenix's blast has the screen to itself first.
-  while (ui.mode() === "none") frame();
-
-  const cards = (): FakeNode[] => ui.overlay.querySelectorAll(".vs-card");
-  const names = (): string[] => cards().map((c) => c.querySelector(".vs-card-name")!.textContent);
-  const tool = (name: string): FakeNode => ui.overlay.querySelector(`.vs-tool-${name}`)!;
-  const left = (name: string): number => Number(tool(name).querySelector("b")!.textContent);
-  /** A mouse click, and the frame after it. */
-  const click = (node: FakeNode): void => {
-    node.click();
-    frame();
-  };
-  const press = (code: string): void => {
-    const event = { code, repeat: false, target: null, preventDefault() {} } as unknown as KeyboardEvent;
-    if (!ui.choices.cardKeys(event)) ui.choices.levelUpKey(event);
-    frame();
-  };
-  return { game, world, cards, names, tool, left, click, press };
-}
+vi.mock("../src/ui/ui.ts", async () => (await import("./choice-stand-ins.ts")).uiModule);
+vi.mock("../src/ui/hud/announce.ts", async () => (await import("./choice-stand-ins.ts")).announceModule);
+vi.mock("../src/input.ts", async () => (await import("./choice-stand-ins.ts")).inputModule);
 
 const levelUp = (world: World): void => {
   world.pendingLevels = 1;
@@ -327,8 +231,8 @@ function play(speed: number) {
   /** Lets this many real seconds pass. */
   const pass = (seconds: number): void => {
     for (let i = Math.round(seconds * 60); i > 0; i--) {
-      now += 1000 / 60;
-      next(now);
+      clock.now += 1000 / 60;
+      next(clock.now);
     }
   };
   pass(0.1);

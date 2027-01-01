@@ -1,20 +1,16 @@
-import { luckOf } from "../luck.ts";
 import { choosingMod, drawMods, dropUnfitMods, modPairs, spareMod, uncountModLevel } from "../mods/choice.ts";
 import type { ModId } from "../mods/info.ts";
-import type { MythicId, Offer, PassiveId, Rarity, World, WeaponId } from "../types.ts";
-import { amplifiable, amplifyOffer, weaponByDamage } from "./amplify.ts";
+import type { MythicId, Offer, PassiveId, World, WeaponId } from "../types.ts";
 import { applyHeal, applyOffer } from "./apply.ts";
 import { autoPicks, notePicked, pickCard, takenForYou } from "./auto-pick.ts";
 import { isBoon } from "./boon-info.ts";
 import { boonDue, boonOffers, choosingBoon, openedMods } from "./boon-offer.ts";
-import { candidatesFor, levelOf, makeOffers, offerFor, repairOffer, spareCard } from "./deal.ts";
-import { evolutionOffers } from "./evolutions.ts";
+import { cacheForms, chestReward } from "./cache.ts";
+import { makeOffers, spareCard } from "./deal.ts";
 import { refreshKept, refreshLocked } from "./kept.ts";
 import { choosingMythic, drawMythics, mythicLevel, mythicMoment, mythicOffers } from "./mythic-offer.ts";
 import { giveQuiet, onlyAmplifyLeft, takeQuietLevels } from "./quiet-levels.ts";
 import { noteGiven, quietAmplify } from "./quiet.ts";
-import { rarityFor } from "./rarity.ts";
-import { fits } from "./slots.ts";
 
 /** An evolution comes back by itself, and Amplify is only there when nothing better is: banishing either gains nothing. */
 export const canBanish = (offer: Offer): boolean =>
@@ -184,13 +180,13 @@ export function openLevelUp(world: World): void {
   openAside(world, mythicOffers(world), "mythicOffer");
 }
 
-/** Grants what a chest held. Of the evolution cards only the one at `pick` is taken. */
-function takeReward(world: World, reward: readonly Offer[], pick: number): void {
-  const chosen = reward[pick]?.kind === "evolution" ? reward[pick] : null;
-  for (const offer of reward) {
-    if (offer.kind !== "evolution" || !chosen || offer === chosen) applyOffer(world, offer, "cached");
-  }
+function takeReward(world: World, reward: readonly Offer[]): void {
+  for (const offer of reward) applyOffer(world, offer, "cached");
   world.events.push("choose", world.player.x, world.player.y);
+}
+
+/** The open chest has given everything it held. */
+function closeChest(world: World): void {
   world.pendingChests--;
   world.chestSizes.shift();
   world.chestsOpened++;
@@ -208,7 +204,8 @@ function openChests(world: World): boolean {
       return true;
     }
     for (const offer of reward) noteGiven(world, "cache", offer);
-    takeReward(world, reward, 0);
+    takeReward(world, reward);
+    closeChest(world);
   }
   return false;
 }
@@ -344,47 +341,21 @@ function takeOffer(world: World, offer: Offer): void {
 }
 
 /**
- * What a chest holds: one to three different upgrades, Rare or better, all of them
- * granted. They build on what the player already has, so none is unwanted. Amplify cards make up the
- * number once there are too few, mostly for the weapons that do the most damage.
- * A ready evolution is always inside, as a card per path of which one is taken.
- * Every chest reward is decided here.
+ * Takes the evolution card at `pick` if the open cache has a form to choose, and everything in it if not. What else
+ * the cache holds then stays open. Without a pick no form is taken. Moves on to whatever is waiting once it is empty.
  */
-export function chestReward(world: World): Offer[] {
-  const rng = world.rng.chest;
-  const count = world.chestSizes[0] || 1;
-  const open = candidatesFor(world);
-  const owned = open.filter((c) => levelOf(world, c.kind, c.id) > 0);
-  let candidates = owned.length > 0 ? owned : open;
-  const roll = (): Rarity => {
-    const rolled = rarityFor(rng.next(), luckOf(world));
-    return rolled === "common" || rolled === "uncommon" ? "rare" : rolled;
-  };
-  const reward: Offer[] = evolutionOffers(world);
-  // The paths together count as one of the chest's upgrades.
-  const size = reward.length > 0 ? count + reward.length - 1 : count;
-  while (reward.length < size && candidates.length > 0) {
-    const { kind, id } = candidates.splice(rng.int(candidates.length), 1)[0];
-    reward.push(offerFor(world, kind, id, roll()));
-    // Two new ones may be after the same last slot.
-    candidates = candidates.filter((c) => fits(world, c.kind, c.id, reward));
-  }
-  while (reward.length < size) {
-    const weapons = amplifiable(world, reward);
-    if (weapons.length === 0) break;
-    reward.push(amplifyOffer(weaponByDamage(world, weapons, rng.next()), roll()));
-  }
-  if (reward.length === 0) reward.push(repairOffer());
-  return reward;
-}
-
-/**
- * Takes everything in the open chest, then moves on to whatever else is waiting.
- * Of the evolution cards only the one at `pick` is taken.
- */
-export function claimChest(world: World, pick = 0): void {
+export function claimChest(world: World, pick?: number): void {
   if (world.status !== "chest") return;
-  takeReward(world, world.reward, pick);
+  const forms = cacheForms(world.reward);
+  if (forms.length === 0) takeReward(world, world.reward);
+  else {
+    const form = pick === undefined ? undefined : forms[pick];
+    if (!form) return;
+    takeReward(world, [form]);
+    world.reward = world.reward.filter((o) => o.kind !== "evolution");
+    if (world.reward.length > 0) return;
+  }
+  closeChest(world);
   world.reward = [];
   world.status = "playing";
   openPending(world);

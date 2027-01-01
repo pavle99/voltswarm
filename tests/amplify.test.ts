@@ -2,14 +2,8 @@ import { expect, test } from "vitest";
 
 import type { World } from "../src/sim/types.ts";
 import { amplifyBonus } from "../src/sim/upgrades/amplify.ts";
-import {
-  banishOffer,
-  chestReward,
-  chooseUpgrade,
-  openLevelUp,
-  rerollOffers,
-  toggleLock,
-} from "../src/sim/upgrades/upgrades.ts";
+import { chestReward } from "../src/sim/upgrades/cache.ts";
+import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from "../src/sim/upgrades/upgrades.ts";
 import { finished } from "./build-world.ts";
 
 const amplified = (w: World) => w.offers.filter((o) => o.kind === "amplify");

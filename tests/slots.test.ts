@@ -2,12 +2,12 @@ import { expect, test } from "vitest";
 
 import { PASSIVE_SLOTS, WEAPON_SLOTS } from "../src/sim/constants.ts";
 import type { Offer, PassiveId, WeaponId, World } from "../src/sim/types.ts";
+import { chestReward } from "../src/sim/upgrades/cache.ts";
 import { canReach } from "../src/sim/upgrades/evolutions.ts";
 import { PASSIVE_INFO } from "../src/sim/upgrades/passive-info.ts";
 import { slotsUsed } from "../src/sim/upgrades/slots.ts";
 import {
   banishOffer,
-  chestReward,
   chooseUpgrade,
   claimChest,
   openLevelUp,

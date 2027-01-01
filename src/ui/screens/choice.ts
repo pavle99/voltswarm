@@ -1,6 +1,7 @@
 /** The level-up and chest screens: picking a card, rerolling, banishing and locking. */
 import type { Offer, World } from "../../sim/types.ts";
 import { isBoon } from "../../sim/upgrades/boon-info.ts";
+import { cacheForms } from "../../sim/upgrades/cache.ts";
 import { shrineAdds } from "../../sim/upgrades/mythic-offer.ts";
 import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
 import { canBanish, canLock, waitingCount } from "../../sim/upgrades/upgrades.ts";
@@ -8,6 +9,7 @@ import { arrowStep, button, el } from "../dom.ts";
 import { heading } from "../pieces.ts";
 import type { Screen } from "../screen.ts";
 import type { Charges, UiCallbacks } from "../types.ts";
+import { cachePanel } from "./cache.ts";
 import { offerCard, selectCard } from "./cards.ts";
 
 /** Level-up ignores input this long, so a held key or stray click can't pick. */
@@ -77,12 +79,6 @@ function takesCard(e: KeyboardEvent, at: number): boolean {
   return CONFIRM_KEYS.has(e.code) && !(at < 0 && e.target instanceof HTMLButtonElement);
 }
 
-function chestText(upgrades: number): { hint: string; button: string } {
-  return upgrades > 1
-    ? { hint: `${upgrades} free upgrades`, button: "Collect all" }
-    : { hint: "A free upgrade", button: "Collect" };
-}
-
 /** `enterDelay` is how long Space and Enter are ignored on a fresh screen. */
 export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: () => World | null, enterDelay: number) {
   let offerCount = 0;
@@ -91,10 +87,11 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
   let tool: Tool | null = null;
   let charges: Charges = { rerolls: 0, banishes: 0, locks: 0 };
   let offered: Offer[] = [];
+  /** How many forms of an evolution the open cache asks to choose from. */
+  let forms = 0;
 
   const settled = (): boolean => screen.age() >= PICK_DELAY_MS;
   const idle = (): boolean => screen.mode() === "levelup" && !picked;
-  const isEvolution = (index: number): boolean => offered[index]?.kind === "evolution";
   const anyLocked = (): boolean => offered.some((o) => o.locked);
 
   const usable = {
@@ -104,18 +101,13 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
     lock: (): boolean => offered.some(canLock) && (charges.locks > 0 || anyLocked()),
   };
 
-  /** `index` says which evolution path was taken, when the chest offers more than one. */
-  function claim(index = 0): void {
-    if (screen.mode() === "chest" && !picked && settled()) {
-      picked = true;
-      callbacks.onClaim(index);
-    }
-  }
-
-  /** Any card collects the whole chest, unless there is an evolution path to choose. */
-  function chestPick(index: number): void {
-    if (!isEvolution(0)) return claim();
-    if (isEvolution(index)) claim(index);
+  /** Takes one of the forms on screen, or the whole cache when it shows none. */
+  function claim(form?: number): void {
+    if (screen.mode() !== "chest" || picked || !settled()) return;
+    const open = forms > 0;
+    if (open && (form === undefined || form >= forms)) return;
+    picked = true;
+    callbacks.onClaim(open ? form : undefined);
   }
 
   const take = {
@@ -139,7 +131,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
   const accepts = (index: number): boolean => idle() && index < offerCount && settled();
 
   function pick(index: number): void {
-    if (screen.mode() === "chest") chestPick(index);
+    if (screen.mode() === "chest") claim(index);
     else if (accepts(index)) take[tool ?? "take"](index);
   }
 
@@ -267,29 +259,10 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
 
   function showChest(reward: Offer[]): void {
     picked = false;
-    const cards = el("div", "vs-cards", ...reward.map((offer, i) => offerCard(latest(), offer, i, pick, reward)));
-    // No number keys on these: there is nothing to choose between.
-    cards.querySelectorAll(".vs-key").forEach((key) => key.remove());
-    const text = chestText(reward.length);
-    const collect = button("vs-button vs-primary", claim, text.button);
-    const paths = reward.filter((o) => o.kind === "evolution").length;
-    const evolution = paths > 0;
-    // The evolution paths count as one upgrade.
-    const size = Math.min(3, reward.length - Math.max(paths - 1, 0));
-    const metal = ["bronze", "silver", "gold"][Math.max(size, 1) - 1];
-    screen.open(
-      "chest",
-      el(
-        "div",
-        `vs-levelup-wrap vs-chest-wrap vs-chest-${metal}`,
-        heading("h2", `${metal} cache`),
-        el("p", "vs-hint", text.hint),
-        cards,
-        collect,
-      ),
-    );
-    // With an evolution path to choose, the cards are what gets selected.
-    selectCard(evolution ? (cards.firstElementChild as HTMLElement) : collect);
+    forms = cacheForms(reward).length;
+    const { panel, selected } = cachePanel(latest(), reward, claim);
+    screen.open("chest", panel);
+    selectCard(selected);
   }
 
   /** A held key is one press, and a dash tapped as the cards appear must not pick one. */
@@ -342,7 +315,7 @@ export function createChoices(screen: Screen, callbacks: UiCallbacks, latest: ()
   }
 
   function chestKey(e: KeyboardEvent): void {
-    // Enter goes to the focused Collect button.
+    // Enter goes to the selected card or the focused Collect button.
     const digit = /^(?:Digit|Numpad)([123])$/.exec(e.code);
     if (digit) pick(Number(digit[1]) - 1);
   }
