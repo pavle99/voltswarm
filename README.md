@@ -1,6 +1,6 @@
 # Voltswarm
 
-A neon survivors-like for the browser. One arena, one run of up to 10 minutes. Move, let your weapons fire, pick upgrades, and destroy the boss that arrives at 9:00 (two of them at [Threat 10](#two-bosses)). If it is still standing at 10:00, the arena overloads and you lose.
+A neon survivors-like for the browser. One arena, one run of up to 10 minutes. Move, let your weapons fire, pick upgrades, and destroy the boss that arrives at 9:00 (two of them at [Threat 10](#two-bosses)). If it is still standing at 10:00, the arena overloads and you lose. [Early Boss](#modifiers) moves both two minutes up.
 
 ## Run it
 
@@ -440,11 +440,11 @@ Goals are checked when a run finishes and appear on its summary. The two endless
 |                    | Total Overrun       | win at Threat 5 or higher                           | 100    |
 |                    | Past the Redline    | win at Threat 7 or higher                           | 150    |
 |                    | Last One Standing   | win at Threat 10                                    | 250    |
-|                    | Full Load           | win with all six modifiers on                       | 250    |
+|                    | Full Load           | win with any six modifiers on                       | 250    |
 | Endless            | Overtime            | survive 8 minutes in endless                        | 70     |
 |                    | Encore              | destroy 3 bosses in one endless run                 | 50     |
 | Another way to win | Factory Settings    | win with no Workshop upgrades                       | 60     |
-|                    | Short Circuit       | destroy the boss within 25 seconds of 9:00          | 50     |
+|                    | Short Circuit       | destroy the boss within 25 seconds of its arrival   | 50     |
 |                    | Unrefined           | win without evolving a weapon                       | 50     |
 |                    | Never Rose          | win holding a Phoenix Core that never went off      | 30     |
 
@@ -538,7 +538,7 @@ Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a
 
 Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one on that stage. It also opens the other stages up to one level below the level won, so a win at Threat 5 on The Grid opens Threat 4 on The Rift and The Foundry. Those levels don't open a stage that is still locked, and only real wins count for goals. Each level raises the score multiplier, and so Charge, as the table shows. A win also adds 20,000 points before the multiplier, plus 10,000 for each Threat level. The daily run is always The Grid at Threat 0.
 
-Levels 1 to 5 put most of their difficulty in the second half: what one adds is small at first and grows from 4:00 until the boss arrives at 9:00. Levels 6 to 10 are in force from the first second. Levels multiply with each other. The boss hits as hard as the level says, but takes only half of the starting health bonus and none of the growth; Apex is what makes it tougher.
+Levels 1 to 5 put most of their difficulty in the second half: what one adds is small at first and grows from 4:00 until the boss arrives at 9:00 (7:00 with [Early Boss](#modifiers)). Levels 6 to 10 are in force from the first second. Levels multiply with each other. The boss hits as hard as the level says, but takes only half of the starting health bonus and none of the growth; Apex is what makes it tougher.
 
 | Level | Name       | Adds                                                                                            | Multiplier |
 | ----- | ---------- | ----------------------------------------------------------------------------------------------- | ---------- |
@@ -555,16 +555,23 @@ Levels 1 to 5 put most of their difficulty in the second half: what one adds is 
 
 ## Modifiers
 
-Pick any in **Run setup**. Each multiplies the score multiplier shown in the run summary, on top of the threat level and each other: all six are about ×6. A run that is lost is paid at ×3 at most, and the summary says when that limited it. Only the daily run's best score is saved.
+Pick any in **Run setup**. Each multiplies the score multiplier shown in the run summary, on top of the threat level and each other. A run that is lost is paid at ×3 at most, and the summary says when that limited it. Only the daily run's best score is saved.
 
-| Modifier  | Effect                                                        | Bonus |
-| --------- | ------------------------------------------------------------- | ----- |
-| Overclock | the whole game runs 30% faster                                | ×1.35 |
-| Hardened  | enemies have 50% more health (boss 25%)                       | ×1.25 |
-| Swarm     | 50% more enemies                                              | ×1.25 |
-| Frenzy    | enemies 25% faster and 25% harder-hitting (boss: damage only) | ×1.35 |
-| Fragile   | half max HP                                                   | ×1.5  |
-| Famine    | no Repair, half as many pickups                               | ×1.4  |
+Hardened, Swarm and Frenzy have ranks: switch the modifier on, then pick **I**, **II** or **III** under its card. Clicking the card again switches it off. A ranked modifier counts as one modifier for goals.
+
+| Modifier    | Effect                                                                                         | Bonus                 |
+| ----------- | ---------------------------------------------------------------------------------------------- | --------------------- |
+| Overclock   | the whole game runs 30% faster                                                                 | ×1.35                 |
+| Hardened    | enemies have 50%, 100% or 150% more health (boss half of that)                                 | ×1.25 / ×1.5 / ×1.75  |
+| Swarm       | 50% or 100% more enemies                                                                       | ×1.25 / ×1.3          |
+| Frenzy      | enemies 25%, 35% or 45% faster and 25%, 45% or 65% harder-hitting (boss: damage only)          | ×1.35 / ×1.65 / ×2.25 |
+| Fragile     | half max HP                                                                                    | ×1.5                  |
+| Famine      | no Repair, half as many pickups                                                                | ×1.4                  |
+| Scarred     | every hit that costs health takes 2% of max HP for the rest of the run, down to half           | ×1.25                 |
+| Shielded    | enemies ignore the first hit they take (bosses and the Reaver don't)                           | ×1.5                  |
+| Short Draft | two cards instead of three: level-ups, Mythics, weapon mods and Overdrive                      | ×1.3                  |
+| Early Boss  | the boss comes at 7:00 and the arena overloads at 8:00; enemies and map events keep pace       | ×1.35                 |
+| Blackout    | enemies fade out away from the ship; bosses, shots, warnings, pickups and arrows stay in sight | ×1.2                  |
 
 ## Simulated runs
 

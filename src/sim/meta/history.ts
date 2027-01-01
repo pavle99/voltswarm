@@ -1,6 +1,6 @@
 /** The short summaries of finished runs: building them from a run and reading saved ones. */
 import { MOD_INFO, type ModId } from "../mods/info.ts";
-import type { EvolutionId, ModifierId, MythicId, PassiveId, StageId, WeaponId, World } from "../types.ts";
+import type { EvolutionId, MythicId, PassiveId, StageId, WeaponId, World } from "../types.ts";
 import { BOON_INFO, type BoonId } from "../upgrades/boon-info.ts";
 import { EVOLUTIONS } from "../upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../upgrades/mythics.ts";
@@ -9,7 +9,8 @@ import { ownedMythics } from "../upgrades/slots.ts";
 import { WEAPON_INFO } from "../upgrades/weapon-info.ts";
 import type { EndlessResult } from "./endless.ts";
 import { SHIPS, STAGES, type RunResult, type ShipId } from "./meta.ts";
-import { MODIFIERS, runScore } from "./modifiers.ts";
+import { isModifierPick, runScore } from "./modifiers.ts";
+import type { ModifierPick } from "./rules.ts";
 import { MAX_THREAT } from "./threat.ts";
 
 /** Older runs drop off. */
@@ -41,7 +42,7 @@ export interface HistoryEntry {
   time: number;
   stage: StageId;
   threat: number;
-  modifiers: ModifierId[];
+  modifiers: ModifierPick[];
   ship: ShipId;
   weapons: HistoryWeapon[];
   passives: Partial<Record<PassiveId, number>>;
@@ -154,7 +155,7 @@ function readEntry(saved: unknown): HistoryEntry[] {
       won,
       stage,
       ship,
-      modifiers: ids(MODIFIERS, s.modifiers),
+      modifiers: list(s.modifiers).filter(isModifierPick),
       weapons: list(s.weapons).flatMap(readWeapon),
       passives: readPassives(s.passives),
       mythics: ids(MYTHIC_INFO, s.mythics),

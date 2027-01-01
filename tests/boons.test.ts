@@ -1,10 +1,11 @@
 import { expect, test } from "vitest";
 
+import type { ModifierId } from "../src/sim/meta/rules.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { isModLevel } from "../src/sim/mods/choice.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { computeStats } from "../src/sim/stats.ts";
-import type { ModifierId, World } from "../src/sim/types.ts";
+import type { World } from "../src/sim/types.ts";
 import { BOON_IDS, BOON_INFO, type BoonId } from "../src/sim/upgrades/boon-info.ts";
 import { boonOffers, choosingBoon } from "../src/sim/upgrades/boon-offer.ts";
 import { chooseUpgrade, openLevelUp, openPending, rerollOffers, toggleLock } from "../src/sim/upgrades/upgrades.ts";

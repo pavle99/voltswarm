@@ -15,7 +15,7 @@ import type { Loadout } from "./meta/meta.ts";
 import { ruleNow } from "./meta/threat.ts";
 import { repair } from "./repair.ts";
 import type { Rng } from "./rng.ts";
-import { hpScale } from "./scaling.ts";
+import { hpScale, scheduled } from "./scaling.ts";
 import { pushOut } from "./terrain/cover.ts";
 import type { MythicId, Site, SiteKind, World } from "./types.ts";
 import { grantMythic } from "./upgrades/apply.ts";
@@ -78,12 +78,12 @@ const scheduleFor = ({ ranks }: Loadout): typeof SITE_SCHEDULE =>
 export const sitesLeft = ({ siteSchedule, loadout }: World): boolean =>
   siteSchedule.count < scheduleFor(loadout).length;
 
-export function createSchedule(rng: Rng): SiteSchedule {
-  return { next: siteTick(rng, 0), count: 0 };
+export function createSchedule(rng: Rng, bossAt: number): SiteSchedule {
+  return { next: siteTick(rng, 0, bossAt), count: 0 };
 }
 
-function siteTick(rng: Rng, index: number, schedule = SITE_SCHEDULE): number {
-  return Math.round((schedule[index].at + rng.range(-JITTER, JITTER)) / DT);
+function siteTick(rng: Rng, index: number, bossAt: number, schedule = SITE_SCHEDULE): number {
+  return Math.round((scheduled(schedule[index].at, bossAt) + rng.range(-JITTER, JITTER)) / DT);
 }
 
 export function shrineCost(world: World): number {
@@ -199,13 +199,13 @@ function pressure(world: World, s: Site, cx: number, cy: number, times: number):
     s.budget -= 1;
     const angle = rng.range(0, Math.PI * 2);
     const dist = rng.range(440, 580);
-    let kind = pickKind(world.time + KIND_LEAD, rng.next(), world.loadout.stage);
+    let kind = pickKind(world.time + KIND_LEAD, rng.next(), world.loadout.stage, world.rules.bossAt);
     const x = cx + Math.cos(angle) * dist;
     const y = cy + Math.sin(angle) * dist;
     if (Math.abs(x) > ARENA_HALF || Math.abs(y) > ARENA_HALF) continue;
     if (crowded(world)) continue;
     if (atCap(world, kind)) kind = "drifter";
-    const e = addEnemy(world, kind, x, y, hpScale(world.time) * PRESSURE_HP);
+    const e = addEnemy(world, kind, x, y, hpScale(world.time, world.rules.bossAt) * PRESSURE_HP);
     if (!e) continue;
     e.speed *= PRESSURE_SPEED;
     world.events.push("muster", x, y);
@@ -221,7 +221,8 @@ function startOnslaught(world: World, s: Site): void {
     const ex = x + Math.cos(a) * 500;
     const ey = y + Math.sin(a) * 500;
     if (Math.abs(ex) > ARENA_HALF || Math.abs(ey) > ARENA_HALF) continue;
-    if (addEnemy(world, "bulwark", ex, ey, hpScale(world.time))) world.events.push("muster", ex, ey);
+    if (addEnemy(world, "bulwark", ex, ey, hpScale(world.time, world.rules.bossAt)))
+      world.events.push("muster", ex, ey);
   }
 }
 
@@ -338,7 +339,9 @@ function nextSite(world: World): number {
   const { rng, siteSchedule, tick, endless } = world;
   if (endless) return tick + Math.round((ENDLESS_EVERY + rng.site.range(-JITTER, JITTER)) / DT);
   const schedule = scheduleFor(world.loadout);
-  return siteSchedule.count < schedule.length ? siteTick(rng.site, siteSchedule.count, schedule) : siteSchedule.next;
+  return siteSchedule.count < schedule.length
+    ? siteTick(rng.site, siteSchedule.count, world.rules.bossAt, schedule)
+    : siteSchedule.next;
 }
 
 /** Opens the next scheduled site once its time comes. */

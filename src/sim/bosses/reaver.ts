@@ -1,4 +1,4 @@
-import { ARENA_HALF, BOSS_SECONDS, DT } from "../constants.ts";
+import { ARENA_HALF, DT } from "../constants.ts";
 import { addEnemy, mirrorInside, setPhase } from "../enemies/enemy-core.ts";
 import { canOweMod } from "../mods/choice.ts";
 import { hpScale } from "../scaling.ts";
@@ -15,10 +15,10 @@ import { SECONDS_TO_KILL } from "./reaver-state.ts";
  */
 
 const WARNING_SECONDS = 3;
-/** Kept back this long, it does not come at all. */
-const LAST_ARRIVAL = 450;
-/** Still alive by now, it leaves, well ahead of the boss. */
-const LEAVE_AT = BOSS_SECONDS - 30;
+/** Kept back until this long before the boss, it does not come at all. */
+const LAST_ARRIVAL_LEAD = 90;
+/** Still alive this long before the boss, it leaves. */
+const LEAVE_LEAD = 30;
 export const LEAVE_SECONDS = 1.5;
 /** From its death to the reward, so the cards don't cover the blast. */
 const REWARD_SECONDS = 0.8;
@@ -107,7 +107,7 @@ function arrive(world: World): void {
   const dx = mirrorInside(x, Math.cos(angle) * SPAWN_DISTANCE, ARENA_HALF);
   const dy = mirrorInside(y, Math.sin(angle) * SPAWN_DISTANCE, ARENA_HALF);
   // A full pool: it tries again next tick.
-  const e = addEnemy(world, "reaver", x + dx, y + dy, hpScale(world.time));
+  const e = addEnemy(world, "reaver", x + dx, y + dy, hpScale(world.time, world.rules.bossAt));
   if (!e) return;
   setPhase(e, "chase", 2);
   mini.status = "here";
@@ -148,7 +148,7 @@ function tickHere(world: World): void {
   if (!e) return;
   const pace = e.maxHp / SECONDS_TO_KILL;
   mini.room = Math.min(pace, mini.room + pace * DT);
-  if (world.time >= LEAVE_AT && e.phase !== "leaving") setPhase(e, "leaving", LEAVE_SECONDS);
+  if (world.time >= world.rules.bossAt - LEAVE_LEAD && e.phase !== "leaving") setPhase(e, "leaving", LEAVE_SECONDS);
   if (e.phase !== "leaving") {
     fightReaver(world, e);
     return;
@@ -182,6 +182,6 @@ export function updateMiniBoss(world: World): void {
   if (status === "beaten") return payOut(world);
   if (crowdedOut(world)) return callOff(world);
   watch(world);
-  if (status !== "here" && world.time >= LAST_ARRIVAL) world.miniBoss.status = "done";
+  if (status !== "here" && world.time >= world.rules.bossAt - LAST_ARRIVAL_LEAD) world.miniBoss.status = "done";
   else STEPS[status](world);
 }

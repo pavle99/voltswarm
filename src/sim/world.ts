@@ -20,6 +20,7 @@ import { SpatialGrid } from "./grid.ts";
 import { xpForLevel } from "./loot/level-price.ts";
 import { defaultLoadout, type Loadout } from "./meta/meta.ts";
 import { rulesFor } from "./meta/modifiers.ts";
+import type { ModifierPick } from "./meta/rules.ts";
 import { applyThreat } from "./meta/threat.ts";
 import { createModState } from "./mods/state.ts";
 import { createMythicState } from "./mythics/state.ts";
@@ -29,7 +30,7 @@ import { createRng } from "./rng.ts";
 import { createSchedule } from "./sites.ts";
 import { computeStats } from "./stats.ts";
 import { createTerrain } from "./terrain/layout.ts";
-import type { Enemy, ModifierId, World } from "./types.ts";
+import type { Enemy, World } from "./types.ts";
 import { createBoonState } from "./upgrades/boon-info.ts";
 import { createDrone, MAX_DRONES } from "./weapons/drone-state.ts";
 import { createHook, MAX_HOOKS } from "./weapons/hook-state.ts";
@@ -70,18 +71,27 @@ function createEnemy(): Enemy {
     near: 0,
     fight: null,
     dead: false,
+    coat: false,
     ...NO_AFFIX,
   };
 }
 
 export function createWorld(
   seed: string,
-  modifiers: readonly ModifierId[] = [],
+  modifiers: readonly ModifierPick[] = [],
   loadout: Loadout = defaultLoadout(),
 ): World {
   const rules = rulesFor(modifiers);
   applyThreat(rules, loadout.threat);
-  const stats = computeStats({ loadout, rules, power: {}, passives: {}, mythics: [], boons: createBoonState() });
+  const stats = computeStats({
+    loadout,
+    rules,
+    power: {},
+    passives: {},
+    mythics: [],
+    boons: createBoonState(),
+    scars: 0,
+  });
   const { maxHp } = stats;
   const swarmRng = createRng(seed, "swarm");
   const siteRng = createRng(seed, "site");
@@ -91,6 +101,7 @@ export function createWorld(
     daily: null,
     modifiers: [...modifiers],
     rules,
+    scars: 0,
     loadout,
     // Every run gets one of each; the Workshop adds more.
     rerolls: 1 + loadout.ranks.reroll,
@@ -132,7 +143,7 @@ export function createWorld(
       boons: createRng(seed, "boons"),
       picks: createRng(seed, "picks"),
     },
-    miniBoss: createMiniBoss(miniRng),
+    miniBoss: createMiniBoss(miniRng, rules.bossAt),
     sites: new Pool(MAX_SITES, () => ({
       kind: "zone" as const,
       x: 0,
@@ -146,8 +157,8 @@ export function createWorld(
       mythic: null,
       dead: false,
     })),
-    siteSchedule: createSchedule(siteRng),
-    swarm: createSwarm(swarmRng),
+    siteSchedule: createSchedule(siteRng, rules.bossAt),
+    swarm: createSwarm(swarmRng, rules.bossAt),
     tick: 0,
     time: 0,
     status: "playing",

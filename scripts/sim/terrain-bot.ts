@@ -2,6 +2,7 @@
 import { coverAt, pushOut } from "../../src/sim/terrain/cover.ts";
 import { BLAST_RADIUS } from "../../src/sim/terrain/fuse.ts";
 import type { World } from "../../src/sim/types.ts";
+import { canSee } from "./sight.ts";
 
 /** Room it keeps beside cover it walks past. */
 const BERTH = 18;
@@ -63,7 +64,7 @@ function crowdAt(world: World, x: number, y: number): number {
   let count = 0;
   for (let i = 0; i < enemies.count && count < CROWD; i++) {
     const e = enemies.items[i];
-    if ((e.x - x) ** 2 + (e.y - y) ** 2 < BLAST_RADIUS ** 2) count++;
+    if ((e.x - x) ** 2 + (e.y - y) ** 2 < BLAST_RADIUS ** 2 && canSee(world, e)) count++;
   }
   return count;
 }

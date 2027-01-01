@@ -87,7 +87,11 @@ function blow(world: World, r: Reactor): void {
   gather(world, r);
   const p = world.player;
   if (!airborne(world) && Math.hypot(p.x - r.x, p.y - r.y) < BLAST_RADIUS)
-    hurtPlayer(world, BLAST_DAMAGE * damageScale(world.time) * ruleNow(world, "enemyDamage"), "reactor blast");
+    hurtPlayer(
+      world,
+      BLAST_DAMAGE * damageScale(world.time, world.rules.bossAt) * ruleNow(world, "enemyDamage"),
+      "reactor blast",
+    );
 }
 
 /** Counts down a fuse or a recovery. */

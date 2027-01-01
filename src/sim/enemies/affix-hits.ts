@@ -56,7 +56,7 @@ export function shieldTakes(e: Enemy, amount: number): number {
 /** A destroyed volatile elite marks the ground; the blast follows. */
 export function leaveBlast(world: World, e: Enemy): void {
   if (!hasAffix(e, "volatile")) return;
-  const damage = VOLATILE.damage * damageScale(world.time) * ruleNow(world, "enemyDamage");
+  const damage = VOLATILE.damage * damageScale(world.time, world.rules.bossAt) * ruleNow(world, "enemyDamage");
   markBlast(world, { by: "volatile", x: e.x, y: e.y, radius: VOLATILE.radius, damage, t: VOLATILE.fuse });
 }
 

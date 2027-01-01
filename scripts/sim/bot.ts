@@ -29,6 +29,7 @@ import { shrineAdds } from "../../src/sim/upgrades/mythic-offer.ts";
 import { eliteDanger, lookAtElites } from "./elite-bot.ts";
 import { foundryDanger, lookAtFoundry } from "./foundry-bot.ts";
 import { lookAtReaver, reaverDanger, reaverOutOfReach } from "./reaver-bot.ts";
+import { canSee } from "./sight.ts";
 import { aroundCover, endsAt, offerReactors, terrainDanger } from "./terrain-bot.ts";
 import { attack, boldness, traitPull } from "./trait-bot.ts";
 
@@ -217,7 +218,9 @@ function lookAround(world: World): void {
   near.length = 0;
   for (let i = 0; i < enemies.count; i++) {
     const e = enemies.items[i];
-    if (e.kind !== "boss" && !e.dead && Math.abs(e.x - p.x) < SIGHT && Math.abs(e.y - p.y) < SIGHT) near.push(e);
+    if (e.kind === "boss" || e.dead || Math.abs(e.x - p.x) >= SIGHT || Math.abs(e.y - p.y) >= SIGHT) continue;
+    // A warning shows in the dark too, so an enemy that gives one is reacted to all the same.
+    if (e.phase !== "chase" || canSee(world, e)) near.push(e);
   }
   lookAtFoundry(world);
   lookAtReaver(world);

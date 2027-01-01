@@ -24,6 +24,7 @@ import { STRAND_PARTICLES, Strands } from "../effects/strands.ts";
 import { Layer, MAX_CIRCLE_SEGMENTS, WHITE } from "../layer.ts";
 import { SiteView } from "../sites.ts";
 import { TerrainView } from "../terrain.ts";
+import { Blackout } from "./blackout.ts";
 import { updateAftershocks } from "./deaths.ts";
 import { DRONE_PARTICLES, drawDrones } from "./drones.ts";
 import { drawEmbers, EMBER_PARTICLES } from "./embers.ts";
@@ -37,6 +38,7 @@ import { drawMines, MINE_PARTICLES } from "./mines.ts";
 import { drawMythicGround, MYTHIC_GROUND_PARTICLES } from "./mythic-ground.ts";
 import { drawMythics, MYTHIC_PARTICLES } from "./mythics.ts";
 import { ENRAGED_COLORS, KILL_COLORS, type KillKind } from "./palette.ts";
+import { drawScars } from "./scars.ts";
 import type { Scene } from "./scene.ts";
 import { Screen } from "./screen.ts";
 import { AURA_SPOKES, drawAura, drawGhosts, drawPlayer, drawTrail } from "./ship.ts";
@@ -125,7 +127,7 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView; terrain: Terrai
     // Mines and what the Mythics leave lie on the ground among the gems.
     gems: new Layer(MAX_GEMS + MINE_PARTICLES.ground + MYTHIC_GROUND_PARTICLES.ground, base),
     // Extra room for moving parts, which stop above PART_LIMIT, and the elites' auras.
-    enemies: new Layer(MAX_ENEMIES + PART_LIMIT + 64, base),
+    enemies: new Layer(MAX_ENEMIES * 2 + PART_LIMIT + 64, base),
     // One aim line per winding-up dart, plus the boss telegraph.
     warnings: new Layer(MAX_ENEMIES + 1024, base),
     // Glow, hull, core and flash, for two of them.
@@ -180,6 +182,7 @@ class PixiRenderer implements Renderer {
   private readonly terrain: TerrainView;
   /** All that lies on the arena during a run, so it can be hidden as one. */
   private readonly field = new Container();
+  private readonly blackout = new Blackout();
   /** Back to front. */
   private readonly layers: readonly Layer[];
   private readonly moteData: Float32Array;
@@ -245,6 +248,8 @@ class PixiRenderer implements Renderer {
     this.field.addChild(this.sites.labels);
     // Over the Foundry's live floor and under everything that moves.
     this.field.addChildAt(this.terrain.solid, 1);
+    // Under the whole field: only the backdrop goes dark, and all that lies or warns on it stays lit.
+    this.field.addChildAt(this.blackout.view, 0);
     overlay.addChild(arrows.view);
     this.screen.mount();
   }
@@ -336,6 +341,7 @@ class PixiRenderer implements Renderer {
   /** Fills the layers, back to front. */
   private drawWorld(world: World, alpha: number, dt: number): void {
     const scene = this.scene;
+    this.blackout.draw(world, alpha);
     drawMotes(scene, world, this.moteData);
     drawFloor(scene, world, dt);
     drawTerrain(scene, world, this.terrain);
@@ -364,6 +370,7 @@ class PixiRenderer implements Renderer {
     drawMastery(scene, world, alpha);
     drawMythics(scene, world, alpha);
     drawPlayer(scene, world, alpha);
+    drawScars(scene, world, alpha);
     // Last, so nothing of the player's covers an enemy shot.
     drawShots(scene, world, alpha);
     this.damage.draw(dt, scene.numbers, scene.atlas);

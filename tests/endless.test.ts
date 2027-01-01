@@ -16,7 +16,7 @@ import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { lateThreat, ruleNow } from "../src/sim/meta/threat.ts";
 import { hurtPlayer } from "../src/sim/player.ts";
 import { step } from "../src/sim/step.ts";
-import type { ModifierId, World } from "../src/sim/types.ts";
+import type { World } from "../src/sim/types.ts";
 import { chooseUpgrade, claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
@@ -29,7 +29,7 @@ function jump(w: World, seconds: number): void {
 }
 
 /** A run whose boss just fell. */
-function won(loadout: Partial<Loadout> = {}, modifiers: ModifierId[] = []): World {
+function won(loadout: Partial<Loadout> = {}, modifiers: World["modifiers"] = []): World {
   const w = createWorld("endless", modifiers, { ...defaultLoadout(), ...loadout });
   jump(w, BOSS_SECONDS + 20);
   w.kills = 4000;
@@ -41,7 +41,7 @@ function won(loadout: Partial<Loadout> = {}, modifiers: ModifierId[] = []): Worl
   return w;
 }
 
-function endless(loadout: Partial<Loadout> = {}, modifiers: ModifierId[] = []): World {
+function endless(loadout: Partial<Loadout> = {}, modifiers: World["modifiers"] = []): World {
   const w = won(loadout, modifiers);
   expect(keepGoing(w)).toBe(true);
   return w;

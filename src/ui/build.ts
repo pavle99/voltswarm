@@ -1,7 +1,8 @@
 /** The build, damage and modifier lists shared by the HUD, pause and summary screens. */
-import { MODIFIERS } from "../sim/meta/modifiers.ts";
+import { modifierInfo } from "../sim/meta/modifiers.ts";
+import type { ModifierPick } from "../sim/meta/rules.ts";
 import { MOD_INFO } from "../sim/mods/info.ts";
-import type { EvolutionId, ModifierId, MythicId, PassiveId, WeaponId, WeaponState, World } from "../sim/types.ts";
+import type { EvolutionId, MythicId, PassiveId, WeaponId, WeaponState, World } from "../sim/types.ts";
 import { BOON_INFO, type BoonId } from "../sim/upgrades/boon-info.ts";
 import { EVOLUTIONS } from "../sim/upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
@@ -73,8 +74,8 @@ export function buildList(world: BuildData): HTMLElement {
   );
 }
 
-function modifierChip(id: ModifierId, explain?: "hover" | "text"): HTMLElement {
-  const { name, description, factor } = MODIFIERS[id];
+function modifierChip(pick: ModifierPick, explain?: "hover" | "text"): HTMLElement {
+  const { id, name, description, factor } = modifierInfo(pick);
   const effect = `${description} ×${factor} score.`;
   const chip = el("li", "vs-chip vs-mod-chip", icon(id), name);
   if (explain === "hover") chip.append(el("div", "vs-tip", effect));
@@ -82,10 +83,10 @@ function modifierChip(id: ModifierId, explain?: "hover" | "text"): HTMLElement {
 }
 
 /** Chips for the active modifiers. `explain` says what each does, on hover or written out. */
-export function modifierList(modifiers: readonly ModifierId[], explain?: "hover" | "text"): HTMLElement {
+export function modifierList(modifiers: readonly ModifierPick[], explain?: "hover" | "text"): HTMLElement {
   const list = el("ul", explain === "text" ? "vs-mod-lines" : "vs-mods-active");
   list.setAttribute("aria-label", "Active modifiers");
-  for (const id of modifiers) list.append(modifierChip(id, explain));
+  for (const pick of modifiers) list.append(modifierChip(pick, explain));
   return list;
 }
 

@@ -1,5 +1,5 @@
-import { DT, RUN_SECONDS } from "../constants.ts";
-import { bossDue, endlessGrowth, endlessOverrun } from "../endless.ts";
+import { DT } from "../constants.ts";
+import { bossDue, endlessGrowth, endlessOverrun, overloadAt } from "../endless.ts";
 import { addEnemy, moveAlong, setPhase } from "../enemies/enemy-core.ts";
 import { dropChest } from "../loot/chests.ts";
 import { endlessBossDown } from "../meta/endless.ts";
@@ -99,7 +99,7 @@ function reinforce(world: World, boss: Boss): void {
       i % 3 === 0 ? "dart" : i % 8 === 1 ? "bulwark" : "drifter",
       boss.x + Math.cos(a) * GUARD_RADIUS,
       boss.y + Math.sin(a) * GUARD_RADIUS,
-      hpScale(world.time),
+      hpScale(world.time, world.rules.bossAt),
     );
   }
   setPhase(boss, "chase", 0.2);
@@ -205,7 +205,7 @@ export function checkRunEnd(world: World): void {
   } else if (down) {
     world.status = "won";
     world.events.push("win", world.player.x, world.player.y);
-  } else if (world.time >= RUN_SECONDS && !world.godMode) {
+  } else if (world.time >= overloadAt(world) && !world.godMode) {
     world.status = "lost";
     world.events.push("death", world.player.x, world.player.y);
   }

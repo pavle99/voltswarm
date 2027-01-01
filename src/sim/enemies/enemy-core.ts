@@ -80,8 +80,8 @@ export function addEnemy(world: World, asked: EnemyKind, x: number, y: number, h
   // The boss fight has a time limit, so it gets only half the flat extra health and none of a threat level's late part.
   e.hp = e.maxHp =
     info.hp * hpScale * (boss ? 1 + (rules.enemyHp - 1) / 2 : ruleNow(world, "enemyHp") * endlessOverrun(world));
-  e.speed = info.speed * (boss ? 1 : speedScale(world.time) * ruleNow(world, "enemySpeed"));
-  e.damage = info.damage * (boss ? 1 : damageScale(world.time)) * ruleNow(world, "enemyDamage");
+  e.speed = info.speed * (boss ? 1 : speedScale(world.time, world.rules.bossAt) * ruleNow(world, "enemySpeed"));
+  e.damage = info.damage * (boss ? 1 : damageScale(world.time, world.rules.bossAt)) * ruleNow(world, "enemyDamage");
   e.xp = info.xp;
   e.flash = 0;
   e.phase = "chase";
@@ -105,6 +105,7 @@ export function addEnemy(world: World, asked: EnemyKind, x: number, y: number, h
   e.near = 0;
   e.fight = null;
   e.dead = false;
+  e.coat = rules.shielded && !anchored(e);
   Object.assign(e, NO_AFFIX);
   return e;
 }

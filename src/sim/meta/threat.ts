@@ -1,7 +1,8 @@
 /** Threat levels: each adds to the ones below it. Winning at a level unlocks the next, per stage. */
 import { endlessGrowth } from "../endless.ts";
 import { lateShare } from "../scaling.ts";
-import type { Rules, World } from "../types.ts";
+import type { World } from "../types.ts";
+import type { Rules } from "./rules.ts";
 
 /** The rules a level can also raise bit by bit in the second half. */
 type GrowingRule = "enemyHp" | "enemySpeed" | "enemyDamage" | "spawnRate";
@@ -108,8 +109,8 @@ export function applyThreat(rules: Rules, level: number): void {
 }
 
 /** What the levels up to `level` add to a rule at `time`, on top of the flat part in `Rules`. */
-export function lateThreat(rule: GrowingRule, level: number, time: number): number {
-  const grown = lateShare(time);
+export function lateThreat(rule: GrowingRule, level: number, time: number, bossAt?: number): number {
+  const grown = lateShare(time, bossAt);
   let factor = 1;
   for (let i = 0; i < level; i++) factor *= 1 + ((THREATS[i].late[rule] ?? 1) - 1) * grown;
   return factor;
@@ -117,5 +118,9 @@ export function lateThreat(rule: GrowingRule, level: number, time: number): numb
 
 /** A rule as it stands right now, with the threat level's late part and what endless adds. */
 export function ruleNow(world: World, rule: GrowingRule): number {
-  return world.rules[rule] * lateThreat(rule, world.loadout.threat, world.time) * endlessGrowth(world, rule);
+  return (
+    world.rules[rule] *
+    lateThreat(rule, world.loadout.threat, world.time, world.rules.bossAt) *
+    endlessGrowth(world, rule)
+  );
 }

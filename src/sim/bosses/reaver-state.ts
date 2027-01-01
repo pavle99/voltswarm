@@ -4,6 +4,7 @@
  */
 import { DT } from "../constants.ts";
 import type { Rng } from "../rng.ts";
+import { scheduled } from "../scaling.ts";
 import type { World } from "../types.ts";
 
 /**
@@ -44,10 +45,10 @@ export interface MiniBoss {
   reach: number;
 }
 
-export function createMiniBoss(rng: Rng): MiniBoss {
+export function createMiniBoss(rng: Rng, bossAt: number): MiniBoss {
   return {
     status: "waiting",
-    due: Math.round((REAVER_AT + rng.range(-JITTER, JITTER)) / DT),
+    due: Math.round((scheduled(REAVER_AT, bossAt) + rng.range(-JITTER, JITTER)) / DT),
     nextElite: 0,
     eliteTick: -1e9,
     swarms: 0,
