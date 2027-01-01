@@ -1,5 +1,5 @@
 /** What the bot knows about elite types: it reacts to each warning the way a player would. */
-import { type Affix, HUNT, PULL, RAM } from "../../src/sim/enemies/affix-info.ts";
+import { type Affix, attacking, HUNT, PULL, RAM } from "../../src/sim/enemies/affix-info.ts";
 import type { Enemy, World } from "../../src/sim/types.ts";
 
 /** Elites showing or making an attack of their type, collected once per decision. */
@@ -25,10 +25,11 @@ function fromLane(e: Enemy, length: number, x: number, y: number): number {
 const RUSH_DANGER = 130;
 
 function attackDanger(e: Enemy, x: number, y: number, r: number): number {
-  const lane = LANES[e.affix!];
+  const affix = attacking(e)!;
+  const lane = LANES[affix];
   if (lane !== undefined) return fromLane(e, lane, x, y) < e.radius + r + 20 ? 40 : 0;
-  if (e.affix === "warding") return Math.hypot(x - e.aimX, y - e.aimY) < RUSH_DANGER + r ? 30 : 0;
-  if (e.affix !== "pulling") return 0;
+  if (affix === "warding") return Math.hypot(x - e.aimX, y - e.aimY) < RUSH_DANGER + r ? 30 : 0;
+  if (affix !== "pulling") return 0;
   // Being dragged in is worse the closer it already is.
   return Math.max(0, 1 - Math.hypot(x - e.x, y - e.y) / PULL.radius) * 30;
 }

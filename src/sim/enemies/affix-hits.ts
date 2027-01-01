@@ -5,7 +5,7 @@
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale } from "../scaling.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
-import { LOCK, SHIELD, SPLIT, VOLATILE, WARD } from "./affix-info.ts";
+import { hasAffix, LOCK, SHIELD, SPLIT, VOLATILE, WARD } from "./affix-info.ts";
 import { addEnemy, ENEMY_KINDS, MAX_ENEMY_RADIUS } from "./enemy-core.ts";
 
 /** A marked spot that blows up: what a destroyed volatile elite leaves, and what elites throw. */
@@ -32,7 +32,7 @@ export const pastLock = (e: Enemy, amount: number): number =>
 
 /** Takes what it can of a hit on the shield and returns the rest. Any hit keeps the shield from mending. */
 export function shieldTakes(e: Enemy, amount: number): number {
-  if (e.affix !== "shielded") return amount;
+  if (!hasAffix(e, "shielded")) return amount;
   e.calm = SHIELD.rest;
   const taken = Math.min(e.shield, amount);
   e.shield -= taken;
@@ -41,7 +41,7 @@ export function shieldTakes(e: Enemy, amount: number): number {
 
 /** A destroyed volatile elite marks the ground; the blast follows. */
 export function leaveBlast(world: World, e: Enemy): void {
-  if (e.affix !== "volatile") return;
+  if (!hasAffix(e, "volatile")) return;
   const damage = VOLATILE.damage * damageScale(world.time) * ruleNow(world, "enemyDamage");
   markBlast(world, { by: "volatile", x: e.x, y: e.y, radius: VOLATILE.radius, damage, t: VOLATILE.fuse });
 }
@@ -63,7 +63,7 @@ export interface Split {
 
 /** Null unless this dead enemy breaks apart. Its pieces don't break again. */
 export function splitOf(e: Enemy): Split | null {
-  if (!e.elite || e.affix !== "splitting") return null;
+  if (!e.elite || !hasAffix(e, "splitting")) return null;
   const { kind, x, y, maxHp, damage } = e;
   return { kind, x, y, maxHp, damage };
 }

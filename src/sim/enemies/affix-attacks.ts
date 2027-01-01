@@ -1,7 +1,7 @@
 /**
  * The one attack of each elite type, and the steps they all go through: show it (affixStep 1), carry it
- * out (2), rest (0). Only one is on the field at a time, so that each can be flown out of. The first one
- * an elite gets through also ends its lock.
+ * out (2), rest (0). Only one is on the field at a time, so that each can be flown out of. An elite with
+ * two types takes them in turn. Its lock ends once it has made the attack of each type it has.
  */
 import { clampToArena } from "../arena.ts";
 import { DT } from "../constants.ts";
@@ -37,6 +37,8 @@ interface Attack {
 
 /** Long enough that it never comes again. Not Infinity, which a save can't hold. */
 const NEVER = 1e9;
+/** Seconds between the first attacks of an elite with two types. */
+const BETWEEN = 1;
 
 /** Takes aim along the straight line to the ship, held in (aimX, aimY). */
 function aim(_world: World, e: Enemy, { dx, dy, dist }: Toward): void {
@@ -185,6 +187,24 @@ export function keepLock(world: World, e: Enemy, dist: number): void {
   }
 }
 
+/** The first of two is done: the other's turn, and as long to get it in as the first had. */
+function handOver(e: Enemy): void {
+  e.opened = true;
+  e.turn = e.turn ? 0 : 1;
+  setStep(e, 0, BETWEEN);
+  if (e.lock > 0) e.lock = LOCK.seconds;
+}
+
+/** An attack is over: sets up what comes next. */
+function finish(world: World, e: Enemy, made: Attack): void {
+  const other = e.turn ? e.affix : e.affix2;
+  if (other && !e.opened) return handOver(e);
+  unlock(world, e);
+  const pause = other ? ATTACKS[other].pause : undefined;
+  if (pause !== undefined) e.turn = e.turn ? 0 : 1;
+  setStep(e, 0, pause ?? made.pause ?? NEVER);
+}
+
 /** Takes an elite's attack one tick on. True while it has hold of it, in place of the kind's movement. */
 export function updateAttack(world: World, e: Enemy, affix: Affix, at: Toward): boolean {
   const attack = ATTACKS[affix];
@@ -201,8 +221,7 @@ export function updateAttack(world: World, e: Enemy, affix: Affix, at: Toward): 
   } else {
     attack.run?.(world, e, at);
     if (e.affixT > 0) return true;
-    setStep(e, 0, attack.pause ?? NEVER);
-    unlock(world, e);
+    finish(world, e, attack);
   }
   return true;
 }

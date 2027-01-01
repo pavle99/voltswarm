@@ -9,17 +9,18 @@ import { hurtPlayer } from "../player.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
 import { keepLock, setStep, updateAttack, wardable } from "./affix-attacks.ts";
 import type { EliteBlast } from "./affix-hits.ts";
-import { type Affix, AFFIX_INFO, HUNT, PULL, SHIELD, SPLIT, WARD } from "./affix-info.ts";
+import { type Affix, AFFIX_INFO, attacking, hasAffix, HUNT, PULL, SHIELD, SPLIT, WARD } from "./affix-info.ts";
 import { moveAlong } from "./enemy-core.ts";
 
 /** Seconds a new elite walks in before its first attack. */
 const FIRST_ATTACK = 1;
 
-export function giveAffix(e: Enemy, affix: Affix): void {
+export function giveAffix(e: Enemy, affix: Affix, affix2: Affix | null = null): void {
   e.affix = affix;
+  e.affix2 = affix2;
   e.affixT = FIRST_ATTACK;
   e.incoming = true;
-  if (affix === "shielded") e.shield = e.maxHp * SHIELD.share;
+  if (hasAffix(e, "shielded")) e.shield = e.maxHp * SHIELD.share;
 }
 
 function mend(e: Enemy): void {
@@ -37,20 +38,19 @@ function scatter(e: Enemy): boolean {
   return true;
 }
 
-/** One enemy's affix for this tick. True if it moved or held the enemy, in place of the kind's own movement. */
+/** One enemy's types for this tick. True if it moved or held the enemy, in place of the kind's own movement. */
 export function updateAffix(world: World, e: Enemy, dx: number, dy: number, dist: number): boolean {
-  const affix = e.affix!;
-  if (affix === "shielded") mend(e);
+  if (hasAffix(e, "shielded")) mend(e);
   // Only a splitting elite's pieces carry a type without being one.
   if (!e.elite) return scatter(e);
   keepLock(world, e, dist);
-  return updateAttack(world, e, affix, { dx, dy, dist });
+  return updateAttack(world, e, attacking(e)!, { dx, dy, dist });
 }
 
 /** Something has hold of it: an attack it was showing or carrying out is off. A locked elite's first one isn't. */
 export function interruptAffix(e: Enemy): void {
   if (e.affixStep === 0 || e.lock > 0) return;
-  setStep(e, 0, e.affix === "hunter" ? HUNT.pause : PULL.pause);
+  setStep(e, 0, attacking(e) === "hunter" ? HUNT.pause : PULL.pause);
 }
 
 function protect(world: World, warder: Enemy): void {
@@ -71,7 +71,7 @@ export function spreadWard(world: World): void {
   }
   for (let i = 0; i < enemies.count; i++) {
     const e = enemies.items[i];
-    if (e.affix === "warding" && !e.dead) protect(world, e);
+    if (hasAffix(e, "warding") && !e.dead) protect(world, e);
   }
 }
 
@@ -99,8 +99,8 @@ export function updateEliteBlasts(world: World): void {
 /** The hurt label of an enemy running into the player. */
 export function contactSource(e: Enemy): string {
   if (e.affixStep === 2) {
-    if (e.affix === "hunter") return "hunter elite charge";
-    if (e.affix === "shielded" && e.elite) return "shielded elite ram";
+    if (attacking(e) === "hunter") return "hunter elite charge";
+    if (attacking(e) === "shielded" && e.elite) return "shielded elite ram";
     if (!e.affix && e.phase === "march") return "warding elite rush";
   }
   if (e.elite) return `elite ${e.kind} contact`;

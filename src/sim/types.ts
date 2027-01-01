@@ -262,6 +262,8 @@ export interface Rules {
   bossHp: number;
   /** Multiplies the time between elites. */
   eliteGap: number;
+  /** Elites have two types instead of one. */
+  twinElites: boolean;
 }
 
 /** Seconds left on timed pickup effects; 0 when inactive. */

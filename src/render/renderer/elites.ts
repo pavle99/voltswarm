@@ -1,9 +1,9 @@
 /**
- * How elites look: a gold ring for the cache they carry, and for their type a colour, a shape, a badge
- * and the warning of what it is about to do. White brackets say it can't be destroyed yet.
+ * How elites look: a gold ring for the cache they carry, and for each of their types a colour, a shape,
+ * a badge and the warning of what it is about to do. White brackets say it can't be destroyed yet.
  */
 import { sendable } from "../../sim/enemies/affix-attacks.ts";
-import { type Affix, HUNT, LOCK, PULL, RAM, RUSH, SHIELD, WARD } from "../../sim/enemies/affix-info.ts";
+import { type Affix, attacking, HUNT, LOCK, PULL, RAM, RUSH, SHIELD, WARD } from "../../sim/enemies/affix-info.ts";
 import type { Enemy, EnemyKind, World } from "../../sim/types.ts";
 import { BASE, SOLID_SIZE } from "../art/metrics.ts";
 import { bgr, type Layer, WHITE } from "../layer.ts";
@@ -72,16 +72,16 @@ const SHAPES: Record<Affix, (s: Stroke) => void> = {
 };
 
 /** Turns slowly, except the hunter's point, which follows the player. */
-function turnOf(scene: Scene, world: World, e: Enemy, x: number, y: number): number {
-  if (e.affix !== "hunter") return scene.view.spin * 0.8 + e.id;
-  if (e.affixStep !== 0) return Math.atan2(e.aimY, e.aimX);
+function turnOf(scene: Scene, world: World, e: Enemy, affix: Affix, x: number, y: number): number {
+  if (affix !== "hunter") return scene.view.spin * 0.8 + e.id;
+  if (e.affixStep !== 0 && attacking(e) === "hunter") return Math.atan2(e.aimY, e.aimX);
   return Math.atan2(world.player.y - y, world.player.x - x);
 }
 
 /** Under the body. Splinters wear a small shape and no gold: they carry no cache. */
 export function drawEliteAura(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
   if (e.elite) drawCacheRing(scene, e, x, y);
-  if (e.affix) drawType(scene, world, e, e.affix, x, y);
+  drawTypes(scene, world, e, x, y);
   if (e.lock > 0) drawLock(scene, e, x, y);
 }
 
@@ -139,7 +139,15 @@ function drawCacheRing(scene: Scene, e: Enemy, x: number, y: number): void {
 
 const colorOf = (e: Enemy): number => (e.affix ? COLORS[e.affix] : ELITE_COLOR);
 
-function drawType(scene: Scene, world: World, e: Enemy, affix: Affix, x: number, y: number): void {
+function drawTypes(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
+  if (e.affix) drawType(scene, world, e, e.affix, x, y, 0);
+  if (e.affix2) drawType(scene, world, e, e.affix2, x, y, SECOND_REACH);
+}
+
+/** How much further out the second type's shape sits, in radii, so the two don't cross. */
+const SECOND_REACH = 0.55;
+
+function drawType(scene: Scene, world: World, e: Enemy, affix: Affix, x: number, y: number, out: number): void {
   EXTRAS[affix]?.(scene, e, x, y);
   const { reach, width } = sizeOf(scene, e);
   SHAPES[affix]({
@@ -147,11 +155,11 @@ function drawType(scene: Scene, world: World, e: Enemy, affix: Affix, x: number,
     line: scene.atlas.line,
     x,
     y,
-    r: e.radius * reach,
-    turn: turnOf(scene, world, e, x, y),
+    r: e.radius * (reach + out),
+    turn: turnOf(scene, world, e, affix, x, y),
     width,
     color: COLORS[affix],
-    alpha: spent(e) ? 0.35 : 0.95,
+    alpha: affix === "shielded" && spent(e) ? 0.35 : 0.95,
   });
 }
 
@@ -160,7 +168,7 @@ const sizeOf = (scene: Scene, e: Enemy): { reach: number; width: number } =>
   e.elite ? { reach: 1.65 + 0.07 * beat(scene), width: 3.5 } : { reach: 1.35, width: 2 };
 
 /** A broken shield's shape goes faint. */
-const spent = (e: Enemy): boolean => e.affix === "shielded" && e.shield <= 0;
+const spent = (e: Enemy): boolean => e.shield <= 0;
 
 /** The bubble, there for as long as anything is left of the shield. */
 function drawShield(scene: Scene, e: Enemy, x: number, y: number): void {
@@ -310,7 +318,8 @@ const WARNINGS: Partial<Record<Affix, Warning>> = {
 
 /** Drawn whether or not the elite is on screen: its attack can reach into view. */
 export function drawAffixWarning(scene: Scene, world: World, e: Enemy, x: number, y: number): void {
-  if (e.affix && warns(e)) WARNINGS[e.affix]?.(scene, world, e, x, y);
+  const affix = attacking(e);
+  if (affix && warns(e)) WARNINGS[affix]?.(scene, world, e, x, y);
 }
 
 /** Only an elite warns, and only while an attack is on. A splinter never does. */
@@ -344,26 +353,24 @@ function drawThrown(
   scene.top.circle(scene.atlas.line, x, y, 17, 3, WHITE, 0.9);
 }
 
-/** The type's shape again, small, at the left end of the health bar; a shield gets a strip above it. */
+/** Each type's shape again, small, at an end of the health bar; a shield gets a strip above it. */
 export function drawBadge(scene: Scene, e: Enemy, x: number, y: number, width: number): void {
   if (!e.affix) return;
-  const { solid, line } = scene.atlas;
-  if (e.affix === "shielded" && e.shield > 0) {
+  // Only a shielded elite has one.
+  if (e.shield > 0) {
+    const { solid } = scene.atlas;
     const fill = (width * e.shield) / (e.maxHp * SHIELD.share);
     scene.bars.push(solid, x - (width - fill) / 2, y - 6, fill / SOLID_SIZE, 4 / SOLID_SIZE, 0, COLORS.shielded, 1);
   }
-  const bx = x - width / 2 - 12;
-  SHAPES[e.affix]({
-    layer: scene.bars,
-    line,
-    x: bx,
-    y,
-    r: 7,
-    turn: -Math.PI / 2,
-    width: 2,
-    color: COLORS[e.affix],
-    alpha: 1,
-  });
+  const out = width / 2 + 12;
+  drawIcon(scene, scene.bars, e.affix, x - out, y, 7, 2);
+  if (e.affix2) drawIcon(scene, scene.bars, e.affix2, x + out, y, 7, 2);
+}
+
+/** A type's shape standing still, point up. */
+function drawIcon(scene: Scene, layer: Layer, affix: Affix, x: number, y: number, r: number, width: number): void {
+  const { line } = scene.atlas;
+  SHAPES[affix]({ layer, line, x, y, r, turn: -Math.PI / 2, width, color: COLORS[affix], alpha: 1 });
 }
 
 /** An arrow at the screen's edge: gold ring for the cache, shape and pointer in the type's colour. */
@@ -378,7 +385,7 @@ function drawEliteArrow(scene: Scene, e: Enemy, x: number, y: number): void {
   const icon = 9 / BASE.enemy;
   if (e.incoming) drawIncoming(scene, ax, ay, colorOf(e));
   arrows.push(atlas.pickupRing, ax, ay, ring, ring, view.clock * 2, ELITE_COLOR, 1);
-  if (e.affix) drawOffscreenShape(scene, e.affix, ax, ay);
+  drawArrowTypes(scene, e, ax, ay);
   arrows.push(atlas[e.kind as Exclude<EnemyKind, "boss">].normal, ax, ay, icon, icon, 0, WHITE, 1);
   drawArrowHead(scene, ax, ay, x, y, 31, 15 / BASE.arrow, colorOf(e), 1);
 }
@@ -391,17 +398,8 @@ function drawIncoming(scene: Scene, x: number, y: number, color: number): void {
   }
 }
 
-function drawOffscreenShape(scene: Scene, affix: Affix, x: number, y: number): void {
-  const { atlas, arrows } = scene;
-  SHAPES[affix]({
-    layer: arrows,
-    line: atlas.line,
-    x,
-    y,
-    r: 19,
-    turn: -Math.PI / 2,
-    width: 3,
-    color: COLORS[affix],
-    alpha: 1,
-  });
+/** The shapes round the arrow, one inside the other for two types. */
+function drawArrowTypes(scene: Scene, e: Enemy, x: number, y: number): void {
+  if (e.affix) drawIcon(scene, scene.arrows, e.affix, x, y, e.affix2 ? 17 : 19, 3);
+  if (e.affix2) drawIcon(scene, scene.arrows, e.affix2, x, y, 25, 3);
 }

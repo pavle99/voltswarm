@@ -82,11 +82,8 @@ export const THREATS: readonly ThreatInfo[] = [
   },
   {
     name: "Warlords",
-    description: "Enemies have 20% more health, and elites come 20% sooner after each other.",
-    apply: (r) => {
-      r.enemyHp *= 1.2;
-      r.eliteGap *= 0.8;
-    },
+    description: "Every elite has two types at once, and makes the attacks of both.",
+    apply: (r) => void (r.twinElites = true),
     late: {},
   },
   {

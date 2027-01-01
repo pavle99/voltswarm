@@ -25,13 +25,13 @@ import { pickedThreat, runLabel, threatNews } from "../src/ui/threat.ts";
 test("each level adds to the ones below", () => {
   const rules = rulesFor([]);
   applyThreat(rules, MAX_THREAT);
-  expect(rules.enemyHp).toBeCloseTo(1.1 * 1.1 * 1.2);
+  expect(rules.enemyHp).toBeCloseTo(1.1 * 1.1);
   expect(rules.spawnRate).toBeCloseTo(1.1 * 1.2);
   expect(rules.bossHp).toBeCloseTo(1.6);
   expect(rules.enemySpeed).toBeCloseTo(1.05 * 1.1);
   expect(rules.enemyDamage).toBeCloseTo(1.15 * 1.1);
   expect(rules.pickupRate).toBe(0.5);
-  expect(rules.eliteGap).toBeCloseTo(0.7 * 0.8);
+  expect(rules.eliteGap).toBeCloseTo(0.7);
   expect(rules.healDrops).toBe(false);
 });
 
