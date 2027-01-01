@@ -16,6 +16,20 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.25.1",
+    date: "2027-01-01",
+    title: "Your choice counts",
+    changed: [
+      "Banish and Lock also work on the level-up cards in endless.",
+      "A shrine's Mythic always goes into the fourth slot. A later shrine replaces only that one, never a Mythic you chose at a level.",
+      "The damage panel shows total damage first, weapon icons are larger, and several levels at once read “Lv 6 → 8”.",
+    ],
+    fixed: [
+      "Banishing a card you locked on the same screen gives the lock back.",
+      "A cache with an evolution inside lets you choose its form before you collect the rest.",
+    ],
+  },
+  {
     version: "0.25.0",
     date: "2027-01-01",
     title: "See your damage",
