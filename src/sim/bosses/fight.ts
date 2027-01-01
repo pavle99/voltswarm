@@ -40,9 +40,12 @@ export function bossesOf(loadout: Pick<Loadout, "stage" | "boss" | "threat">): B
   return [first, first === "core" ? "matriarch" : "core"];
 }
 
-/** The bosses that arrive next. In endless they always come alone. */
-export const arrivals = (world: World): BossKind[] =>
-  world.endless ? [bossOf(world.loadout)] : bossesOf(world.loadout);
+/** The bosses that arrive next, in endless as in the run before it. */
+export const arrivals = (world: World): BossKind[] => bossesOf(world.loadout);
+
+/** Whether this is a fight against two, also once one of them is down. Between fights: whether the next one is. */
+export const pairFight = (world: World): boolean =>
+  world.bosses.length > 0 ? world.bosses.some((b) => b.fight.paired) : arrivals(world).length > 1;
 
 export const isBoss = (e: Enemy): e is Boss => e.fight !== null;
 

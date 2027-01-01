@@ -67,6 +67,9 @@ const ICONS: Record<IconName, string> = {
   coolant:
     '<path d="M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z"/><path d="M12 10v8M8.500 12l7 4M15.500 12l-7 4"/>',
   reticle: '<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
+  // A shell going off, and a horseshoe.
+  warhead: '<path d="M4 20 13 11M9 20 4 15M13 11c0-4 3-7 8-8-1 5-4 8-8 8z"/><path d="M4 4l3 3M11 3v3M3 11h3"/>',
+  charm: '<path d="M6 21V11a6 6 0 0 1 12 0v10h-4V11a2 2 0 0 0-4 0v10zM6 17h4M14 17h4"/>',
   tractor: '<path d="M8 3h8l-1.500 4h-5zM9 9 3 20M15 9l6 11"/><path d="M12 19l2.500-3L12 13l-2.500 3zM7 21h10"/>',
   // Evolutions
   thunderhead: '<path d="M7 11a4 4 0 0 1 1-8 5 5 0 0 1 9 2 3 3 0 0 1 0 6z"/><path d="M13 11l-4 6h4l-2 5"/>',

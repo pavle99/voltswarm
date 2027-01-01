@@ -53,12 +53,12 @@ it("stays exact for a build that owns everything", () => {
     world.passives[id] = 5;
   }
   world.mythics.push(...MYTHIC_IDS);
-  // The one without a limit heads the key, where it has all the room there is.
-  for (const id of BOON_IDS.slice(1)) expect(BOON_INFO[id].max).toBeLessThanOrEqual(10);
-  for (const id of BOON_IDS) world.boons.taken[id] = id === "reticle" ? 500 : BOON_INFO[id].max;
+  for (const id of BOON_IDS) world.boons.taken[id] = Math.min(BOON_INFO[id].max, 4095);
+  world.boons.extra = { arc: 4095 };
   const key = buildKey(world);
   expect(Number.isSafeInteger(weaponsKey(world))).toBe(true);
   expect(Number.isSafeInteger(passivesKey(world))).toBe(true);
+  expect(Number.isSafeInteger(boonsKey(world))).toBe(true);
   arc.boost = 1;
   world.weapons[0].boost += 0.08;
   expect(buildKey(world)).not.toBe(key);
@@ -72,4 +72,27 @@ it("tells every one of four Mythics apart", () => {
   });
   world.mythics.length = 3;
   expect(new Set([...keys, passivesKey(world)]).size).toBe(MYTHIC_IDS.length - 2);
+});
+
+it("tells every chosen upgrade and endless step apart, however many there are", () => {
+  const world = createWorld("key-boons");
+  const seen = new Set<number>();
+  let states = 0;
+  const note = () => {
+    states++;
+    seen.add(boonsKey(world));
+  };
+  for (const many of [0, 300]) {
+    for (const id of BOON_IDS) world.boons.taken[id] = Math.min(BOON_INFO[id].max - 1, many);
+    world.boons.extra = { arc: many };
+    note();
+    for (const id of BOON_IDS) {
+      world.boons.taken[id]!++;
+      note();
+      world.boons.taken[id]!--;
+    }
+    world.boons.extra.arc!++;
+    note();
+  }
+  expect(seen.size).toBe(states);
 });

@@ -1,6 +1,7 @@
 /** Turns many runs into the few numbers worth comparing. */
 import { BOSS_SECONDS } from "../../src/sim/constants.ts";
 import { tallyLine } from "./elite-tally.ts";
+import { lifetimeLines } from "./lifetimes.ts";
 import type { RunReport } from "./run.ts";
 
 const clock = (seconds: number): string =>
@@ -35,6 +36,10 @@ function endlessLines(runs: readonly RunReport[]): string[] {
   const levels = played.reduce((sum, e) => sum + e.levels, 0);
   return [
     `Endless, ${played.length} runs: median ${clock(median(seconds))}, shortest ${clock(Math.min(...seconds))}, longest ${clock(Math.max(...seconds))}, ${((60 * levels) / total).toFixed(1)} levels a minute`,
+    ...lifetimeLines(
+      played.map((e) => e.lives),
+      total / 60,
+    ),
   ];
 }
 

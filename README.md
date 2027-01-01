@@ -103,7 +103,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 
 - **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. A run starts with Arc. Orbit, Pulse, Lance, Wake, Mines, Drones and Harpoon can each be a starting weapon once you have taken that weapon to level 5 in a run. Lance only comes up in cards after a win with a modifier on, so that comes first.
 - **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions take no slot. Mythics have four slots of their own, one of them only for a shrine (see [Mythic upgrades](#mythic-upgrades)). Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
-- **Passives**: Thrusters (speed and momentum), Plating (max HP), Magnet (pickup radius and a shockwave), Capacitor (cooldown), Overcharge (damage), Fortune (Luck), Regenerator (repairs 0.1% of max HP a second per level, see [Steady repair](#steady-repair); not offered where a run allows no repair), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)). Numbers below are per level, and a rarer card counts for more.
+- **Passives**: Thrusters (speed and momentum), Plating (max HP), Magnet (pickup radius and a shockwave), Capacitor (cooldown), Overcharge (damage), Fortune (Luck), Regenerator (repairs 0.2% of max HP a second per level, see [Steady repair](#steady-repair); not offered where a run allows no repair), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)). Numbers below are per level, and a rarer card counts for more.
   - Thrusters: +8% move speed. Keep moving and over 3 seconds momentum builds up to +10% damage; standing still drains it in under a second. A dash, blink or leap keeps it. The engine trail grows wider and whiter with it.
   - Magnet: +40% pickup radius. Collected gems charge it by their value, and a full charge sends a shockwave around the ship that damages and shoves back enemies in reach. It waits until something is close, fires at most once a second and saves up no more than two charges, so a Magnet pickup gives a couple of pulses and no more. The damage breakdown lists it as Magnet shockwave.
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
@@ -130,7 +130,7 @@ A hit that only takes shield is still a hit, with its moment of safety and its p
 
 ### Steady repair
 
-The Nanites [Workshop](#between-runs) upgrade repairs 0.1 HP a second per rank, up to 0.5, and the Regenerator passive 0.1% of max HP a second per level, up to 0.5% from Common cards. The two add up, and the stats screen shows the total. It only fills missing health and never builds a shield. Where a run allows no repair there is none.
+The Nanites [Workshop](#between-runs) upgrade repairs 0.1 HP a second per rank, up to 0.5, and the Regenerator passive 0.2% of max HP a second per level, up to 1% from Common cards. The two add up, and the stats screen shows the total. It only fills missing health and never builds a shield. Where a run allows no repair there is none.
 
 ## Elite types
 
@@ -149,7 +149,7 @@ An elite doesn't turn up unannounced: its name appears with a line on what it do
 | Hunter    | crimson triangle       | stops, marks a lane and charges down it, again and again                       | the same                                                                      | 3:00 |
 | Pulling   | violet inward chevrons | drags you towards it in pulses, again and again, with closing rings before one | the same                                                                      | 5:00 |
 
-- In endless, elites are not protected, so one destroyed quickly never attacks. Their attacks and their bodies also do 55% less damage there.
+- In endless, elites have no such brackets. Instead each takes only so much damage a second, so even the strongest build needs about 4 seconds of hits for one, and most get an attack in first. A build too weak to reach that limit notices nothing. Their attacks and their bodies do 80% less damage there.
 - Every attack is marked long enough for the slowest ship to fly out of it without its ability. Only one elite attacks at a time, so two that arrive together take turns.
 - Shielded, Splitting, Volatile and Warding elites attack once. Hunter and Pulling ones go on repeating theirs.
 - From 5:00 two elites of different types sometimes arrive together, never a Pulling one with a Volatile one.
@@ -219,8 +219,8 @@ At Threat 10 the boss of the run arrives together with a second one, from two si
 | The Foundry | the Turbine and the Core       |
 
 - Each has its own health bar, shields and limit on damage taken, and an arrow points to one that is off screen.
-- Each has more health than it would have alone: 90% more on The Grid, 20% more on the other two. What it can lose in a second stays the same, so it takes longer to bring down.
-- The swarm thins out for the fight, but less than it does for one boss.
+- Each has more health than it would have alone: 90% more on The Grid, 20% more on the other two and everywhere in [endless](#endless). What it can lose in a second stays the same, so it takes longer to bring down.
+- The swarm thins out for the fight, but less than it does for one boss. In endless it thins out as much as for one.
 - Their attacks take turns: one starts to show its attack only as the other's ends, so two never land together. The one exception is the Turbine's checkerboard, during which the Core may throw its ring of shots, but never dashes.
 - They keep some distance from each other.
 - When one falls, the other is enraged: a third faster, with much shorter pauses between attacks.
@@ -233,11 +233,11 @@ Destroying the boss (both, at Threat 10) wins the run, and it is paid at once: C
 
 - For the first minute and a half enemies are a little weaker than at the win. They gain 22% health and 13% damage every minute, without a limit, and Drifters slowly make room for tougher kinds. Their speed and numbers stay as they were at the win, and there is no overload.
 - From 10:00 after the win that growth speeds up by itself, smoothly, so no build lasts forever. By 15:00 enemies have about 1.7 times the health they would otherwise have and by 20:00 about 9 times, while damage gains far less. The end is a swarm you can't clear fast enough: most builds are done by 20:00, and only the very strongest get near 25:00.
-- A boss returns 1:45 after the last one fell, tougher each time. Destroying it restores your health and leaves a rich cache. On The Grid the bosses take turns. They come alone at every threat level. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long. No closing ring and no elite comes in the first 15 seconds after a boss: what was due then arrives at the end of them.
+- A boss returns 1:45 after the last one fell, tougher each time. Destroying it restores your health and leaves a rich cache. On The Grid the bosses take turns. At Threat 10 [two come at once](#two-bosses) every time: your health is restored once, when the second falls, and they leave two rich caches. Each has 20% more health than it would alone, on every stage, and its body does half the damage. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long. No closing ring and no elite comes in the first 15 seconds after a boss: what was due then arrives at the end of them.
 - Every level costs 3,000 XP, however high you are, which is four to six levels a minute.
 - Every level gained adds 2% max HP, compounding, and repairs by what it added (no repair in Famine). It comes on top of whatever card you take.
 - Weapons and passives [go past level 5](#past-level-5).
-- The end pays 1 Charge per 3,000 of the score made since the win, with 5,000 points for each extra boss before the multiplier. The longest time is a record of its own; best score only counts the run up to the win.
+- The end pays 1 Charge per 3,000 of the score made since the win, with 5,000 points for each extra boss (10,000 for two at once) before the multiplier. The longest time is a record of its own; best score only counts the run up to the win.
 
 An endless run can be saved and continued like any other. Restarting it gives up what the endless part has earned, not the win.
 
@@ -260,11 +260,13 @@ Late in a run, usually from about 7:00, nearly every level is an automatic [Ampl
 | -------- | --------- | ----------------------------------------------------------------------------------- | ------- |
 | Amplify  | weapon    | a bigger Amplify, never below Epic: +32% to one weapon, Legendary +48%              | -       |
 | Reticle  | damage    | +10% [crit chance](#critical-hits)                                                  | -       |
+| Warhead  | damage    | +15% [crit damage](#critical-hits)                                                  | -       |
 | Bulkhead | toughness | +30 max HP and repair 30, scaled by ship and Hull like Plating. No repair in Famine | 10      |
 | Dampers  | toughness | 12% less damage taken                                                               | 5       |
 | Boosters | utility   | +8% move speed                                                                      | 3       |
 | Coolant  | utility   | weapons recharge 10% faster                                                         | 4       |
 | Tractor  | utility   | +40% pickup radius                                                                  | 3       |
+| Charm    | utility   | +10 [Luck](#rarities)                                                               | 5       |
 
 The weapon on an Amplify card is drawn by how much damage each has done this run, and a banished weapon is never on one. Two stats are always of different roles. Reroll deals three new cards, mixed afresh. Banish and Lock are switched off here, and cards you had locked wait for the next normal level-up.
 
@@ -456,7 +458,7 @@ The bonuses of Event Horizon and Siege Core don't apply to Chain Reaction either
 
 ## Critical hits
 
-Every weapon hit can be critical: 10% chance for double damage to start with. Targeting adds 12% chance per level and Breaker adds 30% damage, both scaled by rarity; the Optics Workshop upgrade adds 2% chance per rank, and each Reticle card of the [choice of three](#choice-of-three) adds 10%. The Overload pickup can't crit.
+Every weapon hit can be critical: 10% chance for double damage to start with. Targeting adds 12% chance per level and Breaker adds 30% damage, both scaled by rarity; the Optics Workshop upgrade adds 2% chance per rank, and each Reticle card of the [choice of three](#choice-of-three) adds 10%, and each Warhead card 15% damage. The Overload pickup can't crit.
 
 **Overcrit.** Crit chance has no cap. Every full 100% is one sure crit, and the rest is the chance of one more: at 130% every hit crits, and 30% crit twice. Crits add up, each worth the same again: with ×2 crit damage a double does ×3 and a triple ×4. A single crit's number is pink with one `!`, a double's orange and bigger with `!!`, a triple's or higher red and bigger still with `!!!`. Breaker, Conductor and Entangle react once to a critical hit, however many times it crit.
 
@@ -466,7 +468,7 @@ With Breaker, a critical hit also cracks the enemy for 4 seconds, and a cracked 
 
 Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, and a rarer weapon pick adds damage. Splitter adds whole projectiles, so it is always Epic.
 
-**Luck** is one number, raised by the Workshop and by Fortune cards. More of it means better rarities, a better chance of a fourth Mythic to choose from, more pickups from kills and bigger XP gems. A gem can be worth double (ringed diamond), triple (six-point star) or five times its XP (turning eight-point star in a ring). The timed supply and shrines don't depend on Luck. The game doesn't say by how much. The chances below are those with no Luck.
+**Luck** is one number, raised by the Workshop, by Fortune cards and by the Charm cards of a [choice of three](#choice-of-three). More of it means better rarities, a better chance of a fourth Mythic to choose from, more pickups from kills and bigger XP gems. A gem can be worth double (ringed diamond), triple (six-point star) or five times its XP (turning eight-point star in a ring). The timed supply and shrines don't depend on Luck. The game doesn't say by how much. The chances below are those with no Luck.
 
 | Rarity    | Chance | Passive | Weapon damage |
 | --------- | ------ | ------- | ------------- |

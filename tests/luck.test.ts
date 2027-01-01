@@ -20,11 +20,13 @@ test("each point of Luck makes Common rarer, and it never runs out", () => {
   expect(commons(200)).toBeCloseTo(0.075, 3);
 });
 
-test("Workshop ranks and Fortune cards add up to one number", () => {
+test("Workshop ranks, Fortune and Charm cards add up to one number", () => {
   const loadout = defaultLoadout();
   loadout.ranks.luck = 3;
   const w = createWorld("luck", [], loadout);
   expect(luckOf(w)).toBe(30);
   applyOffer(w, offerFor(w, "passive", "fortune", "legendary"));
   expect(luckOf(w)).toBe(60);
+  w.boons.taken.charm = 5;
+  expect(luckOf(w)).toBe(110);
 });

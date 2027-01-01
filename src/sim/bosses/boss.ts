@@ -34,6 +34,10 @@ const BODIES: Record<BossKind, { hp: number; speed: number }> = {
 const STAGE_HP: Record<StageId, number> = { grid: 1, rift: 2.5, foundry: 2.5 };
 /** Health of each of two bosses at once, times what it would have alone. Their fight takes that much longer too. */
 const PAIR_HP: Record<StageId, number> = { grid: 1.9, rift: 1.2, foundry: 1.2 };
+/** The same in endless, on any stage: a pair comes back every few minutes there, so it must not take as long. */
+const ENDLESS_PAIR_HP = 1.2;
+/** What the body of each does there, times what it would alone: both on the ship at once hurt like one boss. */
+const ENDLESS_PAIR_BODY = 0.5;
 /** Seconds before the first boss attacks, and how much longer the second one takes. */
 const FIRST_ATTACK = 3;
 const SECOND_LATER = 1.5;
@@ -49,8 +53,9 @@ function arrive(world: World, kind: BossKind, x: number, y: number, paired: bool
   const body = BODIES[kind];
   e.speed = body.speed;
   e.hp = e.maxHp = e.maxHp * (STAGE_HP[stage] * body.hp) * world.rules.bossHp * endlessGrowth(world, "enemyHp");
-  const pairHp = paired ? PAIR_HP[stage] : undefined;
+  const pairHp = paired ? (world.endless ? ENDLESS_PAIR_HP : PAIR_HP[stage]) : undefined;
   e.hp = e.maxHp = e.maxHp * (pairHp ?? 1) * endlessOverrun(world);
+  if (paired && world.endless) e.damage *= ENDLESS_PAIR_BODY;
   const boss = enterFight(world, e, kind, pairHp);
   world.events.push("bossSpawn", boss.x, boss.y);
   return boss;
@@ -181,14 +186,22 @@ function lastDown(world: World): Boss | null {
   return null;
 }
 
+/** How far apart the two caches of a pair lie: one can be picked up without the other. */
+const CACHE_GAP = 110;
+
+/** A rich cache for every boss of the fight that `down` ended, and the wait for the next one. */
+function payEndless(world: World, down: Boss): void {
+  const fallen = down.fight.paired ? 2 : 1;
+  for (let i = 0; i < fallen; i++) dropChest(world, down.x + (i - (fallen - 1) / 2) * CACHE_GAP, down.y, true);
+  endlessBossDown(world, fallen);
+}
+
 /** Destroying every boss wins. Any still standing when the clock runs out loses. In endless neither ends the run. */
 export function checkRunEnd(world: World): void {
   if (world.status !== "playing") return;
   const down = lastDown(world);
   if (world.endless) {
-    if (!down) return;
-    dropChest(world, down.x, down.y, true);
-    endlessBossDown(world);
+    if (down) payEndless(world, down);
   } else if (down) {
     world.status = "won";
     world.events.push("win", world.player.x, world.player.y);

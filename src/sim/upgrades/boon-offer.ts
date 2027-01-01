@@ -34,6 +34,12 @@ const PASSIVE_STEPS: Record<PassiveId, number> = {
   splitter: 0,
 };
 
+/**
+ * Stats that came later. The third card of an endless choice is a weapon as often as there are weapons among
+ * all that could be on it, and these are left out of that count: more stats must not mean fewer weapons.
+ */
+const UNCOUNTED: ReadonlySet<string> = new Set<BoonId>(["warhead", "charm"]);
+
 export const choosingBoon = (world: World): boolean => world.offers.some(isBoon);
 
 /** Whether the level now being handed out opened a choice of mods already. */
@@ -124,6 +130,7 @@ function endlessOffers(world: World, seen: readonly Offer[]): Offer[] {
   const owned = amplifiable(world, []);
   const others = [...unseen(otherSteps(world), (o) => o.id, seen)];
   const fresh = [...unseen(owned, (w) => w.id, seen)];
+  let counted = others.filter((o) => !UNCOUNTED.has(o.id)).length;
   const weapons: Offer[] = [];
   const rest: Offer[] = [];
   const takeWeapon = (): void => {
@@ -133,11 +140,13 @@ function endlessOffers(world: World, seen: readonly Offer[]): Offer[] {
   };
   const takeOther = (): void => {
     rest.push(...others.splice(rng.int(others.length), 1));
+    counted = Math.max(0, counted - 1);
   };
   if (fresh.length > 0) takeWeapon();
   if (others.length > 0) takeOther();
   while (weapons.length + rest.length < 3 && fresh.length + others.length > 0) {
-    if (rng.int(fresh.length + others.length) < fresh.length) takeWeapon();
+    const weaponNext = fresh.length > 0 && rng.int(fresh.length + counted) < fresh.length;
+    if (weaponNext || others.length === 0) takeWeapon();
     else takeOther();
   }
   return [...weapons, ...rest];

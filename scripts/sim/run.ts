@@ -8,6 +8,7 @@ import { chooseUpgrade, claimChest, waitingCount } from "../../src/sim/upgrades/
 import { createWorld } from "../../src/sim/world.ts";
 import { type BotOptions, chooseCard, steer, THINK_EVERY } from "./bot.ts";
 import { type EliteTally, newTally, tallyHits } from "./elite-tally.ts";
+import { type Lifetimes, LifetimeWatch } from "./lifetimes.ts";
 
 export interface RunSpec extends BotOptions {
   seed: string;
@@ -19,6 +20,8 @@ export interface RunSpec extends BotOptions {
   reaction?: number;
   /** Carry on into endless after a win, until the run is lost. */
   endless?: boolean;
+  /** Endless level-ups are taken by the game at random, as the setting does, and not by the bot. */
+  pick?: boolean;
 }
 
 /** won; died before the boss; died to it; ran out of time; or the sim broke. */
@@ -38,7 +41,7 @@ export interface RunReport {
   /** What elites did to the player, by phase of the run. */
   elites: EliteTally;
   /** How long a won run lasted in endless and the levels it gained there, if it was played on. */
-  endless?: { seconds: number; levels: number };
+  endless?: { seconds: number; levels: number; lives: Lifetimes };
   error?: string;
 }
 
@@ -61,20 +64,25 @@ function outcomeOf(world: World): Outcome {
 const isOver = (world: World): boolean => world.status === "won" || world.status === "lost";
 
 /** Takes whatever screen is open. */
-function resolve(world: World, spec: RunSpec): void {
-  if (world.status === "levelup") chooseUpgrade(world, chooseCard(world, world.offers, spec));
-  else claimChest(world, chooseCard(world, world.reward, spec));
+function resolve(world: World, spec: RunSpec, notes: Notes): void {
+  if (world.status === "levelup") {
+    const card = chooseCard(world, world.offers, spec);
+    notes.lives.take(world, world.offers[card]);
+    chooseUpgrade(world, card);
+  } else claimChest(world, chooseCard(world, world.reward, spec));
 }
 
 /** The setting, and the key once enough are waiting. */
 function ask(world: World, spec: RunSpec, input: Input): void {
   input.hold = spec.openAt !== undefined;
+  input.pick = spec.pick === true;
   input.open = input.hold && waitingCount(world) >= spec.openAt!;
 }
 
 /** What is written down while a run is played. */
 interface Notes {
   elites: EliteTally;
+  lives: LifetimeWatch;
   fourthAt?: number;
 }
 
@@ -95,6 +103,7 @@ function tick(world: World, spec: RunSpec, held: Input, pending: Pending, notes:
   // A press is delivered once.
   input.dash = false;
   tallyHits(notes.elites, world);
+  notes.lives.look(world);
   if (world.mythics.length > 3) notes.fourthAt ??= world.time;
   world.events.clear();
   if (!Number.isFinite(world.player.hp) || !Number.isFinite(world.player.x)) throw new Error("player state is NaN");
@@ -111,7 +120,7 @@ function drive(world: World, spec: RunSpec, notes: Notes): string | undefined {
   const limit = TICK_LIMIT + (spec.endless ? ENDLESS_LIMIT : 0);
   for (let i = 0; i < limit; i++) {
     if (isOver(world)) return undefined;
-    if (world.status !== "playing") resolve(world, spec);
+    if (world.status !== "playing") resolve(world, spec, notes);
     else input = tick(world, spec, input, pending, notes);
   }
   return unfinished(world);
@@ -148,7 +157,7 @@ function playOn(world: World, spec: RunSpec, notes: Notes, report: RunReport): R
   const level = world.player.level;
   if (!spec.endless || report.outcome !== "won" || !keepGoing(world)) return report;
   const error = drive(world, spec, notes);
-  const endless = { seconds: world.time - report.time, levels: world.player.level - level };
+  const endless = { seconds: world.time - report.time, levels: world.player.level - level, lives: notes.lives.seen };
   const { fourthAt } = notes;
   return {
     ...report,
@@ -163,7 +172,7 @@ function playOn(world: World, spec: RunSpec, notes: Notes, report: RunReport): R
 export function playRun(spec: RunSpec): RunReport {
   let world: World | null = null;
   let error: string | undefined;
-  const notes: Notes = { elites: newTally() };
+  const notes: Notes = { elites: newTally(), lives: new LifetimeWatch() };
   try {
     world = createWorld(spec.seed, spec.modifiers, spec.loadout);
     error = drive(world, spec, notes);

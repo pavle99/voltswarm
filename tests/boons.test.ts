@@ -101,24 +101,28 @@ test("an Amplify card counts twice", () => {
   expect(boonOffers(finished())[0].times).toBe(2);
 });
 
-test("both mixes come up, and Reticle with no limit", () => {
+test.each(["reticle", "warhead"] as const)("both mixes come up, and %s with no limit", (id) => {
   const w = maxed();
   const seen = new Set<string>();
-  w.boons.taken.reticle = 30;
+  w.boons.taken[id] = 30;
   for (let i = 0; i < 60; i++) {
     w.offers = boonOffers(w);
     expectMix(w);
     seen.add(sorts(w).join(" "));
   }
   expect(seen.size).toBe(2);
-  const reticle = Array.from({ length: 60 }, () => boonOffers(w))
+  const card = Array.from({ length: 60 }, () => boonOffers(w))
     .flat()
-    .find((o) => o.id === "reticle")!;
-  expect([reticle.level, reticle.maxLevel]).toStrictEqual([31, 0]);
-  w.boons.taken.reticle = 0;
-  const before = computeStats(w).critChance;
-  w.boons.taken.reticle = 12;
-  expect(computeStats(w).critChance).toBeCloseTo(before + 1.2);
+    .find((o) => o.id === id)!;
+  expect([card.level, card.maxLevel]).toStrictEqual([31, 0]);
+});
+
+test("Reticle adds 10% crit chance a card and Warhead 15% crit damage, for good", () => {
+  const w = maxed();
+  const { critChance, critMul } = computeStats(w);
+  w.boons.taken = { reticle: 12, warhead: 20 };
+  expect(computeStats(w).critChance).toBeCloseTo(critChance + 1.2);
+  expect(computeStats(w).critMul).toBeCloseTo(critMul + 3);
 });
 
 /** One level, with the mod it may owe, and what it brought. */
@@ -184,7 +188,7 @@ test("reroll deals another mix; lock and banish do nothing", () => {
   // The screen only sees that the cards changed if the array is another one.
   expect(w.offers).not.toBe(before);
   expectMix(w);
-  // Three weapons and six stats, so a second deal can show nothing from the first but a weapon again.
+  // Three weapons and eight stats, so a second deal can show nothing from the first but a weapon again.
   expect(w.offers.filter((o) => o.kind === "boon" && ids.includes(o.id))).toStrictEqual([]);
 });
 
@@ -234,11 +238,12 @@ test("each of the others does what it is for", () => {
   expect(w.player.hp).toBeGreaterThan(400);
 });
 
-test("nothing is offered past its limit, and with the rest at theirs Reticle is left", () => {
+test("nothing is offered past its limit, and with the rest at theirs the two without one are left", () => {
   const w = untilChoice(fullMods(maxed()));
-  for (const id of BOON_IDS) if (id !== "reticle") w.boons.taken[id] = BOON_INFO[id].max;
+  for (const id of BOON_IDS) if (Number.isFinite(BOON_INFO[id].max)) w.boons.taken[id] = BOON_INFO[id].max;
   w.offers = boonOffers(w);
-  expect(w.offers.map((o) => (o.kind === "boon" ? o.id : o.kind))).toStrictEqual(["amplify", "amplify", "reticle"]);
+  expect(w.offers.map((o) => o.kind)).toStrictEqual(["amplify", "amplify", "boon"]);
+  expect(["reticle", "warhead"]).toContain(w.offers[2].id);
   // Still the same screen, so a reroll deals the same sort of card.
   w.rerolls = 1;
   rerollOffers(w);

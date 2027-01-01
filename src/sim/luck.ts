@@ -1,6 +1,7 @@
 /**
- * Luck: one number to the player, who is never told what it is worth. Each Workshop rank and each Fortune card
- * adds to it. 70 is the most the Workshop gives, 220 the most with five Legendary Fortune cards on top.
+ * Luck: one number to the player, who is never told what it is worth. Each Workshop rank, each Fortune card and
+ * each Charm of the choice of three adds to it. 70 is the most the Workshop gives, 220 the most with five
+ * Legendary Fortune cards on top, and Charm adds up to 50.
  *
  * It decides these, and nothing else (not the timed supply, chest sizes, shrines or how often Mythic choices
  * come):
@@ -18,6 +19,7 @@
  * column is what the bigger gems add on average.
  */
 import type { World } from "./types.ts";
+import { boonStats } from "./upgrades/boon-info.ts";
 
 export const LUCK_PER_RANK = 10;
 /** What a Common Fortune adds; a rarer one adds as much more as any passive would. */
@@ -35,8 +37,8 @@ const BIG_GEMS = [
   { multiplier: 2, perPoint: 0.0012 },
 ] as const;
 
-export const luckOf = ({ loadout, power }: Pick<World, "loadout" | "power">): number =>
-  LUCK_PER_RANK * loadout.ranks.luck + LUCK_PER_CARD * (power.fortune ?? 0);
+export const luckOf = (world: Pick<World, "loadout" | "power" | "boons">): number =>
+  LUCK_PER_RANK * world.loadout.ranks.luck + LUCK_PER_CARD * (world.power.fortune ?? 0) + boonStats(world).luck;
 
 /** How much likelier than usual each rarity above Common is, before all the odds are scaled back to add up. */
 export const rarityWeight = (luck: number): number => 1 + RARITY_WEIGHT * luck;
