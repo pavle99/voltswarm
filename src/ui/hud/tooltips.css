@@ -60,6 +60,14 @@
   pointer-events: none;
 }
 
+/*
+ * Over a choice, no wider than the room left of the first card: half the window, less half a row of three cards
+ * (352px), the column and the gaps. In a window too narrow for that, it overlaps rather than getting thinner.
+ */
+#ui:has(> .vs-overlay:is(.vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-weapons .vs-tip {
+  width: clamp(200px, 50vw - 360px - 62 * var(--vs-u), 290 * var(--vs-u));
+}
+
 /* The modifier and threat chips, bottom right: their cards open up and to the left. */
 .vs-hud-mods .vs-chip {
   position: relative;

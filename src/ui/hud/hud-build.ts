@@ -56,7 +56,10 @@ function hudWeapon(world: World, w: WeaponState): HTMLElement {
     `vs-hud-weapon vs-weapon vs-state-${state}`,
     `${name}, level ${level}. ${note}${modNames(w)}`,
   );
-  tile.prepend(icon(w.evolved ?? w.id), ...weaponMarks(state, level, max), ...modMarks(w));
+  // The marks sit on a face of their own: while the weapons stand in a column, the tile is not
+  // positioned, so that its card is placed from the column (tooltips.css).
+  const face = [icon(w.evolved ?? w.id), ...weaponMarks(state, level, max), ...modMarks(w)];
+  tile.prepend(el("span", "vs-hud-face", ...face));
   return tile;
 }
 
