@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { DT } from "../src/sim/constants.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import type { ModId } from "../src/sim/mods/info.ts";
@@ -70,10 +71,10 @@ test("jitter, a tight turn and doubling back close nothing", () => {
 test("a boss only partly inside a loop is hit", () => {
   const w = armed();
   const boss = dummy(w, 180, -180, 1e6, "boss");
-  w.boss = boss;
+  enterFight(w, boss, "core");
   w.bossSpawned = true;
   boss.phaseT = 1e9;
-  w.guard.room = 1e9;
+  w.bosses[0].fight.guard.room = 1e9;
   boss.radius = 60;
   // Its middle is outside the circle round (0, -180) of radius 140, but its body is not.
   walk(w, lap(w, 140) + 10, round(w, 140));

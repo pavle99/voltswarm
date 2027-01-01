@@ -115,7 +115,7 @@ function slam(world: World, e: Enemy, damage: number): boolean {
 export function updateDash(world: World): void {
   if (!world.dash.landed) return;
   world.dash.landed = false;
-  const { grid, enemies, boss, player } = world;
+  const { grid, enemies, bosses, player } = world;
   world.events.push("land", player.x, player.y, SLAM_RADIUS);
   const damage = SLAM_DAMAGE * hpScale(world.time) * ruleNow(world, "enemyHp");
   const n = grid.query(player.x, player.y, SLAM_RADIUS + MAX_ENEMY_RADIUS);
@@ -125,6 +125,6 @@ export function updateDash(world: World): void {
     if (e.kind !== "boss" && slam(world, e, damage)) hits++;
   }
   // Too big for the grid query's margin.
-  if (boss && slam(world, boss, damage)) hits++;
+  for (const boss of bosses) if (slam(world, boss, damage)) hits++;
   slamCharge(world, hits);
 }

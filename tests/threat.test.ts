@@ -32,7 +32,7 @@ test("each level adds to the ones below", () => {
   expect(rules.enemyDamage).toBeCloseTo(1.15 * 1.1);
   expect(rules.pickupRate).toBe(0.5);
   expect(rules.eliteGap).toBeCloseTo(0.7 * 0.8);
-  expect(rules.healDrops).toBe(false);
+  expect(rules.healDrops).toBe(true);
 });
 
 test("the levels above 5 are in force from the first second", () => {

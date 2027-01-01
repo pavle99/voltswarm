@@ -254,7 +254,8 @@ function reaverDown({ effects: fx, view }: Scene, e: GameEvent, world: World): v
 
 function shieldRaised(scene: Scene, e: GameEvent, world: World): void {
   const { effects: fx, view } = scene;
-  if (world.boss) scene.armour.shed(world, world.boss, world.time, fx, view.flashEnabled);
+  const boss = world.bosses.find((b) => b.x === e.x && b.y === e.y) ?? world.bosses[0];
+  if (boss) scene.armour.shed(boss, world.time, fx, view.flashEnabled);
   fx.wave(e.x, e.y, 60, 320, 0.5, 9, SHIELD_COLOR);
   fx.wave(e.x, e.y, 40, 220, 0.4, 4, WHITE);
   view.jolt(0.5);

@@ -5,7 +5,7 @@ import type { Enemy, World } from "../types.ts";
 import { ENTANGLE } from "./tuning.ts";
 
 function neighbour(world: World, x: number, y: number, from: number): Enemy | null {
-  const { grid, enemies, boss } = world;
+  const { grid, enemies, bosses } = world;
   let best: Enemy | null = null;
   let gap = ENTANGLE.reach;
   const consider = (e: Enemy): void => {
@@ -15,7 +15,7 @@ function neighbour(world: World, x: number, y: number, from: number): Enemy | nu
     gap = next;
     best = e;
   };
-  if (boss) consider(boss);
+  for (const boss of bosses) consider(boss);
   const n = grid.query(x, y, ENTANGLE.reach + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) consider(enemies.items[grid.found[k]]);
   return best;

@@ -34,6 +34,7 @@ function swarms(seed: string): { tick: number; kind: string; side: string }[] {
     w.events.clear();
     // Cleared so the run stays quick.
     w.enemies.clear();
+    w.bosses = [];
     w.shots.clear();
     w.gems.clear();
   }

@@ -1,4 +1,4 @@
-import { checkRunEnd, updateBoss } from "./bosses/boss.ts";
+import { checkRunEnd, updateBosses } from "./bosses/boss.ts";
 import { settleMiniBoss, updateMiniBoss } from "./bosses/reaver.ts";
 import { removeDeadEnemies } from "./combat.ts";
 import { DT } from "./constants.ts";
@@ -38,7 +38,7 @@ export function step(world: World, input: Input): void {
   updateSwarms(world);
   updateSites(world);
   updateEnemies(world);
-  updateBoss(world);
+  updateBosses(world);
   updateMiniBoss(world);
   updateFloor(world);
   updateWeapons(world);

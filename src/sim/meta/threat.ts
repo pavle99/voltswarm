@@ -91,8 +91,9 @@ export const THREATS: readonly ThreatInfo[] = [
   },
   {
     name: "Last Stand",
-    description: "No Repair pickups.",
-    apply: (r) => void (r.healDrops = false),
+    description: "Two bosses arrive at once, and you have to destroy both.",
+    // Who comes along is in bosses/fight.ts.
+    apply: () => {},
     late: {},
   },
 ];

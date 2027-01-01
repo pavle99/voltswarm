@@ -9,9 +9,8 @@ import { setPhase } from "../enemies/enemy-core.ts";
 import { chargePlate, cutPower, plateAt, sideOf } from "../floor/plates.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { hurtPlayer } from "../player.ts";
-import type { Enemy, World } from "../types.ts";
-import { aim, stalk } from "./boss-chase.ts";
-import { chaseSeconds } from "./guard.ts";
+import type { Boss, Enemy, World } from "../types.ts";
+import { aim, chaseSeconds, stalk } from "./boss-chase.ts";
 
 /** Ticks each half of the board charges, and how many halves in a row. */
 const STEP_TICKS = 84;
@@ -87,19 +86,19 @@ function tickBoard(world: World, boss: Enemy): void {
   world.events.push("charge", player.x, player.y, 1);
 }
 
-function chase(world: World, boss: Enemy): void {
+function chase(world: World, boss: Boss): void {
   if (!stalk(world, boss)) return;
-  // bossNova doubles as "the arms are next". Out of their reach they would be wasted.
-  if (world.bossNova && aim.dist < ARM_LENGTH) {
+  // `second` stands for "the arms are next". Out of their reach they would be wasted.
+  if (boss.fight.second && aim.dist < ARM_LENGTH) {
     // The player starts midway between two arms.
     const a = Math.atan2(aim.y, aim.x) + Math.PI / (enraged(boss) ? ARMS_ENRAGED : ARMS);
     boss.dirX = Math.cos(a);
     boss.dirY = Math.sin(a);
     setPhase(boss, "armsWindup", enraged(boss) ? ARMS_WINDUP_ENRAGED : ARMS_WINDUP);
-    world.bossNova = false;
+    boss.fight.second = false;
   } else {
     setPhase(boss, "board", enraged(boss) ? BOARD_SECONDS_ENRAGED : BOARD_SECONDS);
-    world.bossNova = true;
+    boss.fight.second = true;
   }
   world.events.push("bossWindup", boss.x, boss.y);
 }
@@ -111,7 +110,7 @@ function sweep(world: World, boss: Enemy): void {
 }
 
 /** Cycle: chase, then alternately the board and the arms, each shown first. */
-export function updateTurbine(world: World, boss: Enemy): void {
+export function updateTurbine(world: World, boss: Boss): void {
   boss.phaseT -= DT;
   const done = boss.phaseT <= 0;
   switch (boss.phase) {
@@ -131,6 +130,6 @@ export function updateTurbine(world: World, boss: Enemy): void {
       if (done) setPhase(boss, "recover", 0.8);
       break;
     default:
-      if (done) setPhase(boss, "chase", chaseSeconds(world, 2.2));
+      if (done) setPhase(boss, "chase", chaseSeconds(world, boss, 2.2));
   }
 }

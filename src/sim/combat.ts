@@ -1,3 +1,4 @@
+import { isBoss } from "./bosses/fight.ts";
 import { guardHit } from "./bosses/guard.ts";
 import { reaverHit } from "./bosses/reaver-state.ts";
 import { DT } from "./constants.ts";
@@ -57,7 +58,7 @@ const bonusAgainst = (world: World, e: Enemy): number =>
 
 /** What a boss or the Reaver lets through of a hit. Anything else takes all of it. */
 function through(world: World, e: Enemy, amount: number, source: DamageSource): number {
-  if (e.kind === "boss") return guardHit(world, e, amount, source);
+  if (isBoss(e)) return guardHit(world, e, amount, source);
   return e.kind === "reaver" ? reaverHit(world, amount) : amount * wardShare(e);
 }
 

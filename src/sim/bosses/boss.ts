@@ -4,10 +4,11 @@ import { addEnemy, moveAlong, setPhase } from "../enemies/enemy-core.ts";
 import { dropChest } from "../loot/chests.ts";
 import { endlessBossDown } from "../meta/endless.ts";
 import { hpScale } from "../scaling.ts";
-import type { Enemy, World } from "../types.ts";
-import { aim, stalk } from "./boss-chase.ts";
+import type { Boss, Enemy, StageId, World } from "../types.ts";
+import { aim, chaseSeconds, stalk } from "./boss-chase.ts";
 import { radialShot } from "./boss-shots.ts";
-import { armGuard, chaseSeconds, tickGuard } from "./guard.ts";
+import { arrivals, type BossKind, enterFight, floorPlayed } from "./fight.ts";
+import { tickGuard } from "./guard.ts";
 import { updateMatriarch } from "./matriarch.ts";
 import { updateSunderer } from "./sunderer.ts";
 import { updateTurbine } from "./turbine.ts";
@@ -21,32 +22,51 @@ const NOVA_SHOTS = 20;
 const SHOT_SPEED = 260;
 const SHOT_DAMAGE = 14;
 
+/** Health next to the Core's, and speed. */
+const BODIES: Record<BossKind, { hp: number; speed: number }> = {
+  core: { hp: 1, speed: 65 },
+  // Her brood soaks up much of the damage.
+  matriarch: { hp: 0.75, speed: 50 },
+  sunderer: { hp: 1, speed: 60 },
+  turbine: { hp: 1, speed: 60 },
+};
+/** Late builds melt a boss in seconds: enough health that both attacks and the second phase show. */
+const STAGE_HP: Record<StageId, number> = { grid: 1, rift: 2.5, foundry: 2.5 };
+/** Health of each of two bosses at once, times what it would have alone. Their fight takes that much longer too. */
+const PAIR_HP: Record<StageId, number> = { grid: 1.9, rift: 1.2, foundry: 1.2 };
+/** Seconds before the first boss attacks, and how much longer the second one takes. */
+const FIRST_ATTACK = 3;
+const SECOND_LATER = 1.5;
+
+function arrive(world: World, kind: BossKind, x: number, y: number, paired: boolean): Boss {
+  let e = addEnemy(world, "boss", x, y);
+  if (!e) {
+    // Pool full: recycle a regular enemy. Bosses are never the first in it.
+    world.enemies.release(0);
+    e = addEnemy(world, "boss", x, y)!;
+  }
+  const { stage } = world.loadout;
+  const body = BODIES[kind];
+  e.speed = body.speed;
+  e.hp = e.maxHp = e.maxHp * (STAGE_HP[stage] * body.hp) * world.rules.bossHp * endlessGrowth(world, "enemyHp");
+  const pairHp = paired ? PAIR_HP[stage] : undefined;
+  e.hp = e.maxHp = e.maxHp * (pairHp ?? 1);
+  const boss = enterFight(world, e, kind, pairHp);
+  world.events.push("bossSpawn", boss.x, boss.y);
+  return boss;
+}
+
+/** Brings the boss, or both of them from two sides, always the ones with more room. */
 export function spawnBoss(world: World): void {
   world.bossSpawned = true;
   const { x, y } = world.player;
-  // Arrive on whichever side has more room.
-  const sx = x > 0 ? x - SPAWN_DISTANCE : x + SPAWN_DISTANCE;
-  let boss = addEnemy(world, "boss", sx, y);
-  if (!boss) {
-    // Pool full: recycle a regular enemy.
-    world.enemies.release(0);
-    boss = addEnemy(world, "boss", sx, y)!;
-  }
-  if (world.loadout.stage !== "grid") {
-    // Late builds melt a boss in seconds: enough health that both attacks and the second phase show.
-    boss.hp = boss.maxHp = boss.maxHp * 2.5;
-    boss.speed = 60;
-  } else if (world.loadout.boss === "matriarch") {
-    // Less health than the Core, since her brood soaks up much of the damage.
-    boss.hp = boss.maxHp = boss.maxHp * 0.75;
-    boss.speed = 50;
-  }
-  boss.hp = boss.maxHp = boss.maxHp * world.rules.bossHp * endlessGrowth(world, "enemyHp");
-  setPhase(boss, "chase", 3);
-  world.boss = boss;
-  armGuard(world, boss);
-  world.bossNova = false;
-  world.events.push("bossSpawn", boss.x, boss.y);
+  const inward = (v: number): number => (v > 0 ? v - SPAWN_DISTANCE : v + SPAWN_DISTANCE);
+  const kinds = arrivals(world);
+  const paired = kinds.length > 1;
+  kinds.forEach((kind, i) => {
+    const boss = arrive(world, kind, i === 0 ? inward(x) : x, i === 0 ? y : inward(y), paired);
+    setPhase(boss, "chase", FIRST_ATTACK + i * SECOND_LATER);
+  });
 }
 
 function fireNova(world: World, boss: Enemy): void {
@@ -64,8 +84,8 @@ const GUARDS = 24;
 const GUARD_RADIUS = 220;
 
 /** The answer to losing a third of its health: help arrives and the next attack is immediate. */
-function reinforce(world: World, boss: Enemy): void {
-  world.guard.broke = false;
+function reinforce(world: World, boss: Boss): void {
+  boss.fight.guard.broke = false;
   const offset = world.rng.boss.range(0, Math.PI * 2);
   for (let i = 0; i < GUARDS; i++) {
     const a = offset + (i / GUARDS) * Math.PI * 2;
@@ -80,17 +100,23 @@ function reinforce(world: World, boss: Enemy): void {
   setPhase(boss, "chase", 0.2);
 }
 
-function chase(world: World, boss: Enemy): void {
+/** Further away than this a ring of shots hardly matters. */
+const RING_REACH = 600;
+
+function chase(world: World, boss: Boss): void {
   if (!stalk(world, boss)) return;
+  const far = aim.dist > RING_REACH;
+  const ringOnly = floorPlayed(world);
+  if (ringOnly && far) return;
   // Too far to matter with a ring: dash instead.
-  if (!world.bossNova || aim.dist > 600) {
+  if (!ringOnly && (!boss.fight.second || far)) {
     boss.dirX = aim.x;
     boss.dirY = aim.y;
     setPhase(boss, "chargeWindup", CHARGE_WINDUP);
-    world.bossNova = true;
+    boss.fight.second = true;
   } else {
     setPhase(boss, "novaWindup", NOVA_WINDUP);
-    world.bossNova = false;
+    boss.fight.second = false;
   }
   world.events.push("bossWindup", boss.x, boss.y);
 }
@@ -99,7 +125,7 @@ function chase(world: World, boss: Enemy): void {
  * Cycle: chase, then alternately a telegraphed dash or a telegraphed ring of
  * shots, each followed by a short pause.
  */
-function updateCore(world: World, boss: Enemy): void {
+function updateCore(world: World, boss: Boss): void {
   boss.phaseT -= DT;
   const done = boss.phaseT <= 0;
 
@@ -125,30 +151,45 @@ function updateCore(world: World, boss: Enemy): void {
       }
       break;
     default:
-      if (done) setPhase(boss, "chase", chaseSeconds(world, 2.2));
+      if (done) setPhase(boss, "chase", chaseSeconds(world, boss, 2.2));
   }
 }
 
-export function updateBoss(world: World): void {
+const UPDATES: Record<BossKind, (world: World, boss: Boss) => void> = {
+  core: updateCore,
+  matriarch: updateMatriarch,
+  sunderer: updateSunderer,
+  turbine: updateTurbine,
+};
+
+export function updateBosses(world: World): void {
   if (!world.bossSpawned && world.time >= bossDue(world)) spawnBoss(world);
-  const boss = world.boss;
-  if (!boss || boss.dead) return;
-  tickGuard(world, boss);
-  if (world.guard.broke) reinforce(world, boss);
-  if (world.loadout.stage === "rift") return updateSunderer(world, boss);
-  if (world.loadout.stage === "foundry") return updateTurbine(world, boss);
-  if (world.loadout.boss === "matriarch") return updateMatriarch(world, boss);
-  updateCore(world, boss);
+  for (const boss of world.bosses) {
+    tickGuard(boss);
+    if (boss.fight.guard.broke) reinforce(world, boss);
+    UPDATES[boss.fight.kind](world, boss);
+  }
 }
 
-/** Killing the boss wins. Still standing when the clock runs out loses. In endless neither ends the run. */
+/** Takes the fallen off the list. Returns the last of them once none is left, else null. */
+function lastDown(world: World): Boss | null {
+  const fallen = world.bosses.filter((b) => b.dead);
+  if (fallen.length === 0) return null;
+  world.bosses = world.bosses.filter((b) => !b.dead);
+  if (world.bosses.length === 0) return fallen[0];
+  for (const boss of world.bosses) world.events.push("bossRage", boss.x, boss.y);
+  return null;
+}
+
+/** Destroying every boss wins. Any still standing when the clock runs out loses. In endless neither ends the run. */
 export function checkRunEnd(world: World): void {
   if (world.status !== "playing") return;
+  const down = lastDown(world);
   if (world.endless) {
-    if (!world.boss?.dead) return;
-    dropChest(world, world.boss.x, world.boss.y, true);
+    if (!down) return;
+    dropChest(world, down.x, down.y, true);
     endlessBossDown(world);
-  } else if (world.boss?.dead) {
+  } else if (down) {
     world.status = "won";
     world.events.push("win", world.player.x, world.player.y);
   } else if (world.time >= RUN_SECONDS && !world.godMode) {

@@ -5,10 +5,11 @@
  */
 import { CanvasSource, Rectangle, Texture } from "pixi.js";
 
+import type { BossKind } from "../../sim/bosses/fight.ts";
 import { cleaveSpokes, collapseProgress } from "../../sim/bosses/sunderer.ts";
 import { armAngle, armCount } from "../../sim/bosses/turbine.ts";
 import { DT } from "../../sim/constants.ts";
-import type { Enemy, EnemyPhase, World } from "../../sim/types.ts";
+import type { Boss, Enemy, EnemyPhase, World } from "../../sim/types.ts";
 import { drift } from "../effects/debris.ts";
 import type { Effects } from "../effects/effects.ts";
 import { bgr, Layer, WHITE } from "../layer.ts";
@@ -22,8 +23,6 @@ const SIZE = 1024;
 const MARGIN = 14;
 const MAX_DEBRIS = 32;
 const DEBRIS_LIFE = 1.1;
-
-type BossId = "core" | "matriarch" | "sunderer" | "turbine";
 
 /**
  * A part facing +x, as pairs of (distance from the boss's centre in boss radii, degrees).
@@ -59,7 +58,7 @@ interface Design {
   marks?: Partial<Record<keyof Parts, Marks>>;
 }
 
-const DESIGNS: Record<BossId, Design> = {
+const DESIGNS: Record<BossKind, Design> = {
   core: {
     color: "#ff2d5e",
     dark: "#3d0a1c",
@@ -148,12 +147,6 @@ interface Debris {
   life: number;
 }
 
-function bossId({ loadout }: World): BossId {
-  if (loadout.stage === "rift") return "sunderer";
-  if (loadout.stage === "foundry") return "turbine";
-  return loadout.boss === "matriarch" ? "matriarch" : "core";
-}
-
 /** A part's outline in boss radii, facing +x. */
 function outline(shape: Shape): [number, number][] {
   const points: [number, number][] = [];
@@ -176,7 +169,7 @@ function drawMarks(c: CanvasRenderingContext2D, lines: readonly Shape[], color: 
   }
 }
 
-function createParts(): { base: Texture; parts: Record<BossId, Parts> } {
+function createParts(): { base: Texture; parts: Record<BossKind, Parts> } {
   const canvas = document.createElement("canvas");
   canvas.width = SIZE;
   canvas.height = SIZE;
@@ -270,7 +263,7 @@ function spreadOf(world: World, e: Enemy, t: number): number {
 type Weapon = "prongs" | "nozzles" | "blades" | "couplings";
 
 /** What each attack brings out, and whose attack it is if only one boss shows it. */
-const WEAPONS: Partial<Record<EnemyPhase, { show: Weapon; owner?: BossId }>> = {
+const WEAPONS: Partial<Record<EnemyPhase, { show: Weapon; owner?: BossKind }>> = {
   chargeWindup: { show: "prongs", owner: "core" },
   charge: { show: "prongs", owner: "core" },
   spiralWindup: { show: "nozzles", owner: "matriarch" },
@@ -281,7 +274,7 @@ const WEAPONS: Partial<Record<EnemyPhase, { show: Weapon; owner?: BossId }>> = {
   arms: { show: "couplings" },
 };
 
-function weaponOut(id: BossId, phase: EnemyPhase): Weapon | null {
+function weaponOut(id: BossKind, phase: EnemyPhase): Weapon | null {
   const weapon = WEAPONS[phase];
   return weapon && (weapon.owner ?? id) === id ? weapon.show : null;
 }
@@ -292,7 +285,7 @@ const casingAngle = (time: number): number => -time * 0.3;
 
 export class BossArmour {
   readonly layer: Layer;
-  private readonly parts: Record<BossId, Parts>;
+  private readonly parts: Record<BossKind, Parts>;
   private readonly debris: Debris[] = Array.from({ length: MAX_DEBRIS }, () => ({
     texture: null,
     x: 0,
@@ -318,8 +311,8 @@ export class BossArmour {
   constructor() {
     const { base, parts } = createParts();
     this.parts = parts;
-    // Debris, plus plates, casing and six weapons, each with a hit flash over it.
-    this.layer = new Layer(MAX_DEBRIS + (9 + 5 + 6) * 2, base);
+    // Debris, plus plates, casing and six weapons, each with a hit flash over it, for two bosses.
+    this.layer = new Layer(MAX_DEBRIS + (9 + 5 + 6) * 2 * 2, base);
   }
 
   clear(): void {
@@ -328,11 +321,10 @@ export class BossArmour {
 
   /** The core, under the casing. It swells and burns once the casing is gone. */
   drawCore(
-    world: World,
     layer: Layer,
     atlas: Atlas,
     core: Texture,
-    e: Enemy,
+    e: Boss,
     x: number,
     y: number,
     scale: number,
@@ -340,28 +332,29 @@ export class BossArmour {
     clock: number,
     flash: boolean,
   ): void {
-    const { gates } = world.guard;
+    const { kind, guard } = e.fight;
+    const { gates } = guard;
     const beat = flash ? 0.5 + 0.5 * Math.sin(clock * 7) : 0.5;
     if (gates >= 2) {
       const glow = (e.radius * (1.1 + 0.12 * beat)) / BASE.glow;
-      layer.push(atlas.glow, x, y, glow, glow, 0, bgr(Number(`0x${DESIGNS[bossId(world)].color.slice(1)}`)), 0.9);
+      layer.push(atlas.glow, x, y, glow, glow, 0, bgr(Number(`0x${DESIGNS[kind].color.slice(1)}`)), 0.9);
     }
     const size = scale * (gates >= 2 ? 1.3 + 0.08 * beat : 1);
     layer.push(core, x, y, size, size, -time * (1.4 + gates * 0.9), WHITE, 1);
   }
 
   /** What is left of the armour, and whatever the attack in progress brings out. */
-  draw(world: World, e: Enemy, x: number, y: number, scale: number, time: number, t: number, flash: boolean): void {
-    const id = bossId(world);
-    const parts = this.parts[id];
+  draw(world: World, e: Boss, x: number, y: number, scale: number, time: number, t: number, flash: boolean): void {
+    const { kind, guard } = e.fight;
+    const parts = this.parts[kind];
     const pose = this.pose;
     pose.x = x;
     pose.y = y;
     pose.scale = scale;
     pose.hit = e.flash > 0 ? (flash ? 0.45 : 0.25) : 0;
     pose.flash = flash;
-    this.armour(parts, DESIGNS[id], world.guard.gates, time, spreadOf(world, e, t));
-    const show = weaponOut(id, e.phase);
+    this.armour(parts, DESIGNS[kind], guard.gates, time, spreadOf(world, e, t));
+    const show = weaponOut(kind, e.phase);
     if (show) this.weapons[show](parts.weapon, e, t, armAngle(e, time - world.time - DT));
   }
 
@@ -408,13 +401,13 @@ export class BossArmour {
   }
 
   /** A shield just went up: throws off the layer it cost. */
-  shed(world: World, e: Enemy, time: number, effects: Effects, flash: boolean): void {
-    const { gates } = world.guard;
+  shed(e: Boss, time: number, effects: Effects, flash: boolean): void {
+    const { kind, guard } = e.fight;
+    const { gates } = guard;
     if (gates < 1) return;
-    const id = bossId(world);
-    const design = DESIGNS[id];
-    if (gates === 1) this.throwOff(this.parts[id].plate, design.plates, hullAngle(time), e);
-    else this.throwOff(this.parts[id].casing, design.casings, casingAngle(time), e);
+    const design = DESIGNS[kind];
+    if (gates === 1) this.throwOff(this.parts[kind].plate, design.plates, hullAngle(time), e);
+    else this.throwOff(this.parts[kind].casing, design.casings, casingAngle(time), e);
     const color = bgr(Number(`0x${design.color.slice(1)}`));
     effects.burst(e.x, e.y, 50, 620, 0.7, 5, color, true);
     if (flash) effects.pop(e.x, e.y, e.radius * 1.8, 0.3, color, 0.7);

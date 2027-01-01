@@ -2,11 +2,13 @@
  * A run in progress as plain data, so it can be stored and resumed exactly.
  * The grid and event queue are left out: the next tick rebuilds them.
  */
+import { bossOf, enterFight } from "../bosses/fight.ts";
+import type { BossGuard } from "../bosses/guard.ts";
 import { dropUnfitMods } from "../mods/choice.ts";
 import type { Pool } from "../pool.ts";
 import { computeStats } from "../stats.ts";
 import { emptyTerrain } from "../terrain/terrain-state.ts";
-import type { World } from "../types.ts";
+import type { Boss, World } from "../types.ts";
 import { createWorld } from "../world.ts";
 
 /** Bump whenever World changes shape: older saves are then dropped. */
@@ -47,12 +49,32 @@ const STREAMS = [
   "picks",
 ] as const;
 
+/** Up to 0.18.1 a run had one boss at most, and the world kept its side of the fight. */
+interface OneBoss {
+  boss?: number;
+  plain: { guard?: BossGuard; bossNova?: boolean };
+}
+
+/** Puts the bosses back on the list, from either kind of save. */
+function restoreBosses(world: World, { bosses, boss = -1, plain }: SavedRun & OneBoss): void {
+  const { items } = world.enemies;
+  const old = world as World & OneBoss["plain"];
+  delete old.guard;
+  delete old.bossNova;
+  if (bosses) world.bosses = bosses.map((at) => items[at] as Boss);
+  else if (boss >= 0) {
+    const { fight } = enterFight(world, items[boss], bossOf(world.loadout));
+    Object.assign(fight, { guard: { ...fight.guard, ...plain.guard }, second: plain.bossNova });
+  }
+}
+
 /** The shape serializeRun writes. */
 interface SavedRun {
   version: number;
   plain: Pick<World, "seed" | "modifiers" | "loadout">;
   banished: Parameters<World["banished"]["add"]>[0][];
-  boss: number;
+  /** Where the bosses are in the pool of enemies. */
+  bosses: number[];
   rng: number[];
   pools: object[][];
 }
@@ -77,17 +99,16 @@ export function serializeRun(world: World): string {
     drones,
     hooks,
     banished,
-    boss,
+    bosses,
     ...plain
   } = world;
   const pools = { pickups, enemies, shots, gems, rings, blades, chests, sites, embers, mines, drones, hooks };
-  const bossAt = boss ? enemies.items.indexOf(boss) : -1;
   return JSON.stringify(
     {
       version: VERSION,
       plain,
       banished: [...banished],
-      boss: bossAt < enemies.count ? bossAt : -1,
+      bosses: bosses.map((b) => enemies.items.indexOf(b)),
       rng: STREAMS.map((name) => rng[name].state),
       pools: POOLS.map((name) => pools[name].items.slice(0, pools[name].count)),
     },
@@ -99,7 +120,7 @@ export function serializeRun(world: World): string {
 /** The saved run, or null if the text isn't one this version can resume. */
 export function restoreRun(text: string): World | null {
   try {
-    const data = JSON.parse(text) as SavedRun | null;
+    const data = JSON.parse(text) as (SavedRun & OneBoss) | null;
     if (data?.version !== VERSION) return null;
     const { plain } = data;
     const world = createWorld(plain.seed, plain.modifiers, plain.loadout);
@@ -125,7 +146,7 @@ export function restoreRun(text: string): World | null {
       ring.hits = new Set(ring.hits);
     }
     world.banished = new Set(data.banished);
-    world.boss = data.boss >= 0 ? world.enemies.items[data.boss] : null;
+    restoreBosses(world, data);
     world.stats = computeStats(world);
     // A run saved while more mods waited than the weapons can take.
     if (world.queue.hold) dropUnfitMods(world);

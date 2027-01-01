@@ -6,7 +6,7 @@ import { strength } from "./strength.ts";
 import { VOLLEY } from "./tuning.ts";
 
 function closest(world: World): Enemy | null {
-  const { grid, enemies, boss, player } = world;
+  const { grid, enemies, bosses, player } = world;
   let best: Enemy | null = null;
   let gap = VOLLEY.reach;
   const consider = (e: Enemy): void => {
@@ -16,7 +16,7 @@ function closest(world: World): Enemy | null {
     gap = next;
     best = e;
   };
-  if (boss) consider(boss);
+  for (const boss of bosses) consider(boss);
   const n = grid.query(player.x, player.y, VOLLEY.reach + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) consider(enemies.items[grid.found[k]]);
   return best;

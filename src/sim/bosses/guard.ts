@@ -5,9 +5,9 @@
  * The single-target weapon forms push far more of their excess through, and have a faster pace.
  */
 import { DT } from "../constants.ts";
-import type { DamageSource, Enemy, EvolutionId, World } from "../types.ts";
+import type { Boss, DamageSource, EvolutionId, World } from "../types.ts";
 
-/** The boss's defences, kept on the world. */
+/** A boss's defences. */
 export interface BossGuard {
   /** World time when this boss arrived. */
   arrived: number;
@@ -17,6 +17,8 @@ export interface BossGuard {
   shield: number;
   /** How many shields have gone up. */
   gates: number;
+  /** How much longer than a boss alone it holds: its rate and pace are this much slower for its health. */
+  stretch: number;
   /** A shield just went up, and its reinforcements are due. */
   broke: boolean;
 }
@@ -54,16 +56,17 @@ export const SHIELD_SECONDS = 3;
 export const FASTEST_KILL_SECONDS =
   Math.min(PACE_SECONDS, FOCUS_PACE_SECONDS, SECONDS_TO_KILL - BANK_SECONDS) + GATES.length * SHIELD_SECONDS;
 
-export const createGuard = (): BossGuard => ({ arrived: 0, room: 0, shield: 0, gates: 0, broke: false });
+export const createGuard = (): BossGuard => ({ arrived: 0, room: 0, shield: 0, gates: 0, stretch: 1, broke: false });
 
-const rate = (boss: Enemy): number => boss.maxHp / SECONDS_TO_KILL;
+const rate = (boss: Boss): number => boss.maxHp / (SECONDS_TO_KILL * boss.fight.guard.stretch);
 
-export function armGuard(world: World, boss: Enemy): void {
-  world.guard = { ...createGuard(), arrived: world.time, room: rate(boss) * BANK_SECONDS };
+export function armGuard(world: World, boss: Boss, stretch = 1): void {
+  boss.fight.guard = { ...createGuard(), arrived: world.time, stretch };
+  boss.fight.guard.room = rate(boss) * BANK_SECONDS;
 }
 
-export function tickGuard(world: World, boss: Enemy): void {
-  const { guard } = world;
+export function tickGuard(boss: Boss): void {
+  const { guard } = boss.fight;
   // Nothing is saved up behind a shield, or strong builds would open every third with a burst.
   if (guard.shield > 0) {
     guard.shield = Math.max(0, guard.shield - DT);
@@ -73,14 +76,14 @@ export function tickGuard(world: World, boss: Enemy): void {
 }
 
 /** Health the boss must still have for excess damage to count: what is left at that pace. */
-function paceHp(world: World, boss: Enemy, seconds: number): number {
-  const fought = world.time - world.guard.arrived - world.guard.gates * SHIELD_SECONDS;
-  return boss.maxHp * (1 - fought / seconds);
+function paceHp(world: World, boss: Boss, seconds: number): number {
+  const fought = world.time - boss.fight.guard.arrived - boss.fight.guard.gates * SHIELD_SECONDS;
+  return boss.maxHp * (1 - fought / (seconds * boss.fight.guard.stretch));
 }
 
 /** What a hit of `amount` really takes off the boss. Raises the shield when it reaches a gate. */
-export function guardHit(world: World, boss: Enemy, amount: number, source: DamageSource): number {
-  const { guard } = world;
+export function guardHit(world: World, boss: Boss, amount: number, source: DamageSource): number {
+  const { guard } = boss.fight;
   if (guard.shield > 0) return 0;
   const full = Math.min(amount, guard.room);
   guard.room -= full;
@@ -97,6 +100,3 @@ export function guardHit(world: World, boss: Enemy, amount: number, source: Dama
   world.events.push("bossShield", boss.x, boss.y);
   return Math.max(0, boss.hp - boss.maxHp * gate);
 }
-
-/** The pause between attacks, shorter with every shield lost. */
-export const chaseSeconds = (world: World, base: number): number => base * (1 - 0.3 * world.guard.gates);

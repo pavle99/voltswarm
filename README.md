@@ -1,6 +1,6 @@
 # Voltswarm
 
-A neon survivors-like for the browser. One arena, one run of up to 10 minutes. Move, let your weapons fire, pick upgrades, and destroy the boss that arrives at 9:00. If it is still standing at 10:00, the arena overloads and you lose.
+A neon survivors-like for the browser. One arena, one run of up to 10 minutes. Move, let your weapons fire, pick upgrades, and destroy the boss that arrives at 9:00 (two of them at [Threat 10](#two-bosses)). If it is still standing at 10:00, the arena overloads and you lose.
 
 ## Run it
 
@@ -196,12 +196,31 @@ A boss can't be melted: damage above roughly a twenty-fourth of its health per s
 
 Each boss wears two layers, and each shield breaks one off: first the outer plates, then the casing over the core, which leaves it bare and burning. The hull underneath never shrinks. Their parts also show what's coming: the Core pushes out prongs before a dash, the Matriarch's spiral shots leave from nozzles, the Sunderer points a blade down every cleave line, and the Turbine's arms slide out before they go live.
 
+### Two bosses
+
+At Threat 10 the boss of the run arrives together with a second one, from two sides, and both attack from then on. You win once both are down.
+
+| Stage       | The two                        |
+| ----------- | ------------------------------ |
+| The Grid    | the Core and the Matriarch     |
+| The Rift    | the Sunderer and the Matriarch |
+| The Foundry | the Turbine and the Core       |
+
+- Each has its own health bar, shields and limit on damage taken, and an arrow points to one that is off screen.
+- Each has more health than it would have alone: 90% more on The Grid, 20% more on the other two. What it can lose in a second stays the same, so it takes longer to bring down.
+- The swarm thins out for the fight, but less than it does for one boss.
+- Their attacks take turns: one starts to show its attack only as the other's ends, so two never land together. The one exception is the Turbine's checkerboard, during which the Core may throw its ring of shots, but never dashes.
+- They keep some distance from each other.
+- When one falls, the other is enraged: a third faster, with much shorter pauses between attacks.
+- The arena still overloads at 10:00. The record for the fastest boss counts the time until both are down.
+- Weapons that pick out the boss go for one that isn't shielded, then for the one with less health left.
+
 ## Endless
 
-Destroying the boss wins the run, and it is paid at once: Charge, unlocks, achievements, records and the next threat level. The end screen then offers **Keep going**: the same build in the same place, with full health and two seconds of safety. Nothing after that can take the win away. The daily run has no endless part.
+Destroying the boss (both, at Threat 10) wins the run, and it is paid at once: Charge, unlocks, achievements, records and the next threat level. The end screen then offers **Keep going**: the same build in the same place, with full health and two seconds of safety. Nothing after that can take the win away. The daily run has no endless part.
 
 - For the first minute and a half enemies are a little weaker than at the win. They gain 22% health and 13% damage every minute, without a limit, and Drifters slowly make room for tougher kinds. Their speed and numbers stay as they were at the win, and there is no overload.
-- A boss returns 1:45 after the last one fell, tougher each time. Destroying it restores your health and leaves a rich cache. On The Grid the bosses take turns. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long. No closing ring and no elite comes in the first 15 seconds after a boss: what was due then arrives at the end of them.
+- A boss returns 1:45 after the last one fell, tougher each time. Destroying it restores your health and leaves a rich cache. On The Grid the bosses take turns. They come alone at every threat level. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long. No closing ring and no elite comes in the first 15 seconds after a boss: what was due then arrives at the end of them.
 - Every level costs 3,000 XP, however high you are, which is four to six levels a minute.
 - Every level gained adds 2% max HP, compounding, and repairs by what it added (no repair in Famine). It comes on top of whatever card you take.
 - Weapons and passives [go past level 5](#past-level-5).
@@ -486,7 +505,7 @@ Levels 1 to 5 put most of their difficulty in the second half: what one adds is 
 | 7     | Flooded    | 20% more enemies                                                                                | ×3.25      |
 | 8     | Relentless | enemies 10% faster and 10% harder-hitting                                                       | ×4         |
 | 9     | Warlords   | 20% more enemy health; elites come 20% sooner after each other                                  | ×5         |
-| 10    | Last Stand | no Repair                                                                                       | ×6         |
+| 10    | Last Stand | [two bosses at once](#two-bosses)                                                               | ×6         |
 
 ## Modifiers
 

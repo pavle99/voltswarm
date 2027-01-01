@@ -49,7 +49,7 @@ const spent = new Set<number>();
 
 /** The enemy closest to this ember that no part of the trail touches. */
 function sparkTarget(world: World, ember: Ember, reach: number): Enemy | null {
-  const { enemies, grid, boss } = world;
+  const { enemies, grid, bosses } = world;
   let best: Enemy | null = null;
   let gap = reach;
   const consider = (e: Enemy): void => {
@@ -58,8 +58,8 @@ function sparkTarget(world: World, ember: Ember, reach: number): Enemy | null {
     gap = next;
     best = e;
   };
-  // The boss is too big for the grid query, so it is looked at on its own.
-  if (boss) consider(boss);
+  // Bosses are too big for the grid query, so they are looked at on their own.
+  for (const boss of bosses) consider(boss);
   const n = grid.query(ember.x, ember.y, ember.width + reach + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) consider(enemies.items[grid.found[k]]);
   return best;

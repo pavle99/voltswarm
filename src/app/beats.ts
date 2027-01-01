@@ -4,9 +4,10 @@ import { HealthWatch, HIT_STOP, HitStop, PhaseWatch, warningDue } from "../feel.
 import { AFFIX_HEX } from "../render/renderer/palette.ts";
 import type { Renderer } from "../render/renderer/renderer.ts";
 import type { Settings } from "../settings.ts";
+import { arrivals } from "../sim/bosses/fight.ts";
 import { type Affix, AFFIX_INFO, affixOf } from "../sim/enemies/affix-info.ts";
 import type { World } from "../sim/types.ts";
-import { bossCard, type createAnnouncer, REAVER_CARD } from "../ui/hud/announce.ts";
+import { arrivalCard, type createAnnouncer, rageCard, REAVER_CARD } from "../ui/hud/announce.ts";
 
 type Announcer = ReturnType<typeof createAnnouncer>;
 
@@ -43,19 +44,23 @@ export class Beats {
     if (!running) return;
     if (this.settings.shake) this.hitStop.observe(world.events);
     this.arrivals(world);
+    this.rage(world);
     this.warning(world);
     this.halfHealth(world);
   }
 
   private arrivals(world: World): void {
+    let bosses = false;
     for (let i = 0; i < world.events.count; i++) {
       const { type, kind } = world.events.items[i];
-      if (type === "bossSpawn") {
-        this.announcer.arrive(bossCard(world));
-        this.audio.play(SFX.bossEnter);
-      } else if (type === "miniSpawn") this.announcer.arrive(REAVER_CARD);
+      if (type === "bossSpawn") bosses = true;
+      else if (type === "miniSpawn") this.announcer.arrive(REAVER_CARD);
       // On top of the ordinary kill, which also plays.
       else if (type === "kill" && kind === "reaver") this.audio.play(SFX.reaverDown);
+    }
+    if (bosses && world.bosses.length > 0) {
+      this.announcer.arrive(arrivalCard(world.bosses.map((b) => b.fight.kind)));
+      this.audio.play(SFX.bossEnter);
     }
     this.elites(world);
   }
@@ -79,13 +84,24 @@ export class Beats {
     const warning = warningDue(world);
     if (warning === this.warned) return;
     this.warned = warning;
-    this.announcer.warn(warning, this.settings.flash);
+    this.announcer.warn(warning, this.settings.flash, arrivals(world).length);
     if (warning) this.audio.play(SFX.bossWarning);
   }
 
+  /** One of two fell: the other says so. Its sound comes with the event. */
+  private rage(world: World): void {
+    for (let i = 0; i < world.events.count; i++) {
+      const boss = world.events.items[i].type === "bossRage" && world.bosses[0];
+      if (!boss) continue;
+      this.announcer.arrive(rageCard(boss.fight.kind));
+      this.renderer.enraged(world, boss);
+    }
+  }
+
   private halfHealth(world: World): void {
-    if (this.phases.crossed(world) && world.status === "playing") {
-      this.renderer.enraged(world);
+    const boss = this.phases.crossed(world);
+    if (boss && world.status === "playing") {
+      this.renderer.enraged(world, boss);
       this.audio.play(SFX.bossPhase);
       if (this.settings.shake) this.hitStop.request(HIT_STOP.enrage, true);
     }

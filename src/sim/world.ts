@@ -1,4 +1,3 @@
-import { createGuard } from "./bosses/guard.ts";
 import { createMiniBoss } from "./bosses/reaver-state.ts";
 import {
   ARENA_HALF,
@@ -68,6 +67,7 @@ function createEnemy(): Enemy {
     echoAt: 0,
     echoFrom: "",
     near: 0,
+    fight: null,
     dead: false,
     ...NO_AFFIX,
   };
@@ -239,12 +239,10 @@ export function createWorld(
     eliteKills: 0,
     chestsOpened: 0,
     damageBy: {},
-    boss: null,
-    guard: createGuard(),
+    bosses: [],
     floor: createFloor(loadout.stage),
     terrain: createTerrain(seed, loadout.stage),
     bossSpawned: false,
-    bossNova: false,
     spawnBudget: 0,
     nextId: 1,
     hits: [],

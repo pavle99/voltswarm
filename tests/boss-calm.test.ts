@@ -23,7 +23,7 @@ function afterBoss(fallsAt: number, seconds: number): { rings: number[]; elites:
   w.nextElite = w.time - 5;
   w.swarm.next = Infinity;
   spawnBoss(w);
-  w.boss!.dead = true;
+  w.bosses[0].dead = true;
   step(w, still);
   expect(w.endless!.bosses).toBe(1);
   const from = w.tick;

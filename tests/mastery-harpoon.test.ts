@@ -1,6 +1,7 @@
 /** Wrecking Ball, the Harpoon's third form, and Powder Keg, its signature mod. */
 import { expect, test } from "vitest";
 
+import { enterFight } from "../src/sim/bosses/fight.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { type ModId, SHARED_MOD_IDS, type SignatureId, suits } from "../src/sim/mods/info.ts";
 import { step } from "../src/sim/step.ts";
@@ -31,10 +32,10 @@ function count(w: World, ticks: number, kind: string): number {
 
 function addBoss(w: World, x: number, y: number): Enemy {
   const boss = dummy(w, x, y, 1e9, "boss");
-  w.boss = boss;
+  enterFight(w, boss, "core");
   w.bossSpawned = true;
   boss.phaseT = 1e9;
-  w.guard.room = 1e9;
+  w.bosses[0].fight.guard.room = 1e9;
   return boss;
 }
 

@@ -100,6 +100,7 @@ export function addEnemy(world: World, asked: EnemyKind, x: number, y: number, h
   e.echoAt = 0;
   e.echoFrom = "";
   e.near = 0;
+  e.fight = null;
   e.dead = false;
   Object.assign(e, NO_AFFIX);
   return e;

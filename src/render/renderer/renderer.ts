@@ -13,7 +13,7 @@ import {
   MAX_SHOTS,
 } from "../../sim/constants.ts";
 import type { ShipId } from "../../sim/meta/meta.ts";
-import type { Enemy, World } from "../../sim/types.ts";
+import type { Boss, World } from "../../sim/types.ts";
 import { createAtlas, type Atlas } from "../art/atlas.ts";
 import { BossArmour } from "../art/bossParts.ts";
 import { PART_LIMIT } from "../art/parts.ts";
@@ -53,8 +53,8 @@ export interface Renderer {
   setOptions(options: RenderOptions): void;
   /** Off, only the arena is drawn: the ship and everything else of a run stay out from behind the menu. */
   showRun(shown: boolean): void;
-  /** The boss dropped below half health. */
-  enraged(world: World): void;
+  /** The boss dropped below half health, or the one it came with fell. */
+  enraged(world: World, boss: Boss): void;
   /** Where the ship is from the middle of the window, in CSS pixels. */
   readonly shipOffset: { readonly x: number; readonly y: number };
   /** The canvas in device pixels, which is what the GPU has to fill. */
@@ -128,7 +128,8 @@ function createLayers(atlas: Atlas): Layers & { sites: SiteView; terrain: Terrai
     enemies: new Layer(MAX_ENEMIES + PART_LIMIT + 64, base),
     // One aim line per winding-up dart, plus the boss telegraph.
     warnings: new Layer(MAX_ENEMIES + 1024, base),
-    boss: new Layer(5, base),
+    // Glow, hull, core and flash, for two of them.
+    boss: new Layer(10, base),
     fx: new Layer(EFFECT_PARTICLES + MAX_RINGS * MAX_CIRCLE_SEGMENTS * 2 + FX_EXTRA + MAX_CHESTS, base, "add"),
     pickups: new Layer(MAX_PICKUPS * 2 + MAX_CHESTS, base),
     top: new Layer(
@@ -160,9 +161,9 @@ function cutEnemies(atlas: Atlas): Map<KillKind, Piece[]> {
   return pieces;
 }
 
-/** Whether the boss is telegraphing or carrying out an attack. */
-function attacking(boss: Enemy | null): boolean {
-  return boss !== null && !boss.dead && boss.phase !== "chase" && boss.phase !== "recover";
+/** Whether a boss is telegraphing or carrying out an attack. */
+function attacking(boss: Boss): boolean {
+  return !boss.dead && boss.phase !== "chase" && boss.phase !== "recover";
 }
 
 class PixiRenderer implements Renderer {
@@ -368,9 +369,7 @@ class PixiRenderer implements Renderer {
     this.damage.draw(dt, scene.numbers, scene.atlas);
   }
 
-  enraged(world: World): void {
-    const boss = world.boss;
-    if (!boss) return;
+  enraged(world: World, boss: Boss): void {
     const color = ENRAGED_COLORS[world.loadout.stage];
     this.effects.wave(boss.x, boss.y, boss.radius, 440, 0.6, 12, color);
     this.effects.wave(boss.x, boss.y, boss.radius, 300, 0.45, 5, WHITE);
@@ -389,7 +388,7 @@ class PixiRenderer implements Renderer {
 
   /** Turns the additive effects down when they would compete with what has to be read. */
   private dimEffects(world: World, dt: number): void {
-    const target = effectOpacity(this.effects.load, attacking(world.boss));
+    const target = effectOpacity(this.effects.load, world.bosses.some(attacking));
     const view = this.scene.fx.view;
     view.alpha += (target - view.alpha) * (1 - Math.exp(-8 * dt));
   }

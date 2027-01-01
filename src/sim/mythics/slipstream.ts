@@ -26,7 +26,7 @@ function inside(r: Rift, e: Enemy): boolean {
 }
 
 function burn(world: World, r: Rift): void {
-  const { grid, enemies, boss } = world;
+  const { grid, enemies, bosses } = world;
   const damage = RIFT.damage * r.force * strength(world);
   const strike = (e: Enemy): void => {
     if (e.dead || !inside(r, e)) return;
@@ -40,7 +40,7 @@ function burn(world: World, r: Rift): void {
     if (e.kind !== "boss") strike(e);
   }
   // Too big for the grid query's margin.
-  if (boss) strike(boss);
+  for (const boss of bosses) strike(boss);
 }
 
 export function updateRifts(world: World): void {
