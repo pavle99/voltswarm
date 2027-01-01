@@ -18,8 +18,11 @@ interface Pair {
 }
 
 /** A signature mod comes with its weapon's mastery, the others with the loadout. */
-const opened = (world: World, weapon: WeaponState, mod: ModId): boolean =>
-  isSignature(mod) ? masteryRank(world, weapon.id) >= SIGNATURE_RANK : world.loadout.mods.includes(mod);
+function opened(world: World, weapon: WeaponState, mod: ModId): boolean {
+  // It does nothing but repair. Leech goes on working, as it did before the run could forbid its boost.
+  if (mod === "salvage" && !world.rules.healDrops) return false;
+  return isSignature(mod) ? masteryRank(world, weapon.id) >= SIGNATURE_RANK : world.loadout.mods.includes(mod);
+}
 
 function pairsFor(world: World, weapon: WeaponState): Pair[] {
   return MOD_IDS.filter((mod) => takes(weapon, mod) && !world.banished.has(mod) && opened(world, weapon, mod)).map(

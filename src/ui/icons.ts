@@ -110,6 +110,7 @@ const ICONS: Record<IconName, string> = {
   splinter: '<path d="M3 12h7l5-7h6M10 12l5 7h6M18 2l3 3-3 3M18 16l3 3-3 3"/>',
   cull: '<path d="M5 21 15 9M8 4c7-2 12 2 13 9-3-4-7-5-11-4z"/>',
   leech: '<path d="M12 3c4 6 6 8.500 6 12a6 6 0 0 1-12 0c0-3.500 2-6 6-12z"/><path d="M9.500 15h5M12 12.500v5"/>',
+  salvage: '<path d="M3 7l4.500 4L12 4l4.500 7L21 7l-2 13H5z"/><path d="M12 12.500v5M9.500 15h5"/>',
   opener: '<circle cx="12" cy="12" r="9"/><path d="M10 9l3-2v10M10 17h6"/>',
   grounding: '<path d="M13 2 6 13h5l-1 5M4 18h16M7 21h10"/>',
   parry: '<path d="M4 20 16 8M14 4l6 6M5 5l5 5M3 9h3M9 3v3"/>',

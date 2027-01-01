@@ -152,7 +152,8 @@ function offerPickups(world: World, offer: Offering): void {
   const { player: p, pickups } = world;
   for (let i = 0; i < pickups.count; i++) {
     const item = pickups.items[i];
-    if (item.kind !== "heal" || p.hp < p.maxHp * 0.75) offer(item.x, item.y, item.kind === "heal" ? 7 : 3);
+    const hurt = p.hp < p.maxHp * 0.75;
+    if (item.kind !== "heal" || hurt || p.shield === 0) offer(item.x, item.y, item.kind === "heal" && hurt ? 7 : 3);
   }
 }
 
@@ -341,6 +342,7 @@ const MOD_WORTH: Record<ModId, number> = {
   echo: 0.9,
   overload: 0.85,
   opener: 0.8,
+  salvage: 0.9,
   splinter: 0.8,
   repulsor: 0.75,
   grounding: 0.9,

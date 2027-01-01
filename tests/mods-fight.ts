@@ -6,7 +6,7 @@ import { CULL } from "../src/sim/mods/tuning.ts";
 import type { EvolutionId, WeaponId, World } from "../src/sim/types.ts";
 import { PATHS } from "../src/sim/upgrades/evolutions.ts";
 import { WEAPON_INFO } from "../src/sim/upgrades/weapon-info.ts";
-import { dummy, emptyWorld, run, seen as eventsSeen } from "./mythic-world.ts";
+import { crown, dummy, emptyWorld, run, seen as eventsSeen } from "./mythic-world.ts";
 
 const WEAPONS = Object.keys(WEAPON_INFO) as WeaponId[];
 type Form = [WeaponId, EvolutionId | undefined];
@@ -27,7 +27,7 @@ interface Seen {
 }
 
 /** A crowd all round the player: rings of dummies, sturdy or about to die, replaced as they fall. */
-function fight(weapon: WeaponId, evolved: EvolutionId | undefined, mods: ModId[], hp: number): Seen {
+function fight(weapon: WeaponId, evolved: EvolutionId | undefined, mods: ModId[], hp: number, elite = false): Seen {
   const w = emptyWorld();
   w.weapons = [{ id: weapon, level: 5, boost: 1, timer: 0, evolved, mods }];
   const seen: Seen = {
@@ -50,6 +50,7 @@ function fight(weapon: WeaponId, evolved: EvolutionId | undefined, mods: ModId[]
   w.player.hp = 1;
   // Long enough for the slowest weapon to hit one enemy five times over.
   for (let tick = 0; tick < 1800; tick++) {
+    if (elite) crown(w);
     run(w, 1, { x: Math.sin(tick / 40), y: Math.cos(tick / 40) });
     // A bomb picked up would hurt the crowd with no weapon behind it.
     w.pickups.count = 0;
@@ -134,6 +135,7 @@ const WORKS: Record<Exclude<ModId, SignatureId>, Check> = {
     expect(fought.kills).toBeGreaterThanOrEqual(30);
     expect(fought.healed).toBe(true);
   },
+  salvage: (weapon, form) => expect(fight(weapon, form, ["salvage"], FRAIL, true).healed).toBe(true),
   chill: (weapon, form) => expect(fight(weapon, form, ["chill"], HARDY).slowed).toBe(true),
   repulsor: (weapon, form) => {
     expect(fight(weapon, form, ["repulsor"], HARDY).reach).not.toBe(unmodded(weapon, form, HARDY).reach);

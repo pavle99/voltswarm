@@ -7,6 +7,7 @@ import { DT } from "../constants.ts";
 import { touches } from "../enemies/enemy-core.ts";
 import { eachNear } from "../near.ts";
 import type { Enemy, WeaponId, World } from "../types.ts";
+import { leechNow } from "./hits.ts";
 import type { Patch, Strike } from "./state.ts";
 import { CINDERS, FRACTURE, LEECH, SPLINTER } from "./tuning.ts";
 
@@ -50,9 +51,10 @@ function echoes(world: World): void {
 
 function refillLeech(world: World): void {
   const state = world.modState;
-  const rate = world.player.maxHp * LEECH.share;
+  const { heal, share } = leechNow(world);
+  const rate = world.player.maxHp * share;
   // At low max HP two seconds come to less than one repair, which must still be payable.
-  const most = Math.max(LEECH.heal, rate * LEECH.seconds);
+  const most = Math.max(heal, rate * LEECH.seconds);
   state.repairs = Math.min(most, state.repairs + rate * DT);
 }
 

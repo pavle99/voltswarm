@@ -4,6 +4,7 @@ import { gemMultiplier, luckOf } from "../luck.ts";
 import { canOweMod, isModLevel } from "../mods/choice.ts";
 import { mythicGem } from "../mythics/triggers.ts";
 import { chargeGem } from "../passives/charge.ts";
+import { repair } from "../repair.ts";
 import { computeStats } from "../stats.ts";
 import { pushOut } from "../terrain/cover.ts";
 import type { Gem, World } from "../types.ts";
@@ -76,7 +77,7 @@ function growHull(world: World): void {
   world.boons.grown = (world.boons.grown ?? 0) + 1;
   world.stats = computeStats(world);
   p.maxHp = world.stats.maxHp;
-  if (world.rules.healDrops) p.hp = Math.min(p.maxHp, p.hp + p.maxHp - before);
+  if (world.rules.healDrops) repair(world, p.maxHp - before);
 }
 
 export function gainXp(world: World, amount: number): void {
