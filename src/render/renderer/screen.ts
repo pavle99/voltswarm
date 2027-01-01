@@ -3,7 +3,7 @@ import { Application, Container, Sprite } from "pixi.js";
 
 import { INTRO_SECONDS, introPan } from "../../feel.ts";
 import { VIEW_HEIGHT } from "../../sim/constants.ts";
-import type { StageId, World } from "../../sim/types.ts";
+import type { Boss, StageId, World } from "../../sim/types.ts";
 import { BACKDROPS, createArena, Parallax, vignetteTexture } from "../background.ts";
 import { lerp, type View } from "./view.ts";
 
@@ -16,6 +16,9 @@ function leanShare(dx: number, dy: number, intro: number): number {
   const far = Math.hypot(dx, dy) || 1;
   return (Math.min(INTRO_PAN, far * 0.35) * introPan(1 - intro / INTRO_SECONDS)) / far;
 }
+
+/** With two bosses it leans only sideways, where the first comes from: the ship stays below their name card. */
+const leanHeight = (bosses: readonly Boss[], camY: number): number => (bosses.length > 1 ? camY : bosses[0].y);
 
 export class Screen {
   private readonly app: Application;
@@ -101,9 +104,8 @@ export class Screen {
     view.intro = Math.max(0, view.intro - dt);
     const { bosses } = world;
     if (!(view.intro > 0) || bosses.length === 0 || !view.shakeEnabled) return;
-    // Towards the middle of two.
-    const dx = bosses.reduce((sum, b) => sum + b.x, 0) / bosses.length - view.camX;
-    const dy = bosses.reduce((sum, b) => sum + b.y, 0) / bosses.length - view.camY;
+    const dx = bosses[0].x - view.camX;
+    const dy = leanHeight(bosses, view.camY) - view.camY;
     const lean = leanShare(dx, dy, view.intro);
     view.camX += dx * lean;
     view.camY += dy * lean;
