@@ -1,5 +1,6 @@
 /** `pnpm sim --help` explains the options. */
-import { availableParallelism } from "node:os";
+import { availableParallelism, constants, setPriority, tmpdir } from "node:os";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 
@@ -19,6 +20,8 @@ import { MAX_THREAT } from "../../src/sim/meta/threat.ts";
 import type { EvolutionId } from "../../src/sim/types.ts";
 import { EVOLUTIONS, THIRD } from "../../src/sim/upgrades/evolutions.ts";
 import { MYTHIC_IDS } from "../../src/sim/upgrades/mythics.ts";
+import { checkSeeds, compare, loadResults, type Options, recordOf, type Saved, saveResults } from "./compare.ts";
+import { acquireLock } from "./lock.ts";
 import { summarize } from "./report.ts";
 import { playRun, type RunReport, type RunSpec } from "./run.ts";
 
@@ -44,7 +47,14 @@ const HELP = `Plays whole runs without graphics and summarises them.
   --events          go for shrines, zones and the split
   --open-at N       play with "Open level-ups yourself" on, and open them once N are waiting
   --reaction S      the bot's moves reach the ship this many real seconds later (default 0; 0.25 is like a person)
-  --jobs N          runs in parallel (default: CPU cores minus one)`;
+  --save FILE       keep each seed's result, and the options, to compare with later
+  --against FILE    play the seeds of a saved file again and say what changed, seed by seed
+  --jobs N          runs in parallel (default: two thirds of the CPU threads)
+
+Only one pnpm sim plays at a time on a computer. Others wait for it.`;
+
+const LOCK = join(tmpdir(), "voltswarm-sim.lock");
+const DEFAULT_JOBS = Math.max(1, Math.round((availableParallelism() * 2) / 3));
 
 /** A third form is only offered to a weapon mastered that far. */
 const masteryFor = (evolve: readonly EvolutionId[]): MasteryRanks =>
@@ -94,7 +104,16 @@ function loadoutFrom(values: LoadoutFlags, evolve: readonly EvolutionId[]): Load
   return loadout;
 }
 
-function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
+interface Parsed {
+  specs: RunSpec[];
+  jobs: number;
+  /** What was asked for, as it is saved: everything that shapes the runs. */
+  options: Options;
+  save?: string;
+  against?: string;
+}
+
+function parse(args: string[]): Parsed | null {
   const { values } = parseArgs({
     args,
     options: {
@@ -116,7 +135,9 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
       "pick-levels": { type: "boolean", default: false },
       "open-at": { type: "string" },
       reaction: { type: "string", default: "0" },
-      jobs: { type: "string", default: String(Math.max(1, availableParallelism() - 1)) },
+      save: { type: "string" },
+      against: { type: "string" },
+      jobs: { type: "string", default: String(DEFAULT_JOBS) },
     },
   });
   if (values.help) return null;
@@ -139,7 +160,8 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
     openAt,
     reaction,
   }));
-  return { specs, jobs: Math.min(whole("jobs", values.jobs, 1, 256), specs.length) };
+  const { save, against, jobs, ...options } = values;
+  return { specs, jobs: Math.min(whole("jobs", jobs, 1, 256), specs.length), options, save, against };
 }
 
 /** Each worker plays every `jobs`th run; the order of the results does not depend on timing. */
@@ -162,13 +184,47 @@ async function playAll(specs: RunSpec[], jobs: number): Promise<RunReport[]> {
   return results;
 }
 
+/** The saved file to compare with, refused before anything is played if its seeds are others. */
+function baselineFor({ against, specs }: Parsed): Saved | undefined {
+  if (against === undefined) return undefined;
+  const saved = loadResults(against);
+  checkSeeds(
+    saved,
+    specs.map((s) => s.seed),
+  );
+  return saved;
+}
+
+/** Waits for the computer to be free, then plays, and says how long the playing took. */
+async function playInTurn({ specs, jobs }: Parsed): Promise<{ runs: RunReport[]; took: number }> {
+  const release = await acquireLock(LOCK, (pid) =>
+    console.error(`Waiting for another pnpm sim (process ${pid}) to finish...`),
+  );
+  try {
+    // Lower, so that a game being played meanwhile stays smooth. The workers inherit it.
+    setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
+    const started = Date.now();
+    return { runs: await playAll(specs, jobs), took: (Date.now() - started) / 1000 };
+  } finally {
+    release();
+  }
+}
+
+/** Prints what the runs came to, and what is different from the saved ones. */
+function tell({ jobs, options, save, against }: Parsed, runs: RunReport[], took: number, baseline?: Saved): void {
+  console.log(summarize(runs));
+  console.log(`\n${took.toFixed(1)}s with ${jobs} in parallel`);
+  const now: Saved = { options, runs: runs.map(recordOf) };
+  if (baseline) console.log(`\n${compare(baseline, now, against!)}`);
+  if (save !== undefined) saveResults(save, now);
+}
+
 async function main(): Promise<void> {
   const parsed = parse(process.argv.slice(2).filter((a) => a !== "--"));
   if (!parsed) return console.log(HELP);
-  const started = Date.now();
-  const runs = await playAll(parsed.specs, parsed.jobs);
-  console.log(summarize(runs));
-  console.log(`\n${((Date.now() - started) / 1000).toFixed(1)}s with ${parsed.jobs} in parallel`);
+  const baseline = baselineFor(parsed);
+  const { runs, took } = await playInTurn(parsed);
+  tell(parsed, runs, took, baseline);
   if (runs.some((r) => r.outcome === "crash")) process.exitCode = 1;
 }
 

@@ -77,11 +77,17 @@ function formLines(runs: readonly RunReport[]): string[] {
   return ["Evolutions, among the runs that got that far:", ...rows];
 }
 
+function healthLine(runs: readonly RunReport[]): string {
+  const mean = runs.reduce((sum, r) => sum + r.health, 0) / Math.max(1, runs.length);
+  return `Average health ${(100 * mean).toFixed(1)}%, counting 0 after a death`;
+}
+
 export function summarize(runs: readonly RunReport[]): string {
   const n = runs.length;
   const count = (outcome: RunReport["outcome"]) => runs.filter((r) => r.outcome === outcome).length;
   const lines = [
     `Won ${percent(count("won"), n)} of ${n} runs`,
+    healthLine(runs),
     `Lost: ${count("died")} died before the boss, ${count("boss")} died to it, ${count("timeout")} ran out of time`,
     `Median: ended ${clock(median(runs.map((r) => r.time)))}, level ${median(runs.map((r) => r.level))}, ${Math.round(median(runs.map((r) => r.kills)))} kills`,
     ...timingLines(runs),

@@ -39,6 +39,11 @@ export interface RunReport {
   /** When its boss was due. */
   bossAt: number;
   forms: EvolutionId[];
+  /**
+   * Average share of max health up to the win or the loss, with 0 counted from a death to about
+   * when a won run would have ended.
+   */
+  health: number;
   damage: Partial<Record<DamageSource, number>>;
   /** How many Mythics it ended with, and when the fourth came, if it did. */
   mythics: number;
@@ -54,6 +59,8 @@ export interface RunReport {
 const TICK_LIMIT = 700 * 60;
 /** Added for endless: an hour. A run that gets there is taken to go on forever. */
 const ENDLESS_LIMIT = 3600 * 60;
+/** About how long a won boss fight takes. A run that died is counted as dead until then. */
+const BOSS_FIGHT_SECONDS = 30;
 
 /** How a lost run was lost. */
 function lossOf(world: World): Outcome {
@@ -89,6 +96,8 @@ interface Notes {
   elites: EliteTally;
   lives: LifetimeWatch;
   fourthAt?: number;
+  /** Share of max health, summed over the seconds played. */
+  health: number;
 }
 
 /** The bot's moves on their way to the ship, oldest first. */
@@ -104,7 +113,10 @@ function tick(world: World, spec: RunSpec, held: Input, pending: Pending, notes:
   }
   while (pending.length && pending[0].due <= world.tick) input = pending.shift()!.input;
   ask(world, spec, input);
+  const before = world.time;
   step(world, input);
+  const { hp, maxHp } = world.player;
+  notes.health += (Math.max(0, hp) / maxHp) * (world.time - before);
   // A press is delivered once.
   input.dash = false;
   tallyHits(notes.elites, world);
@@ -131,22 +143,31 @@ function drive(world: World, spec: RunSpec, notes: Notes): string | undefined {
   return unfinished(world);
 }
 
+/** Call when the run is first over, so that endless does not count. */
+function averageHealth(world: World, outcome: Outcome, sum: number): number {
+  const died = outcome === "died" || outcome === "boss";
+  const length = died ? Math.max(world.time, world.rules.bossAt + BOSS_FIGHT_SECONDS) : world.time;
+  return length > 0 ? sum / length : 0;
+}
+
 const describe = (e: unknown): string => (e instanceof Error ? (e.stack ?? e.message) : String(e));
 
 /** `world` is null when the run broke before there was one. */
 function reportOf(
   seed: string,
   world: World | null,
-  { elites, fourthAt }: Notes,
+  { elites, fourthAt, health }: Notes,
   error: string | undefined,
 ): RunReport {
   if (!world) {
-    const nothing = { time: 0, kills: 0, level: 0, bossAt: BOSS_SECONDS, forms: [], damage: {}, mythics: 0 };
+    const nothing = { time: 0, kills: 0, level: 0, bossAt: BOSS_SECONDS, forms: [], damage: {}, mythics: 0, health: 0 };
     return { seed, outcome: "crash", ...nothing, elites, error };
   }
+  const outcome = error ? "crash" : outcomeOf(world);
   return {
     seed,
-    outcome: error ? "crash" : outcomeOf(world),
+    outcome,
+    health: averageHealth(world, outcome, health),
     time: world.time,
     kills: world.kills,
     level: world.player.level,
@@ -180,7 +201,7 @@ function playOn(world: World, spec: RunSpec, notes: Notes, report: RunReport): R
 export function playRun(spec: RunSpec): RunReport {
   let world: World | null = null;
   let error: string | undefined;
-  const notes: Notes = { elites: newTally(), lives: new LifetimeWatch() };
+  const notes: Notes = { elites: newTally(), lives: new LifetimeWatch(), health: 0 };
   try {
     world = createWorld(spec.seed, spec.modifiers, spec.loadout);
     error = drive(world, spec, notes);

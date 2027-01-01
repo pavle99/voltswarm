@@ -581,7 +581,7 @@ Hardened, Swarm and Frenzy have ranks: switch the modifier on, then pick **I**, 
 
 ## Simulated runs
 
-`pnpm sim` plays whole runs without graphics, several at once, and reports the win rate, when runs ended, how many got a fourth Mythic, damage by weapon and how each evolution fared.
+`pnpm sim` plays whole runs without graphics, several at once, and reports the win rate, average health, when runs ended, how many got a fourth Mythic, damage by weapon and how each evolution fared.
 
 ```sh
 pnpm sim                                     # 30 runs, Spark with Arc on the Grid
@@ -594,7 +594,26 @@ pnpm sim --open-at 5                         # let level-ups wait, and open them
 pnpm sim --help                              # every option
 ```
 
-The same options and `--seed` give the same numbers, so run it before and after a balance change and compare. The bot is far worse than a person at reading a crowd: trust the differences, not the win rate itself. It also says nothing about how the game looks, sounds or feels.
+Average health is the share of max health from the start of a run to its win or loss, counting 0 from a death to about when a won run would have ended. It shows a change in difficulty with far fewer games than the win rate does.
+
+The same options and `--seed` give the same runs, so a change can be compared seed by seed. Save the runs once before it, then play the same seeds after it:
+
+```sh
+pnpm sim --runs 96 --upgrades --threat 8 --save /tmp/before.json
+pnpm sim --runs 96 --upgrades --threat 8 --against /tmp/before.json
+```
+
+The second ends with what changed in wins, average health and, with `--endless`, endless time, each with its 95% margin and a verdict:
+
+```
+Against /tmp/before.json: 96 of 96 runs came out differently, options that differ: modifiers (none) -> frenzy
+  wins            66.7% -> 49.0%    -17.7 points ± 12.0  clearly harder
+  average health  88.6% -> 84.5%    -4.1 points ± 1.8  clearly harder
+```
+
+If nothing changed it says `identical in all 96 runs`, which is the check for a change that shouldn't touch balance. The options may differ on purpose, for another ship or a modifier, but the seeds and the number of runs may not.
+
+It uses two thirds of the CPU threads at a lowered priority, and only one `pnpm sim` plays at a time on a computer: a second one waits for the first. The bot is far worse than a person at reading a crowd: trust the differences, not the win rate itself. It also says nothing about how the game looks, sounds or feels.
 
 ## Seeds
 
