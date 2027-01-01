@@ -314,11 +314,11 @@ A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (fro
 | Chill    | hits slow enemies down                     |
 | Splinter | every 5th hit jumps to a second enemy      |
 | Cull     | finishes off enemies below 7% health       |
-| Leech    | every 10th kill repairs 1 HP, capped       |
+| Leech    | every 10th kill repairs 1 HP, more if low  |
 | Opener   | +35% damage to enemies above 70% health    |
 | Salvage  | repairs 10% of max HP when elites fall     |
 
-All Leech mods share one cap of 0.5% of max HP a second, so more of them fill it sooner but don't raise it. About two seconds of it can be saved up (always at least 1 HP), and kills at full health or over the cap are lost. Salvage repairs 10% of max HP when an [elite](#elite-types) it hit in the last 4 seconds is destroyed, whatever finishes it off. Two weapons with it still repair once for one elite.
+All Leech mods share one cap of 0.5% of max HP a second, so more of them fill it sooner but don't raise it. Below 40% health it repairs 4 HP at a time, up to 2% of max HP a second, and a green ring closes on the ship each time. About two seconds of the cap can be saved up (always at least one repair), and kills at full health or over the cap are lost. Salvage repairs 10% of max HP when an [elite](#elite-types) it hit in the last 4 seconds is destroyed, whatever finishes it off. Two weapons with it still repair once for one elite.
 
 Where a run allows no repair ([Famine](#modifiers), or [threat level](#threat-levels) 10), Leech and Salvage are not offered and repair nothing.
 

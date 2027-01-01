@@ -7,8 +7,11 @@ export const FRACTURE = { every: 6, radius: 65, share: 0.6 };
 export const CHILL = { seconds: 0.35 };
 export const SPLINTER = { every: 5, range: 170, share: 0.5 };
 export const CULL = { below: 0.07, elite: 0.03 };
-/** `share` of max HP a second is the most all Leech mods repair together, and `seconds` of it can be saved up. */
-export const LEECH = { kills: 10, heal: 1, share: 0.005, seconds: 2 };
+/**
+ * `share` of max HP a second is the most all Leech mods repair together, and `seconds` of it can be saved up.
+ * With health under `low.below` of the full amount both the repair and the cap are `low`'s.
+ */
+export const LEECH = { kills: 10, heal: 1, share: 0.005, seconds: 2, low: { below: 0.4, heal: 4, share: 0.02 } };
 /** An elite hit within `seconds` of falling repairs `share` of max HP. */
 export const SALVAGE = { seconds: 4, share: 0.1 };
 export const OPENER = { above: 0.7, power: 1.35 };

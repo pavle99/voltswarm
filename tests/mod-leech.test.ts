@@ -59,6 +59,41 @@ test("at low max HP 1 HP can still be paid", () => {
   expect(w.player.hp).toBe(51);
 });
 
+test("below 40% health it repairs four times as much, with a cap four times as high", () => {
+  const w = hurt("arc");
+  w.player.hp = 70;
+  wait(w, 60);
+  kill(w, LEECH.kills);
+  expect(w.player.hp).toBe(70 + LEECH.low.heal);
+  expect(w.events.items.slice(0, w.events.count).some((e) => e.type === "leech")).toBe(true);
+
+  // 2% of 200 HP is 4 HP a second, and two seconds of it can be saved up.
+  w.player.hp = 10;
+  wait(w, 60);
+  kill(w, LEECH.kills * 20);
+  expect(w.player.hp).toBe(18);
+  wait(w, 1.01);
+  kill(w, LEECH.kills * 20);
+  expect(w.player.hp).toBe(22);
+});
+
+test("from 40% health up it is as it was", () => {
+  const w = hurt("arc");
+  w.player.hp = w.player.maxHp * LEECH.low.below;
+  wait(w, 60);
+  kill(w, LEECH.kills * 20);
+  expect(w.player.hp).toBe(80 + LEECH.seconds);
+});
+
+test("with no repair it repairs nothing", () => {
+  const w = hurt("arc");
+  w.rules.healDrops = false;
+  w.player.hp = 10;
+  wait(w, 60);
+  kill(w, LEECH.kills * 20);
+  expect(w.player.hp).toBe(10);
+});
+
 test("kills at full health are not saved up", () => {
   const w = hurt("arc");
   wait(w, 60);

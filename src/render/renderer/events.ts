@@ -45,6 +45,7 @@ const HIT_COLOR = bgr(0xfff1d0);
 const PICKUP_COLOR = bgr(0x9dff5c);
 const BLINK_COLOR = bgr(0xb98bff);
 const MAGNET_COLOR = PICKUP_BGR.magnet;
+const LEECH_COLOR = bgr(0x5dff9e);
 
 /** Weapons whose "fire" events are drawn, by the event's `kind`. */
 const FIRED: Partial<Record<string, Handler>> = {
@@ -189,6 +190,11 @@ const HANDLERS: Partial<Record<EventType, Handler>> = {
   },
   pickup: ({ effects: fx }, e) => {
     fx.burst(e.x, e.y, 2, 90, 0.25, 2.5, PICKUP_COLOR);
+  },
+  // A ring closing on the ship, for the repairs that are pulling it back from the edge.
+  leech: ({ effects: fx }, e) => {
+    fx.wave(e.x, e.y, 46, 8, 0.3, 3, LEECH_COLOR);
+    fx.burst(e.x, e.y, 5, 90, 0.35, 3, LEECH_COLOR);
   },
   levelup: ({ effects: fx }, _e, world) => {
     fx.burst(world.player.x, world.player.y, 60, 420, 0.7, 4.5, PLAYER_COLOR);
