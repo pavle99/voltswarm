@@ -126,7 +126,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 
 Any repair that would go past full health builds a shield instead, up to 10% of max HP: pickups, the Calm beacon, the Repair card, Leech, Salvage, max HP taken with repair, and the full repair a boss gives in [endless](#endless). Hits use it up before health, and it stays until they do. It shows as a pale rim and block on the health bar, and as a number after your health.
 
-A hit that only takes shield is still a hit, with its moment of safety and its place on the death screen. The drop to 1× looks at health alone, and a shrine takes its price from health. Where a run allows no repair ([Famine](#modifiers), or [threat level](#threat-levels) 10) there is no shield.
+A hit that only takes shield is still a hit, with its moment of safety and its place on the death screen. The drop to 1× looks at health alone, and a shrine takes its price from health. Where a run allows no repair ([Famine](#modifiers)) there is no shield.
 
 ## Elite types
 
@@ -228,6 +228,7 @@ At Threat 10 the boss of the run arrives together with a second one, from two si
 Destroying the boss (both, at Threat 10) wins the run, and it is paid at once: Charge, unlocks, achievements, records and the next threat level. The end screen then offers **Keep going**: the same build in the same place, with full health and two seconds of safety. Nothing after that can take the win away. The daily run has no endless part.
 
 - For the first minute and a half enemies are a little weaker than at the win. They gain 22% health and 13% damage every minute, without a limit, and Drifters slowly make room for tougher kinds. Their speed and numbers stay as they were at the win, and there is no overload.
+- From 10:00 after the win that growth speeds up by itself, smoothly, so no build lasts forever. By 15:00 enemies have about 1.7 times the health they would otherwise have and by 20:00 about 9 times, while damage gains far less. The end is a swarm you can't clear fast enough: most builds are done by 20:00, and only the very strongest get near 25:00.
 - A boss returns 1:45 after the last one fell, tougher each time. Destroying it restores your health and leaves a rich cache. On The Grid the bosses take turns. They come alone at every threat level. The swarm is thinner during the fight and for the first seconds after it, but comes back in full if a boss is left alive for long. No closing ring and no elite comes in the first 15 seconds after a boss: what was due then arrives at the end of them.
 - Every level costs 3,000 XP, however high you are, which is four to six levels a minute.
 - Every level gained adds 2% max HP, compounding, and repairs by what it added (no repair in Famine). It comes on top of whatever card you take.
@@ -347,7 +348,7 @@ A mod changes how one weapon behaves. Reaching levels 32, 37, 42, 47 and 53 (fro
 
 All Leech mods share one cap of 0.5% of max HP a second, so more of them fill it sooner but don't raise it. Below 40% health it repairs 4 HP at a time, up to 2% of max HP a second, and a green ring closes on the ship each time. About two seconds of the cap can be saved up (always at least one repair), and kills at full health or over the cap are lost. Salvage repairs 10% of max HP when an [elite](#elite-types) it hit in the last 4 seconds is destroyed, whatever finishes it off. Two weapons with it still repair once for one elite.
 
-Where a run allows no repair ([Famine](#modifiers), or [threat level](#threat-levels) 10), Salvage is not offered and repairs nothing. Leech goes on working at its ordinary rate, without the boost below 40% and without building a shield.
+Where a run allows no repair ([Famine](#modifiers)), Salvage is not offered and repairs nothing. Leech goes on working at its ordinary rate, without the boost below 40% and without building a shield.
 
 Four of them have to be earned first, each with an [achievement](#achievements): Fracture by winning on The Rift, Chill by winning on The Foundry, Overload by winning at Threat 3 or higher, and Echo by destroying three bosses in one endless run. The daily run has all ten.
 
