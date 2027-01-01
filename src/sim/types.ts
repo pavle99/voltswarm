@@ -205,7 +205,6 @@ export interface Enemy extends Body, Affixed {
   echoAt: number;
   echoFrom: WeaponId | "";
   near: Near;
-  /** Only a boss has one. */
   fight: BossFight | null;
   dead: boolean;
 }

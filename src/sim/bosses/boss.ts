@@ -1,5 +1,5 @@
 import { DT, RUN_SECONDS } from "../constants.ts";
-import { bossDue, endlessGrowth } from "../endless.ts";
+import { bossDue, endlessGrowth, endlessOverrun } from "../endless.ts";
 import { addEnemy, moveAlong, setPhase } from "../enemies/enemy-core.ts";
 import { dropChest } from "../loot/chests.ts";
 import { endlessBossDown } from "../meta/endless.ts";
@@ -50,7 +50,7 @@ function arrive(world: World, kind: BossKind, x: number, y: number, paired: bool
   e.speed = body.speed;
   e.hp = e.maxHp = e.maxHp * (STAGE_HP[stage] * body.hp) * world.rules.bossHp * endlessGrowth(world, "enemyHp");
   const pairHp = paired ? PAIR_HP[stage] : undefined;
-  e.hp = e.maxHp = e.maxHp * (pairHp ?? 1);
+  e.hp = e.maxHp = e.maxHp * (pairHp ?? 1) * endlessOverrun(world);
   const boss = enterFight(world, e, kind, pairHp);
   world.events.push("bossSpawn", boss.x, boss.y);
   return boss;

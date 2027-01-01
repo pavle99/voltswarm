@@ -1,6 +1,7 @@
 /** Creating, placing and moving a single enemy. Kept apart so any behaviour module can use it. */
 import { clampToArena } from "../arena.ts";
 import { DT } from "../constants.ts";
+import { endlessOverrun } from "../endless.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale, speedScale } from "../scaling.ts";
 import { pushOut } from "../terrain/cover.ts";
@@ -77,7 +78,8 @@ export function addEnemy(world: World, asked: EnemyKind, x: number, y: number, h
   }
   const { rules } = world;
   // The boss fight has a time limit, so it gets only half the flat extra health and none of a threat level's late part.
-  e.hp = e.maxHp = info.hp * hpScale * (boss ? 1 + (rules.enemyHp - 1) / 2 : ruleNow(world, "enemyHp"));
+  e.hp = e.maxHp =
+    info.hp * hpScale * (boss ? 1 + (rules.enemyHp - 1) / 2 : ruleNow(world, "enemyHp") * endlessOverrun(world));
   e.speed = info.speed * (boss ? 1 : speedScale(world.time) * ruleNow(world, "enemySpeed"));
   e.damage = info.damage * (boss ? 1 : damageScale(world.time)) * ruleNow(world, "enemyDamage");
   e.xp = info.xp;
