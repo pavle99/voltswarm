@@ -2,7 +2,7 @@
 import { SHIPS } from "../../sim/meta/meta.ts";
 import { TRAITS } from "../../sim/traits/traits.ts";
 import type { World } from "../../sim/types.ts";
-import { damageList, modifierList } from "../build.ts";
+import { damageSection, modifierList } from "../build.ts";
 import { button, el } from "../dom.ts";
 import { upgradeDetails, weaponDetails } from "../item-cards.ts";
 import { threatList } from "../meta.ts";
@@ -23,7 +23,7 @@ function statsPage(world: World): HTMLElement {
     "div",
     "vs-section",
     statList(statRows(world)),
-    section("Damage dealt", damageList(world)),
+    damageSection(world),
     ...(threat ? [section(`Threat ${threat}`, threatList(threat))] : []),
     ...(world.modifiers.length ? [section("Modifiers", modifierList(world.modifiers, "text"))] : []),
     el("p", "vs-seed-line", "Seed ", el("code", "", world.seed)),

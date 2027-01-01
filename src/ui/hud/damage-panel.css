@@ -1,0 +1,168 @@
+/* Damage per second and in total, under the kills and the speed button. */
+.vs-dps {
+  position: absolute;
+  top: calc(118 * var(--vs-u));
+  right: calc(8 * var(--vs-u));
+  width: calc(232 * var(--vs-u));
+  padding: calc(6 * var(--vs-u)) calc(9 * var(--vs-u)) calc(7 * var(--vs-u));
+  font-size: calc(12.5 * var(--vs-u));
+  line-height: calc(17 * var(--vs-u));
+  font-variant-numeric: tabular-nums;
+  /* Dark enough for a full swarm with its numbers, and no edge to draw the eye. */
+  background: rgb(4 8 18 / 0.87);
+  border-radius: calc(8 * var(--vs-u));
+  pointer-events: none;
+  /* What changes in here leaves the rest of the HUD alone. */
+  contain: layout paint style;
+}
+
+.vs-dps-head {
+  display: flex;
+  align-items: baseline;
+  gap: calc(5 * var(--vs-u));
+}
+
+.vs-dps-head small {
+  font-size: calc(10.5 * var(--vs-u));
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vs-dim);
+}
+
+.vs-dps-all {
+  font-size: calc(22 * var(--vs-u));
+  font-weight: 800;
+  line-height: calc(28 * var(--vs-u));
+}
+
+.vs-dps-sum {
+  margin-left: auto;
+  font-size: calc(14 * var(--vs-u));
+  font-weight: 700;
+}
+
+/* Fixed columns, so nothing moves while it counts. */
+.vs-dps li {
+  --vs-accent: var(--vs-dim);
+  display: grid;
+  grid-template-columns: calc(15 * var(--vs-u)) minmax(0, 1fr) calc(46 * var(--vs-u)) calc(46 * var(--vs-u));
+  align-items: center;
+  column-gap: calc(6 * var(--vs-u));
+  margin-top: calc(4 * var(--vs-u));
+}
+
+.vs-dps li.vs-dps-weapon {
+  --vs-accent: var(--vs-cyan);
+}
+
+.vs-dps li.vs-dps-evolved {
+  --vs-accent: var(--vs-gold);
+}
+
+.vs-dps li.vs-dps-mythic {
+  --vs-accent: #ff8b96;
+}
+
+.vs-dps-icon {
+  display: flex;
+  height: calc(15 * var(--vs-u));
+}
+
+.vs-dps .vs-icon {
+  width: calc(15 * var(--vs-u));
+  height: calc(15 * var(--vs-u));
+  color: var(--vs-accent);
+}
+
+.vs-dps-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* By number, since the name can be gone. */
+.vs-dps-rate {
+  grid-column: 3;
+}
+
+.vs-dps-total {
+  grid-column: 4;
+}
+
+.vs-dps-rate,
+.vs-dps-total {
+  text-align: right;
+}
+
+.vs-dps-rate {
+  font-weight: 700;
+}
+
+.vs-dps-total {
+  color: var(--vs-dim);
+}
+
+.vs-dps-bar {
+  grid-column: 2 / -1;
+  height: calc(2 * var(--vs-u));
+  background: rgb(143 169 189 / 0.16);
+}
+
+.vs-dps-bar i {
+  display: block;
+  height: 100%;
+  background: var(--vs-accent);
+  opacity: 0.75;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* On the pause and end screens the same numbers are on the screen itself. */
+#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-summary):not([hidden])) .vs-dps {
+  display: none;
+}
+
+/*
+ * The Tab card has the same corner, and is too tall to share it. Next to that card the panel would cover the boss
+ * bar in a small window, so it goes to the other side, under the badge for waiting level-ups.
+ */
+#ui:has(> .vs-statcard:not([hidden])) .vs-dps {
+  top: calc(84 * var(--vs-u));
+  right: auto;
+  left: calc(8 * var(--vs-u));
+}
+
+/* The debug panel starts there too. */
+#ui:has(> .vs-statcard:not([hidden])):has(.vs-dps:not([hidden])) .vs-debug {
+  left: calc(248 * var(--vs-u));
+}
+
+/* On a card choice it stands over the dimmed layer, but under the weapons' hover cards. */
+@media (min-width: 1020px) {
+  #ui:has(> .vs-overlay:is(.vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-dps {
+    z-index: 1;
+  }
+}
+
+/* Not enough room beside the cards: without the words. */
+@media (max-width: 1199px) {
+  #ui:has(> .vs-overlay:is(.vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-dps {
+    width: calc(150 * var(--vs-u));
+  }
+
+  #ui:has(> .vs-overlay:is(.vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-dps :is(.vs-dps-name, small) {
+    display: none;
+  }
+}
+
+/* The same beside a fourth card. */
+@media (max-width: 1439px) {
+  #ui:has(> .vs-overlay:not([hidden]) .vs-card:nth-child(4)) .vs-dps {
+    width: calc(150 * var(--vs-u));
+  }
+
+  #ui:has(> .vs-overlay:not([hidden]) .vs-card:nth-child(4)) .vs-dps :is(.vs-dps-name, small) {
+    display: none;
+  }
+}

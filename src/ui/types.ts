@@ -44,6 +44,7 @@ export interface UiCallbacks {
   onToggleMute(): void;
   onToggleNumbers(): void;
   onToggleBars(): void;
+  onToggleDamage(): void;
   onToggleHold(): void;
   onTogglePick(): void;
   onVolume(kind: VolumeKind, value: number): void;
@@ -86,6 +87,8 @@ export interface Ui {
   showStart(settings: Settings, profile: Profile): void;
   /** Whether the HUD may pulse, as the Flashing setting says. */
   setFlashing(on: boolean): void;
+  /** Whether the HUD has the damage panel. */
+  setDamagePanel(on: boolean): void;
   /** Redraws the start screen or Workshop after the profile changed. */
   setProfile(profile: Profile): void;
   /** Calling again refreshes toggle labels. */

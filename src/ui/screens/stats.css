@@ -93,6 +93,26 @@
   margin: 8px 0 0;
 }
 
+/* No wider than the room beside three cards: a long value takes a second line. */
+@media (max-width: 1439px) {
+  #ui .vs-statcard {
+    max-width: calc(272 * var(--vs-u));
+  }
+
+  .vs-statcard .vs-statlist {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+
+/* Closer together in a short window, so the longest list still ends above the chips at the bottom. */
+@media (max-height: 800px) {
+  .vs-statcard .vs-statlist {
+    gap: calc(1 * var(--vs-u)) calc(14 * var(--vs-u));
+    font-size: calc(13 * var(--vs-u));
+    line-height: 1.25;
+  }
+}
+
 #ui .vs-statcard[hidden] {
   display: none;
 }
@@ -240,4 +260,12 @@
 .vs-daily-button small {
   font-size: 11px;
   color: var(--vs-dim);
+}
+
+.vs-damage-sum {
+  color: var(--vs-dim);
+}
+
+.vs-damage-sum b {
+  color: var(--vs-text);
 }

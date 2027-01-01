@@ -45,6 +45,7 @@ For the optimized build, run `pnpm build`, then `pnpm start`. `dist/` is static 
 | E or the HUD badge  | open the level-ups that wait, with that setting on             |
 | Tab                 | show or hide your current stats                                |
 | Esc / P             | pause                                                          |
+| T                   | damage panel on/off                                            |
 | F or the HUD button | game speed: 1×, 2×, 3×, 5×                                     |
 | M                   | mute                                                           |
 | K                   | screen shake and hit stop on/off                               |
@@ -79,11 +80,19 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; the timer and boss bar top centre; kills and game speed top right; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Hover a weapon there (or Tab to it), in a run, on a card choice, at a chest or while paused (in a window at least 1360px wide; narrower, the pause screen's Weapons tab has the same), for its level or evolved form, damage, mods, and where its bonus damage came from: level-up cards, caches and automatic Amplifies (a run saved before 0.17 shows the part it can't tell apart as "earlier"). Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. The Mythic slot that only a [shrine](#map-events) can fill is red and comes last. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Stats from the choice of three](#choice-of-three) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship, with any [shield](#shield) after it. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right, with the [damage panel](#damage-panel) under them; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Hover a weapon there (or Tab to it), in a run, on a card choice, at a chest or while paused (in a window at least 1360px wide; narrower, the pause screen's Weapons tab has the same), for its level or evolved form, damage, mods, and where its bonus damage came from: level-up cards, caches and automatic Amplifies (a run saved before 0.17 shows the part it can't tell apart as "earlier"). Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. The Mythic slot that only a [shrine](#map-events) can fill is red and comes last. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Stats from the choice of three](#choice-of-three) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship, with any [shield](#shield) after it. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
 The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
 A card for a new weapon or passive says which slot it would take. On level-up, ← and → move between the cards and Space or Enter takes one. Number keys still work.
+
+### Damage panel
+
+Under the speed button: what the whole ship does a second right now, the run's total damage, and the six biggest sources with the same two numbers and a bar for their share, measured against the biggest. Everything that does damage counts, such as Mythics, Overload, the ship's trait and the Foundry's floor. Whatever is left goes into **Other**. Damage per second covers the last 5 seconds of game time, so the game speed doesn't change it, and it starts again from nothing when a saved run is continued. The numbers change four times a second, the order once.
+
+**T** or the settings switch it off and on, also while level-up cards are open. It is on to begin with. With the Tab card open it moves to the left side, under the badge for waiting level-ups. Beside four cards in a window under 1440px wide it drops the names.
+
+A weapon's hover card has the same numbers for that weapon. The pause and end screens show the total and the run's average above the list of sources.
 
 ## Ship abilities
 
@@ -383,7 +392,7 @@ A run gets in when it pays: quitting, restarting or using F4 or F6 keeps it out.
 
 ## Settings
 
-Screen shake, flashing, damage numbers, health bars, [Open level-ups yourself](#opening-level-ups-yourself), [Pick level-ups for me in endless](#endless), mute, the two volumes, game speed and whether the stats card is open are saved in the browser and restored on the next visit.
+Screen shake, flashing, damage numbers, the [damage panel](#damage-panel), health bars, [Open level-ups yourself](#opening-level-ups-yourself), [Pick level-ups for me in endless](#endless), mute, the two volumes, game speed and whether the stats card is open are saved in the browser and restored on the next visit.
 
 **Game speed** drops to 1× by itself the moment the Reaver or a boss arrives, in endless too, and the HUD button swells pink. Speed up again whenever you like: it is left alone until the next arrival, and it stays at 1× until you change it. The speed you chose stays saved, so the next run starts at it. A run continued in the middle of such a fight starts at 1×.
 
