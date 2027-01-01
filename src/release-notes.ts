@@ -1,5 +1,7 @@
 /** What each version brought, for players. The top entry is the version of the game. */
 
+import { OLDER_RELEASES } from "./release-notes-older.ts";
+
 export interface Release {
   /** 0.MINOR.PATCH: minor for new content, patch for fixes, balance and polish. */
   readonly version: string;
@@ -10,8 +12,6 @@ export interface Release {
   readonly changed?: readonly string[];
   readonly fixed?: readonly string[];
 }
-
-const SAVES_LOST = "Runs saved in an earlier version can't be continued.";
 
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
@@ -170,132 +170,7 @@ export const RELEASES: readonly [Release, ...Release[]] = [
       "This list of what each version brought. It opens at the first one you haven't seen.",
     ],
   },
-  {
-    version: "0.9.0",
-    date: "2026-12-27",
-    title: "Mastery",
-    added: [
-      "Weapon mastery in the Workshop: every weapon gets a signature mod and a third evolution.",
-      "Every elite has a type with a trait of its own.",
-      "Cover that stops enemy shots, and reactors you can blow up.",
-      "The Rift and the Foundry have their own Drifters, Darts and Bulwarks.",
-      "The end screen says what destroyed you, with the last three hits.",
-    ],
-    changed: [
-      "Thrusters build momentum, Magnet sends out a shockwave and Breaker cracks enemies.",
-      "Small gems far from the ship are dimmer, and the clock and kill count are easier to read over the swarm.",
-    ],
-  },
-  {
-    version: "0.8.1",
-    date: "2026-12-27",
-    title: "Smoother fights",
-    changed: [
-      "The game drops to 1× when the Reaver or a boss arrives.",
-      "Lance is a starting weapon like the others.",
-      "In endless, every third automatic Amplify is a choice of three.",
-      "Automatic Amplifies show under the ship.",
-    ],
-    fixed: [
-      "The level-up screen no longer goes dead after a banish.",
-      "Fastest boss times that are no longer possible are cleared.",
-    ],
-  },
-  {
-    version: "0.8.0",
-    date: "2026-12-27",
-    title: "The Reaver",
-    added: [
-      "The Reaver, a mini-boss halfway through a run. Beating it brings a weapon mod.",
-      "Weapon mods, which change how a weapon works.",
-      "A trait for each ship.",
-      "13 new goals. The ones you had already reached are paid at once.",
-    ],
-    changed: [
-      "Amplify is given by itself when there is nothing to choose.",
-      "The Rift is now the easier of the two later stages.",
-      SAVES_LOST,
-    ],
-  },
-  {
-    version: "0.7.0",
-    date: "2026-12-27",
-    title: "The Foundry and endless",
-    added: [
-      "The Foundry, a third stage whose floor plates charge and discharge, with its own boss, the Turbine.",
-      "Endless: keep going after a win, against growing enemies and returning bosses.",
-      "Three weapons: Mines, Drones and Harpoon.",
-      "Seven new Mythics, and a choice of three at set levels.",
-      "Runs can start with Wake, Mines, Drones or Harpoon.",
-    ],
-    changed: ["Most of the danger now comes in the second half of a run.", "A clearer Run setup screen.", SAVES_LOST],
-  },
-  {
-    version: "0.6.0",
-    date: "2026-12-26",
-    title: "Slots and Amplify",
-    added: [
-      "Wake, a weapon that leaves a trail behind the ship, with sparks that jump to nearby enemies.",
-      "Weapon and passive slots, so a build has to choose.",
-      "Amplify cards.",
-    ],
-    changed: [SAVES_LOST],
-  },
-  {
-    version: "0.5.0",
-    date: "2026-12-25",
-    title: "Two paths",
-    added: [
-      "Two evolutions to choose from for each weapon.",
-      "Map events: shrines, hold zones and a split path.",
-      "Bosses have shields, and armour that breaks off with each one.",
-      "Each ship has its own hull and trail, and enemies are animated and break into pieces.",
-    ],
-    changed: [
-      "Health and dash sit under the ship, and the pause screen has tabs.",
-      "Upgrades can be picked with the keyboard, and HUD items explain themselves on hover.",
-      "Workshop ranks can be refunded one at a time.",
-      SAVES_LOST,
-    ],
-  },
-  {
-    version: "0.4.0",
-    date: "2026-12-22",
-    title: "The Rift",
-    added: ["The Rift, a second stage with three new enemies and its own boss, the Sunderer.", "Threat levels."],
-    changed: [SAVES_LOST],
-  },
-  {
-    version: "0.3.0",
-    date: "2026-12-22",
-    title: "Elites and evolutions",
-    added: [
-      "An ability on Space for each ship: dash, blink or leap.",
-      "Elites, and the chests they drop.",
-      "Weapon evolutions.",
-      "Daily runs and achievements.",
-      "New enemies and timed swarms.",
-    ],
-  },
-  {
-    version: "0.2.0",
-    date: "2026-12-22",
-    title: "The Workshop",
-    added: [
-      "The Workshop, records and unlocks.",
-      "More ships, the Lance weapon and a second boss, the Matriarch.",
-      "Pickups, run modifiers and game speed.",
-      "Upgrade rarities, critical hits and Mythic upgrades.",
-      "Saved runs with Continue, and settings that are kept between visits.",
-      "Damage numbers, health bars and volume sliders.",
-    ],
-  },
-  {
-    version: "0.1.0",
-    date: "2026-12-22",
-    title: "First playable",
-    added: ["Three weapons (Arc, Orbit and Pulse), level-ups, seeded runs and a boss."],
-  },
+  ...OLDER_RELEASES,
 ];
 
 /** The version of the game. */
