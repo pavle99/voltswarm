@@ -82,8 +82,11 @@ export const THREATS: readonly ThreatInfo[] = [
   },
   {
     name: "Warlords",
-    description: "Every elite has two types at once, and makes the attacks of both.",
-    apply: (r) => void (r.twinElites = true),
+    description: "Every elite has two types at once and makes the attacks of both. Enemies have 20% more health.",
+    apply: (r) => {
+      r.twinElites = true;
+      r.enemyHp *= 1.2;
+    },
     late: {},
   },
   {

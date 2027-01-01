@@ -124,7 +124,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 
 ## Elite types
 
-Every elite has a type, on top of whatever kind of enemy it is. Its name is announced as it arrives, and it shows the same colour and shape around it, on the badge by its health bar and on the off-screen arrow. A gold ring means it drops a cache.
+Every elite has a type, on top of whatever kind of enemy it is, and [from Threat 9](#stages-and-threat-levels) it has two. Its name is announced as it arrives, and it shows the same colour and shape around it, on the badge by its health bar and on the off-screen arrow. A gold ring means it drops a cache.
 
 An elite doesn't turn up unannounced: its name appears with a line on what it does, and while it is on its way rings close on its off-screen arrow.
 
@@ -143,6 +143,7 @@ An elite doesn't turn up unannounced: its name appears with a line on what it do
 - Every attack is marked long enough for the slowest ship to fly out of it without its ability. Only one elite attacks at a time, so two that arrive together take turns.
 - Shielded, Splitting, Volatile and Warding elites attack once. Hunter and Pulling ones go on repeating theirs.
 - From 5:00 two elites of different types sometimes arrive together, never a Pulling one with a Volatile one.
+- From Threat 9 every elite has two different types, and both work in full. It wears both shapes, one outside the other, a badge at each end of its health bar, and both names are announced. It makes their attacks in turn, about a second apart, and is protected until it has made both. The 7 seconds start over for the second. Afterwards Hunter and Pulling go on repeating. Pulling and Volatile never share an elite, and two that arrive together share no type. Where a kind has only one type open early in a run, the next one to join comes early.
 - A type the living elites don't have yet is picked first. Some don't go on some kinds: a Burster is never Volatile, a Herald never Warding, a Dart, Blinker or Spitter never Hunter, a Siphon never Pulling, and a Cluster never Splitting.
 - From 3:00 elites also get tougher than the swarm does, up to 30% more health at 7:00.
 - A splitting elite drops one cache, when it first breaks. Cull can't finish off an elite that is still protected or whose shield holds. Harpoon's daze calls off a charge or a pull only once the protection is gone. Stasis freezes their attacks, and the 7 seconds, along with them. Bombs and reactors hurt a protected elite but stop at the same floor.
@@ -485,7 +486,7 @@ Levels 1 to 5 put most of their difficulty in the second half: what one adds is 
 | 6     | Rationed   | half as many pickups, Repair included                                                           | ×2.75      |
 | 7     | Flooded    | 20% more enemies                                                                                | ×3.25      |
 | 8     | Relentless | enemies 10% faster and 10% harder-hitting                                                       | ×4         |
-| 9     | Warlords   | 20% more enemy health; elites come 20% sooner after each other                                  | ×5         |
+| 9     | Warlords   | every elite has two types; 20% more enemy health                                                | ×5         |
 | 10    | Last Stand | no Repair                                                                                       | ×6         |
 
 ## Modifiers
