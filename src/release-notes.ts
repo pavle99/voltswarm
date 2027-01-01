@@ -16,6 +16,19 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.24.0",
+    date: "2027-01-01",
+    title: "Threat follows you into endless",
+    added: [
+      "At Threat 10 two bosses come at once in endless too, every time, and leave two rich caches.",
+      "Two new cards in the choice of three: Warhead (+15% crit damage) and Charm (+10 Luck).",
+    ],
+    changed: [
+      "Elites in endless last long enough to attack.",
+      "Regenerator repairs twice as much: 0.2% of your max HP a second per level.",
+    ],
+  },
+  {
     version: "0.23.0",
     date: "2027-01-01",
     title: "Steady repair",
