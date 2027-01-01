@@ -8,7 +8,7 @@ import type { EvolutionId, World } from "../src/sim/types.ts";
 import { AEGIS } from "../src/sim/weapons/aegis.ts";
 import { PAYLOAD } from "../src/sim/weapons/payload.ts";
 import { createWorld } from "../src/sim/world.ts";
-import { dummy, emptyWorld, lost, run, seen } from "./mythic-world.ts";
+import { crown, dummy, emptyWorld, lost, run, seen } from "./mythic-world.ts";
 
 function armed(evolved: EvolutionId | undefined, ...mods: ModId[]): World {
   const w = emptyWorld();
@@ -105,7 +105,7 @@ test.each([undefined, "hive", "wolfpack"] as const)(
 );
 
 /** A crowd round the ship, kept in place and replaced as it falls. */
-function fight(mods: ModId[], hp: number) {
+function fight(mods: ModId[], hp: number, elite = false) {
   const w = armed("aegis", ...mods);
   w.player.hp = 1;
   let made = 0;
@@ -118,6 +118,7 @@ function fight(mods: ModId[], hp: number) {
       const r = 70 + 30 * (made++ % 5);
       dummy(w, w.player.x + Math.cos(a) * r, w.player.y + Math.sin(a) * r, hp, "drifter");
     }
+    if (elite) crown(w);
     run(w, 1);
     w.pickups.count = 0;
     hits += seen(w, "hit");
@@ -147,6 +148,7 @@ const WORKS: Record<Exclude<ModId, SignatureId>, () => void> = {
     expect(fought.kills).toBeGreaterThanOrEqual(110);
     expect(fought.healed).toBe(true);
   },
+  salvage: () => expect(fight(["salvage"], 30, true).healed).toBe(true),
   chill: () => expect(fight(["chill"], 1e7).slowed).toBe(true),
   repulsor: () => expect(fight(["repulsor"], 1e7).dealt).not.toBe(fight([], 1e7).dealt),
 };

@@ -196,6 +196,8 @@ export interface Enemy extends Body, Affixed {
   slow: number;
   /** The tick Breaker's crack wears off. */
   crackedUntil: number;
+  /** The tick until which Salvage counts an elite as hit. */
+  salvageUntil: number;
   /** Mods: hits counted towards a Fracture, the tick Repulsor can push again, and the Echo still to land. */
   modHits: number;
   shoveAt: number;
@@ -208,9 +210,7 @@ export interface Enemy extends Body, Affixed {
   dead: boolean;
 }
 
-export interface Boss extends Enemy {
-  fight: BossFight;
-}
+export type Boss = Enemy & { fight: BossFight };
 
 /** shrine: health for a mythic. zone: hold it for a cache. onslaught / calm: the two sides of a split. */
 export type SiteKind = "shrine" | "zone" | "onslaught" | "calm";
@@ -360,6 +360,8 @@ export interface Player extends Body {
   radius: number;
   hp: number;
   maxHp: number;
+  /** Built by repair past full health, and used up by hits before it. */
+  shield: number;
   level: number;
   xp: number;
   xpToNext: number;

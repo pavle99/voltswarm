@@ -125,11 +125,12 @@ export function restoreRun(text: string): World | null {
     const { plain } = data;
     const world = createWorld(plain.seed, plain.modifiers, plain.loadout);
     // A run saved before the map had anything on it goes on without: a chest could lie where cover would be.
-    const { queue, modState } = world;
+    const { queue, modState, player } = world;
     Object.assign(world, { terrain: emptyTerrain() }, plain);
     // A save from before one of these was kept goes on with it empty.
     world.queue = { ...queue, ...world.queue };
     world.modState = { ...modState, ...world.modState };
+    world.player = { ...player, ...world.player };
     // A stream added since the save was made keeps its starting state.
     STREAMS.forEach((name, i) => {
       if (data.rng[i] !== undefined) world.rng[name].state = data.rng[i];

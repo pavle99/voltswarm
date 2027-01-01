@@ -125,6 +125,7 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   crit: SFX.crit,
   hurt: SFX.hurt,
   pickup: SFX.pickup,
+  leech: -1,
   levelup: SFX.levelup,
   choose: SFX.choose,
   bossSpawn: SFX.bossSpawn,

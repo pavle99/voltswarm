@@ -10,6 +10,7 @@ export type EventType =
   | "kill" // enemy died; kind = enemy kind
   | "hurt" // player damaged; value = damage, kind = what did it
   | "pickup" // gem collected; value = xp
+  | "leech" // Leech repaired a player low on health, at (x, y); value = HP
   | "levelup"
   | "choose" // upgrade picked
   | "bossShield" // the boss at (x, y) raised a shield

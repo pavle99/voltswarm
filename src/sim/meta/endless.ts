@@ -1,5 +1,6 @@
 /** Going on after a won run: starting it, its bosses, and paying for it once it ends. */
 import { BOSS_CALM, BOSS_GAP, ENDLESS_LEVEL_XP } from "../endless.ts";
+import { repair } from "../repair.ts";
 import type { World } from "../types.ts";
 import { type AchievementId, newlyDone, rewardFor } from "./achievements.ts";
 import { BOSSES, type BossId, type Loadout, type Profile } from "./meta.ts";
@@ -54,7 +55,7 @@ function rotated(loadout: Loadout): Loadout {
 /** Clears the stage of the boss that just fell, restores the player and sets when the next one comes. */
 function awaitBoss(world: World): void {
   // Healing is scarce this late. Without this a win on the last of its health would end moments later.
-  world.player.hp = world.player.maxHp;
+  repair(world, world.player.maxHp);
   world.bosses = [];
   world.bossSpawned = false;
   // Everything that shows or drives the next boss reads it from the loadout.

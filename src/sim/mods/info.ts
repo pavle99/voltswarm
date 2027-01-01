@@ -12,6 +12,7 @@ export type ModId =
   | "cull"
   | "leech"
   | "opener"
+  | "salvage"
   | SignatureId;
 
 /** The mods only one weapon can take, which its first mastery rank opens. */
@@ -34,8 +35,13 @@ export const MOD_INFO: Record<ModId, { name: string; description: string }> = {
   chill: { name: "Chill", description: "Hits slow enemies down." },
   splinter: { name: "Splinter", description: "Every 5th hit jumps to a second enemy." },
   cull: { name: "Cull", description: "Finishes off enemies below 7% health." },
-  leech: { name: "Leech", description: "Every 10th kill repairs 1 HP, up to 0.5% of max HP a second." },
+  leech: {
+    name: "Leech",
+    description:
+      "Every 10th kill repairs 1 HP, up to 0.5% of max HP a second. Below 40% health, where repair is allowed: 4 HP, up to 2%.",
+  },
   opener: { name: "Opener", description: "+35% damage to enemies above 70% health." },
+  salvage: { name: "Salvage", description: "An elite it hit in the last 4 s repairs 10% of max HP when destroyed." },
   grounding: { name: "Grounding", description: "The last enemy a bolt reaches is stopped in its tracks." },
   parry: { name: "Parry", description: "Blades catch enemy shots and throw a spark back for each." },
   harvest: { name: "Harvest", description: "Rings drag the XP gems they pass over towards you." },

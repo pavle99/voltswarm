@@ -216,7 +216,8 @@ export class RunRecorder {
 
   private hurt(run: Tracked, damage: number, source: string): void {
     run.lastHurt = source;
-    this.log("hurt", { source, damage: Math.round(damage), hp: Math.round(run.world.player.hp) });
+    const { hp, shield } = run.world.player;
+    this.log("hurt", { source, damage: Math.round(damage), hp: Math.round(hp), shield: Math.round(shield) });
   }
 
   private event({ type, kind, value }: GameEvent): void {

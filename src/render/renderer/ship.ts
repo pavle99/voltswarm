@@ -17,6 +17,7 @@ const LEAP_HEIGHT = 90;
 const VITAL_WIDTH = 46;
 const VITAL_TEXT = 18;
 const VITAL_HP = bgr(0x5dff9e);
+const VITAL_SHIELD = bgr(0xbfe4ff);
 const VITAL_READY = bgr(0x35e6ff);
 const VITAL_CHARGING = bgr(0x6b7a99);
 /** How much wider the trail is at full momentum. */
@@ -225,19 +226,38 @@ function drawVitals(scene: Scene, world: World, x: number, y: number): void {
   const total = dashCooldown(world);
   const charge = Math.max(0, Math.min(1, 1 - world.dash.cooldown / total));
   const color = hp < 0.3 ? WARN_HOT : VITAL_HP;
+  drawShield(scene, x, y, p.shield / p.maxHp);
   drawVital(scene, x, y, 7, hp, color);
   drawVital(scene, x, y + 8, 4, charge, charge >= 1 ? VITAL_READY : VITAL_CHARGING);
-  // Shrines ask for a number of HP, so show the number.
-  drawHealthText(scene, x, y + 21, `${Math.max(Math.ceil(p.hp), 0)}/${Math.round(p.maxHp)}`, color);
+  // Shrines ask for a number of HP, so show the number. A shield follows it, in its own colour.
+  const health = `${Math.max(Math.ceil(p.hp), 0)}/${Math.round(p.maxHp)}`;
+  drawHealthText(scene, x, y + 21, health, color, shieldText(p));
 }
 
-function drawHealthText(scene: Scene, x: number, y: number, text: string, color: number): void {
+/** A rim round the health bar, and past its end a block as long as the shield's share of max health. */
+function drawShield(scene: Scene, x: number, y: number, share: number): void {
+  if (share <= 0) return;
+  const { solid } = scene.atlas;
+  const length = Math.max(4, VITAL_WIDTH * share);
+  scene.top.push(solid, x, y, (VITAL_WIDTH + 7) / SOLID_SIZE, 13 / SOLID_SIZE, 0, VITAL_SHIELD, 0.9);
+  const at = x + VITAL_WIDTH / 2 + 5 + length / 2;
+  scene.top.push(solid, at, y, (length + 2) / SOLID_SIZE, 13 / SOLID_SIZE, 0, BAR_BACK, 0.85);
+  scene.top.push(solid, at, y, length / SOLID_SIZE, 11 / SOLID_SIZE, 0, VITAL_SHIELD, 1);
+}
+
+const shieldText = ({ shield }: Player): string => (shield > 0 ? `+${Math.ceil(shield)}` : "");
+
+const GLYPHS: Partial<Record<string, number>> = { "/": 11, "+": 12 };
+
+/** `text` in `color`, then `extra` in the shield's, centred together. */
+function drawHealthText(scene: Scene, x: number, y: number, text: string, color: number, extra: string): void {
   const { digits } = scene.atlas;
   const scale = VITAL_TEXT / digits[0].height;
   const advance = DIGIT_ADVANCE * scale;
-  let at = x - (advance * (text.length - 1)) / 2;
-  for (const glyph of text) {
-    scene.top.push(digits[glyph === "/" ? 11 : Number(glyph)], at, y, scale, scale, 0, color, 1);
+  let at = x - (advance * (text.length + extra.length - 1)) / 2;
+  for (const [i, glyph] of Array.from(text + extra).entries()) {
+    const tint = i < text.length ? color : VITAL_SHIELD;
+    scene.top.push(digits[GLYPHS[glyph] ?? Number(glyph)], at, y, scale, scale, 0, tint, 1);
     at += advance;
   }
 }
