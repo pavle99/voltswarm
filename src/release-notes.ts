@@ -16,6 +16,15 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.23.0",
+    date: "2027-01-01",
+    title: "Steady repair",
+    added: [
+      "Nanites, a new Workshop upgrade: each rank repairs 0.1 HP a second, up to 0.5.",
+      "Regenerator, a new passive that repairs a share of your max HP every second.",
+    ],
+  },
+  {
     version: "0.22.0",
     date: "2027-01-01",
     title: "A fourth Mythic",
