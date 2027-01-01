@@ -16,6 +16,15 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.22.0",
+    date: "2027-01-01",
+    title: "A fourth Mythic",
+    added: [
+      "A fourth Mythic slot that only a shrine can fill. Its Mythic comes on top of the three that levels bring.",
+    ],
+    changed: ["The label of a shrine says whether it adds a Mythic or which one you would give up."],
+  },
+  {
     version: "0.21.2",
     date: "2027-01-01",
     title: "Tidier screens",
