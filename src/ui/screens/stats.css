@@ -169,9 +169,10 @@
   animation-delay: calc(var(--n, 0) * 45ms);
 }
 
-/* Summary: damage per source. */
+/* Pause and summary: damage per source. The list has a width of its own, or the bars would get none. */
 .vs-damage {
   display: grid;
+  width: min(520px, 100%);
   grid-template-columns: auto 1fr auto;
   gap: 4px 12px;
   margin: 0;
