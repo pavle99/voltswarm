@@ -91,8 +91,15 @@ export function runMultiplier(world: World): number {
 export const basePoints = (world: World): number =>
   world.kills * 10 + world.player.level * 100 + Math.floor(world.time) * 5;
 
+const WIN_POINTS = 20000;
+/** What each threat level adds to the points for a win. */
+const WIN_POINTS_PER_THREAT = 10000;
+
+/** Points for winning at this level, before the multiplier. */
+export const winPoints = (threat: number): number => WIN_POINTS + threat * WIN_POINTS_PER_THREAT;
+
 /** For the run summary. Nothing is saved between runs. */
 export function runScore(world: World): number {
-  const base = basePoints(world) + (world.status === "won" ? 20000 : 0);
+  const base = basePoints(world) + (world.status === "won" ? winPoints(world.loadout.threat) : 0);
   return Math.round(base * runMultiplier(world));
 }

@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 
 import { spawnBoss, updateBoss } from "../src/sim/bosses/boss.ts";
 import { spawnStress } from "../src/sim/enemies/spawner.ts";
+import type { AchievementId } from "../src/sim/meta/achievements.ts";
 import {
   buy,
   defaultLoadout,
@@ -21,7 +22,8 @@ import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } fro
 import { createWorld } from "../src/sim/world.ts";
 
 test("buying costs Charge, stops at the last rank and refunds in full", () => {
-  let p = { ...emptyProfile(), charge: 10_000 };
+  // The last ranks ask for wins; see shop.test.ts.
+  let p = { ...emptyProfile(), charge: 10_000, achievements: ["threat10"] as AchievementId[] };
   for (const id of UPGRADE_IDS) {
     for (let i = 0; i < UPGRADES[id].max; i++) p = buy(p, id)!;
     expect(buy(p, id)).toBe(null);
@@ -47,7 +49,7 @@ test("a broken or edited save is cleaned up", () => {
     weapon: "orbit",
   });
   expect(p.charge).toBe(0);
-  expect(p.ranks.hull).toBe(5);
+  expect(p.ranks.hull).toBe(7);
   expect(p.unlocked).toStrictEqual(["wisp"]);
   expect(p.ship).toBe("spark");
   expect(p.weapon).toBe("arc");

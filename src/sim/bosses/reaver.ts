@@ -2,7 +2,7 @@ import { ARENA_HALF, BOSS_SECONDS, DT } from "../constants.ts";
 import { addEnemy, mirrorInside, setPhase } from "../enemies/enemy-core.ts";
 import { canOweMod } from "../mods/choice.ts";
 import { hpScale } from "../scaling.ts";
-import { SITE_SCHEDULE } from "../sites.ts";
+import { sitesLeft } from "../sites.ts";
 import type { Enemy, World } from "../types.ts";
 import { applyHeal } from "../upgrades/apply.ts";
 import { quietAmplify } from "../upgrades/quiet.ts";
@@ -86,7 +86,7 @@ function sitesClear(world: World): boolean {
     if (kind === "onslaught" || kind === "calm") return false;
   }
   const ahead = seconds(siteSchedule.next - tick);
-  return siteSchedule.count >= SITE_SCHEDULE.length || ahead < 0 || ahead > SITE_AHEAD;
+  return !sitesLeft(world) || ahead < 0 || ahead > SITE_AHEAD;
 }
 
 /** Announces it once it is due and nothing else is going on. */

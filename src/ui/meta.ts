@@ -1,6 +1,7 @@
 /** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
 import { LUCK_BRINGS } from "../sim/luck.ts";
 import { type AchievementId, ACHIEVEMENTS, threatWon } from "../sim/meta/achievements.ts";
+import { bountyDue } from "../sim/meta/bounty.ts";
 import {
   BOSSES,
   canUseBoss,
@@ -8,6 +9,8 @@ import {
   canUseStage,
   canUseWeapon,
   openThreat,
+  rankGate,
+  rankOpen,
   SHIPS,
   STAGE_IDS,
   STAGES,
@@ -22,6 +25,7 @@ import {
   type ShipId,
   type UpgradeId,
 } from "../sim/meta/meta.ts";
+import { winPoints } from "../sim/meta/modifiers.ts";
 import { START_WEAPONS, startUnlock, type StartWeapon } from "../sim/meta/start-weapons.ts";
 import { MAX_THREAT, THREAT_MULTIPLIERS, THREATS } from "../sim/meta/threat.ts";
 import { MOD_INFO } from "../sim/mods/info.ts";
@@ -169,12 +173,24 @@ function threatNotes(profile: Profile): string[] {
   return notes;
 }
 
+/** What a first win with the picked weapon at this level would pay on top. */
+function bountyNote(profile: Profile, level: number): HTMLElement {
+  const name = WEAPON_INFO[profile.weapon].name;
+  const due = bountyDue(profile.bounties, profile.weapon, level);
+  if (due) return el("p", "vs-bounty", `Bounty: a first win with ${name} here pays +${number(due)} Charge.`);
+  const paid = profile.bounties[profile.weapon] ?? 0;
+  const why = level ? `Bounties with ${name} are paid up to Threat ${paid}.` : "Threat 0 has no bounty.";
+  return el("p", "vs-muted", why);
+}
+
 /** What the picked level does, and what is open. */
 function threatDetail(profile: Profile, level: number): HTMLElement {
   const detail = el("div", "vs-threat-detail");
   if (level) {
-    detail.append(threatList(level), el("p", "", `${formatMultiplier(THREAT_MULTIPLIERS[level])} score and Charge`));
+    const pays = `${formatMultiplier(THREAT_MULTIPLIERS[level])} score and Charge. A win adds ${number(winPoints(level))} points.`;
+    detail.append(threatList(level), el("p", "", pays));
   } else detail.append(el("p", "", "The unchanged game."));
+  detail.append(bountyNote(profile, level));
   detail.append(...threatNotes(profile).map((note) => el("p", "vs-muted", note)));
   return detail;
 }
@@ -230,11 +246,21 @@ function buyButton(profile: Profile, id: UpgradeId, onBuy: () => void): HTMLButt
   const info = UPGRADES[id];
   const rank = profile.ranks[id];
   const maxed = rank >= info.max;
+  const locked = !maxed && !rankOpen(profile, id, rank);
   const cost = upgradeCost(id, rank);
-  const buy = button("vs-button vs-buy", onBuy, maxed ? "Maxed" : `Buy · ${cost}`);
-  buy.disabled = maxed || profile.charge < cost;
+  let label = `Buy · ${cost}`;
+  let about = `Buy ${info.name} for ${cost} Charge`;
+  if (maxed) {
+    label = "Maxed";
+    about = `${info.name} maxed`;
+  } else if (locked) {
+    label = "Locked";
+    about = `${info.name} rank ${rank + 1}: win at Threat ${rankGate(id, rank)} to open`;
+  }
+  const buy = button("vs-button vs-buy", onBuy, label);
+  buy.disabled = maxed || locked || profile.charge < cost;
   buy.dataset.choice = `buy-${id}`;
-  buy.setAttribute("aria-label", maxed ? `${info.name} maxed` : `Buy ${info.name} for ${cost} Charge`);
+  buy.setAttribute("aria-label", about);
   return buy;
 }
 
@@ -265,13 +291,50 @@ function upgradeLines(id: UpgradeId, rank: number): HTMLElement[] {
   return [el("span", "", perRank(id)), el("span", "", "Now ", el("strong", "", gain(id, rank)))];
 }
 
+const ordinal = (n: number): string => `${n}th`;
+
+/** Which ranks are still locked, and the wins that open them. */
+function lockedRanks(profile: Profile, id: UpgradeId): number[] {
+  return Array.from({ length: UPGRADES[id].max }, (_, rank) => rank).filter((rank) => !rankOpen(profile, id, rank));
+}
+
+/** One line on every card, empty on most, so all of them stay the same height. */
+function lockLine(id: UpgradeId, locked: readonly number[]): HTMLElement {
+  const [first, ...rest] = locked;
+  let text = "\u00a0";
+  if (first !== undefined) {
+    const more = rest.map((rank) => `, ${ordinal(rank + 1)} at ${rankGate(id, rank)}`).join("");
+    text = `${ordinal(first + 1)} at Threat ${rankGate(id, first)}${more}`;
+  }
+  const line = el("small", "vs-lock", ...(first === undefined ? [] : [icon("lock")]), text);
+  if (first !== undefined) {
+    line.title = locked.map((rank) => `Rank ${rank + 1}: win at Threat ${rankGate(id, rank)}`).join(". ");
+  }
+  return line;
+}
+
+function rankPips(rank: number, max: number, locked: readonly number[]): HTMLElement {
+  const row = pips(rank, max);
+  for (const at of locked) row.children[at]?.classList.add("vs-locked");
+  return row;
+}
+
 function upgradeRow(profile: Profile, id: UpgradeId, callbacks: WorkshopCallbacks): HTMLElement {
   const info = UPGRADES[id];
   const rank = profile.ranks[id];
   const buy = buyButton(profile, id, () => callbacks.onBuy(id));
   const sell = sellButton(profile, id, () => callbacks.onSell(id));
   const text = el("div", "vs-effect", ...upgradeLines(id, rank));
-  return el("div", "vs-upgrade", el("b", "", info.name), text, pips(rank, info.max), el("div", "vs-trade", buy, sell));
+  const locked = lockedRanks(profile, id);
+  return el(
+    "div",
+    "vs-upgrade",
+    el("b", "", info.name),
+    text,
+    rankPips(rank, info.max, locked),
+    lockLine(id, locked),
+    el("div", "vs-trade", buy, sell),
+  );
 }
 
 const orDash = (value: number | null | undefined, format: (n: number) => string): string =>
@@ -316,6 +379,11 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
     "div",
     "vs-workshop-upgrades",
     el("p", "vs-muted", "Each run pays 1 Charge per 1,000 score. Score made in endless pays less."),
+    el(
+      "p",
+      "vs-muted",
+      "Wins at higher Threat levels pay more, and the first with each starting weapon pays a bounty.",
+    ),
     el("p", "vs-muted", `Luck brings ${LUCK_BRINGS}.`),
     grid,
     el(
