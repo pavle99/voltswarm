@@ -488,7 +488,7 @@ A weapon already unlocked as a start counts as taken to level 5. Arc starts unlo
 
 ## Stages and threat levels
 
-Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a run. **The Foundry**, the third, opens once you win a run on The Rift. Both bring their own boss, so the boss picker is only there for The Grid.
+Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a run. **The Foundry**, the third, opens once you win a run on The Rift. Both bring their own boss, so the boss picker is only there for The Grid, and only below Threat 10, where [both arrive](#two-bosses).
 
 Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one on that stage. It also opens the other stages up to one level below the level won, so a win at Threat 5 on The Grid opens Threat 4 on The Rift and The Foundry. Those levels don't open a stage that is still locked, and only real wins count for goals. Each level raises the score multiplier, and so Charge, as the table shows. The daily run is always The Grid at Threat 0.
 

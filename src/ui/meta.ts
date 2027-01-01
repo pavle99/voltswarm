@@ -1,4 +1,5 @@
 /** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
+import { bossesOf } from "../sim/bosses/fight.ts";
 import { LUCK_BRINGS } from "../sim/luck.ts";
 import { type AchievementId, ACHIEVEMENTS, threatWon } from "../sim/meta/achievements.ts";
 import {
@@ -30,6 +31,7 @@ import type { StageId, WeaponId } from "../sim/types.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { pips } from "./build.ts";
 import { button, el, formatMultiplier, formatTime } from "./dom.ts";
+import { BOSS_CARDS } from "./hud/announce.ts";
 import { icon } from "./icons.ts";
 import { lettering } from "./lettering.ts";
 import { statGrid } from "./pieces.ts";
@@ -119,6 +121,10 @@ function weaponPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLEl
 }
 
 function bossPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
+  const both = bossesOf({ ...profile, threat: pickedThreat(profile) }).map((kind) => BOSS_CARDS[kind].name);
+  if (both.length > 1) {
+    return optionRow("Boss", [el("p", "vs-choices-fixed", `${both.join(" and ")} arrive together.`)]);
+  }
   // The other stages bring their own boss. The line stays, so nothing moves when the stage changes.
   if (profile.stage !== "grid") {
     return optionRow("Boss", [el("p", "vs-choices-fixed", `${STAGES[profile.stage].name} has its own boss.`)]);

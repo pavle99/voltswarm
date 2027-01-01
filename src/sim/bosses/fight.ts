@@ -31,14 +31,18 @@ export function bossOf({ stage, boss }: Pick<Loadout, "stage" | "boss">): BossKi
   return stage === "foundry" ? "turbine" : boss;
 }
 
-/** The bosses that arrive next. In endless they always come alone. */
-export function arrivals(world: World): BossKind[] {
-  const { stage, threat } = world.loadout;
-  const first = bossOf(world.loadout);
-  if (world.endless || threat < PAIR_THREAT) return [first];
+/** The bosses a run with this loadout has to destroy, the picked one first. */
+export function bossesOf(loadout: Pick<Loadout, "stage" | "boss" | "threat">): BossKind[] {
+  const { stage, threat } = loadout;
+  const first = bossOf(loadout);
+  if (threat < PAIR_THREAT) return [first];
   if (stage !== "grid") return [first, GUESTS[stage]];
   return [first, first === "core" ? "matriarch" : "core"];
 }
+
+/** The bosses that arrive next. In endless they always come alone. */
+export const arrivals = (world: World): BossKind[] =>
+  world.endless ? [bossOf(world.loadout)] : bossesOf(world.loadout);
 
 export const isBoss = (e: Enemy): e is Boss => e.fight !== null;
 

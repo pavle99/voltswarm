@@ -40,7 +40,8 @@
 
 /* Two bosses bring two health bars, which push the timers below them down to where the card would be. */
 .vs-bosscard.vs-paircard {
-  top: calc(24% + 76 * var(--vs-u));
+  top: calc(24% + 62 * var(--vs-u));
+  padding: calc(4 * var(--vs-u)) 0;
 }
 
 .vs-bosscard b {
@@ -48,6 +49,10 @@
   letter-spacing: 0.3em;
   color: var(--vs-pink);
   text-shadow: 0 0 18px rgb(255 79 163 / 0.7);
+}
+
+.vs-bosscard.vs-paircard b {
+  font-size: calc(36 * var(--vs-u));
 }
 
 /*
