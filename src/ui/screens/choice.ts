@@ -1,6 +1,7 @@
 /** The level-up and chest screens: picking a card, rerolling, banishing and locking. */
 import type { Offer, World } from "../../sim/types.ts";
 import { isBoon } from "../../sim/upgrades/boon-info.ts";
+import { shrineAdds } from "../../sim/upgrades/mythic-offer.ts";
 import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
 import { canBanish, canLock, waitingCount } from "../../sim/upgrades/upgrades.ts";
 import { arrowStep, button, el } from "../dom.ts";
@@ -38,7 +39,8 @@ const WRAP: Record<Sort, string> = {
 
 function mythicHint(world: World | null): string {
   const slot = world ? slotsUsed(world, "mythic") + 1 : 1;
-  return `Mythic ${slot} of ${SLOTS.mythic} for this run`;
+  const shrine = world && shrineAdds(world) ? ". One slot is for a shrine" : "";
+  return `Mythic ${slot} of ${SLOTS.mythic} for this run${shrine}`;
 }
 
 /** What stands above the cards. */

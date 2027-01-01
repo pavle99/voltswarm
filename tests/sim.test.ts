@@ -16,12 +16,21 @@ test("the bot takes the evolution it was asked for", () => {
 });
 
 test("the summary counts wins, deaths and damage", () => {
-  const run = { seed: "s", kills: 10, level: 5, forms: [], damage: { arc: 30, pulse: 10 }, elites: newTally() };
+  const run = {
+    seed: "s",
+    kills: 10,
+    level: 5,
+    forms: [],
+    damage: { arc: 30, pulse: 10 },
+    mythics: 3,
+    elites: newTally(),
+  };
   const text = summarize([
-    { ...run, outcome: "won", time: 560 },
+    { ...run, outcome: "won", time: 560, mythics: 4, fourthAt: 320 },
     { ...run, outcome: "died", time: 200 },
   ]);
   expect(text).toContain("Won 50% of 2 runs");
   expect(text).toContain("Deaths before the boss: median 3:20");
+  expect(text).toContain("Four Mythics at the end: 50%, the fourth came at 5:20");
   expect(text).toContain("arc 75%, pulse 25%");
 });

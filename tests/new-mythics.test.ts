@@ -369,7 +369,7 @@ function numbersOf(w: World): number[] {
 test("a minute with each Mythic and every weapon keeps all numbers sound", () => {
   const weapons = Object.keys(WEAPON_INFO) as WeaponId[];
   expect(weapons).toHaveLength(8);
-  // Three Mythics a run and all eight weapons at once, so each Mythic meets every weapon quickly.
+  // As many Mythics as a run holds and all eight weapons at once, so each Mythic meets every weapon quickly.
   for (let at = 0; at < MYTHIC_IDS.length; at += MYTHIC_SLOTS) {
     const mythics = MYTHIC_IDS.slice(at, at + MYTHIC_SLOTS);
     const w = createWorld("smoke", [], { ...defaultLoadout(), lance: true });

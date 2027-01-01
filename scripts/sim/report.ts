@@ -38,6 +38,14 @@ function endlessLines(runs: readonly RunReport[]): string[] {
   ];
 }
 
+/** How many runs got the Mythic only a shrine brings, and when. */
+function mythicLine(runs: readonly RunReport[]): string {
+  const came = runs.flatMap((r) => r.fourthAt ?? []);
+  const when =
+    came.length > 0 ? `, the fourth came at ${clock(median(came))} (median), earliest ${clock(Math.min(...came))}` : "";
+  return `Four Mythics at the end: ${percent(runs.filter((r) => r.mythics > 3).length, runs.length)}${when}`;
+}
+
 function damageLine(runs: readonly RunReport[]): string {
   const damage = new Map<string, number>();
   for (const r of runs)
@@ -74,6 +82,7 @@ export function summarize(runs: readonly RunReport[]): string {
     `Median: ended ${clock(median(runs.map((r) => r.time)))}, level ${median(runs.map((r) => r.level))}, ${Math.round(median(runs.map((r) => r.kills)))} kills`,
     ...timingLines(runs),
     ...endlessLines(runs),
+    mythicLine(runs),
     damageLine(runs),
     tallyLine(runs.map((r) => r.elites)),
     ...formLines(runs),

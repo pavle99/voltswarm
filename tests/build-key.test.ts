@@ -63,3 +63,13 @@ it("stays exact for a build that owns everything", () => {
   world.weapons[0].boost += 0.08;
   expect(buildKey(world)).not.toBe(key);
 });
+
+it("tells every one of four Mythics apart", () => {
+  const world = createWorld("key-mythics");
+  const keys = MYTHIC_IDS.slice(3).map((fourth) => {
+    world.mythics = [...MYTHIC_IDS.slice(0, 3), fourth];
+    return passivesKey(world);
+  });
+  world.mythics.length = 3;
+  expect(new Set([...keys, passivesKey(world)]).size).toBe(MYTHIC_IDS.length - 2);
+});

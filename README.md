@@ -79,7 +79,7 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; the timer and boss bar top centre; kills and game speed top right; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Hover a weapon there (or Tab to it), in a run, on a card choice, at a chest or while paused (in a window at least 1360px wide; narrower, the pause screen's Weapons tab has the same), for its level or evolved form, damage, mods, and where its bonus damage came from: level-up cards, caches and automatic Amplifies (a run saved before 0.17 shows the part it can't tell apart as "earlier"). Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Stats from the choice of three](#choice-of-three) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship, with any [shield](#shield) after it. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Hover a weapon there (or Tab to it), in a run, on a card choice, at a chest or while paused (in a window at least 1360px wide; narrower, the pause screen's Weapons tab has the same), for its level or evolved form, damage, mods, and where its bonus damage came from: level-up cards, caches and automatic Amplifies (a run saved before 0.17 shows the part it can't tell apart as "earlier"). Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. The Mythic slot that only a [shrine](#map-events) can fill is red and comes last. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Stats from the choice of three](#choice-of-three) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship, with any [shield](#shield) after it. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
 The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
@@ -102,7 +102,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 ## The game
 
 - **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. A run starts with Arc. Orbit, Pulse, Lance, Wake, Mines, Drones and Harpoon can each be a starting weapon once you have taken that weapon to level 5 in a run. Lance only comes up in cards after a win with a modifier on, so that comes first.
-- **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions take no slot. Mythics have three slots of their own (see [Mythic upgrades](#mythic-upgrades)). Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
+- **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions take no slot. Mythics have four slots of their own, one of them only for a shrine (see [Mythic upgrades](#mythic-upgrades)). Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
 - **Passives**: Thrusters (speed and momentum), Plating (max HP), Magnet (pickup radius and a shockwave), Capacitor (cooldown), Overcharge (damage), Fortune (Luck), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)). Numbers below are per level, and a rarer card counts for more.
   - Thrusters: +8% move speed. Keep moving and over 3 seconds momentum builds up to +10% damage; standing still drains it in under a second. A dash, blink or leap keeps it. The engine trail grows wider and whiter with it.
   - Magnet: +40% pickup radius. Collected gems charge it by their value, and a full charge sends a shockwave around the ship that damages and shoves back enemies in reach. It waits until something is close, fires at most once a second and saves up no more than two charges, so a Magnet pickup gives a couple of pulses and no more. The damage breakdown lists it as Magnet shockwave.
@@ -165,7 +165,7 @@ A few times a run something appears on the map. None of them is required: walk p
 | 3:50         | A split path                                       |
 | 7:45         | Shrine, if bought in the [Workshop](#between-runs) |
 
-- **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. It takes one of your three Mythic slots early; once they are full, the label also names the Mythic you give up for it. It won't take your last hit point: with that much or less, nothing happens.
+- **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. The first one you take adds its Mythic to the three that levels bring, whenever you take it. From the second on, one of your Mythics goes for it. The label says which it is: "adds a Mythic", or the name of the one you give up. If your only Mythic was a Phoenix Core that just rose, the shrine waits until you have chosen its successor. It won't take your last hit point: with that much or less, nothing happens.
 - **Hold zone.** Stay inside for 12 seconds. Extra enemies, tougher and quicker than usual, pour in, more of them the longer you hold, and the progress drains while you are outside. It pays out a cache.
 - **Split path.** Two beacons appear; stand in one for a second and the other vanishes. **Onslaught** throws 14 seconds of those enemies and Bulwarks at you, then leaves a rich cache: at least two upgrades. **Calm** repairs 20% of your max HP (with Famine it pulls in every gem instead).
 
@@ -402,7 +402,7 @@ Goals are checked when a run finishes and appear on its summary. The two endless
 |                    | High Voltage        | reach level 30                                      | 30     |
 |                    | Finders Keepers     | open a cache                                        | 10     |
 |                    | Big Game            | destroy 6 elites in one run                         | 40     |
-|                    | Mythmaker           | fill all three Mythic slots in one run              | 25     |
+|                    | Mythmaker           | own three Mythics at once in one run                | 25     |
 |                    | Full Rack           | have three weapons at level 5                       | 40     |
 |                    | Ascension           | evolve a weapon                                     | 30     |
 |                    | Clocked In          | last 3 minutes in a daily run                       | 20     |
@@ -431,7 +431,7 @@ Goals are checked when a run finishes and appear on its summary. The two endless
 
 ## Mythic upgrades
 
-Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of three different Mythics instead of the usual cards, and a run has room for three. You are only shown ones you don't own, haven't banished and can still use. Reroll shows others and Banish swaps one card for another, but Mythics can't be locked; cards you had locked wait for the next normal level-up. [Luck](#rarities) can add a fourth card. If a shrine already filled your last slot, that level-up is a normal one. When a Phoenix Core saves you, it burns out and you choose its replacement right away, whatever your level.
+Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of three different Mythics instead of the usual cards. A run has room for four: one from each of those levels, and one that only a [shrine](#map-events) can bring. You are only shown ones you don't own, haven't banished and can still use. Reroll shows others and Banish swaps one card for another, but Mythics can't be locked; cards you had locked wait for the next normal level-up. [Luck](#rarities) can add a fourth card. When a Phoenix Core saves you, it burns out and you choose its replacement right away, whatever your level.
 
 | Mythic         | What it does                                                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -547,7 +547,7 @@ Pick any in **Run setup**. Each multiplies the score multiplier shown in the run
 
 ## Simulated runs
 
-`pnpm sim` plays whole runs without graphics, several at once, and reports the win rate, when runs ended, damage by weapon and how each evolution fared.
+`pnpm sim` plays whole runs without graphics, several at once, and reports the win rate, when runs ended, how many got a fourth Mythic, damage by weapon and how each evolution fared.
 
 ```sh
 pnpm sim                                     # 30 runs, Spark with Arc on the Grid

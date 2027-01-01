@@ -140,7 +140,7 @@ test("a Mythic a shrine gave away is replaced in the kept choice", () => {
 
 test("with the Mythic slots filled meanwhile, the usual cards are dealt instead", () => {
   const { world } = mythics();
-  world.mythics = ["chain", "conductor", "phoenix"];
+  world.mythics = ["chain", "conductor", "phoenix", "twin"];
   openWaiting(world);
   expect(world.offers.map((c) => c.kind)).not.toContain("mythic");
   chooseUpgrade(world, 0);

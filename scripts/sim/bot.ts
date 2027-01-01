@@ -10,7 +10,7 @@ import { ROLL_BOOST } from "../../src/sim/enemies/kin.ts";
 import { burstRadius, FUSE_SECONDS } from "../../src/sim/enemies/rift.ts";
 import type { ModId } from "../../src/sim/mods/info.ts";
 import { SIEGE } from "../../src/sim/mythics/tuning.ts";
-import { canPay } from "../../src/sim/sites.ts";
+import { canTakeShrine } from "../../src/sim/sites.ts";
 import type {
   Enemy,
   EnemyKind,
@@ -25,6 +25,7 @@ import type {
 } from "../../src/sim/types.ts";
 import { amplifyBonus } from "../../src/sim/upgrades/amplify.ts";
 import { EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../../src/sim/upgrades/evolutions.ts";
+import { shrineAdds } from "../../src/sim/upgrades/mythic-offer.ts";
 import { eliteDanger, lookAtElites } from "./elite-bot.ts";
 import { foundryDanger, lookAtFoundry } from "./foundry-bot.ts";
 import { lookAtReaver, reaverDanger, reaverOutOfReach } from "./reaver-bot.ts";
@@ -159,7 +160,7 @@ function offerPickups(world: World, offer: Offering): void {
 
 function wantsSite(world: World, site: Site): boolean {
   const p = world.player;
-  if (site.kind === "shrine") return canPay(world) && p.hp > p.maxHp * 0.6;
+  if (site.kind === "shrine") return canTakeShrine(world) && p.hp > p.maxHp * 0.6;
   if (site.kind === "calm") return p.hp < p.maxHp * 0.5;
   return p.hp > p.maxHp * 0.5;
 }
@@ -168,7 +169,8 @@ function offerSites(world: World, offer: Offering): void {
   const { sites } = world;
   for (let i = 0; i < sites.count; i++) {
     const s = sites.items[i];
-    if (wantsSite(world, s)) offer(s.x, s.y, 9);
+    // A Mythic on top is worth a longer way than one in place of another.
+    if (wantsSite(world, s)) offer(s.x, s.y, s.kind === "shrine" && shrineAdds(world) ? 18 : 9);
   }
 }
 

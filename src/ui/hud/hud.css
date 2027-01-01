@@ -290,7 +290,7 @@
 }
 
 .vs-hud-mythics {
-  grid-template-columns: repeat(3, calc(37.6 * var(--vs-u)));
+  grid-template-columns: repeat(4, calc(37.6 * var(--vs-u)));
 }
 
 .vs-hud-weapon,
@@ -313,6 +313,16 @@
   --vs-accent: var(--vs-dim);
   background: rgb(8 13 28 / 0.35);
   border: 1px dashed rgb(143 169 189 / 0.5);
+}
+
+/* The Mythic slot only a shrine fills, in the colour shrines have on the map. */
+.vs-hud-item.vs-shrine-slot {
+  --vs-accent: #ff4d5e;
+  border-color: rgb(255 77 94 / 0.55);
+}
+
+.vs-shrine-slot > .vs-icon {
+  opacity: 0.6;
 }
 
 .vs-hud-weapon .vs-icon {
