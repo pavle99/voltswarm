@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
 
 import { acquireLock } from "../scripts/sim/lock.ts";
 
@@ -11,6 +11,7 @@ const folder = mkdtempSync(join(tmpdir(), "voltswarm-lock-test-"));
 const path = join(folder, "sim.lock");
 
 afterEach(() => rmSync(path, { force: true }));
+afterAll(() => rmSync(folder, { recursive: true }));
 
 const never = (): never => {
   throw new Error("waited, though the lock was free");
