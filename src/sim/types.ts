@@ -205,13 +205,12 @@ export interface Enemy extends Body, Affixed {
   echoAt: number;
   echoFrom: WeaponId | "";
   near: Near;
+  /** Only a boss has one. */
   fight: BossFight | null;
   dead: boolean;
 }
 
-export interface Boss extends Enemy {
-  fight: BossFight;
-}
+export type Boss = Enemy & { fight: BossFight };
 
 /** shrine: health for a mythic. zone: hold it for a cache. onslaught / calm: the two sides of a split. */
 export type SiteKind = "shrine" | "zone" | "onslaught" | "calm";
