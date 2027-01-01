@@ -4,7 +4,7 @@ import { repair } from "../repair.ts";
 import type { World } from "../types.ts";
 import { type AchievementId, newlyDone, rewardFor } from "./achievements.ts";
 import { BOSSES, type BossId, type Loadout, type Profile } from "./meta.ts";
-import { basePoints, scoreMultiplier } from "./modifiers.ts";
+import { basePoints, modifierInfo, scoreMultiplier } from "./modifiers.ts";
 
 /** The part of a run after its win, once the player chose to keep going; see endless.ts. */
 export interface EndlessState {
@@ -16,6 +16,8 @@ export interface EndlessState {
   bosses: number;
   /** When the next boss arrives, or the current one did, in seconds into the run. */
   nextBoss: number;
+  /** `points` counts kills as basePoints does now. Missing in a run saved in endless by 0.18.1 or older. */
+  sharedKills?: true;
 }
 
 /** Seconds the player can't be hurt after choosing to go on. */
@@ -26,6 +28,8 @@ const FIRST_ELITE_IN = 25;
 const BOSS_POINTS = 5000;
 /** Score per Charge: three times what a normal run asks, so starting a new one stays the better way to earn. */
 const ENDLESS_SCORE_PER_CHARGE = 3000;
+/** What Swarm paid while every kill counted in full, for the runs that started endless then. */
+const OLD_SWARM_BONUS = 1.25;
 
 export interface EndlessResult {
   profile: Profile;
@@ -69,7 +73,7 @@ function awaitBoss(world: World): void {
  */
 export function keepGoing(world: World): boolean {
   if (!canKeepGoing(world)) return false;
-  world.endless = { from: world.time, points: basePoints(world), bosses: 0, nextBoss: 0 };
+  world.endless = { from: world.time, points: basePoints(world), bosses: 0, nextBoss: 0, sharedKills: true };
   awaitBoss(world);
   world.player.xpToNext = ENDLESS_LEVEL_XP;
   world.nextElite = world.time + FIRST_ELITE_IN;
@@ -92,9 +96,12 @@ export function endlessBossDown(world: World, fallen: number): void {
 /** The points made since the win, with the run's multiplier. */
 function endlessScore(world: World): number {
   if (!world.endless) return 0;
-  const { points, bosses } = world.endless;
-  const added = basePoints(world) - points + bosses * BOSS_POINTS;
-  return Math.round(added * scoreMultiplier(world.modifiers, world.loadout.threat));
+  const { points, bosses, sharedKills } = world.endless;
+  // A run from before keeps the old rule to its end: its `points` were counted by it.
+  const added = basePoints(world, sharedKills ? undefined : 1) - points + bosses * BOSS_POINTS;
+  let multiplier = scoreMultiplier(world.modifiers, world.loadout.threat);
+  if (!sharedKills && world.modifiers.includes("swarm")) multiplier *= OLD_SWARM_BONUS / modifierInfo("swarm").factor;
+  return Math.round(Math.max(0, added) * multiplier);
 }
 
 /**

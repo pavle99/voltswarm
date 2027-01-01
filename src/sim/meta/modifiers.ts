@@ -160,10 +160,10 @@ export function runMultiplier(world: World): number {
 
 /**
  * Points for what was done so far, before the win and the multiplier. More enemies from a modifier mean more
- * kills, so each is worth that much less: Swarm pays through its bonus alone.
+ * kills, so each is worth that much less: Swarm pays through its bonus alone. `share` is how much less.
  */
-export const basePoints = (world: World): number =>
-  (world.kills * 10) / rulesFor(world.modifiers).spawnRate + world.player.level * 100 + Math.floor(world.time) * 5;
+export const basePoints = (world: World, share = rulesFor(world.modifiers).spawnRate): number =>
+  (world.kills * 10) / share + world.player.level * 100 + Math.floor(world.time) * 5;
 
 const WIN_POINTS = 20000;
 /** What each threat level adds to the points for a win. */
