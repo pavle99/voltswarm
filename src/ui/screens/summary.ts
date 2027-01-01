@@ -117,9 +117,10 @@ export function summaryPanel(world: World, result: RunResult, opened: string[], 
       payout(result, world.cheated, [...bountyNews(world, result), ...opened]),
       runStats(world),
       ...limitNote(world),
-      ...(canKeepGoing(world) ? [keepGoing(callbacks)] : []),
       ...runDetails(world),
     ),
+    // Outside the scrolled part: a long list of what was paid must not hide the way on.
+    ...(canKeepGoing(world) ? [keepGoing(callbacks)] : []),
     runActions(world, callbacks),
   );
 }
