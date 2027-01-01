@@ -16,6 +16,14 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.21.1",
+    date: "2027-01-01",
+    title: "An end to endless",
+    changed: [
+      "From 10 minutes after the win, enemies in endless grow faster and faster, so every run comes to an end. Most builds are done by about 20 minutes.",
+    ],
+  },
+  {
     version: "0.21.0",
     date: "2027-01-01",
     title: "Hard wins pay",
