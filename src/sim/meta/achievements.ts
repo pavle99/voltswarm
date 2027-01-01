@@ -2,6 +2,7 @@
 import { BOSS_SECONDS } from "../constants.ts";
 import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
 import type { ModifierId, StageId, World } from "../types.ts";
+import { slotsUsed } from "../upgrades/slots.ts";
 import type { Profile } from "./meta.ts";
 import { MODIFIER_IDS } from "./modifiers.ts";
 import { START_WEAPONS } from "./start-weapons.ts";
@@ -184,7 +185,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
     description: "Own three Mythics at once in one run.",
     group: "run",
     reward: 25,
-    done: (w) => w.mythics.length >= 3,
+    done: (w) => slotsUsed(w, "mythic") >= 3,
   },
   arsenal: {
     name: "Full Rack",

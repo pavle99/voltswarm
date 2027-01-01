@@ -5,6 +5,7 @@ import { BOON_INFO, type BoonId } from "../upgrades/boon-info.ts";
 import { EVOLUTIONS } from "../upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../upgrades/passive-info.ts";
+import { ownedMythics } from "../upgrades/slots.ts";
 import { WEAPON_INFO } from "../upgrades/weapon-info.ts";
 import type { EndlessResult } from "./endless.ts";
 import { SHIPS, STAGES, type RunResult, type ShipId } from "./meta.ts";
@@ -70,7 +71,7 @@ function historyEntry(world: World, charge: number, at: number): HistoryEntry {
     ship: world.loadout.ship,
     weapons: world.weapons.map(weaponSummary),
     passives: { ...world.passives },
-    mythics: [...world.mythics],
+    mythics: ownedMythics(world),
     boons: { taken: { ...world.boons.taken } },
     level: world.player.level,
     kills: world.kills,

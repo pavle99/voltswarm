@@ -5,6 +5,7 @@ import { computeStats, hpMultiplier } from "../stats.ts";
 import type { EvolutionId, MythicId, Offer, PassiveId, WeaponId, World } from "../types.ts";
 import { type BoonId, BULKHEAD_HP, PASSIVE_STEP, WEAPON_STEP } from "./boon-info.ts";
 import { evolve } from "./evolutions.ts";
+import { choiceSlot } from "./mythic-offer.ts";
 import { applyAmplify } from "./quiet.ts";
 import { RARITIES } from "./rarity.ts";
 
@@ -17,11 +18,10 @@ function recomputeStats(world: World): void {
   world.player.shield = Math.min(world.player.shield, shieldCap(world));
 }
 
-/** Adds a Mythic, in the place of `swap` if one has to go. */
-export function grantMythic(world: World, id: MythicId, swap: MythicId | null = null): void {
-  const at = swap ? world.mythics.indexOf(swap) : -1;
-  if (at >= 0) world.mythics[at] = id;
-  else world.mythics.push(id);
+/** Puts a Mythic into a slot, in place of the one there. No other Mythic moves. */
+export function grantMythic(world: World, id: MythicId, slot: number): void {
+  while (world.mythics.length < slot) world.mythics.push(null);
+  world.mythics[slot] = id;
   const { x, y } = world.player;
   if (id === "siege") world.mythicState.siege = { x, y, charge: 0 };
   world.events.push("mythic", x, y, 0, id);
@@ -80,7 +80,7 @@ export function applyHeal(world: World): void {
 const APPLY: Record<Offer["kind"], (world: World, offer: Offer) => void> = {
   weapon: applyWeapon,
   passive: applyPassive,
-  mythic: (world, offer) => grantMythic(world, offer.id as MythicId),
+  mythic: (world, offer) => grantMythic(world, offer.id as MythicId, choiceSlot(world)!),
   evolution: (world, offer) => evolve(world, offer.id as EvolutionId),
   amplify: applyAmplify,
   heal: applyHeal,

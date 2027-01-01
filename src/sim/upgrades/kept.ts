@@ -8,7 +8,7 @@ import { amplifyOffer } from "./amplify.ts";
 import { choosingBoon } from "./boon-offer.ts";
 import { levelOf, makeOffers, offerFor, repairOffer, spareCard } from "./deal.ts";
 import { evolutionOffers } from "./evolutions.ts";
-import { choosingMythic, drawMythics, mythicSlotsFull, usefulMythics } from "./mythic-offer.ts";
+import { choosingMythic, choiceSlot, drawMythics, usefulMythics } from "./mythic-offer.ts";
 import { fits } from "./slots.ts";
 
 /**
@@ -69,7 +69,7 @@ function refreshCards(world: World): void {
 
 /** A shrine may have taken one of the Mythics on the table. With the slots full, the usual cards come instead. */
 function refreshMythics(world: World): void {
-  if (mythicSlotsFull(world) || usefulMythics(world).length === 0) {
+  if (choiceSlot(world) === null || usefulMythics(world).length === 0) {
     world.offers = world.held;
     world.held = [];
     refreshLocked(world);

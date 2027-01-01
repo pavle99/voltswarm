@@ -1,9 +1,8 @@
 /** When a run gets to choose a Mythic, and which ones it is shown. */
-import { MYTHIC_SLOTS } from "../constants.ts";
+import { SHRINE_SLOT } from "../constants.ts";
 import { fourthMythicChance, luckOf } from "../luck.ts";
 import type { MythicId, Offer, World } from "../types.ts";
 import { MYTHIC_IDS, MYTHIC_INFO } from "./mythics.ts";
-import { slotsUsed } from "./slots.ts";
 
 /** Reaching these levels brings a choice of Mythics instead of the usual cards: about 2:30, 5:15 and 7:15. */
 export const MYTHIC_LEVELS: readonly number[] = [12, 24, 36];
@@ -15,12 +14,21 @@ export const usefulMythics = (world: World): MythicId[] =>
     (id) => !world.mythics.includes(id) && !world.banished.has(id) && !(id === "phoenix" && world.phoenixSpent),
   );
 
-export const mythicSlotsFull = (world: World): boolean => slotsUsed(world, "mythic") >= MYTHIC_SLOTS;
+/**
+ * The slot the Mythic being chosen goes into: the one a risen Phoenix left, or else the first a level can fill.
+ * A level's choice that was put off before the Phoenix rose is still that level's. Null if there is none.
+ */
+export function choiceSlot(world: World): number | null {
+  const risen = world.rebirth ? world.rebirthSlot : null;
+  if (risen !== null && !world.queue.keptLevel) return risen;
+  for (let slot = 0; slot < SHRINE_SLOT; slot++) if (!world.mythics[slot] && slot !== risen) return slot;
+  return null;
+}
 
 /** Whether the level-up about to open is one of the set moments. */
 const atMythicLevel = (world: World): boolean => MYTHIC_LEVELS.includes(world.player.level - world.pendingLevels + 1);
 
-const roomFor = (world: World): boolean => !mythicSlotsFull(world) && usefulMythics(world).length > 0;
+const roomFor = (world: World): boolean => choiceSlot(world) !== null && usefulMythics(world).length > 0;
 
 /** Whether the level about to open brings a choice of Mythics, a risen Phoenix aside. */
 export const mythicLevel = (world: World): boolean => atMythicLevel(world) && roomFor(world);
@@ -61,20 +69,8 @@ export function mythicOffers(world: World): Offer[] {
   return drawMythics(world, CHOICES + extra);
 }
 
-/** Slots that are spoken for: by the levels still to bring a Mythic, waiting ones too, and by a risen Phoenix's successor. */
-function slotsReserved(world: World): number {
-  const reached = world.player.level - world.pendingLevels;
-  return MYTHIC_LEVELS.filter((level) => level > reached).length + (world.rebirth ? 1 : 0);
-}
+/** Nothing to do for a shrine yet: its own slot held the Phoenix that just rose, and waits for the successor. */
+export const shrineWaits = (world: World): boolean => world.rebirth && world.rebirthSlot === SHRINE_SLOT;
 
-/**
- * Whether a shrine adds its Mythic instead of swapping one out. A level's or a Phoenix's choice fills the very
- * slot it had reserved, so only a shrine ever uses this one up.
- */
-export const shrineAdds = (world: World): boolean => slotsUsed(world, "mythic") + slotsReserved(world) < MYTHIC_SLOTS;
-
-/** Nothing to add to and nothing to swap: the only Mythic was a Phoenix, and its successor isn't chosen yet. */
-export const shrineWaits = (world: World): boolean => !shrineAdds(world) && world.mythics.length === 0;
-
-/** The Mythic a shrine takes in exchange when it can't add one. */
-export const mythicToSwap = (world: World): MythicId => world.mythics[world.rng.site.int(world.mythics.length)];
+/** Whether a shrine fills its empty slot instead of replacing the Mythic in it. */
+export const shrineAdds = (world: World): boolean => !world.mythics[SHRINE_SLOT] && !shrineWaits(world);

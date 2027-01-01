@@ -14,7 +14,7 @@ export function emptyWorld(mythics: readonly MythicId[] = [], loadout: Partial<L
   w.spawnBudget = -1e9;
   w.nextElite = 1e9;
   w.player.xpToNext = 1e9;
-  for (const id of mythics) grantMythic(w, id);
+  mythics.forEach((id, slot) => grantMythic(w, id, slot));
   w.stats.critChance = 0;
   w.events.clear();
   return w;

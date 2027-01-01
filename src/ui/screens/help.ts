@@ -52,7 +52,7 @@ const MAP_THINGS: readonly (readonly [name: string, text: string])[] = [
   ["Reactors", "wake at 1:30 and charge as enemies die near them. Touch a full one, then get clear of the blast."],
   [
     "Shrines",
-    "trade health for the Mythic they name. The first adds it to the three that levels bring. After that one of yours goes for it, and the label says which.",
+    "trade health for the Mythic they name. It goes into the fourth slot, which is only for shrines. A later shrine replaces that one, never a Mythic you chose at a level.",
   ],
 ];
 

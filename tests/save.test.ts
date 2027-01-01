@@ -62,7 +62,7 @@ function midMythic(owned: MythicId[]): World {
   w.godMode = true;
   w.locks = 2;
   w.weapons.push({ id: "harpoon", level: 3, boost: 1, timer: 0 });
-  for (const id of owned) grantMythic(w, id);
+  owned.forEach((id, slot) => grantMythic(w, id, slot));
   play(w, 300);
   spawnStress(w, 200);
   play(w, 60);
@@ -111,7 +111,7 @@ test("a run saved at a choice of Mythics carries on exactly like the original", 
 
 test("a run saved at the choice of a Phoenix's successor carries on exactly like the original", () => {
   const original = createWorld("risen");
-  for (const id of ["twin", "phoenix"] as const) grantMythic(original, id);
+  (["twin", "phoenix"] as const).forEach((id, slot) => grantMythic(original, id, slot));
   play(original, 300);
   hurtPlayer(original, 9999);
   play(original, 1);

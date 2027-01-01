@@ -4,7 +4,7 @@ import { CLEAVE_HALF_WIDTH, cleaveSpokes, COLLAPSE_RADIUS } from "../../src/sim/
  * towards loot, and takes upgrades by a fixed preference. It is much worse than a person at
  * reading a crowd, so compare its results with each other, not with your own.
  */
-import { ARENA_HALF, DT, WEAPON_SLOTS } from "../../src/sim/constants.ts";
+import { ARENA_HALF, DT, SHRINE_SLOT, WEAPON_SLOTS } from "../../src/sim/constants.ts";
 import { dashCooldown } from "../../src/sim/dash.ts";
 import { ROLL_BOOST } from "../../src/sim/enemies/kin.ts";
 import { burstRadius, FUSE_SECONDS } from "../../src/sim/enemies/rift.ts";
@@ -158,19 +158,25 @@ function offerPickups(world: World, offer: Offering): void {
   }
 }
 
-function wantsSite(world: World, site: Site): boolean {
+/** Whether a shrine's Mythic is one the bot would rather have than the one it replaces. */
+function wantsMythic(world: World, { mythic }: Site, options: BotOptions): boolean {
+  const old = world.mythics[SHRINE_SLOT];
+  return !old || mythicRank(world, mythic!, options) > mythicRank(world, old, options);
+}
+
+function wantsSite(world: World, site: Site, options: BotOptions): boolean {
   const p = world.player;
-  if (site.kind === "shrine") return canTakeShrine(world) && p.hp > p.maxHp * 0.6;
+  if (site.kind === "shrine") return canTakeShrine(world) && p.hp > p.maxHp * 0.6 && wantsMythic(world, site, options);
   if (site.kind === "calm") return p.hp < p.maxHp * 0.5;
   return p.hp > p.maxHp * 0.5;
 }
 
-function offerSites(world: World, offer: Offering): void {
+function offerSites(world: World, options: BotOptions, offer: Offering): void {
   const { sites } = world;
   for (let i = 0; i < sites.count; i++) {
     const s = sites.items[i];
     // A Mythic on top is worth a longer way than one in place of another.
-    if (wantsSite(world, s)) offer(s.x, s.y, s.kind === "shrine" && shrineAdds(world) ? 18 : 9);
+    if (wantsSite(world, s, options)) offer(s.x, s.y, s.kind === "shrine" && shrineAdds(world) ? 18 : 9);
   }
 }
 
@@ -197,7 +203,7 @@ function goal(world: World, options: BotOptions): Goal | null {
   offerPickups(world, offer);
   // A thinned sample is enough to find where the experience lies.
   for (let i = 0; i < gems.count; i += 1 + Math.floor(gems.count / 40)) offer(gems.items[i].x, gems.items[i].y, 2);
-  if (options.events) offerSites(world, offer);
+  if (options.events) offerSites(world, options, offer);
   offerBoss(world, offer);
   offerReactors(world, offer);
   const reaver = reaverOutOfReach(world);

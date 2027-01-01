@@ -242,7 +242,7 @@ test("Twin Core adds places for shards, and losing it takes them away", () => {
     run(w, 1);
   }
   expect(shards(w)).toBe(HALO.places + 2);
-  grantMythic(w, "volley", "twin");
+  grantMythic(w, "volley", w.mythics.indexOf("twin"));
   run(w, 1);
   expect(haloPlaces(w)).toBe(HALO.places);
   expect(shards(w)).toBeLessThanOrEqual(haloPlaces(w));
@@ -345,7 +345,7 @@ test("Orbit loses the extra blades when Twin Core is swapped out", () => {
   w.weapons = [{ id: "orbit", level: 1, boost: 1, timer: 0 }];
   run(w, 1);
   const blades = w.blades.count;
-  grantMythic(w, "volley", "twin");
+  grantMythic(w, "volley", w.mythics.indexOf("twin"));
   run(w, 1);
   expect(w.blades.count).toBe(blades - 2);
 });
@@ -375,7 +375,7 @@ test("a minute with each Mythic and every weapon keeps all numbers sound", () =>
     const w = createWorld("smoke", [], { ...defaultLoadout(), lance: true });
     w.godMode = true;
     w.weapons = weapons.map((id) => ({ id, level: 3, boost: 1, timer: 0 }));
-    for (const id of mythics) grantMythic(w, id);
+    mythics.forEach((id, slot) => grantMythic(w, id, slot));
     playMinute(w);
     expect(w.time, mythics.join()).toBeGreaterThan(50);
     expect(w.kills, mythics.join()).toBeGreaterThan(0);
