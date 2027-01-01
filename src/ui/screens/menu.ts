@@ -1,14 +1,16 @@
 /** The start screen and the screens opened from it. */
 import { VERSION } from "../../release-notes.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../../settings.ts";
+import { bossesOf } from "../../sim/bosses/fight.ts";
 import type { Credit } from "../../sim/meta/credit.ts";
 import { dailyKey, dailyModifiers } from "../../sim/meta/daily.ts";
 import type { HistoryEntry } from "../../sim/meta/history.ts";
-import { BOSSES, SHIPS, type Profile } from "../../sim/meta/meta.ts";
+import { SHIPS, type Profile } from "../../sim/meta/meta.ts";
 import { LOSS_CAP, MODIFIER_IDS, MODIFIERS, scoreMultiplier } from "../../sim/meta/modifiers.ts";
 import type { ModifierId } from "../../sim/types.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
+import { BOSS_CARDS } from "../hud/announce.ts";
 import { icon } from "../icons.ts";
 import { chargeLabel, loadoutPicker, threatPicker, workshopPanel, type Equip } from "../meta.ts";
 import { heading, scroller, section } from "../pieces.ts";
@@ -188,12 +190,14 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
   /** One line saying what New run will start. */
   function setupSummary(): HTMLElement {
     const { stage, ship, weapon, boss } = state.profile!;
+    const threat = pickedThreat(state.profile!);
+    const bosses = bossesOf({ stage, boss, threat }).map((kind) => BOSS_CARDS[kind].name);
     const picks = [
-      runLabel(stage, pickedThreat(state.profile!)),
+      runLabel(stage, threat),
       SHIPS[ship].name,
       WEAPON_INFO[weapon].name,
-      // The other stages bring their own boss.
-      ...(stage === "grid" ? [BOSSES[boss].name] : []),
+      // The other stages bring their own.
+      ...(stage === "grid" ? [bosses.join(" + ")] : []),
       ...selectedModifiers().map((id) => MODIFIERS[id].name),
       ...(seedText.trim() ? [`Seed ${seedText.trim()}`] : []),
     ];

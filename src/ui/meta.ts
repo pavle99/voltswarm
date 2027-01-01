@@ -1,6 +1,7 @@
-/** Screens and pieces for progress kept between runs: loadout picker, Workshop, run payout. */
+/** Screens and pieces for progress kept between runs: loadout picker and Workshop. */
+import { bossesOf } from "../sim/bosses/fight.ts";
 import { LUCK_BRINGS } from "../sim/luck.ts";
-import { type AchievementId, ACHIEVEMENTS, threatWon } from "../sim/meta/achievements.ts";
+import { threatWon } from "../sim/meta/achievements.ts";
 import { bountyDue } from "../sim/meta/bounty.ts";
 import {
   BOSSES,
@@ -21,19 +22,18 @@ import {
   upgradeCost,
   type BossId,
   type Profile,
-  type RunResult,
   type ShipId,
   type UpgradeId,
 } from "../sim/meta/meta.ts";
 import { winPoints } from "../sim/meta/modifiers.ts";
 import { START_WEAPONS, startUnlock, type StartWeapon } from "../sim/meta/start-weapons.ts";
 import { MAX_THREAT, THREAT_MULTIPLIERS, THREATS } from "../sim/meta/threat.ts";
-import { MOD_INFO } from "../sim/mods/info.ts";
 import { TRAITS } from "../sim/traits/traits.ts";
 import type { StageId, WeaponId } from "../sim/types.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { pips } from "./build.ts";
 import { button, el, formatMultiplier, formatTime } from "./dom.ts";
+import { BOSS_CARDS } from "./hud/announce.ts";
 import { icon } from "./icons.ts";
 import { lettering } from "./lettering.ts";
 import { statGrid } from "./pieces.ts";
@@ -123,6 +123,10 @@ function weaponPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLEl
 }
 
 function bossPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
+  const both = bossesOf({ ...profile, threat: pickedThreat(profile) }).map((kind) => BOSS_CARDS[kind].name);
+  if (both.length > 1) {
+    return optionRow("Boss", [el("p", "vs-choices-fixed", `${both.join(" and ")} arrive together.`)]);
+  }
   // The other stages bring their own boss. The line stays, so nothing moves when the stage changes.
   if (profile.stage !== "grid") {
     return optionRow("Boss", [el("p", "vs-choices-fixed", `${STAGES[profile.stage].name} has its own boss.`)]);
@@ -410,44 +414,4 @@ export function workshopPanel(profile: Profile, callbacks: WorkshopCallbacks): H
   );
   panel.append(el("div", "vs-row", back, refund, refundRanks));
   return panel;
-}
-
-/** Charge earned, what there is to spend, and lines of good news. */
-export function payoutBox(earned: number, charge: number, news: string[]): HTMLElement {
-  const box = el(
-    "div",
-    "vs-payout",
-    el("b", "", `+${number(earned)} Charge`),
-    el("span", "vs-muted", `${number(charge)} to spend`),
-  );
-  if (news.length) box.append(el("ul", "vs-news", ...news.map((text) => el("li", "", text))));
-  return box;
-}
-
-/** A line for each goal just reached. */
-export const achievementNews = (ids: readonly AchievementId[]): string[] =>
-  ids.flatMap((id) => {
-    const { name, reward, opens } = ACHIEVEMENTS[id];
-    const line = `Achievement: ${name} (+${reward})`;
-    return opens ? [line, `New weapon mod: ${MOD_INFO[opens].name}`] : [line];
-  });
-
-/** Charge earned, unlocks, achievements and records, for the run summary. */
-export function payout(result: RunResult, cheated: boolean, threatOpened: string[]): HTMLElement {
-  if (cheated) return el("p", "vs-muted", "Debug tools used: this run earns no Charge or records.");
-  const news = [
-    ...threatOpened,
-    ...result.unlocked.map((id) => `Unlocked: ${UNLOCKS[id].name}`),
-    ...achievementNews(result.achieved),
-    ...result.records.map(
-      (key) =>
-        ({
-          bestScore: "New best score",
-          fastestBoss: "Fastest boss kill",
-          topMultiplier: "Highest multiplier won",
-          dailyBest: "New daily best",
-        })[key],
-    ),
-  ];
-  return payoutBox(result.earned, result.profile.charge, news);
 }

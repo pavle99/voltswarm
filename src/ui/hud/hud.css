@@ -48,8 +48,6 @@
 
 .vs-xp {
   position: absolute;
-  /* Above the shade behind the clock. */
-  z-index: 1;
   top: calc(8 * var(--vs-u));
   left: calc(8 * var(--vs-u));
   right: calc(8 * var(--vs-u));

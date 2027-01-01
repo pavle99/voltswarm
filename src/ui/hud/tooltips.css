@@ -34,30 +34,47 @@
 }
 
 /*
- * While choosing a card or paused, the weapons stay above the dimmed layer, so they can still be hovered. They
- * stand in one column, clear of the screen's frame, and their cards open beside it.
+ * On a card choice and a chest the weapons stay above the dimmed layer, where they stand during play, so they can
+ * still be hovered. Not while paused in a window so narrow that the panel covers them: its Weapons tab has the same.
  */
-#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden]))
-  .vs-hud-build
-  .vs-hud-weapons {
+#ui:has(> .vs-overlay:is(.vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-weapons {
   position: relative;
   z-index: 2;
-  /* No wider than the column, since the cards are placed from its edge. */
-  align-self: flex-start;
-  grid-template-columns: calc(48 * var(--vs-u));
+}
+
+@media (min-width: 1360px) {
+  #ui:has(> .vs-overlay.vs-mode-pause:not([hidden])) .vs-hud-weapons {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+/*
+ * With a screen open, every weapon's card starts at the row's left edge, to stay clear of the first card. It may
+ * lie over a card or a button, which must stay clickable.
+ */
+#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-weapons .vs-tip {
+  pointer-events: none;
 }
 
 #ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden]))
-  .vs-hud-weapons
-  .vs-hud-weapon {
-  position: static;
+  .vs-hud-weapon:nth-child(2)
+  .vs-tip {
+  left: calc(-52 * var(--vs-u));
 }
 
-#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-weapons .vs-tip {
-  bottom: 0;
-  left: calc(100% + 6 * var(--vs-u));
-  /* It may lie over a card or a button, which must stay clickable, and it closes once the mouse leaves the icon. */
-  pointer-events: none;
+#ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden]))
+  .vs-hud-weapon:nth-child(3)
+  .vs-tip {
+  left: calc(-104 * var(--vs-u));
+}
+
+/*
+ * Over a choice, no wider than the room left of the first card: half the window, less half a row of three cards
+ * (352px), the row's margin and a gap. In a window too narrow for that, it overlaps rather than getting thinner.
+ */
+#ui:has(> .vs-overlay:is(.vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-weapons .vs-tip {
+  width: clamp(200px, 50vw - 360px - 9 * var(--vs-u), 290 * var(--vs-u));
 }
 
 /* The modifier and threat chips, bottom right: their cards open up and to the left. */

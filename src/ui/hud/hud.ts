@@ -180,9 +180,10 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
   const root = el(
     "div",
     "vs-hud",
-    xp.root,
     timer,
     kills,
+    // After the clock, to be drawn over its shade. No z-index: that would put it over the screens.
+    xp.root,
     speed,
     waiting.root,
     el(

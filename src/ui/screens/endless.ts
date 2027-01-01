@@ -3,7 +3,7 @@ import type { EndlessResult } from "../../sim/meta/endless.ts";
 import type { World } from "../../sim/types.ts";
 import { deathReport } from "../death.ts";
 import { el, formatTime } from "../dom.ts";
-import { achievementNews, payoutBox } from "../meta.ts";
+import { achievementNews, payoutBox } from "../payout.ts";
 import { heading, headline, scroller, statGrid } from "../pieces.ts";
 import { runLabel } from "../threat.ts";
 import type { UiCallbacks } from "../types.ts";
