@@ -32,8 +32,8 @@ const BODIES: Record<BossKind, { hp: number; speed: number }> = {
 };
 /** Late builds melt a boss in seconds: enough health that both attacks and the second phase show. */
 const STAGE_HP: Record<StageId, number> = { grid: 1, rift: 2.5, foundry: 2.5 };
-/** What each of two bosses at once has of the health it would have alone. */
-const PAIR_HP: Record<StageId, number> = { grid: 1, rift: 1, foundry: 1 };
+/** Health of each of two bosses at once, times what it would have alone. Their fight takes that much longer too. */
+const PAIR_HP: Record<StageId, number> = { grid: 1.9, rift: 1.2, foundry: 1.2 };
 /** Seconds before the first boss attacks, and how much longer the second one takes. */
 const FIRST_ATTACK = 3;
 const SECOND_LATER = 1.5;
@@ -49,8 +49,9 @@ function arrive(world: World, kind: BossKind, x: number, y: number, paired: bool
   const body = BODIES[kind];
   e.speed = body.speed;
   e.hp = e.maxHp = e.maxHp * (STAGE_HP[stage] * body.hp) * world.rules.bossHp * endlessGrowth(world, "enemyHp");
-  if (paired) e.hp = e.maxHp = e.maxHp * PAIR_HP[stage];
-  const boss = enterFight(world, e, kind, paired);
+  const pairHp = paired ? PAIR_HP[stage] : undefined;
+  e.hp = e.maxHp = e.maxHp * (pairHp ?? 1);
+  const boss = enterFight(world, e, kind, pairHp);
   world.events.push("bossSpawn", boss.x, boss.y);
   return boss;
 }

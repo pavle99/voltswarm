@@ -42,10 +42,17 @@ export function arrivals(world: World): BossKind[] {
 
 export const isBoss = (e: Enemy): e is Boss => e.fight !== null;
 
-/** Turns an enemy into a boss with a fresh guard. Its health has to be final. */
-export function enterFight(world: World, e: Enemy, kind: BossKind, paired = false): Boss {
+/** Who a splash around the struck `e` also reaches, besides the swarm: the other boss, if `e` is one. */
+export const othersThan = (world: World, e: Enemy): Boss[] => (isBoss(e) ? world.bosses.filter((b) => b !== e) : []);
+
+/**
+ * Turns an enemy into a boss with a fresh guard. Its health has to be final. For one of a pair, `pairHp`
+ * is how many times its health alone that is: what it takes a second stays the same, so it lasts longer.
+ */
+export function enterFight(world: World, e: Enemy, kind: BossKind, pairHp?: number): Boss {
+  const paired = pairHp !== undefined;
   const boss = Object.assign(e, { fight: { kind, guard: createGuard(), second: false, paired } });
-  armGuard(world, boss);
+  armGuard(world, boss, pairHp);
   world.bosses.push(boss);
   return boss;
 }
@@ -53,6 +60,8 @@ export function enterFight(world: World, e: Enemy, kind: BossKind, paired = fals
 /** Left alone by the one it came with: faster, and quicker to attack again. */
 export const raging = (world: World, boss: Boss): boolean => boss.fight.paired && world.bosses.length === 1;
 export const RAGE = { speed: 1.35, pause: 0.6 };
+/** What the pauses between its attacks are multiplied by. */
+export const haste = (world: World, boss: Boss): number => (raging(world, boss) ? RAGE.pause : 1);
 
 /** These lead into more of the same attack, so its end can't be told yet. */
 const OPENERS: ReadonlySet<EnemyPhase> = new Set(["chargeWindup", "spiralWindup", "cleaveWindup", "armsWindup"]);

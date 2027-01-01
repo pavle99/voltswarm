@@ -95,11 +95,12 @@ export function drawBoss(scene: Scene, world: World, e: Enemy, x: number, y: num
   const t = progress(e);
   TELEGRAPHS[e.phase]?.(scene, e, x, y, t, world);
   if (!scene.view.visible(x, y, e.radius * 2)) return;
-  if (e.fight.guard.shield > 0) drawShield(scene, e, x, y);
+  drawShield(scene, e, x, y);
   drawHull(scene, world, e, x, y, t);
 }
 
-function drawShield(scene: Scene, e: Enemy, x: number, y: number): void {
+function drawShield(scene: Scene, e: Boss, x: number, y: number): void {
+  if (e.fight.guard.shield <= 0) return;
   const { atlas, warnings } = scene;
   const radius = e.radius * 1.25;
   const scale = radius / BASE.disc;

@@ -64,7 +64,7 @@ function restoreBosses(world: World, { bosses, boss = -1, plain }: SavedRun & On
   if (bosses) world.bosses = bosses.map((at) => items[at] as Boss);
   else if (boss >= 0) {
     const { fight } = enterFight(world, items[boss], bossOf(world.loadout));
-    Object.assign(fight, { guard: plain.guard, second: plain.bossNova });
+    Object.assign(fight, { guard: { ...fight.guard, ...plain.guard }, second: plain.bossNova });
   }
 }
 

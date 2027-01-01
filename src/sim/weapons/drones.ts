@@ -1,5 +1,5 @@
 /** Drones: small craft that leave the ship, ram enemies of their own choosing and come back to recharge. */
-import { isBoss } from "../bosses/fight.ts";
+import { othersThan } from "../bosses/fight.ts";
 import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { MAX_ENEMY_RADIUS, touches } from "../enemies/enemy-core.ts";
@@ -219,17 +219,15 @@ function force(weapon: WeaponState, stats: Form, e: Enemy): number {
 
 /** A heavy drone hurts everything around it but the pack's target, which only takes real bites. */
 function shove(world: World, d: Drone, damage: number, spared: Enemy, target: number | undefined): void {
-  const { enemies, grid, bosses } = world;
+  const { enemies, grid } = world;
+  const reached = (e: Enemy): boolean =>
+    e !== spared && !e.dead && e.id !== target && touches(e, d.x, d.y, WOLFPACK.wide);
   const n = grid.query(d.x, d.y, WOLFPACK.wide + MAX_ENEMY_RADIUS);
   for (let k = 0; k < n; k++) {
     const e = enemies.items[grid.found[k]];
-    if (e === spared || e.dead || e.kind === "boss" || e.id === target) continue;
-    if (touches(e, d.x, d.y, WOLFPACK.wide)) damageEnemy(world, e, damage, "drones");
+    if (e.kind !== "boss" && reached(e)) damageEnemy(world, e, damage, "drones");
   }
-  if (!isBoss(spared)) return;
-  for (const boss of bosses)
-    if (boss !== spared && boss.id !== target && touches(boss, d.x, d.y, WOLFPACK.wide))
-      damageEnemy(world, boss, damage, "drones");
+  for (const boss of othersThan(world, spared)) if (reached(boss)) damageEnemy(world, boss, damage, "drones");
 }
 
 /** Payload: a bite this close to the end of the flight is the last one. It bursts and the drone turns back. */

@@ -1,7 +1,7 @@
 /** Limpet's charges: they leap onto tough enemies, ride along and blow up together. */
 import { damageEnemy } from "../combat.ts";
 import type { Enemy, World } from "../types.ts";
-import { bossInReach, distanceInReach } from "./focus.ts";
+import { toughestNear } from "./focus.ts";
 import { pull } from "./lodestone.ts";
 import { blastAt, leaveBlast } from "./mine-blast.ts";
 import { fly, enterPhase, type Mine } from "./mine-state.ts";
@@ -38,20 +38,7 @@ function bind(world: World, id: number, damage: number): void {
  * on it won't kill yet; the nearest among equals. Call tallyCharges first.
  */
 export function pickHost(world: World, x: number, y: number, reach: number): Enemy | null {
-  const boss = bossInReach(world, x, y, reach);
-  if (boss) return boss;
-  let best: Enemy | null = null;
-  let bestDistance = Infinity;
-  for (let i = 0; i < world.enemies.count; i++) {
-    const e = world.enemies.items[i];
-    if (best && e.maxHp < best.maxHp) continue;
-    const d = distanceInReach(e, x, y, reach);
-    if (d < 0) continue;
-    if ((bound.get(e.id) ?? 0) >= e.hp + e.shield || (best && e.maxHp === best.maxHp && d >= bestDistance)) continue;
-    best = e;
-    bestDistance = d;
-  }
-  return best;
+  return toughestNear(world, x, y, reach, (e) => (bound.get(e.id) ?? 0) >= e.hp + e.shield);
 }
 
 /** Sends a charge from where it is to `host`. `seat` spreads charges round the host. */

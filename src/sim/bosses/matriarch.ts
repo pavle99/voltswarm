@@ -5,7 +5,7 @@ import type { Boss, Enemy, World } from "../types.ts";
 /** The second boss: slow, but fills the arena with her brood and spirals of shots. */
 import { stalk } from "./boss-chase.ts";
 import { radialShot } from "./boss-shots.ts";
-import { RAGE, raging } from "./fight.ts";
+import { haste } from "./fight.ts";
 
 const BROOD_WINDUP = 1;
 const BROOD_SIZE = 16;
@@ -77,7 +77,6 @@ export function updateMatriarch(world: World, boss: Boss): void {
       if (done) setPhase(boss, "recover", 0.8);
       break;
     default:
-      if (done)
-        setPhase(boss, "chase", (boss.hp < boss.maxHp / 2 ? 1.4 : 2.4) * (raging(world, boss) ? RAGE.pause : 1));
+      if (done) setPhase(boss, "chase", (boss.hp < boss.maxHp / 2 ? 1.4 : 2.4) * haste(world, boss));
   }
 }

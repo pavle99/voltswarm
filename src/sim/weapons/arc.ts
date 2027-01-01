@@ -29,7 +29,7 @@ function nearest(world: World, x: number, y: number, range: number, hit: Set<num
   for (const boss of world.bosses) {
     if (boss.dead || hit.has(boss.id)) continue;
     const edge = Math.max(0, Math.hypot(boss.x - x, boss.y - y) - boss.radius);
-    if (edge >= range || (best && edge * edge >= bestD)) continue;
+    if (edge * edge >= bestD) continue;
     best = boss;
     bestD = edge * edge;
   }

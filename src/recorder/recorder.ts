@@ -114,7 +114,8 @@ export class RunRecorder {
     this.watchPicked(run);
     this.watchPause(run, game.screen === "paused");
     this.watchReaver(run);
-    this.watchBoss(run);
+    this.watchField(run);
+    this.watchEndless(run);
     this.watchClock(run, game.speed);
   }
 
@@ -297,7 +298,7 @@ export class RunRecorder {
     }
   }
 
-  private watchBoss(run: Tracked): void {
+  private watchField(run: Tracked): void {
     const { world } = run;
     const out = kindsOut(world);
     if (world.bossSpawned && !run.bossSpawned) for (const boss of out) this.log("bossArrived", { boss });
@@ -305,6 +306,10 @@ export class RunRecorder {
     // One of two, that is: the last one is the "end" line.
     if (out.length > 0) for (const boss of run.out) if (!out.includes(boss)) this.log("bossDown", { boss });
     run.out = out;
+  }
+
+  private watchEndless(run: Tracked): void {
+    const { world } = run;
     const bosses = world.endless?.bosses ?? 0;
     // The winning kill of a normal run is the "end" line.
     if (bosses > run.bosses) this.log("bossBeaten", { bosses });

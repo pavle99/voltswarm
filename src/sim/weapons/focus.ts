@@ -23,9 +23,17 @@ export function bossInReach(world: World, x: number, y: number, reach: number, s
   return best;
 }
 
-/** A boss if one is in reach, else the enemy with the most health to start with; nearest among equals. */
-export function toughest(world: World, reach: number): Enemy | null {
-  const { x, y } = world.player;
+/**
+ * A boss if one is in reach of (x, y), else the enemy with the most health to start with; nearest among
+ * equals. Ordinary enemies for which `passOver` holds are left out.
+ */
+export function toughestNear(
+  world: World,
+  x: number,
+  y: number,
+  reach: number,
+  passOver?: (e: Enemy) => boolean,
+): Enemy | null {
   const boss = bossInReach(world, x, y, reach);
   if (boss) return boss;
   let best: Enemy | null = null;
@@ -35,8 +43,13 @@ export function toughest(world: World, reach: number): Enemy | null {
     const d = distanceInReach(e, x, y, reach);
     if (d < 0) continue;
     if (best && (e.maxHp < best.maxHp || (e.maxHp === best.maxHp && d >= bestDistance))) continue;
+    if (passOver?.(e)) continue;
     best = e;
     bestDistance = d;
   }
   return best;
 }
+
+/** The same, as seen from the ship. */
+export const toughest = (world: World, reach: number): Enemy | null =>
+  toughestNear(world, world.player.x, world.player.y, reach);

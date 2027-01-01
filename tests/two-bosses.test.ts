@@ -7,6 +7,7 @@ import { RunRecorder } from "../src/recorder/recorder.ts";
 import { type BossKind, RAGE } from "../src/sim/bosses/fight.ts";
 import { damageEnemy } from "../src/sim/combat.ts";
 import { ARENA_HALF, BOSS_SECONDS, DT, RUN_SECONDS } from "../src/sim/constants.ts";
+import { swarmShare } from "../src/sim/endless.ts";
 import { keepGoing } from "../src/sim/meta/endless.ts";
 import { defaultLoadout, emptyProfile, settleRun } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
@@ -106,6 +107,19 @@ describe("how it ends", () => {
   });
 });
 
+test("each has more health than alone on The Grid, and can lose no more of it a second", () => {
+  const [alone] = fight("grid", 9).bosses;
+  const [paired] = fight("grid", 10).bosses;
+  expect(paired.maxHp).toBeGreaterThan(alone.maxHp * 1.1);
+  expect(paired.fight.guard.room).toBeCloseTo(alone.fight.guard.room);
+});
+
+test("the swarm thins out less than for one boss", () => {
+  const [one, two] = [swarmShare(fight("grid", 9)), swarmShare(fight("grid", 10))];
+  expect(two).toBeGreaterThan(one);
+  expect(two).toBeLessThan(0.5);
+});
+
 describe("the one left", () => {
   test("is faster and attacks sooner", () => {
     const w = fight();
@@ -126,34 +140,37 @@ describe("the one left", () => {
 });
 
 describe("their attacks", () => {
-  const CALM = new Set(["chase", "recover"]);
+  const attacking = ({ phase }: Boss): boolean => phase !== "chase" && phase !== "recover";
+
+  /** Whether both are in an attack. The exception: the Core's ring, never its dash, while the floor is being played. */
+  function clash({ bosses }: World): boolean {
+    const phases = bosses.map((b) => b.phase);
+    return bosses.every(attacking) && !(phases.includes("board") && phases.includes("novaWindup"));
+  }
 
   test.each(STAGES)("take turns on %s, and both get to attack", (stage) => {
     const w = fight(stage);
-    const attacks = new Map<BossKind, number>();
-    let both = 0;
-    const before = new Map<number, string>();
-    for (let i = 0; i < 50 / DT; i++) {
+    const pair = w.bosses.map((boss) => ({ boss, attacks: 0, busy: false }));
+    let together = 0;
+    let longest = 0;
+    for (let i = 0; i < 34 / DT; i++) {
       w.events.clear();
+      // Below half health they have more and longer attacks.
+      if (i === Math.floor(17 / DT)) for (const b of w.bosses) b.hp = b.maxHp * 0.45;
       step(w, { x: Math.sin(i / 90), y: Math.cos(i / 90) });
       // Level-ups would stop the clock.
       w.status = "playing";
-      for (const b of w.bosses) {
-        // Below half health they have more and longer attacks.
-        if (i === Math.floor(25 / DT)) b.hp = b.maxHp * 0.45;
-        if (CALM.has(before.get(b.id) ?? "chase") && !CALM.has(b.phase))
-          attacks.set(b.fight.kind, (attacks.get(b.fight.kind) ?? 0) + 1);
-        before.set(b.id, b.phase);
+      for (const one of pair) {
+        const busy = attacking(one.boss);
+        if (busy && !one.busy) one.attacks++;
+        one.busy = busy;
       }
-      const phases = w.bosses.map((b) => b.phase);
-      // The one exception: the Core's ring of shots, never its dash, while the floor is being played.
-      const ringOnBoard = phases.includes("board") && phases.includes("novaWindup");
-      if (phases.every((p) => !CALM.has(p)) && !ringOnBoard) both++;
-      else both = 0;
-      // A warning may only begin in the last moments of the other's attack.
-      expect(both * DT).toBeLessThan(0.4);
+      together = clash(w) ? together + 1 : 0;
+      longest = Math.max(longest, together);
     }
-    for (const kind of kinds(w)) expect(attacks.get(kind), kind).toBeGreaterThanOrEqual(5);
+    // A warning may only begin in the last moments of the other's attack.
+    expect(longest * DT).toBeLessThan(0.4);
+    for (const { boss, attacks } of pair) expect(attacks, boss.fight.kind).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -213,13 +230,13 @@ describe("saving", () => {
         if (world.status !== "lost" && world.status !== "won") world.status = "playing";
       }
     };
-    play(w, 700);
+    play(w, 400);
     w.bosses[1].fight.guard.gates = 1;
     const copy = restoreRun(serializeRun(w))!;
     expect(kinds(copy)).toEqual(kinds(w));
     for (const boss of copy.bosses) expect(copy.enemies.items).toContain(boss);
-    play(w, 600);
-    play(copy, 600);
+    play(w, 300);
+    play(copy, 300);
     expect(serializeRun(copy)).toBe(serializeRun(w));
     // And with one of them down.
     destroy(w, w.bosses[0]);

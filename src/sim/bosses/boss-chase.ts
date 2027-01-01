@@ -1,6 +1,6 @@
 import { moveAlong } from "../enemies/enemy-core.ts";
 import type { Boss, World } from "../types.ts";
-import { mustWait, RAGE, raging } from "./fight.ts";
+import { haste, mustWait, RAGE, raging } from "./fight.ts";
 
 /** Unit vector and distance to the player, from before the boss's last step. Reused every tick. */
 export const aim = { x: 0, y: 0, dist: 0 };
@@ -31,7 +31,7 @@ function walk(world: World, boss: Boss): void {
 
 /** The pause between attacks, shorter with every shield lost and while it rages. */
 export const chaseSeconds = (world: World, boss: Boss, base: number): number =>
-  base * (1 - 0.3 * boss.fight.guard.gates) * (raging(world, boss) ? RAGE.pause : 1);
+  base * (1 - 0.3 * boss.fight.guard.gates) * haste(world, boss);
 
 /** Walks the boss toward the player, and returns true when it is time to attack. */
 export function stalk(world: World, boss: Boss): boolean {

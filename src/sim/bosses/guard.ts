@@ -5,7 +5,7 @@
  * The single-target weapon forms push far more of their excess through, and have a faster pace.
  */
 import { DT } from "../constants.ts";
-import type { Boss, DamageSource, Enemy, EvolutionId, World } from "../types.ts";
+import type { Boss, DamageSource, EvolutionId, World } from "../types.ts";
 
 /** A boss's defences. */
 export interface BossGuard {
@@ -17,6 +17,8 @@ export interface BossGuard {
   shield: number;
   /** How many shields have gone up. */
   gates: number;
+  /** How much longer than a boss alone it holds: its rate and pace are this much slower for its health. */
+  stretch: number;
   /** A shield just went up, and its reinforcements are due. */
   broke: boolean;
 }
@@ -54,12 +56,13 @@ export const SHIELD_SECONDS = 3;
 export const FASTEST_KILL_SECONDS =
   Math.min(PACE_SECONDS, FOCUS_PACE_SECONDS, SECONDS_TO_KILL - BANK_SECONDS) + GATES.length * SHIELD_SECONDS;
 
-export const createGuard = (): BossGuard => ({ arrived: 0, room: 0, shield: 0, gates: 0, broke: false });
+export const createGuard = (): BossGuard => ({ arrived: 0, room: 0, shield: 0, gates: 0, stretch: 1, broke: false });
 
-const rate = (boss: Enemy): number => boss.maxHp / SECONDS_TO_KILL;
+const rate = (boss: Boss): number => boss.maxHp / (SECONDS_TO_KILL * boss.fight.guard.stretch);
 
-export function armGuard(world: World, boss: Boss): void {
-  boss.fight.guard = { ...createGuard(), arrived: world.time, room: rate(boss) * BANK_SECONDS };
+export function armGuard(world: World, boss: Boss, stretch = 1): void {
+  boss.fight.guard = { ...createGuard(), arrived: world.time, stretch };
+  boss.fight.guard.room = rate(boss) * BANK_SECONDS;
 }
 
 export function tickGuard(boss: Boss): void {
@@ -75,7 +78,7 @@ export function tickGuard(boss: Boss): void {
 /** Health the boss must still have for excess damage to count: what is left at that pace. */
 function paceHp(world: World, boss: Boss, seconds: number): number {
   const fought = world.time - boss.fight.guard.arrived - boss.fight.guard.gates * SHIELD_SECONDS;
-  return boss.maxHp * (1 - fought / seconds);
+  return boss.maxHp * (1 - fought / (seconds * boss.fight.guard.stretch));
 }
 
 /** What a hit of `amount` really takes off the boss. Raises the shield when it reaches a gate. */

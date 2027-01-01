@@ -1,5 +1,5 @@
 /** Whom the harpoons hold, whom they go for, and what a swinging catch runs over. */
-import { isBoss } from "../bosses/fight.ts";
+import { othersThan } from "../bosses/fight.ts";
 import { damageEnemy } from "../combat.ts";
 import { interruptAffix } from "../enemies/affixes.ts";
 import { anchored, MAX_ENEMY_RADIUS, setPhase, touches } from "../enemies/enemy-core.ts";
@@ -135,8 +135,6 @@ export function splash(world: World, from: Enemy, radius: number, damage: number
     if (e === from || e.kind === "boss" || !touches(e, from.x, from.y, from.radius + radius)) continue;
     damageEnemy(world, e, damage, "harpoon");
   }
-  if (!isBoss(from)) return;
-  for (const boss of world.bosses)
-    if (boss !== from && touches(boss, from.x, from.y, from.radius + radius))
-      damageEnemy(world, boss, damage, "harpoon");
+  for (const boss of othersThan(world, from))
+    if (touches(boss, from.x, from.y, from.radius + radius)) damageEnemy(world, boss, damage, "harpoon");
 }

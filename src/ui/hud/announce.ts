@@ -21,11 +21,12 @@ export const ENDLESS_CARD: BossCard = { name: "Endless", title: "Hold on as long
 
 export const REAVER_CARD: BossCard = { name: "The Reaver", title: "Hunter of the swarm" };
 
+/** In the order of their health bars. */
 export const BOSS_CARDS: Record<BossKind, BossCard> = {
-  core: { name: BOSSES.core.name, title: "Heart of the Grid" },
-  matriarch: { name: BOSSES.matriarch.name, title: "Mother of the swarm" },
   sunderer: { name: "The Sunderer", title: "Breaker of the Rift" },
   turbine: { name: "The Turbine", title: "Engine of the Foundry" },
+  core: { name: BOSSES.core.name, title: "Heart of the Grid" },
+  matriarch: { name: BOSSES.matriarch.name, title: "Mother of the swarm" },
 };
 
 /** One card for whoever arrived, both names on it if two did. */
