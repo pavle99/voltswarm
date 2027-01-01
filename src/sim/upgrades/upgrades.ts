@@ -62,6 +62,8 @@ export function banishOffer(world: World, index: number): void {
   const offer = world.offers[index];
   if (world.status !== "levelup" || world.banishes <= 0 || !offer || !canBanish(offer)) return;
   world.banishes--;
+  // As unlocking it first would: one that came from an earlier level-up was used.
+  if (offer.locked === "new") world.locks++;
   world.banished.add(offer.id as WeaponId | PassiveId | MythicId | ModId);
   if (offer.kind === "mod") {
     banishMod(world, index);

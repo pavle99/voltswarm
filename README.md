@@ -321,7 +321,7 @@ A weapon's hover card in the HUD says what it needs to evolve, and the pause scr
 
 ## Level-up tools
 
-Every run starts with one reroll, one banish and one lock; the Workshop sells more. A locked card stays through rerolls and later level-ups until you take it or unlock it. If your slots fill up and it no longer fits, it goes away and you get the lock back.
+Every run starts with one reroll, one banish and one lock; the Workshop sells more. A locked card stays through rerolls and later level-ups until you take it or unlock it. Unlock or banish it on the screen where you locked it and you get the lock back; once it has come to a later level-up, the lock is used. If your slots fill up and it no longer fits, it goes away and you get the lock back.
 
 ### Opening level-ups yourself
 
