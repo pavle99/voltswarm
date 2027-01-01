@@ -57,6 +57,7 @@ const ICONS: Record<IconName, string> = {
   entangle: '<circle cx="6" cy="7" r="3.500"/><circle cx="18" cy="17" r="3.500"/><path d="M9 5c8-2 8 6 3 7s-5 9 3 7"/>',
   fortune:
     '<path d="M12 11C8 11 6 9 7 6.500S11 4 12 7c1-3 4-3 5-.500S16 11 12 11zM12 11c4 0 6 2 5 4.500S13 18 12 15c-1 3-4 3-5 .500S8 11 12 11zM12 15q0 4 3 7"/>',
+  regenerator: '<path d="M20 12a8 8 0 1 1-2.500-5.800M18 2v5h-5M12 8.500v7M8.500 12h7"/>',
   splitter: '<path d="M12 21v-8L5 5M12 13l7-8M5 10V5h5M14 5h5v5"/>',
   // Endless upgrades
   bulkhead: '<path d="M4 4h16v16H4zM4 12h16M12 4v8M8 12v8M16 12v8"/>',

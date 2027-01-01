@@ -15,6 +15,7 @@ import { tickBuffs, updatePickups } from "./loot/pickups.ts";
 import { updateMods } from "./mods/update.ts";
 import { updateShockwave } from "./passives/shockwave.ts";
 import { movePlayer } from "./player.ts";
+import { regen } from "./repair.ts";
 import { updateShots } from "./shots.ts";
 import { updateSites } from "./sites.ts";
 import { updateReactors } from "./terrain/reactors.ts";
@@ -32,6 +33,8 @@ export function step(world: World, input: Input): void {
   world.queue.hold = input.hold === true;
   world.queue.pick = input.pick === true;
   tickBuffs(world);
+  // Before anything can hit: it never brings back a ship that just died.
+  regen(world);
   movePlayer(world, input);
   updateSpawner(world);
   updateElites(world);

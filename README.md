@@ -103,7 +103,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 
 - **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. A run starts with Arc. Orbit, Pulse, Lance, Wake, Mines, Drones and Harpoon can each be a starting weapon once you have taken that weapon to level 5 in a run. Lance only comes up in cards after a win with a modifier on, so that comes first.
 - **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions take no slot. Mythics have three slots of their own (see [Mythic upgrades](#mythic-upgrades)). Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
-- **Passives**: Thrusters (speed and momentum), Plating (max HP), Magnet (pickup radius and a shockwave), Capacitor (cooldown), Overcharge (damage), Fortune (Luck), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)). Numbers below are per level, and a rarer card counts for more.
+- **Passives**: Thrusters (speed and momentum), Plating (max HP), Magnet (pickup radius and a shockwave), Capacitor (cooldown), Overcharge (damage), Fortune (Luck), Regenerator (repairs 0.1% of max HP a second per level, see [Steady repair](#steady-repair); not offered where a run allows no repair), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)). Numbers below are per level, and a rarer card counts for more.
   - Thrusters: +8% move speed. Keep moving and over 3 seconds momentum builds up to +10% damage; standing still drains it in under a second. A dash, blink or leap keeps it. The engine trail grows wider and whiter with it.
   - Magnet: +40% pickup radius. Collected gems charge it by their value, and a full charge sends a shockwave around the ship that damages and shoves back enemies in reach. It waits until something is close, fires at most once a second and saves up no more than two charges, so a Magnet pickup gives a couple of pulses and no more. The damage breakdown lists it as Magnet shockwave.
 - **Enemies**: Drifter (slow, common), Dart (telegraphs, then lunges), Bulwark (slow, tanky).
@@ -124,9 +124,13 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 
 ### Shield
 
-Any repair that would go past full health builds a shield instead, up to 10% of max HP: pickups, the Calm beacon, the Repair card, Leech, Salvage, max HP taken with repair, and the full repair a boss gives in [endless](#endless). Hits use it up before health, and it stays until they do. It shows as a pale rim and block on the health bar, and as a number after your health.
+Any repair that would go past full health builds a shield instead, [steady repair](#steady-repair) aside, up to 10% of max HP: pickups, the Calm beacon, the Repair card, Leech, Salvage, max HP taken with repair, and the full repair a boss gives in [endless](#endless). Hits use it up before health, and it stays until they do. It shows as a pale rim and block on the health bar, and as a number after your health.
 
 A hit that only takes shield is still a hit, with its moment of safety and its place on the death screen. The drop to 1× looks at health alone, and a shrine takes its price from health. Where a run allows no repair ([Famine](#modifiers)) there is no shield.
+
+### Steady repair
+
+The Nanites [Workshop](#between-runs) upgrade repairs 0.1 HP a second per rank, up to 0.5, and the Regenerator passive 0.1% of max HP a second per level, up to 0.5% from Common cards. The two add up, and the stats screen shows the total. It only fills missing health and never builds a shield. Where a run allows no repair there is none.
 
 ## Elite types
 
@@ -244,7 +248,7 @@ An endless run levels fast. **Pick level-ups for me in endless** in the settings
 Once nothing but [Amplify](#amplify) would be left to offer, every endless level brings a choice of three cards, in place of the automatic Amplify and the choice of three below. The cards are steps for the weapons and passives you own and the stats from that choice (Reticle, Bulkhead and so on, with the same limits). At least one is a weapon and at least one is not. A card shows the level it takes you to, such as "Level 7 · past 5".
 
 - A weapon step adds 35% damage to that weapon.
-- A passive step is worth half a Common card. Plating, Overcharge, Targeting and Breaker have no limit; Fortune takes 10 steps, Capacitor 6, Thrusters and Magnet 4, and Splitter none.
+- A passive step is worth half a Common card. Plating, Overcharge, Targeting and Breaker have no limit; Fortune takes 10 steps, Capacitor 6, Thrusters, Magnet and Regenerator 4, and Splitter none.
 
 Reroll deals new cards. Banish and Lock are switched off, and with [level-ups opened by you](#opening-level-ups-yourself) the choices wait. Mod choices, Mythics and caches work as before.
 
@@ -476,7 +480,7 @@ Each upgrade offered rolls a rarity. A rarer passive is worth more of a level, a
 
 Every finished run, won or lost, pays 1 Charge per 1,000 score, and achievements and [bounties](#bounties) add to it. Quitting or restarting mid-run pays nothing, and so does a run that used F4 or F6. Progress is saved in the browser's `localStorage`.
 
-**Workshop:** Hull (+5% max HP), Coils (+3% damage), Drive (+2% speed), Collector (+30% pickup radius a rank, ×2.5 at its fifth), Optics (+2% crit chance), Luck (see [Rarities](#rarities)), Reroll, Banish, Lock, Reflex (-7% ability cooldown) and Shrine (150 Charge: one more [shrine](#map-events) every run, at about 7:45; not in endless). Upgrades and [mastery](#weapon-mastery) ranks can be refunded at full price.
+**Workshop:** Hull (+5% max HP), Nanites (repairs 0.1 HP a second, see [Steady repair](#steady-repair)), Coils (+3% damage), Drive (+2% speed), Collector (+30% pickup radius a rank, ×2.5 at its fifth), Optics (+2% crit chance), Luck (see [Rarities](#rarities)), Reroll, Banish, Lock, Reflex (-7% ability cooldown) and Shrine (150 Charge: one more [shrine](#map-events) every run, at about 7:45; not in endless). Upgrades and [mastery](#weapon-mastery) ranks can be refunded at full price.
 
 Winning at high Threat levels opens further ranks, at about three times the usual price. A win already made on any stage counts, and the card shows what opens a locked rank.
 

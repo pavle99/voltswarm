@@ -33,7 +33,8 @@ export type UpgradeId =
   | "banish"
   | "lock"
   | "reflex"
-  | "shrine";
+  | "shrine"
+  | "nanites";
 export type ShipId = "spark" | "wisp" | "bastion";
 export type BossId = "core" | "matriarch";
 export type UnlockId = StartUnlockId | "wisp" | "bastion" | "lance" | "matriarch" | "rift" | "foundry";
@@ -113,6 +114,7 @@ const GATED_COST = 3;
 
 export const UPGRADES: Record<UpgradeId, UpgradeInfo> = {
   hull: { name: "Hull", step: 5, unit: "%", effect: "max HP", max: 7, cost: 15, gates: [6, 8] },
+  nanites: { name: "Nanites", step: 0.1, unit: "", effect: "HP a second", max: 5, cost: 20 },
   coils: { name: "Coils", step: 3, unit: "%", effect: "damage", max: 7, cost: 20, gates: [6, 8] },
   drive: { name: "Drive", step: 2, unit: "%", effect: "move speed", max: 5, cost: 15 },
   collector: { name: "Collector", step: 30, unit: "%", effect: "pickup radius", max: 5, cost: 10 },
@@ -188,6 +190,7 @@ const noRanks = (): Ranks => ({
   lock: 0,
   reflex: 0,
   shrine: 0,
+  nanites: 0,
 });
 
 export const defaultLoadout = (): Loadout => ({

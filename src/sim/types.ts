@@ -39,7 +39,8 @@ export type PassiveId =
   | "splitter"
   | "targeting"
   | "breaker"
-  | "fortune";
+  | "fortune"
+  | "regenerator";
 export type MythicId =
   | "chain"
   | "conductor"

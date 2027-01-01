@@ -7,6 +7,9 @@ export const MOMENTUM = {
   drain: 0.75,
 } as const;
 
+/** Share of max HP Regenerator repairs a second, per summed level. */
+export const REGENERATOR = { share: 0.001 } as const;
+
 /** Crit chance Targeting adds per summed level. */
 export const TARGETING_CRIT = 0.12;
 

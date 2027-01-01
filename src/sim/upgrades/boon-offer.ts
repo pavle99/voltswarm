@@ -28,6 +28,8 @@ const PASSIVE_STEPS: Record<PassiveId, number> = {
   targeting: Infinity,
   breaker: Infinity,
   fortune: 10,
+  // Four steps are two Common levels. Without a limit, it and max HP would feed each other.
+  regenerator: 4,
   // It adds whole projectiles, so there is no smaller step.
   splitter: 0,
 };
