@@ -12,6 +12,7 @@ import { icon } from "../icons.ts";
 import { ownedBoons, ownedPassives } from "../ids.ts";
 import { itemCard } from "../item-cards.ts";
 import { weaponProgress, type EvolveState } from "../progress.ts";
+import { damageLine } from "./damage-line.ts";
 
 const tip = (world: World, id: WeaponId | PassiveId | MythicId | BoonId): HTMLElement =>
   el("div", "vs-tip", itemCard(world, id));
@@ -57,6 +58,7 @@ function hudWeapon(world: World, w: WeaponState): HTMLElement {
     `vs-hud-weapon vs-weapon vs-state-${state}`,
     `${name}, level ${level}. ${note}${modNames(w)}`,
   );
+  tile.querySelector(".vs-item-total")!.after(damageLine(w.id));
   tile.prepend(icon(w.evolved ?? w.id), ...weaponMarks(state, level, max), ...modMarks(w));
   return tile;
 }

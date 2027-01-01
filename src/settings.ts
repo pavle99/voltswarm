@@ -7,6 +7,8 @@ export interface Settings {
   numbers: boolean;
   bars: boolean;
   muted: boolean;
+  /** The damage panel in the HUD. */
+  damage: boolean;
   /** The Tab stats card. */
   stats: boolean;
   /** Level-ups wait until the player opens them. */
@@ -19,7 +21,7 @@ export interface Settings {
   sfx: number;
 }
 
-type Flag = "shake" | "flash" | "numbers" | "bars" | "muted" | "stats" | "holdLevels" | "pickLevels";
+type Flag = "shake" | "flash" | "numbers" | "bars" | "damage" | "muted" | "stats" | "holdLevels" | "pickLevels";
 
 export type VolumeKind = "music" | "sfx";
 
@@ -28,6 +30,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   flash: true,
   numbers: true,
   bars: true,
+  damage: true,
   muted: false,
   stats: false,
   holdLevels: false,
@@ -55,6 +58,7 @@ export function parseSettings(data: unknown): Settings {
     flash: flag("flash"),
     numbers: flag("numbers"),
     bars: flag("bars"),
+    damage: flag("damage"),
     muted: flag("muted"),
     stats: flag("stats"),
     holdLevels: flag("holdLevels"),

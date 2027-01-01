@@ -4,7 +4,7 @@ import type { RunResult } from "../../sim/meta/meta.ts";
 import { runMultiplier, runScore, scoreMultiplier } from "../../sim/meta/modifiers.ts";
 import type { World } from "../../sim/types.ts";
 import { WEAPON_INFO } from "../../sim/upgrades/weapon-info.ts";
-import { buildList, damageList, modifierList } from "../build.ts";
+import { buildList, damageSection, modifierList } from "../build.ts";
 import { deathReport } from "../death.ts";
 import { button, el, formatMultiplier, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
@@ -84,7 +84,7 @@ function origin(world: World): HTMLElement {
 export function runDetails(world: World): HTMLElement[] {
   return [
     section("Build", buildList(world)),
-    section("Damage dealt", damageList(world)),
+    damageSection(world),
     ...(world.modifiers.length ? [section("Modifiers", modifierList(world.modifiers))] : []),
     origin(world),
   ];

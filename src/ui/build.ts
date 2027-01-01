@@ -1,25 +1,17 @@
 /** The build, damage and modifier lists shared by the HUD, pause and summary screens. */
 import { MODIFIERS } from "../sim/meta/modifiers.ts";
 import { MOD_INFO } from "../sim/mods/info.ts";
-import { TRAITS } from "../sim/traits/traits.ts";
-import type {
-  DamageSource,
-  EvolutionId,
-  ModifierId,
-  MythicId,
-  PassiveId,
-  WeaponId,
-  WeaponState,
-  World,
-} from "../sim/types.ts";
+import type { EvolutionId, ModifierId, MythicId, PassiveId, WeaponId, WeaponState, World } from "../sim/types.ts";
 import { BOON_INFO, type BoonId } from "../sim/upgrades/boon-info.ts";
 import { EVOLUTIONS } from "../sim/upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/passive-info.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
-import { el } from "./dom.ts";
+import { damageRows, damageTotal, sourceName } from "./damage-sources.ts";
+import { el, formatShort } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { ownedBoons, ownedPassives } from "./ids.ts";
+import { section } from "./pieces.ts";
 
 function pipClass(i: number, level: number, next: boolean): string {
   if (i <= (next ? level - 1 : level)) return "vs-on";
@@ -96,28 +88,10 @@ export function modifierList(modifiers: readonly ModifierId[], explain?: "hover"
   return list;
 }
 
-/** Weapons and Mythics go by their own names. */
-const SOURCE_NAMES: Partial<Record<string, string>> = {
-  ...Object.fromEntries(Object.entries({ ...MYTHIC_INFO, ...WEAPON_INFO }).map(([id, { name }]) => [id, name])),
-  bomb: "Overload",
-  dash: "Dash",
-  floor: "The floor",
-  magnet: "Magnet shockwave",
-  reactor: "Reactors",
-};
-
-function sourceName(world: World, id: DamageSource): string {
-  const form = world.weapons.find((w) => w.id === id && w.evolved)?.evolved;
-  if (id === "trait") return TRAITS[world.loadout.ship].name;
-  return form ? EVOLUTIONS[form].name : SOURCE_NAMES[id]!;
-}
-
 /** Damage dealt by each source, biggest first, each bar measured against the biggest. */
-export function damageList(world: World): HTMLElement {
-  const rows = (Object.entries(world.damageBy) as [DamageSource, number][])
-    .filter(([, v]) => v > 0)
-    .toSorted((a, b) => b[1] - a[1]);
-  const total = rows.reduce((sum, [, v]) => sum + v, 0);
+function damageList(world: World): HTMLElement {
+  const rows = damageRows(world);
+  const total = damageTotal(world.damageBy);
   const list = el("ul", "vs-damage");
   for (const [id, value] of rows) {
     const bar = el("i");
@@ -137,4 +111,22 @@ export function damageList(world: World): HTMLElement {
     );
   }
   return list;
+}
+
+/** The run's damage: the total, the average a second, and what each source did. */
+export function damageSection(world: World): HTMLElement {
+  const total = damageTotal(world.damageBy);
+  const average = world.time > 0 ? total / world.time : 0;
+  return section(
+    "Damage dealt",
+    el(
+      "p",
+      "vs-damage-sum",
+      el("b", "", formatShort(total)),
+      " total · ",
+      el("b", "", formatShort(average)),
+      " DPS on average",
+    ),
+    damageList(world),
+  );
 }

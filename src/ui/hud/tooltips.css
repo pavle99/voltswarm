@@ -77,6 +77,25 @@
   width: clamp(200px, 50vw - 360px - 9 * var(--vs-u), 290 * var(--vs-u));
 }
 
+/*
+ * A weapon's card with every mod and bonus there is must keep its name on screen. In a large window, where the HUD
+ * grows with the height, it takes a bit more of the room beside the cards.
+ */
+@media (min-aspect-ratio: 18/11) {
+  #ui .vs-hud-weapons .vs-tip,
+  #ui:has(> .vs-overlay:is(.vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-weapons .vs-tip {
+    width: calc(360 * var(--vs-u));
+  }
+}
+
+/* In a short one it is wide instead of tall, and lies over the first card of a choice. */
+@media (max-height: 880px) {
+  #ui .vs-hud-weapons .vs-tip,
+  #ui:has(> .vs-overlay:is(.vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-weapons .vs-tip {
+    width: min(510 * var(--vs-u), 100vw - 130 * var(--vs-u));
+  }
+}
+
 /* The modifier and threat chips, bottom right: their cards open up and to the left. */
 .vs-hud-mods .vs-chip {
   position: relative;
