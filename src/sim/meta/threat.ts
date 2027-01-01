@@ -101,6 +101,9 @@ export const THREATS: readonly ThreatInfo[] = [
 
 export const MAX_THREAT = THREATS.length;
 
+/** From Threat 6, the chance that a Rare in a cache is an Epic instead. Nothing below Epic is left at the top. */
+export const cacheEpicChance = (level: number): number => Math.max(0, level - 5) / (MAX_THREAT - 5);
+
 /** What each level, 0 to the last, multiplies the score, and so Charge, by. */
 export const THREAT_MULTIPLIERS: readonly number[] = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.75, 3.25, 4, 5, 6];
 

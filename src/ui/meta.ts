@@ -27,7 +27,7 @@ import {
 } from "../sim/meta/meta.ts";
 import { winPoints } from "../sim/meta/modifiers.ts";
 import { START_WEAPONS, startUnlock, type StartWeapon } from "../sim/meta/start-weapons.ts";
-import { MAX_THREAT, THREAT_MULTIPLIERS, THREATS } from "../sim/meta/threat.ts";
+import { cacheEpicChance, MAX_THREAT, THREAT_MULTIPLIERS, THREATS } from "../sim/meta/threat.ts";
 import { TRAITS } from "../sim/traits/traits.ts";
 import type { StageId, WeaponId } from "../sim/types.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
@@ -187,12 +187,21 @@ function bountyNote(profile: Profile, level: number): HTMLElement {
   return el("p", "vs-muted", why);
 }
 
+/** What the level's better caches give. */
+const cacheNote = (epic: number): string =>
+  epic < 1
+    ? `Better caches: each Rare inside has a ${Math.round(100 * epic)}% chance to be Epic.`
+    : "Better caches: everything inside is Epic or better.";
+
 /** What the picked level does, and what is open. */
 function threatDetail(profile: Profile, level: number): HTMLElement {
   const detail = el("div", "vs-threat-detail");
   if (level) {
     const pays = `${formatMultiplier(THREAT_MULTIPLIERS[level])} score and Charge. A win adds ${number(winPoints(level))} points.`;
-    detail.append(threatList(level), el("p", "", pays));
+    detail.append(threatList(level));
+    const epic = cacheEpicChance(level);
+    if (epic > 0) detail.append(el("p", "", cacheNote(epic)));
+    detail.append(el("p", "", pays));
   } else detail.append(el("p", "", "The unchanged game."));
   detail.append(bountyNote(profile, level));
   detail.append(...threatNotes(profile).map((note) => el("p", "vs-muted", note)));
