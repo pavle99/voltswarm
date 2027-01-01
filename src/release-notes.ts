@@ -16,6 +16,17 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.21.2",
+    date: "2027-01-01",
+    title: "Tidier screens",
+    changed: ["Your weapon icons stay side by side while a card choice, a cache or the pause screen is open."],
+    fixed: [
+      "“Keep going” stays in reach on the end screen in low windows.",
+      "Run setup shows that both bosses come at Threat 10, and their names no longer cover your ship.",
+      "The XP bar no longer lies over open screens.",
+    ],
+  },
+  {
     version: "0.21.1",
     date: "2027-01-01",
     title: "An end to endless",
