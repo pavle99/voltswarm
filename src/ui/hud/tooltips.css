@@ -60,13 +60,13 @@
 #ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden]))
   .vs-hud-weapon:nth-child(2)
   .vs-tip {
-  left: calc(-52 * var(--vs-u));
+  left: calc(-1 * var(--vs-square) - 4 * var(--vs-u));
 }
 
 #ui:has(> .vs-overlay:is(.vs-mode-pause, .vs-mode-levelup, .vs-mode-chest):not([hidden]))
   .vs-hud-weapon:nth-child(3)
   .vs-tip {
-  left: calc(-104 * var(--vs-u));
+  left: calc(-2 * var(--vs-square) - 8 * var(--vs-u));
 }
 
 /*
@@ -92,7 +92,7 @@
 @media (max-height: 880px) {
   #ui .vs-hud-weapons .vs-tip,
   #ui:has(> .vs-overlay:is(.vs-mode-levelup, .vs-mode-chest):not([hidden])) .vs-hud-weapons .vs-tip {
-    width: min(510 * var(--vs-u), 100vw - 130 * var(--vs-u));
+    width: min(510 * var(--vs-u), 100vw - 154 * var(--vs-u));
   }
 }
 

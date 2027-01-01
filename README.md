@@ -88,9 +88,9 @@ A card for a new weapon or passive says which slot it would take. On level-up, â
 
 ### Damage panel
 
-Under the speed button: what the whole ship does a second right now, the run's total damage, and the six biggest sources with the same two numbers and a bar for their share, measured against the biggest. Everything that does damage counts, such as Mythics, Overload, the ship's trait and the Foundry's floor. Whatever is left goes into **Other**. Damage per second covers the last 5 seconds of game time, so the game speed doesn't change it, and it starts again from nothing when a saved run is continued. The numbers change four times a second, the order once.
+Under the speed button: the run's total damage, what the whole ship does a second right now, and the six biggest sources by total, with the same two numbers and a bar for their share, measured against the biggest. Everything that does damage counts, such as Mythics, Overload, the ship's trait and the Foundry's floor. Whatever is left goes into **Other**. Damage per second covers the last 5 seconds of game time, so the game speed doesn't change it, and it starts again from nothing when a saved run is continued. The numbers change four times a second, the order once.
 
-**T** or the settings switch it off and on, also while level-up cards are open. It is on to begin with. With the Tab card open it moves to the left side, under the badge for waiting level-ups. Beside four cards in a window under 1440px wide it drops the names.
+**T** or the settings switch it off and on, also while level-up cards are open. It is on to begin with. With the Tab card open it moves to the left side, under the XP bar, with the badge for waiting level-ups beside it (above it in a window under 1000px wide). Beside four cards in a window under 1440px wide it drops the names.
 
 A weapon's hover card has the same numbers for that weapon. The pause and end screens show the total and the run's average above the list of sources.
 
@@ -250,7 +250,7 @@ Destroying the boss (both, at Threat 10) wins the run, and it is paid at once: C
 
 An endless run can be saved and continued like any other. Restarting it gives up what the endless part has earned, not the win.
 
-An endless run levels fast. **Pick level-ups for me in endless** in the settings takes those level-ups for you, so the game doesn't stop. It is off to begin with and does nothing before the win. It takes a card you locked first, and otherwise the rarest, at random between equals. In a [choice of three](#choice-of-three) with a stat card, which has no rarity, every card has the same chance. [Weapon mods](#weapon-mods) and Mythics still open for you. With [level-ups opened by you](#opening-level-ups-yourself) as well, only those two wait, and normal level-ups behind a waiting Mythic wait with it. Level-ups already waiting when you switch it on, or when endless begins, are taken too. A note under your ship says what was picked.
+An endless run levels fast. **Pick level-ups for me in endless** in the settings takes those level-ups for you, so the game doesn't stop. It is off to begin with and does nothing before the win. It takes a card you locked first, and otherwise the rarest, at random between equals. In a [choice of three](#choice-of-three) with a stat card, which has no rarity, every card has the same chance. [Weapon mods](#weapon-mods) and Mythics still open for you. With [level-ups opened by you](#opening-level-ups-yourself) as well, only those two wait, and normal level-ups behind a waiting Mythic wait with it. Level-ups already waiting when you switch it on, or when endless begins, are taken too. A note under your ship says what was picked, and the levels it went through, such as `Lv 6 â†’ 8`.
 
 ### Past level 5
 

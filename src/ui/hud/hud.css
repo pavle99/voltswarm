@@ -263,6 +263,7 @@
 }
 
 .vs-hud-build {
+  --vs-square: calc(60 * var(--vs-u));
   left: calc(8 * var(--vs-u));
   display: flex;
   flex-direction: column;
@@ -281,7 +282,7 @@
 }
 
 .vs-hud-weapons {
-  grid-template-columns: repeat(3, calc(48 * var(--vs-u)));
+  grid-template-columns: repeat(3, var(--vs-square));
 }
 
 .vs-hud-items,
@@ -323,6 +324,11 @@
 
 .vs-shrine-slot > .vs-icon {
   opacity: 0.6;
+}
+
+/* Room for three mods down the left side, and for a star with its level over the icon. */
+.vs-hud-weapon {
+  padding-top: calc(6 * var(--vs-u));
 }
 
 .vs-hud-weapon .vs-icon {
