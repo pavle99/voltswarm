@@ -16,6 +16,18 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.19.0",
+    date: "2027-01-01",
+    title: "Two bosses and the Warlords",
+    added: [
+      "Threat 10, Last Stand: two bosses arrive together, from two sides. They take turns attacking, and when one falls the other gets faster. You win once both are down.",
+      "Threat 9, Warlords: every elite has two types at once and makes the attacks of both.",
+    ],
+    changed: [
+      "Repair works at Threat 10 again, and elites no longer come sooner at Threat 9. Enemies there still have 20% more health.",
+    ],
+  },
+  {
     version: "0.18.1",
     date: "2027-01-01",
     title: "Slower when it matters",
