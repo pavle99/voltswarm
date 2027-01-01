@@ -8,6 +8,7 @@ import "./hud/tooltips.css";
 import "./screens/pause.css";
 import "./motion.css";
 import "./hud/speed.css";
+import "./hud/damage-panel.css";
 import "./screens/workshop.css";
 import "./screens/mastery.css";
 import "./screens/stats.css";
@@ -166,6 +167,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     },
     setSpeed: hud.setSpeed,
     setFlashing: hud.setFlashing,
+    setDamagePanel: hud.setDamagePanel,
 
     setDebug(text) {
       if (text === debugText) return;

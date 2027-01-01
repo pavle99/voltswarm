@@ -8,6 +8,7 @@ test("stored settings survive a round trip", () => {
     flash: false,
     numbers: false,
     bars: false,
+    damage: false,
     muted: true,
     stats: true,
     speed: 3,
@@ -22,6 +23,11 @@ test("stored settings survive a round trip", () => {
 test("nothing or nonsense stored gives the defaults", () => {
   for (const data of [null, undefined, 7, "on", true, [], {}])
     expect(parseSettings(data)).toStrictEqual(DEFAULT_SETTINGS);
+});
+
+test("settings from before the damage panel keep what they had, with the panel on", () => {
+  const { damage: _, ...old } = { ...DEFAULT_SETTINGS, numbers: false, stats: true, speed: 3 };
+  expect(parseSettings(old)).toStrictEqual({ ...old, damage: true });
 });
 
 test("a junk field falls back alone", () => {

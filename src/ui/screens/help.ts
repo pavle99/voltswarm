@@ -13,6 +13,7 @@ const CONTROLS = [
   [["E"], "Open waiting level-ups"],
   [["R", "B", "C"], "Reroll / banish / lock"],
   [["Tab"], "Stats"],
+  [["T"], "Damage panel"],
   [["F"], "Game speed"],
   [["M"], "Mute"],
   [["K"], "Screen shake"],

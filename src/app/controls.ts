@@ -19,6 +19,7 @@ const SHORTCUTS = new Map<string, Action>([
   ["KeyK", (game) => game.toggle("shake")],
   ["KeyN", (game) => game.toggle("numbers")],
   ["KeyH", (game) => game.toggle("bars")],
+  ["KeyT", (game) => game.toggle("damage")],
   ["KeyL", (game) => game.toggle("flash")],
 ]);
 

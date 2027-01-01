@@ -4,6 +4,7 @@ import { PICKUP_INFO } from "../../sim/loot/pickup-info.ts";
 import type { World } from "../../sim/types.ts";
 import { boonsKey, modsKey, passivesKey, weaponsKey } from "../build-key.ts";
 import { modifierList } from "../build.ts";
+import { DamageWindow } from "../damage-window.ts";
 import { button, el, formatTime } from "../dom.ts";
 import { icon } from "../icons.ts";
 import { refreshMythics } from "../item-cards.ts";
@@ -13,6 +14,8 @@ import { runLabel } from "../threat.ts";
 import type { Point } from "../types.ts";
 import { amplifyNote } from "./amplify-note.ts";
 import { BOSS_CARDS } from "./announce.ts";
+import { refreshDamage } from "./damage-line.ts";
+import { damagePanel } from "./damage-panel.ts";
 import { hudBuild } from "./hud-build.ts";
 import { miniBossHud } from "./miniboss.ts";
 import { waitingBadge } from "./waiting.ts";
@@ -125,7 +128,7 @@ function runChips({ modifiers, loadout: { stage, threat } }: World): HTMLElement
   return chips;
 }
 
-/** How often a second the Mythics' numbers are refreshed on an open hover card. */
+/** How often a second the live numbers are refreshed on an open hover card. */
 const LIVE_RATE = 4;
 
 /** The health bar of one kind of boss, shown while it is on the field. */
@@ -177,6 +180,8 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
   const waiting = waitingBadge(onOpenWaiting);
   const build = el("div", "vs-hud-build");
   const mods = el("div", "vs-hud-mods");
+  const rates = new DamageWindow();
+  const damage = damagePanel(rates);
   const root = el(
     "div",
     "vs-hud",
@@ -198,6 +203,8 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
       reaver.banner,
     ),
     amplify.root,
+    // Before the build, whose hover cards go over it.
+    damage.root,
     build,
     mods,
   );
@@ -215,6 +222,8 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
   const liveChanged = latch(-1);
   const modsChanged = latch(-1);
   const boonsChanged = latch(-1);
+
+  let latest: World | null = null;
 
   function updateRun(world: World): void {
     mods.replaceChildren(runChips(world));
@@ -242,15 +251,29 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
     return passivesChanged(passivesKey(world)) || weapons || fitted || chosen;
   }
 
-  function updateLive(world: World): void {
-    if (liveChanged(Math.floor(world.time * LIVE_RATE)) && build.matches(":hover")) refreshMythics(build, world);
+  function refreshCards(world: World): void {
+    refreshMythics(build, world);
+    refreshDamage(build, world, rates);
   }
 
+  function updateLive(world: World): void {
+    if (liveChanged(Math.floor(world.time * LIVE_RATE)) && build.matches(":hover, :focus-within")) refreshCards(world);
+  }
+
+  // A card opened while the run stands still has missed every refresh since it was built.
+  for (const opening of ["pointerover", "focusin"])
+    build.addEventListener(opening, () => latest && refreshCards(latest));
+
   function update(world: World, dt: number, ship: Point): void {
+    latest = world;
+    rates.track(world);
     const fresh = worldChanged(world);
     if (fresh) updateRun(world);
     // Two runs can hold the same build and still differ on the cards.
-    if (buildChanged(world) || fresh) build.replaceChildren(...hudBuild(world));
+    if (buildChanged(world) || fresh) {
+      build.replaceChildren(...hudBuild(world));
+      refreshCards(world);
+    }
     updateLive(world);
     updateXp(world.player);
     updateCounters(world);
@@ -262,9 +285,11 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
     onslaught.update(world.sites);
     reaver.update(world);
     amplify.update(world, dt, ship);
+    damage.update(world, dt);
     waiting.update(world);
   }
 
   const setFlashing = (on: boolean): void => waiting.setFlashing(on);
-  return { root, update, setSpeed, setFlashing };
+  const setDamagePanel = (on: boolean): void => damage.setOn(on);
+  return { root, update, setSpeed, setFlashing, setDamagePanel };
 }

@@ -252,6 +252,13 @@
   padding: 0;
 }
 
+/* A weapon with two mods and everything under it still fits above its icon. */
+@media (max-height: 800px) {
+  #ui .vs-tip .vs-item {
+    gap: calc(3 * var(--vs-u));
+  }
+}
+
 .vs-pause .vs-statlist {
   font-size: 15px;
   text-align: left;
