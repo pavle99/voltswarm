@@ -1,5 +1,5 @@
 /** One-time goals. Each is checked when a run, or its endless part, is settled and pays its Charge once. */
-import { BOSS_SECONDS, MYTHIC_SLOTS } from "../constants.ts";
+import { BOSS_SECONDS } from "../constants.ts";
 import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
 import type { ModifierId, StageId, World } from "../types.ts";
 import type { Profile } from "./meta.ts";
@@ -181,10 +181,10 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementInfo> = {
   },
   mythmaker: {
     name: "Mythmaker",
-    description: "Fill all three Mythic slots in one run.",
+    description: "Own three Mythics at once in one run.",
     group: "run",
     reward: 25,
-    done: (w) => w.mythics.length >= MYTHIC_SLOTS,
+    done: (w) => w.mythics.length >= 3,
   },
   arsenal: {
     name: "Full Rack",

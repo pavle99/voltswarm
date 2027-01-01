@@ -129,20 +129,7 @@ function shrineWith(seed: string, mythics: MythicId[]): { w: World; s: Site } {
   return { w, s: live(w)[0] };
 }
 
-test("a shrine fills a free slot without taking anything else", () => {
-  const { w, s } = shrineWith("free-slot", ["siege", "halo"]);
-  expect(s.swap).toBe(null);
-  expect(siteLabel(w, s)).toStrictEqual({
-    title: `Shrine: ${MYTHIC_INFO[s.mythic!].name}`,
-    detail: `Costs ${shrineCost(w)} HP`,
-  });
-  const { mythic } = s;
-  standOn(w, s);
-  hold(w, SITE_INFO.shrine.need + DT);
-  expect(w.mythics).toStrictEqual(["siege", "halo", mythic]);
-});
-
-test("with full slots a shrine swaps exactly the mythic it names", () => {
+test("when it can't add one a shrine swaps exactly the mythic it names", () => {
   const { w, s } = shrineWith("swap", ["siege", "reactor", "halo"]);
   expect(w.mythics).toContain(s.swap);
   expect(siteLabel(w, s).detail).toBe(`Costs ${shrineCost(w)} HP and ${MYTHIC_INFO[s.swap!].name}`);

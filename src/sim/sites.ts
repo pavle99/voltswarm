@@ -19,7 +19,7 @@ import { hpScale } from "./scaling.ts";
 import { pushOut } from "./terrain/cover.ts";
 import type { MythicId, Site, SiteKind, World } from "./types.ts";
 import { grantMythic } from "./upgrades/apply.ts";
-import { mythicSlotsFull, mythicToSwap, usefulMythics } from "./upgrades/mythic-offer.ts";
+import { mythicToSwap, shrineAdds, shrineWaits, usefulMythics } from "./upgrades/mythic-offer.ts";
 import { MYTHIC_INFO } from "./upgrades/mythics.ts";
 
 /** Seconds into the run, before jitter. All of them are over well ahead of the boss. */
@@ -91,8 +91,19 @@ export function shrineCost(world: World): number {
 }
 
 /** A shrine never takes the last of the player's health. */
-export function canPay(world: World): boolean {
-  return world.player.hp > shrineCost(world);
+const canPay = (world: World): boolean => world.player.hp > shrineCost(world);
+
+/** Whether standing in a shrine gets its Mythic. */
+export const canTakeShrine = (world: World): boolean => canPay(world) && !shrineWaits(world);
+
+/** What a shrine asks for, and whether its Mythic comes on top or in place of another. */
+function shrineTerms(world: World, { swap }: Site): string {
+  const cost = `${shrineCost(world)} HP`;
+  if (shrineWaits(world)) return "Choose your Phoenix's successor first";
+  if (!canPay(world)) return `Needs more than ${cost}`;
+  if (shrineAdds(world)) return `Costs ${cost}, adds a Mythic`;
+  // Not named yet only until the next tick, in a run saved when shrines had other rules.
+  return `Costs ${cost} and ${swap ? MYTHIC_INFO[swap].name : "a Mythic"}`;
 }
 
 /** Famine turns the calm beacon's heal into a pull on every gem. */
@@ -100,9 +111,7 @@ export function siteLabel(world: World, s: Site): { title: string; detail: strin
   switch (s.kind) {
     case "shrine": {
       const name = s.mythic ? MYTHIC_INFO[s.mythic].name : "";
-      const cost = `${shrineCost(world)} HP`;
-      const swap = s.swap ? ` and ${MYTHIC_INFO[s.swap].name}` : "";
-      return { title: `Shrine: ${name}`, detail: canPay(world) ? `Costs ${cost}${swap}` : `Needs more than ${cost}` };
+      return { title: `Shrine: ${name}`, detail: shrineTerms(world, s) };
     }
     case "zone":
       return { title: "Hold for a cache", detail: `${Math.ceil(s.need - s.progress)}s inside` };
@@ -143,9 +152,9 @@ function freeMythic(world: World): MythicId | null {
   return left.length > 0 ? left[world.rng.site.int(left.length)] : null;
 }
 
-/** With every slot taken a shrine names the Mythic it takes in return, and sticks to it. */
+/** A shrine that can't add a Mythic names the one it takes in return, and sticks to it. */
 function nameSwap(world: World, s: Site): void {
-  if (!mythicSlotsFull(world)) s.swap = null;
+  if (shrineAdds(world) || shrineWaits(world)) s.swap = null;
   else if (!s.swap || !world.mythics.includes(s.swap)) s.swap = mythicToSwap(world);
 }
 
@@ -329,7 +338,7 @@ function updateSite(world: World, s: Site): void {
   if (!restock(world, s)) return;
   const p = world.player;
   const inside = !airborne(world) && (p.x - s.x) ** 2 + (p.y - s.y) ** 2 < s.radius ** 2;
-  if (inside && (s.kind !== "shrine" || canPay(world))) advance(world, s);
+  if (inside && (s.kind !== "shrine" || canTakeShrine(world))) advance(world, s);
   else lapse(world, s, inside);
 }
 

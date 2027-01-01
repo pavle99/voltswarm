@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { MYTHIC_SLOTS } from "../src/sim/constants.ts";
 import type { MythicId, World } from "../src/sim/types.ts";
-import { MYTHIC_LEVELS } from "../src/sim/upgrades/mythic-offer.ts";
+import { MYTHIC_LEVELS, shrineAdds } from "../src/sim/upgrades/mythic-offer.ts";
 import { MYTHIC_IDS } from "../src/sim/upgrades/mythics.ts";
 import {
   banishOffer,
@@ -74,6 +74,14 @@ test("owned and banished Mythics and a risen Phoenix never come up", () => {
     for (const id of ids(w)) shown.add(id);
   }
   expect([...shown].toSorted()).toStrictEqual(MYTHIC_IDS.filter((id) => !gone.includes(id)).toSorted());
+});
+
+test("the levels bring three Mythics and leave the fourth slot alone", () => {
+  const w = createWorld("three");
+  reach(w, 60, 59);
+  while (w.status === "levelup") chooseUpgrade(w, 0);
+  expect(w.mythics).toHaveLength(3);
+  expect(shrineAdds(w)).toBe(true);
 });
 
 test("with every slot taken it is an ordinary level-up", () => {

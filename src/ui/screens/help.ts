@@ -49,6 +49,10 @@ const MAP_THINGS: readonly (readonly [name: string, text: string])[] = [
   ],
   ["Cover", "stops enemy shots. You and the swarm go round it, and your ability carries you over."],
   ["Reactors", "wake at 1:30 and charge as enemies die near them. Touch a full one, then get clear of the blast."],
+  [
+    "Shrines",
+    "trade health for the Mythic they name. The first adds it to the three that levels bring. After that one of yours goes for it, and the label says which.",
+  ],
 ];
 
 function mapLegend(): HTMLElement {

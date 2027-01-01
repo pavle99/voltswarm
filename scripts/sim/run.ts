@@ -32,6 +32,9 @@ export interface RunReport {
   level: number;
   forms: EvolutionId[];
   damage: Partial<Record<DamageSource, number>>;
+  /** How many Mythics it ended with, and when the fourth came, if it did. */
+  mythics: number;
+  fourthAt?: number;
   /** What elites did to the player, by phase of the run. */
   elites: EliteTally;
   /** How long a won run lasted in endless and the levels it gained there, if it was played on. */
@@ -69,11 +72,17 @@ function ask(world: World, spec: RunSpec, input: Input): void {
   input.open = input.hold && waitingCount(world) >= spec.openAt!;
 }
 
+/** What is written down while a run is played. */
+interface Notes {
+  elites: EliteTally;
+  fourthAt?: number;
+}
+
 /** The bot's moves on their way to the ship, oldest first. */
 type Pending = { due: number; input: Input }[];
 
 /** Advances one tick, and returns the input held after it. */
-function tick(world: World, spec: RunSpec, held: Input, pending: Pending, elites: EliteTally): Input {
+function tick(world: World, spec: RunSpec, held: Input, pending: Pending, notes: Notes): Input {
   let input = held;
   if (world.tick % THINK_EVERY === 0) {
     // A person's delay covers more of the game when Overclock runs it faster.
@@ -85,7 +94,8 @@ function tick(world: World, spec: RunSpec, held: Input, pending: Pending, elites
   step(world, input);
   // A press is delivered once.
   input.dash = false;
-  tallyHits(elites, world);
+  tallyHits(notes.elites, world);
+  if (world.mythics.length > 3) notes.fourthAt ??= world.time;
   world.events.clear();
   if (!Number.isFinite(world.player.hp) || !Number.isFinite(world.player.x)) throw new Error("player state is NaN");
   return input;
@@ -95,14 +105,14 @@ const unfinished = (world: World): string | undefined =>
   isOver(world) ? undefined : `still ${world.status} at the tick limit`;
 
 /** Plays until the run is over, and says so if it never was. */
-function drive(world: World, spec: RunSpec, elites: EliteTally): string | undefined {
+function drive(world: World, spec: RunSpec, notes: Notes): string | undefined {
   let input: Input = { x: 0, y: 0 };
   const pending: Pending = [];
   const limit = TICK_LIMIT + (spec.endless ? ENDLESS_LIMIT : 0);
   for (let i = 0; i < limit; i++) {
     if (isOver(world)) return undefined;
     if (world.status !== "playing") resolve(world, spec);
-    else input = tick(world, spec, input, pending, elites);
+    else input = tick(world, spec, input, pending, notes);
   }
   return unfinished(world);
 }
@@ -110,8 +120,14 @@ function drive(world: World, spec: RunSpec, elites: EliteTally): string | undefi
 const describe = (e: unknown): string => (e instanceof Error ? (e.stack ?? e.message) : String(e));
 
 /** `world` is null when the run broke before there was one. */
-function reportOf(seed: string, world: World | null, elites: EliteTally, error: string | undefined): RunReport {
-  if (!world) return { seed, outcome: "crash", time: 0, kills: 0, level: 0, forms: [], damage: {}, elites, error };
+function reportOf(
+  seed: string,
+  world: World | null,
+  { elites, fourthAt }: Notes,
+  error: string | undefined,
+): RunReport {
+  if (!world)
+    return { seed, outcome: "crash", time: 0, kills: 0, level: 0, forms: [], damage: {}, mythics: 0, elites, error };
   return {
     seed,
     outcome: error ? "crash" : outcomeOf(world),
@@ -120,34 +136,44 @@ function reportOf(seed: string, world: World | null, elites: EliteTally, error: 
     level: world.player.level,
     forms: world.weapons.flatMap((w) => (w.evolved ? [w.evolved] : [])),
     damage: world.damageBy,
+    mythics: world.mythics.length,
+    fourthAt,
     elites,
     error,
   };
 }
 
 /** Goes on from a win the way the player would, until that is lost too. */
-function playOn(world: World, spec: RunSpec, elites: EliteTally, report: RunReport): RunReport {
+function playOn(world: World, spec: RunSpec, notes: Notes, report: RunReport): RunReport {
   const level = world.player.level;
   if (!spec.endless || report.outcome !== "won" || !keepGoing(world)) return report;
-  const error = drive(world, spec, elites);
+  const error = drive(world, spec, notes);
   const endless = { seconds: world.time - report.time, levels: world.player.level - level };
-  return { ...report, endless, outcome: error ? "crash" : report.outcome, error };
+  const { fourthAt } = notes;
+  return {
+    ...report,
+    endless,
+    mythics: world.mythics.length,
+    fourthAt,
+    outcome: error ? "crash" : report.outcome,
+    error,
+  };
 }
 
 export function playRun(spec: RunSpec): RunReport {
   let world: World | null = null;
   let error: string | undefined;
-  const elites = newTally();
+  const notes: Notes = { elites: newTally() };
   try {
     world = createWorld(spec.seed, spec.modifiers, spec.loadout);
-    error = drive(world, spec, elites);
+    error = drive(world, spec, notes);
   } catch (e) {
     error = describe(e);
   }
-  const report = reportOf(spec.seed, world, elites, error);
+  const report = reportOf(spec.seed, world, notes, error);
   if (!world || error) return report;
   try {
-    return playOn(world, spec, elites, report);
+    return playOn(world, spec, notes, report);
   } catch (e) {
     return { ...report, outcome: "crash", error: describe(e) };
   }

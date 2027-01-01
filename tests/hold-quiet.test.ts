@@ -13,7 +13,7 @@ import { finished } from "./build-world.ts";
 /** A maxed run at `level`, which nothing can end. */
 function full(level: number, hold: boolean): World {
   const world = finished("quiet");
-  Object.assign(world, { pendingLevels: 0, godMode: true, mythics: ["chain", "conductor", "halo"] });
+  Object.assign(world, { pendingLevels: 0, godMode: true, mythics: ["chain", "conductor", "halo", "entangle"] });
   world.queue.hold = hold;
   world.player.level = level;
   return world;
