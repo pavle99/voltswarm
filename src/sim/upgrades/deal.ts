@@ -93,7 +93,7 @@ export function repairOffer(): Offer {
 }
 
 /**
- * Up to three distinct upgrades, topped up with Amplify cards; a heal if there is not even one of those.
+ * Up to three distinct upgrades (two with Short Draft), topped up with Amplify cards; a heal if there is not even one of those.
  * Locked cards stay where they are.
  * A ready evolution always takes a free card per path, without luck being involved.
  * With too few free cards there is an extra one.
@@ -105,7 +105,7 @@ export function makeOffers(world: World): Offer[] {
   const candidates = candidatesFor(world).filter((c) => !kept.has(c.id));
   const offers: Offer[] = [];
   const evolutions = evolutionOffers(world).filter((o) => !kept.has(o.id));
-  for (let i = held.length; i < 3; i++) {
+  for (let i = held.length; i < world.rules.cards; i++) {
     const card = evolutions.shift() ?? deal(world, [...offers, ...locked], candidates);
     if (card) offers.push(card);
   }

@@ -16,6 +16,8 @@ const OPENING_SECONDS = 12;
 const OPENING_SCALE = 0.55;
 /** Spawning pauses above this so a weak build is not buried forever. */
 const MAX_ALIVE = 1100;
+/** However many enemies a modifier asks for, the crowd stops growing here, short of the pool's limit. */
+const MOST_ALIVE = 1750;
 /** From this time on, a ring closes in every SURGE_EVERY seconds: drifters at first, with darts and bulwarks late. */
 export const FIRST_SURGE = 120;
 export const SURGE_EVERY = 45;
@@ -47,10 +49,10 @@ const KIND_CAPS: Partial<Record<EnemyKind, readonly [number, number]>> = {
 };
 
 /** Darts join after one minute, bulwarks after two and a half, then spitters (3:00), clusters (4:00) and heralds (5:00). From 4:00 on drifters steadily give way to them. */
-export function pickKind(time: number, roll: number, stage: StageId = "grid"): EnemyKind {
-  if (stage === "rift") return pickRiftKind(time, roll);
-  if (stage === "foundry") return pickFoundryKind(time, roll);
-  const late = lateShare(time);
+export function pickKind(time: number, roll: number, stage: StageId = "grid", bossAt?: number): EnemyKind {
+  if (stage === "rift") return pickRiftKind(time, roll, bossAt);
+  if (stage === "foundry") return pickFoundryKind(time, roll, bossAt);
+  const late = lateShare(time, bossAt);
   const dart = time < 60 ? 0 : Math.min(0.3, 0.1 + (time - 60) / 1200) + 0.1 * late;
   const bulwark = time < 150 ? 0 : Math.min(0.12, 0.02 + (time - 150) / 3000) + 0.06 * late;
   if (roll < bulwark) return "bulwark";
@@ -99,7 +101,7 @@ function surgeKind(late: number, i: number): EnemyKind {
 
 /** Encircles the player, so kiting in one direction is not enough. */
 function surge(world: World): void {
-  const late = lateShare(world.time);
+  const late = lateShare(world.time, world.rules.bossAt);
   const count = Math.round((40 + crowdTime(world) / 6) * (1 + SURGE_LATE * late) * ruleNow(world, "spawnRate"));
   const offset = world.rng.spawn.range(0, Math.PI * 2);
   const { x, y } = world.player;
@@ -110,26 +112,27 @@ function surge(world: World): void {
     if (world.endless && crowded(world)) return;
     // Points outside the arena are skipped, which leaves the wall side open.
     if (Math.abs(ex) > ARENA_HALF || Math.abs(ey) > ARENA_HALF) continue;
-    addEnemy(world, surgeKind(late, i), ex, ey, hpScale(world.time));
+    addEnemy(world, surgeKind(late, i), ex, ey, hpScale(world.time, world.rules.bossAt));
   }
 }
 
 /** As many alive as there may be. */
-export const crowded = (world: World): boolean => world.enemies.count >= MAX_ALIVE * world.rules.spawnRate;
+export const crowded = (world: World): boolean =>
+  world.enemies.count >= Math.min(MAX_ALIVE * world.rules.spawnRate, MOST_ALIVE);
 
 function spawnOne(world: World): void {
   // Always draw all three numbers so the sequence does not depend on pool state.
   const rng = world.rng.spawn;
   const angle = rng.range(0, Math.PI * 2);
   const dist = rng.range(SPAWN_MIN, SPAWN_MAX) * (world.time < OPENING_SECONDS ? OPENING_SCALE : 1);
-  let kind = pickKind(world.time, rng.next() * mixRoll(world), world.loadout.stage);
+  let kind = pickKind(world.time, rng.next() * mixRoll(world), world.loadout.stage, world.rules.bossAt);
   if (crowded(world)) return;
   if (atCap(world, kind)) kind = "drifter";
   const { x, y } = world.player;
   // Outside the arena: mirror to the other side of the player.
   const dx = mirrorInside(x, Math.cos(angle) * dist, ARENA_HALF);
   const dy = mirrorInside(y, Math.sin(angle) * dist, ARENA_HALF);
-  addEnemy(world, kind, x + dx, y + dy, hpScale(world.time));
+  addEnemy(world, kind, x + dx, y + dy, hpScale(world.time, world.rules.bossAt));
 }
 
 export function atCap(world: World, kind: EnemyKind): boolean {
@@ -137,7 +140,7 @@ export function atCap(world: World, kind: EnemyKind): boolean {
   if (!cap) return false;
   let alive = 0;
   for (let i = 0; i < world.enemies.count; i++) if (world.enemies.items[i].kind === kind) alive++;
-  return alive >= cap[0] + (cap[1] - cap[0]) * lateShare(world.time);
+  return alive >= cap[0] + (cap[1] - cap[0]) * lateShare(world.time, world.rules.bossAt);
 }
 
 /** Upper bounds on the roll for the debug swarm's tough mix; anything above is a drifter. */
@@ -151,7 +154,7 @@ const STRESS_MIX: readonly (readonly [number, EnemyKind])[] = [
 
 function stressKind(world: World, roll: number): EnemyKind {
   const { stage } = world.loadout;
-  if (stage !== "grid") return pickKind(world.time + 300, roll, stage);
+  if (stage !== "grid") return pickKind(world.time + 300, roll, stage, world.rules.bossAt);
   return STRESS_MIX.find(([below]) => roll < below)?.[1] ?? "drifter";
 }
 

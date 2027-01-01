@@ -10,6 +10,7 @@ import type { Floor } from "./floor/plates.ts";
 import type { SpatialGrid } from "./grid.ts";
 import type { EndlessState } from "./meta/endless.ts";
 import type { Loadout } from "./meta/meta.ts";
+import type { ModifierPick, Rules } from "./meta/rules.ts";
 import type { ModId } from "./mods/info.ts";
 import type { ModState } from "./mods/state.ts";
 import type { MythicState } from "./mythics/state.ts";
@@ -106,9 +107,6 @@ export type EnemyKind =
 export type PickupKind = "heal" | "magnet" | "surge" | "bomb" | "stasis";
 /** grid: the first arena. rift and foundry: the second and third, each with its own enemies and boss. */
 export type StageId = "grid" | "rift" | "foundry";
-/** Optional difficulty switches, chosen before a run. */
-export type ModifierId = "overclock" | "hardened" | "swarm" | "frenzy" | "fragile" | "famine";
-
 /**
  * chase: moving at the player. windup / lunge / recover: a lunge; windup is its telegraph, along (dirX, dirY).
  * chargeWindup / charge: boss dash. Telegraph along (dirX, dirY).
@@ -209,6 +207,8 @@ export interface Enemy extends Body, Affixed {
   /** Only a boss has one. */
   fight: BossFight | null;
   dead: boolean;
+  /** Shielded: the next hit does nothing. */
+  coat: boolean;
 }
 
 export type Boss = Enemy & { fight: BossFight };
@@ -251,25 +251,6 @@ export interface Pickup extends Body {
   /** Seconds before it disappears. */
   life: number;
   dead: boolean;
-}
-
-/** Multipliers derived from the chosen modifiers. 1 means unchanged. */
-export interface Rules {
-  /** Real-time speed of the whole simulation (the sim itself still ticks at DT). */
-  timeScale: number;
-  enemyHp: number;
-  enemySpeed: number;
-  enemyDamage: number;
-  spawnRate: number;
-  playerHp: number;
-  pickupRate: number;
-  healDrops: boolean;
-  /** Multiplies the boss's health, on top of enemyHp. */
-  bossHp: number;
-  /** Multiplies the time between elites. */
-  eliteGap: number;
-  /** Elites have two types instead of one. */
-  twinElites: boolean;
 }
 
 /** Seconds left on timed pickup effects; 0 when inactive. */
@@ -432,8 +413,10 @@ export interface World extends GivenState, PickedState {
   swarm: SwarmState;
   sites: Pool<Site>;
   siteSchedule: SiteSchedule;
-  modifiers: readonly ModifierId[];
+  modifiers: readonly ModifierPick[];
   rules: Rules;
+  /** Hits that cost health so far, for Scarred. */
+  scars: number;
   loadout: Loadout;
   /** Level-up rerolls, banishes and locks left this run. */
   rerolls: number;

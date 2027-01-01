@@ -7,7 +7,6 @@ import { isSignature, MOD_IDS, MOD_INFO, type ModId, MODS_PER_WEAPON, MOST_MODS,
 const MOD_LEVELS = [32, 37, 42, 47, 53];
 const MOD_EVERY = 6;
 const LAST = MOD_LEVELS[MOD_LEVELS.length - 1];
-const CARDS = 3;
 
 export const isModLevel = (level: number): boolean =>
   MOD_LEVELS.includes(level) || (level > LAST && (level - LAST) % MOD_EVERY === 0);
@@ -93,7 +92,7 @@ const same = (offer: Offer, p: Pair): boolean => offer.id === p.mod && offer.wea
  * Up to `count` cards, none of them among `seen` unless there is nothing else. They differ in both mod
  * and weapon where the build allows, else in mod.
  */
-export function drawMods(world: World, count = CARDS, seen: readonly Offer[] = []): Offer[] {
+export function drawMods(world: World, count = world.rules.cards, seen: readonly Offer[] = []): Offer[] {
   const all = modPairs(world);
   const fresh = all.filter((p) => !seen.some((o) => same(o, p)));
   const pool = fresh.length >= count ? fresh : all;

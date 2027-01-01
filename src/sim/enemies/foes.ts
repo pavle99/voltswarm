@@ -66,7 +66,7 @@ function spit(world: World, e: Enemy): void {
   s.x = s.px = e.x + e.dirX * e.radius;
   s.y = s.py = e.y + e.dirY * e.radius;
   s.radius = 7;
-  s.damage = SPIT_DAMAGE * damageScale(world.time) * ruleNow(world, "enemyDamage");
+  s.damage = SPIT_DAMAGE * damageScale(world.time, world.rules.bossAt) * ruleNow(world, "enemyDamage");
   s.life = 2.6;
   s.near = 0;
   s.dead = false;
@@ -106,6 +106,6 @@ export const CLUSTER_SHARDS = 3;
 export function splitCluster(world: World, x: number, y: number): void {
   for (let i = 0; i < CLUSTER_SHARDS; i++) {
     const a = (i / CLUSTER_SHARDS) * Math.PI * 2 + x;
-    addEnemy(world, "shard", x + Math.cos(a) * 24, y + Math.sin(a) * 24, hpScale(world.time));
+    addEnemy(world, "shard", x + Math.cos(a) * 24, y + Math.sin(a) * 24, hpScale(world.time, world.rules.bossAt));
   }
 }

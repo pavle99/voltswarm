@@ -20,6 +20,7 @@ test("the summary counts wins, deaths and damage", () => {
     seed: "s",
     kills: 10,
     level: 5,
+    bossAt: 540,
     forms: [],
     damage: { arc: 30, pulse: 10 },
     mythics: 3,

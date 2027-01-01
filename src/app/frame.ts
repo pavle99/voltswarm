@@ -1,6 +1,5 @@
 /** What happens on every tick and every frame. */
 import { bossFight } from "../feel.ts";
-import { BOSS_SECONDS } from "../sim/constants.ts";
 import { step } from "../sim/step.ts";
 import type { Game } from "./game.ts";
 import type { Meter } from "./meter.ts";
@@ -45,7 +44,7 @@ function present(game: Game, alpha: number, frameDt: number): void {
 
 function duringRun(game: Game, frameDt: number): void {
   const { world } = game;
-  game.audio.setIntensity(world.bossSpawned ? 1 : world.time / BOSS_SECONDS);
+  game.audio.setIntensity(world.bossSpawned ? 1 : world.time / world.rules.bossAt);
   game.openScreens(frameDt);
 }
 

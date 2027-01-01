@@ -1,5 +1,4 @@
 import { FASTEST_KILL_SECONDS } from "../bosses/guard.ts";
-import { BOSS_SECONDS } from "../constants.ts";
 import { LUCK_PER_RANK } from "../luck.ts";
 import { SHARED_MOD_IDS, type ModId } from "../mods/info.ts";
 import type { StageId, WeaponId, World } from "../types.ts";
@@ -423,7 +422,7 @@ export function settleRun(p: Profile, world: World): RunResult {
   }
   if (world.status === "won") {
     records.wins++;
-    const kill = world.time - BOSS_SECONDS;
+    const kill = world.time - world.rules.bossAt;
     if (records.fastestBoss === 0 || kill < records.fastestBoss) {
       records.fastestBoss = kill;
       beaten.push("fastestBoss");

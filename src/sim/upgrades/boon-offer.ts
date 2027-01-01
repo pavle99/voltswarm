@@ -10,7 +10,6 @@ import { EVOLUTIONS } from "./evolutions.ts";
 import { PASSIVE_INFO } from "./passive-info.ts";
 import { WEAPON_INFO } from "./weapon-info.ts";
 
-const CARDS = 3;
 /** Automatic Amplifies between two choices. */
 const QUIET_BETWEEN = 2;
 /** The Amplify card is never below Epic, and this often it is Legendary. */
@@ -166,7 +165,7 @@ function endlessCards(world: World, seen: readonly Offer[], kept: readonly Offer
   };
   if (fresh.length > 0 && !kept.some(isWeapon)) takeWeapon();
   if (others.length > 0 && kept.every(isWeapon)) takeOther();
-  while (kept.length + weapons.length + rest.length < CARDS && fresh.length + others.length > 0) {
+  while (kept.length + weapons.length + rest.length < world.rules.cards && fresh.length + others.length > 0) {
     // Never more are counted than are left, so without others it is always a weapon.
     const weaponNext = fresh.length > 0 && rng.int(fresh.length + counted) < fresh.length;
     if (weaponNext) takeWeapon();
@@ -180,7 +179,7 @@ function amplifyAndStats(world: World, seen: readonly Offer[], kept: readonly Of
   const weapons: Offer[] = [];
   const stats: Offer[] = [];
   const shown = (): Offer[] => [...kept, ...weapons, ...stats];
-  const room = (): boolean => shown().length < CARDS;
+  const room = (): boolean => shown().length < world.rules.cards;
   /** Adds a card, if there is one left. */
   const add = (to: Offer[], draw: typeof statCard): boolean => {
     const card = draw(world, seen, shown());

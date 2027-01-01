@@ -43,3 +43,17 @@ export function gemFade(dx: number, dy: number, pickupRadius: number): number {
   const k = (Math.sqrt(d2) - near) / GEM_FADE;
   return 1 - (1 - GEM_FAR_ALPHA) * k * k * (3 - 2 * k);
 }
+
+/** Share of the sight within which an enemy is fully lit. */
+const LIT_SHARE = 0.7;
+
+/** Opacity of an enemy (dx, dy) from the ship in Blackout: 1 near it, 0 from `sight` on. */
+export function sightFade(dx: number, dy: number, sight: number): number {
+  if (sight === Infinity) return 1;
+  const d2 = dx * dx + dy * dy;
+  if (d2 >= sight * sight) return 0;
+  const lit = sight * LIT_SHARE;
+  if (d2 <= lit * lit) return 1;
+  const k = (Math.sqrt(d2) - lit) / (sight - lit);
+  return 1 - k * k * (3 - 2 * k);
+}

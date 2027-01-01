@@ -96,6 +96,14 @@ function cull(world: World, e: Enemy, source: DamageSource): void {
   wound(world, e, e.hp, source);
 }
 
+/** Shielded: the first hit only breaks the coat, whatever it was and however hard. */
+function coatTakes(e: Enemy): boolean {
+  if (!e.coat) return false;
+  e.coat = false;
+  e.flash = HIT_FLASH;
+  return true;
+}
+
 /** All player damage goes through here: flash, events, death and drops. */
 export function damageEnemy(
   world: World,
@@ -107,6 +115,11 @@ export function damageEnemy(
   canCrit = true,
 ): void {
   if (e.dead) return;
+  // The hit still pushes.
+  if (coatTakes(e)) {
+    knockBack(world, e, knockX, knockY);
+    return;
+  }
   // Its own stream, one roll per hit, so crits never shift spawns or offers.
   const tier = canCrit ? critTier(world.stats.critChance, world.rng.crit.next()) : 0;
   const crit = tier > 0;
@@ -130,7 +143,7 @@ export function damageEnemy(
 
 /** What a mod does on top of a hit: no critical roll, no multipliers and no mods of its own. */
 export function modDamage(world: World, e: Enemy, damage: number, source: DamageSource): void {
-  if (e.dead) return;
+  if (e.dead || coatTakes(e)) return;
   const amount = through(world, e, damage, source);
   if (amount <= 0) return;
   const shown = wound(world, e, amount, source);

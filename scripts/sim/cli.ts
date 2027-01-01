@@ -5,7 +5,7 @@ import { isMainThread, parentPort, Worker, workerData } from "node:worker_thread
 
 import { fullMastery, type MasteryRanks, THIRD_RANK } from "../../src/sim/meta/mastery.ts";
 import { defaultLoadout, type Loadout, SHIPS, STAGE_IDS, UPGRADE_IDS, UPGRADES } from "../../src/sim/meta/meta.ts";
-import { MODIFIER_IDS } from "../../src/sim/meta/modifiers.ts";
+import { MODIFIER_IDS, MODIFIER_PICKS } from "../../src/sim/meta/modifiers.ts";
 import { START_WEAPONS } from "../../src/sim/meta/start-weapons.ts";
 import { MAX_THREAT } from "../../src/sim/meta/threat.ts";
 import type { EvolutionId } from "../../src/sim/types.ts";
@@ -28,6 +28,7 @@ const HELP = `Plays whole runs without graphics and summarises them.
   --boss NAME       core, matriarch (Grid only)
   --threat N        0 to ${MAX_THREAT}
   --modifiers A,B   ${MODIFIER_IDS.join(", ")}
+                    higher ranks as hardened:2, swarm:2 or frenzy:3
   --upgrades        max out the Workshop
   --mastery         every weapon at full mastery; without it only the weapons of third forms in --evolve are
   --endless         carry on after a win, and report how long that lasts
@@ -115,7 +116,7 @@ function parse(args: string[]): { specs: RunSpec[]; jobs: number } | null {
   const evolve = list(values.evolve).map((v) => oneOf("evolve", v, Object.keys(EVOLUTIONS) as EvolutionId[]));
   const mythics = list(values.mythics).map((v) => oneOf("mythics", v, MYTHIC_IDS));
   const loadout = loadoutFrom(values, evolve);
-  const modifiers = list(values.modifiers).map((v) => oneOf("modifiers", v, MODIFIER_IDS));
+  const modifiers = list(values.modifiers).map((v) => oneOf("modifiers", v, MODIFIER_PICKS));
   const openAt = values["open-at"] === undefined ? undefined : whole("open-at", values["open-at"], 1, 1000);
   const reaction = seconds("reaction", values.reaction, 2);
   const specs = Array.from({ length: whole("runs", values.runs, 1, 100_000) }, (_, i) => ({

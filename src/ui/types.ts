@@ -4,12 +4,13 @@ import type { Credit } from "../sim/meta/credit.ts";
 import type { EndlessResult } from "../sim/meta/endless.ts";
 import type { HistoryEntry } from "../sim/meta/history.ts";
 import type { Profile, RunResult, UpgradeId } from "../sim/meta/meta.ts";
-import type { ModifierId, Offer, StageId, WeaponId, World } from "../sim/types.ts";
+import type { ModifierPick } from "../sim/meta/rules.ts";
+import type { Offer, StageId, WeaponId, World } from "../sim/types.ts";
 import type { Equip } from "./meta.ts";
 
 export interface UiCallbacks {
   /** seed may be '' meaning random. */
-  onStart(seed: string, modifiers: ModifierId[]): void;
+  onStart(seed: string, modifiers: ModifierPick[]): void;
   onResume(): void;
   /** '' = new random seed. Keeps the current modifiers. */
   onRestart(seed: string): void;

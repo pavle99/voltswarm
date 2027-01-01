@@ -55,7 +55,10 @@ function drag(world: World, e: Enemy, { dx, dy, dist }: Toward): void {
 }
 
 const scaled = (world: World, damage: number): number =>
-  damage * damageScale(world.time) * ruleNow(world, "enemyDamage") * (world.endless ? ENDLESS_DAMAGE : 1);
+  damage *
+  damageScale(world.time, world.rules.bossAt) *
+  ruleNow(world, "enemyDamage") *
+  (world.endless ? ENDLESS_DAMAGE : 1);
 
 /** Three marked spots across the line between them, so straight towards it and straight away stay open. */
 function throwPieces(world: World, e: Enemy, { dx, dy, dist }: Toward): void {
@@ -101,7 +104,7 @@ function muster(world: World, warder: Enemy): void {
     const a = (i / RUSH.crowd) * Math.PI * 2;
     const x = warder.x + Math.cos(a) * RUSH.ring;
     const y = warder.y + Math.sin(a) * RUSH.ring;
-    if (!addEnemy(world, "drifter", x, y, hpScale(world.time))) return;
+    if (!addEnemy(world, "drifter", x, y, hpScale(world.time, world.rules.bossAt))) return;
     world.events.push("muster", x, y);
   }
 }

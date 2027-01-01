@@ -1,9 +1,10 @@
-import { DT } from "../../src/sim/constants.ts";
+import { BOSS_SECONDS, DT } from "../../src/sim/constants.ts";
 import { keepGoing } from "../../src/sim/meta/endless.ts";
 /** Plays one whole run without graphics. */
 import type { Loadout } from "../../src/sim/meta/meta.ts";
+import type { ModifierPick } from "../../src/sim/meta/rules.ts";
 import { step } from "../../src/sim/step.ts";
-import type { DamageSource, EvolutionId, Input, ModifierId, World } from "../../src/sim/types.ts";
+import type { DamageSource, EvolutionId, Input, World } from "../../src/sim/types.ts";
 import { cacheForms } from "../../src/sim/upgrades/cache.ts";
 import { slotsUsed } from "../../src/sim/upgrades/slots.ts";
 import { chooseUpgrade, claimChest, waitingCount } from "../../src/sim/upgrades/upgrades.ts";
@@ -15,7 +16,7 @@ import { type Lifetimes, LifetimeWatch } from "./lifetimes.ts";
 export interface RunSpec extends BotOptions {
   seed: string;
   loadout: Loadout;
-  modifiers: readonly ModifierId[];
+  modifiers: readonly ModifierPick[];
   /** Level-ups wait, and are opened once this many do. Without it they stop the game as they come. */
   openAt?: number;
   /** Seconds before the bot's moves reach the ship, as a person's would. */
@@ -35,6 +36,8 @@ export interface RunReport {
   time: number;
   kills: number;
   level: number;
+  /** When its boss was due. */
+  bossAt: number;
   forms: EvolutionId[];
   damage: Partial<Record<DamageSource, number>>;
   /** How many Mythics it ended with, and when the fourth came, if it did. */
@@ -137,14 +140,17 @@ function reportOf(
   { elites, fourthAt }: Notes,
   error: string | undefined,
 ): RunReport {
-  if (!world)
-    return { seed, outcome: "crash", time: 0, kills: 0, level: 0, forms: [], damage: {}, mythics: 0, elites, error };
+  if (!world) {
+    const nothing = { time: 0, kills: 0, level: 0, bossAt: BOSS_SECONDS, forms: [], damage: {}, mythics: 0 };
+    return { seed, outcome: "crash", ...nothing, elites, error };
+  }
   return {
     seed,
     outcome: error ? "crash" : outcomeOf(world),
     time: world.time,
     kills: world.kills,
     level: world.player.level,
+    bossAt: world.rules.bossAt,
     forms: world.weapons.flatMap((w) => (w.evolved ? [w.evolved] : [])),
     damage: world.damageBy,
     mythics: slotsUsed(world, "mythic"),

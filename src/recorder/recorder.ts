@@ -4,7 +4,7 @@
  */
 import { VERSION } from "../release-notes.ts";
 import type { BossKind } from "../sim/bosses/fight.ts";
-import { RUN_SECONDS } from "../sim/constants.ts";
+import { overloadAt } from "../sim/endless.ts";
 import { affixesOf } from "../sim/enemies/affix-info.ts";
 import type { EventType, GameEvent } from "../sim/events.ts";
 import type { World } from "../sim/types.ts";
@@ -275,7 +275,7 @@ export class RunRecorder {
 
   private end(run: Tracked, status: "won" | "lost"): void {
     const { world } = run;
-    const timeout = status === "lost" && !world.endless && world.player.hp > 0 && world.time >= RUN_SECONDS;
+    const timeout = status === "lost" && !world.endless && world.player.hp > 0 && world.time >= overloadAt(world);
     const outcome = timeout ? "timeout" : status;
     this.log("end", { outcome, lastHurt: run.lastHurt, ...summary(world) });
   }

@@ -117,7 +117,7 @@ export function updateDash(world: World): void {
   world.dash.landed = false;
   const { grid, enemies, bosses, player } = world;
   world.events.push("land", player.x, player.y, SLAM_RADIUS);
-  const damage = SLAM_DAMAGE * hpScale(world.time) * ruleNow(world, "enemyHp");
+  const damage = SLAM_DAMAGE * hpScale(world.time, world.rules.bossAt) * ruleNow(world, "enemyHp");
   const n = grid.query(player.x, player.y, SLAM_RADIUS + MAX_ENEMY_RADIUS);
   let hits = 0;
   for (let i = 0; i < n; i++) {
