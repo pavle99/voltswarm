@@ -16,6 +16,15 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.27.0",
+    date: "2027-01-01",
+    title: "Mirage",
+    added: [
+      "Mirage, a fourth ship. Space dashes and leaves a decoy: common enemies go for it instead of you, until it explodes. A win at Threat 6 or higher opens the ship, and one you already have counts.",
+      "Its trait, Afterimage: a hit that costs health throws off a decoy by itself, at most every 12 seconds.",
+    ],
+  },
+  {
     version: "0.26.0",
     date: "2027-01-01",
     title: "Harder in new ways",
