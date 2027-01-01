@@ -3,6 +3,7 @@ import { settleMiniBoss, updateMiniBoss } from "./bosses/reaver.ts";
 import { removeDeadEnemies } from "./combat.ts";
 import { DT } from "./constants.ts";
 import { updateDash } from "./dash.ts";
+import { updateDecoys } from "./decoy/decoy.ts";
 import { updateEliteBlasts } from "./enemies/affixes.ts";
 import { updateElites } from "./enemies/elites.ts";
 import { damagePlayerOnContact, updateEnemies } from "./enemies/enemies.ts";
@@ -46,6 +47,7 @@ export function step(world: World, input: Input): void {
   updateFloor(world);
   updateWeapons(world);
   updateDash(world);
+  updateDecoys(world);
   updateTrait(world);
   updateShockwave(world);
   damagePlayerOnContact(world);

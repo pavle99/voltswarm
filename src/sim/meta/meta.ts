@@ -34,9 +34,9 @@ export type UpgradeId =
   | "reflex"
   | "shrine"
   | "nanites";
-export type ShipId = "spark" | "wisp" | "bastion";
+export type ShipId = "spark" | "wisp" | "bastion" | "mirage";
 export type BossId = "core" | "matriarch";
-export type UnlockId = StartUnlockId | "wisp" | "bastion" | "lance" | "matriarch" | "rift" | "foundry";
+export type UnlockId = StartUnlockId | "wisp" | "bastion" | "mirage" | "lance" | "matriarch" | "rift" | "foundry";
 
 export type Ranks = Record<UpgradeId, number>;
 
@@ -131,6 +131,7 @@ export const SHIPS: Record<ShipId, { name: string; description: string; hp: numb
   spark: { name: "Spark", description: "No strengths, no weaknesses. Space: dash.", hp: 1, speed: 1 },
   wisp: { name: "Wisp", description: "20% faster, 30% less HP. Space: blink.", hp: 0.7, speed: 1.2 },
   bastion: { name: "Bastion", description: "20% more HP, 15% slower. Space: leap and slam.", hp: 1.2, speed: 0.85 },
+  mirage: { name: "Mirage", description: "Space: dash and leave a decoy.", hp: 1, speed: 1 },
 };
 
 export const BOSSES: Record<BossId, { name: string; description: string }> = {
@@ -148,6 +149,8 @@ export const STAGE_IDS = Object.keys(STAGES) as StageId[];
 const level = (world: World, id: WeaponId): number => world.weapons.find((w) => w.id === id)?.level ?? 0;
 const wonWith = (world: World, modifiers: number): boolean =>
   world.status === "won" && world.modifiers.length >= modifiers;
+/** The threat level a win at which, or higher, unlocks Mirage. */
+const MIRAGE_THREAT = 6;
 /** Starting with a weapon opens once a run has taken it to level 5. */
 const startWith = (id: WeaponId, name: string) => ({
   name: `Start with ${name}`,
@@ -164,6 +167,11 @@ export const UNLOCKS: Record<UnlockId, { name: string; how: string; done(world: 
   harpoon: startWith("harpoon", "Harpoon"),
   wisp: { name: "Wisp", how: "Survive for 5 minutes.", done: (w) => w.time >= 300 },
   bastion: { name: "Bastion", how: "Destroy 3,000 enemies in one run.", done: (w) => w.kills >= 3000 },
+  mirage: {
+    name: "Mirage",
+    how: `Win at Threat ${MIRAGE_THREAT} or higher.`,
+    done: (w) => wonWith(w, 0) && w.loadout.threat >= MIRAGE_THREAT,
+  },
   lance: { name: "Lance", how: "Win with a modifier on.", done: (w) => wonWith(w, 1) },
   // Lance has to be in the cards before it can get to level 5, and its text says how.
   "lance-start": { ...startWith("lance", "Lance"), how: "Win with a modifier on, then take Lance to level 5." },
@@ -292,6 +300,8 @@ function readStages(out: Profile, s: Saved): void {
   if (out.records.wins > 0) out.threats.grid = Math.max(out.threats.grid, 1);
   openStages(out);
   if (fromFiveLevels(s)) openSixth(out);
+  // Wins from before Mirage count. A stage keeps the level above the one won, so 7 there proves a 6.
+  if (threatWon(out) >= MIRAGE_THREAT && !out.unlocked.includes("mirage")) out.unlocked.push("mirage");
   const stage = STAGE_IDS.find((id) => id === s.stage);
   if (stage && canUseStage(out, stage)) out.stage = stage;
   out.threat = Math.floor(count(s.threat, openThreat(out, out.stage)));

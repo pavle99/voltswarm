@@ -73,7 +73,7 @@ const FIRE: ByKind = {
   payloadblast: SFX.mineBlast,
 };
 
-const DASH: ByKind = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap };
+const DASH: ByKind = { spark: SFX.dash, wisp: SFX.blink, bastion: SFX.leap, mirage: SFX.dash };
 
 const COLLECT: ByKind = {
   heal: SFX.collectHeal,
@@ -141,6 +141,8 @@ const EVENT_SOUNDS: Readonly<Record<EventType, SfxId | -1 | ByKind>> = {
   veilUp: SFX.veilUp,
   veil: SFX.veilBreak,
   quake: SFX.quake,
+  decoy: SFX.decoy,
+  decoyBurst: SFX.decoyBurst,
   spit: SFX.spit,
   swarm: SFX.swarm,
   warp: SFX.warp,

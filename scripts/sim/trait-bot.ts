@@ -1,6 +1,6 @@
 /**
  * How the bot plays to its ship's trait. Spark dashes through packs, Wisp is bolder behind a
- * veil, Bastion wades into crowds and leaps onto them. A person does all three better: Wisp's
+ * veil, Bastion wades into crowds and leaps onto them, Mirage leaves a decoy in a crowd. A person does all three better: Wisp's
  * near misses in particular are left to chance here.
  */
 import { DASHES, SLAM_RADIUS } from "../../src/sim/dash.ts";
@@ -16,6 +16,9 @@ interface Move {
 const VEILED = 0.7;
 /** What each enemy in a quake's reach is worth to a healthy Bastion. */
 const CROWD_PULL = 0.35;
+/** Common enemies within `LURE_REACH` that make a decoy worth leaving. */
+const LURE_PACK = 14;
+const LURE_REACH = 200;
 /** Enemies on the way that make a dash worth it, or under a landing that make a leap. */
 const DASH_PACK = 2;
 const LEAP_PACK = 7;
@@ -50,6 +53,35 @@ function caught(world: World, move: Move, near: readonly Enemy[]): number {
   return count;
 }
 
+/** Enemies close enough, and of the kind, that a decoy left here would take them off the ship. */
+function crowded({ player: p }: World, near: readonly Enemy[]): boolean {
+  let count = 0;
+  for (const e of near) if (!e.elite && Math.hypot(e.x - p.x, e.y - p.y) < LURE_REACH) count++;
+  return count >= LURE_PACK;
+}
+
+/** The safest heading to leave a decoy by, if there is a crowd worth leaving it in. */
+function lure<M extends Move>(
+  world: World,
+  moves: readonly M[],
+  near: readonly Enemy[],
+  risk: (x: number, y: number) => number,
+): M | null {
+  if (!crowded(world, near)) return null;
+  const { player: p } = world;
+  const { distance } = DASHES.mirage;
+  let best: M | null = null;
+  let least = Infinity;
+  for (const move of moves) {
+    if (move.x === 0 && move.y === 0) continue;
+    const at = risk(p.x + move.x * distance, p.y + move.y * distance);
+    if (at >= least) continue;
+    best = move;
+    least = at;
+  }
+  return best;
+}
+
 /** The heading worth using the ability on to attack, or null. `risk` is how dangerous a far end is. */
 export function attack<M extends Move>(
   world: World,
@@ -58,6 +90,7 @@ export function attack<M extends Move>(
   risk: (x: number, y: number) => number,
 ): M | null {
   const { ship } = world.loadout;
+  if (ship === "mirage") return lure(world, moves, near, risk);
   if (ship === "wisp" || !healthy(world, 0.5)) return null;
   const { player: p } = world;
   const { distance } = DASHES[ship];

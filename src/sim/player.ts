@@ -1,6 +1,7 @@
 import { clampToArena } from "./arena.ts";
 import { DT } from "./constants.ts";
 import { dashMove } from "./dash.ts";
+import { shedAfterimage } from "./decoy/decoy.ts";
 import { rememberHit } from "./last-hits.ts";
 import { updateMomentum } from "./passives/bonus.ts";
 import { shieldHit } from "./repair.ts";
@@ -42,9 +43,9 @@ export function hurtPlayer(world: World, damage: number, source = "unknown"): vo
   if (veilTakes(world)) return;
   // Whole numbers keep the HUD honest.
   damage = Math.round(damage * damageTaken(world) * cageShare(world, source));
-  const cost = shieldHit(world, damage);
-  p.hp -= cost;
-  if (cost > 0) scar(world);
+  const lost = shieldHit(world, damage);
+  p.hp -= lost;
+  if (lost > 0) scar(world);
   p.invuln = 0.6;
   rememberHit(world, damage, source);
   world.events.push("hurt", p.x, p.y, damage, source);
@@ -52,5 +53,5 @@ export function hurtPlayer(world: World, damage: number, source = "unknown"): vo
     p.hp = 0;
     world.status = "lost";
     world.events.push("death", p.x, p.y);
-  }
+  } else if (lost > 0) shedAfterimage(world);
 }

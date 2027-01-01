@@ -24,6 +24,7 @@ export function bakeShips(bake: Bake) {
     spark: bakeShip(HULLS.spark),
     wisp: bakeShip(HULLS.wisp),
     bastion: bakeShip(HULLS.bastion),
+    mirage: bakeShip(HULLS.mirage),
   };
 
   const halo = bake(160, 160, (c) => {

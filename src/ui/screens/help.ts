@@ -7,7 +7,7 @@ import { heading, scroller, section } from "../pieces.ts";
 
 const CONTROLS = [
   [["WASD", "Arrows"], "Move"],
-  [["Space"], "Dash, blink or leap"],
+  [["Space"], "Ship ability: dash, blink, leap or decoy"],
   [["Esc", "P"], "Pause"],
   [["1", "2", "3"], "Pick upgrade"],
   [["E"], "Open waiting level-ups"],
