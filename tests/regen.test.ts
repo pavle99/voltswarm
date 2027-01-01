@@ -46,18 +46,18 @@ test("Nanites repair 0.1 HP a second per rank", () => {
   expect(w.player.hp).toBeCloseTo(105);
 });
 
-test("Regenerator repairs 0.1% of max HP a second per level, and a rarer card counts for more", () => {
+test("Regenerator repairs 0.2% of max HP a second per level, and a rarer card counts for more", () => {
   const w = createWorld("regen");
   take(w);
-  expect(w.stats.regen).toBeCloseTo(0.001 * w.stats.maxHp);
+  expect(w.stats.regen).toBeCloseTo(0.002 * w.stats.maxHp);
   take(w, "legendary");
-  expect(w.stats.regen).toBeCloseTo(0.004 * w.stats.maxHp);
+  expect(w.stats.regen).toBeCloseTo(0.008 * w.stats.maxHp);
 });
 
 test("the two add up", () => {
   const w = createWorld("both", [], { ...defaultLoadout(), ranks: ranks(3) });
   take(w);
-  expect(w.stats.regen).toBeCloseTo(0.3 + 0.001 * w.stats.maxHp);
+  expect(w.stats.regen).toBeCloseTo(0.3 + 0.002 * w.stats.maxHp);
 });
 
 test("it fills missing health and never builds a shield", () => {
