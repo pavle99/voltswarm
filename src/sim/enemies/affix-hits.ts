@@ -2,10 +2,11 @@
  * What a type does about a hit and about death: the shield, the ward, the lock, the pieces and the blast
  * left behind. Apart from affixes.ts so that combat.ts can use it without a cycle.
  */
+import { DT } from "../constants.ts";
 import { ruleNow } from "../meta/threat.ts";
 import { damageScale } from "../scaling.ts";
 import type { Enemy, EnemyKind, World } from "../types.ts";
-import { hasAffix, LOCK, SHIELD, SPLIT, VOLATILE, WARD } from "./affix-info.ts";
+import { ELITE_GUARD, hasAffix, LOCK, SHIELD, SPLIT, VOLATILE, WARD } from "./affix-info.ts";
 import { addEnemy, ENEMY_KINDS, MAX_ENEMY_RADIUS } from "./enemy-core.ts";
 
 /** A marked spot that blows up: what a destroyed volatile elite leaves, and what elites throw. */
@@ -25,6 +26,19 @@ export interface EliteBlast {
 
 /** The share of a hit that gets through to a protected enemy. */
 export const wardShare = (e: Enemy): number => (e.ward > 0 ? WARD.taken : 1);
+
+/** What an elite in endless lets through of a hit. It refills by the clock, so Stasis doesn't stop it. */
+export function eliteHit(world: World, e: Enemy, amount: number): number {
+  if (!world.endless || !e.elite) return amount;
+  // Its shield is part of what has to last.
+  const whole = e.maxHp * (hasAffix(e, "shielded") ? 1 + SHIELD.share : 1);
+  const rate = whole / ELITE_GUARD.seconds;
+  const room = Math.min(rate * ELITE_GUARD.bank, e.room + rate * (world.tick - e.roomAt) * DT);
+  const full = Math.min(amount, room);
+  e.room = room - full;
+  e.roomAt = world.tick;
+  return full + Math.min(amount - full, whole * ELITE_GUARD.glance);
+}
 
 /** What comes off a locked elite's health of a hit: down to the floor and no further. */
 export const pastLock = (e: Enemy, amount: number): number =>

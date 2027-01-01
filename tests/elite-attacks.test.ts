@@ -254,6 +254,9 @@ test("in endless an elite isn't protected, and hits for less", () => {
   const e = elite(w, "volatile", 400);
   run(w, DT);
   expect(e.lock).toBe(0);
+  // No floor under its health, only the limit on what it takes a second: see elite-guard.test.ts.
+  e.hp = 1;
+  run(w, 30 * DT);
   damageEnemy(w, e, 1e12, "arc");
   expect(e.dead).toBe(true);
 });
