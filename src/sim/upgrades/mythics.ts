@@ -70,7 +70,8 @@ export function tryRevive(world: World): boolean {
   if (world.phoenixSpent || !world.mythics.includes("phoenix")) return false;
   const p = world.player;
   world.phoenixSpent = true;
-  world.mythics = world.mythics.filter((id) => id !== "phoenix");
+  world.rebirthSlot = world.mythics.indexOf("phoenix");
+  world.mythics[world.rebirthSlot] = null;
   world.rebirth = true;
   p.hp = p.maxHp;
   p.invuln = 2.5;

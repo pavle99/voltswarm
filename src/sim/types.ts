@@ -231,9 +231,8 @@ export interface Site {
   timer: number;
   /** Fraction of the next pressure spawn. */
   budget: number;
-  /** What a shrine offers, and the owned one it takes for it when it can't add one. */
+  /** What a shrine offers. */
   mythic: MythicId | null;
-  swap: MythicId | null;
   dead: boolean;
 }
 
@@ -441,11 +440,14 @@ export interface World extends GivenState, PickedState {
   banishes: number;
   locks: number;
   banished: Set<WeaponId | PassiveId | MythicId | ModId | BoonId>;
-  mythics: MythicId[];
+  /** By slot, the shrine's last. A slot that is null or past the end is empty. */
+  mythics: (MythicId | null)[];
   /** The Phoenix Core went off. It is gone from `mythics` and can't come up again. */
   phoenixSpent: boolean;
   /** The Phoenix Core just went off, and the Mythic that takes its place isn't chosen yet. */
   rebirth: boolean;
+  /** The slot the Phoenix Core left, which its successor goes into. */
+  rebirthSlot: number | null;
   mythicState: MythicState;
   /** Explosions and arcs waiting for the end of the tick. */
   blasts: { x: number; y: number; radius: number; damage: number; source: DamageSource }[];

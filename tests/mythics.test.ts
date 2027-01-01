@@ -71,14 +71,14 @@ test("a risen Phoenix leaves its slot to a Mythic chosen on the spot", () => {
   for (const id of ["twin", "phoenix", "halo"] as const) take(w, id);
   w.player.level = 40;
   hurtPlayer(w, 9999);
-  expect(w.mythics).toStrictEqual(["twin", "halo"]);
+  expect(w.mythics).toStrictEqual(["twin", null, "halo"]);
   step(w, { x: 0, y: 0 });
   expect(w.status).toBe("levelup");
   expect(w.offers.map((o) => o.kind)).toStrictEqual(["mythic", "mythic", "mythic"]);
   for (const o of w.offers) expect(["twin", "halo", "phoenix"]).not.toContain(o.id);
   const { id } = w.offers[1];
   chooseUpgrade(w, 1);
-  expect(w.mythics).toStrictEqual(["twin", "halo", id]);
+  expect(w.mythics).toStrictEqual(["twin", id, "halo"]);
   expect(w.status).toBe("playing");
   expect(w.pendingLevels).toBe(0);
   // The moment of safety is still to come, not used up by choosing.
@@ -126,7 +126,7 @@ test("with no Mythic left to choose, a risen Phoenix brings an ordinary card", (
   chooseUpgrade(w, 0);
   expect(w.status).toBe("playing");
   expect(w.pendingLevels).toBe(0);
-  expect(w.mythics).toStrictEqual([]);
+  expect(w.mythics).toStrictEqual([null]);
 });
 
 test("Chain Reaction spreads from kill to kill", () => {

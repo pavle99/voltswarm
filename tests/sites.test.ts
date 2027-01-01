@@ -18,10 +18,10 @@ import {
   updateSites,
 } from "../src/sim/sites.ts";
 import { step } from "../src/sim/step.ts";
-import type { MythicId, Site, StageId, World } from "../src/sim/types.ts";
+import type { Site, StageId, World } from "../src/sim/types.ts";
 import { grantMythic } from "../src/sim/upgrades/apply.ts";
 import { chestReward } from "../src/sim/upgrades/cache.ts";
-import { MYTHIC_IDS, MYTHIC_INFO } from "../src/sim/upgrades/mythics.ts";
+import { MYTHIC_INFO } from "../src/sim/upgrades/mythics.ts";
 import { claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 import { seen } from "./mythic-world.ts";
@@ -106,7 +106,7 @@ test("a shrine trades health for the mythic it names, after a short hold", () =>
   const cost = shrineCost(w);
   const before = w.player.hp;
   hold(w, SITE_INFO.shrine.need / 2 + DT);
-  expect(w.mythics).toStrictEqual([mythic]);
+  expect(w.mythics).toStrictEqual([null, null, null, mythic]);
   expect(w.player.hp).toBe(Math.min(before - cost, w.player.maxHp));
   expect(w.sites.count).toBe(0);
 });
@@ -122,49 +122,25 @@ test("a shrine refuses a player it would destroy", () => {
   expect(w.player.hp).toBe(shrineCost(w));
 });
 
-/** A shrine for a run that owns these Mythics. */
-function shrineWith(seed: string, mythics: MythicId[]): { w: World; s: Site } {
-  const w = quiet(seed);
-  for (const id of mythics) grantMythic(w, id);
+test("with its slot taken a shrine replaces exactly the mythic it names", () => {
+  const w = quiet("swap");
+  (["siege", "halo", "chain", "reactor"] as const).forEach((id, slot) => grantMythic(w, id, slot));
   openShrine(w);
-  return { w, s: live(w)[0] };
-}
-
-test("when it can't add one a shrine swaps exactly the mythic it names", () => {
-  const { w, s } = shrineWith("swap", ["siege", "reactor", "halo"]);
-  expect(w.mythics).toContain(s.swap);
-  expect(siteLabel(w, s).detail).toBe(`Costs ${shrineCost(w)} HP and ${MYTHIC_INFO[s.swap!].name}`);
+  const [s] = live(w);
+  expect(siteLabel(w, s).detail).toBe(`Costs ${shrineCost(w)} HP and ${MYTHIC_INFO.reactor.name}`);
   s.mythic = "volley";
-  s.swap = "reactor";
   const glass = w.player.maxHp;
   const cost = shrineCost(w);
   expect(cost).toBe(Math.round(glass * 0.4));
   standOn(w, s);
   w.events.clear();
   for (let i = 0; i < SITE_INFO.shrine.need / DT; i++) updateSites(w);
-  expect(w.mythics).toStrictEqual(["siege", "volley", "halo"]);
+  expect(w.mythics).toStrictEqual(["siege", "halo", "chain", "volley"]);
   expect(seen(w, "mythic", "volley")).toBe(1);
   expect(w.player.hp).toBe(glass - cost);
   expect(w.player.maxHp).toBe(quiet("whole").player.maxHp);
   expect(w.stats.damageMul).toBe(1);
   expect(w.sites.count).toBe(0);
-});
-
-test("a shrine keeps to the mythic it named unless that one is gone", () => {
-  const { w, s } = shrineWith("named", ["siege", "halo", "chain"]);
-  const named = s.swap!;
-  for (let i = 0; i < 600; i++) {
-    hold(w, DT);
-    expect(s.swap).toBe(named);
-  }
-  grantMythic(
-    w,
-    MYTHIC_IDS.find((id) => id !== s.mythic && !w.mythics.includes(id))!,
-    named,
-  );
-  hold(w, DT);
-  expect(s.swap).not.toBe(named);
-  expect(w.mythics).toContain(s.swap);
 });
 
 test("a zone calls in more enemies and pays a cache once held", () => {

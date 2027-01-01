@@ -1,11 +1,12 @@
 /** The build in the corner of the HUD: weapons, passives and mythics as icons with hover cards. */
+import { MYTHIC_SLOTS, SHRINE_SLOT } from "../../sim/constants.ts";
 import { MOD_INFO } from "../../sim/mods/info.ts";
 import type { MythicId, PassiveId, WeaponId, WeaponState, World } from "../../sim/types.ts";
 import { BOON_INFO, type BoonId } from "../../sim/upgrades/boon-info.ts";
-import { shrineAdds } from "../../sim/upgrades/mythic-offer.ts";
+import { shrineWaits } from "../../sim/upgrades/mythic-offer.ts";
 import { MYTHIC_INFO } from "../../sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../../sim/upgrades/passive-info.ts";
-import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
+import { type SlotKind, SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
 import { pips } from "../build.ts";
 import { el } from "../dom.ts";
 import { icon } from "../icons.ts";
@@ -88,25 +89,38 @@ function hudBoon(world: World, id: BoonId): HTMLElement {
   return tile;
 }
 
-/** Faint outlines for the slots still free. */
-function emptySlots(world: World, kind: keyof typeof SLOTS, className: string): HTMLElement[] {
-  return Array.from({ length: Math.max(0, SLOTS[kind] - slotsUsed(world, kind)) }, () => {
-    const slot = el("li", `${className} vs-empty`);
-    slot.setAttribute("aria-label", `Empty ${kind} slot`);
-    return slot;
-  });
+/** The faint outline of a free slot. */
+function emptySlot(kind: keyof typeof SLOTS, className: string): HTMLElement {
+  const slot = el("li", `${className} vs-empty`);
+  slot.setAttribute("aria-label", `Empty ${kind} slot`);
+  return slot;
 }
 
-/** The Mythic slots still free. The one only a shrine can fill comes last, and says so. */
-function emptyMythicSlots(world: World): HTMLElement[] {
-  const slots = emptySlots(world, "mythic", "vs-hud-item");
-  const last = slots.at(-1);
-  if (!last || !shrineAdds(world)) return slots;
-  last.classList.add("vs-shrine-slot");
-  last.setAttribute("aria-label", "Empty Mythic slot for a shrine");
-  last.tabIndex = 0;
-  last.append(icon("shrine"), el("div", "vs-tip", "Only a shrine on the map can fill this Mythic slot."));
-  return slots;
+function emptySlots(world: World, kind: SlotKind, className: string): HTMLElement[] {
+  return Array.from({ length: Math.max(0, SLOTS[kind] - slotsUsed(world, kind)) }, () => emptySlot(kind, className));
+}
+
+/** The shrine's slot while it is empty, which says what can fill it. */
+function emptyShrineSlot(world: World): HTMLElement {
+  const text = shrineWaits(world)
+    ? "The Mythic you choose in your Phoenix's place goes here."
+    : "Only a shrine on the map can fill this Mythic slot.";
+  const slot = el("li", "vs-hud-item vs-empty vs-shrine-slot", icon("shrine"), el("div", "vs-tip", text));
+  slot.setAttribute("aria-label", "Empty Mythic slot for a shrine");
+  slot.tabIndex = 0;
+  return slot;
+}
+
+/** Every Mythic in its own slot, the shrine's last. */
+function mythicRow(world: World): HTMLElement[] {
+  return Array.from({ length: MYTHIC_SLOTS }, (_, at) => {
+    const id = world.mythics[at];
+    if (!id) return at === SHRINE_SLOT ? emptyShrineSlot(world) : emptySlot("mythic", "vs-hud-item");
+    const tile = hudMythic(world, id);
+    if (at === SHRINE_SLOT)
+      tile.querySelector(".vs-item")!.append(el("p", "vs-item-text", "The next shrine you take replaces it."));
+    return tile;
+  });
 }
 
 /** The HUD's build as icons: weapons, passives and mythics, a row each, with their free slots, then endless upgrades. */
@@ -123,12 +137,7 @@ export function hudBuild(world: World): HTMLElement[] {
     ...ownedPassives(world).map((id) => hudPassive(world, id)),
     ...emptySlots(world, "passive", "vs-hud-item"),
   );
-  const mythics = el(
-    "ul",
-    "vs-hud-mythics",
-    ...world.mythics.map((id) => hudMythic(world, id)),
-    ...emptyMythicSlots(world),
-  );
+  const mythics = el("ul", "vs-hud-mythics", ...mythicRow(world));
   // These have no slots: the row only exists once endless has given one.
   const boons = ownedBoons(world).map((id) => hudBoon(world, id));
   return [weapons, items, mythics, ...(boons.length ? [el("ul", "vs-hud-boons", ...boons)] : [])];

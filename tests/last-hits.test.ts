@@ -36,7 +36,7 @@ test("the price of a shrine counts as a hit", () => {
   const w = createWorld("hits");
   const site = w.sites.acquire()!;
   Object.assign(site, { kind: "shrine", x: w.player.x, y: w.player.y, radius: 100, need: DT, progress: 0, life: 10 });
-  Object.assign(site, { mythic: "conductor", swap: null, dead: false, timer: 0 });
+  Object.assign(site, { mythic: "conductor", dead: false, timer: 0 });
   updateSites(w);
   expect(sources(w)).toEqual(["shrine price"]);
 });

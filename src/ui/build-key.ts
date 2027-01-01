@@ -1,7 +1,7 @@
 /** A fingerprint of the build. No DOM, so it can be tested in Node. */
 import { MYTHIC_SLOTS } from "../sim/constants.ts";
 import { MOD_IDS, MOST_MODS } from "../sim/mods/info.ts";
-import type { WeaponId, World } from "../sim/types.ts";
+import type { MythicId, WeaponId, World } from "../sim/types.ts";
 import { BOON_IDS, BOON_INFO, type BoonId } from "../sim/upgrades/boon-info.ts";
 import { MYTHIC_IDS } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_IDS, WEAPON_IDS } from "./ids.ts";
@@ -43,8 +43,9 @@ export function weaponsKey(world: World): number {
 export function passivesKey(world: World): number {
   let key = 0;
   for (const id of PASSIVE_IDS) key = key * PASSIVE_BASE + (world.passives[id] ?? 0);
-  // One digit a slot, since they are shown in the order they were taken.
-  for (let i = 0; i < MYTHIC_SLOTS; i++) key = key * MYTHIC_BASE + MYTHIC_IDS.indexOf(world.mythics[i]) + 1;
+  // One digit a slot, as each Mythic is shown in its own. An empty one is 0.
+  for (let i = 0; i < MYTHIC_SLOTS; i++)
+    key = key * MYTHIC_BASE + (MYTHIC_IDS as (MythicId | null)[]).indexOf(world.mythics[i]) + 1;
   // A banished passive can close off an evolution.
   return key * BANISH_BASE + (world.banished.size % BANISH_BASE);
 }

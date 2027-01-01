@@ -4,11 +4,13 @@
  */
 import { bossOf, enterFight } from "../bosses/fight.ts";
 import type { BossGuard } from "../bosses/guard.ts";
+import { SHRINE_SLOT } from "../constants.ts";
 import { dropUnfitMods } from "../mods/choice.ts";
 import type { Pool } from "../pool.ts";
 import { computeStats } from "../stats.ts";
 import { emptyTerrain } from "../terrain/terrain-state.ts";
 import type { Boss, World } from "../types.ts";
+import { MYTHIC_LEVELS } from "../upgrades/mythic-offer.ts";
 import { createWorld } from "../world.ts";
 
 /** Bump whenever World changes shape: older saves are then dropped. */
@@ -68,10 +70,27 @@ function restoreBosses(world: World, { bosses, boss = -1, plain }: SavedRun & On
   }
 }
 
+/**
+ * Up to 0.18.1 a run listed its Mythics without slots. Once it has more than its levels have brought so far, a
+ * shrine took part: the last of them gets the shrine's slot, like the last of four. A Phoenix whose successor
+ * isn't chosen yet counts too, and the shrine's slot is its own only when nothing else can be in it.
+ */
+function placeMythics(world: World): void {
+  const owned = world.mythics;
+  const reached = world.player.level - world.pendingLevels;
+  const brought = MYTHIC_LEVELS.filter((level) => level <= reached).length;
+  const fromShrine = owned.length + (world.rebirth ? 1 : 0) > brought;
+  const last = fromShrine ? owned.pop() : undefined;
+  if (world.rebirth) world.rebirthSlot = fromShrine && !last ? SHRINE_SLOT : owned.length;
+  if (!last) return;
+  while (owned.length < SHRINE_SLOT) owned.push(null);
+  owned.push(last);
+}
+
 /** The shape serializeRun writes. */
 interface SavedRun {
   version: number;
-  plain: Pick<World, "seed" | "modifiers" | "loadout">;
+  plain: Pick<World, "seed" | "modifiers" | "loadout"> & Partial<Pick<World, "rebirthSlot">>;
   banished: Parameters<World["banished"]["add"]>[0][];
   /** Where the bosses are in the pool of enemies. */
   bosses: number[];
@@ -148,6 +167,7 @@ export function restoreRun(text: string): World | null {
     }
     world.banished = new Set(data.banished);
     restoreBosses(world, data);
+    if (plain.rebirthSlot === undefined) placeMythics(world);
     world.stats = computeStats(world);
     // A run saved while more mods waited than the weapons can take.
     if (world.queue.hold) dropUnfitMods(world);

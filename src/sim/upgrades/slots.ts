@@ -1,6 +1,6 @@
 /** A run owns only so many weapons, passives and Mythics. Evolutions take no slot. */
 import { MYTHIC_SLOTS, PASSIVE_SLOTS, WEAPON_SLOTS } from "../constants.ts";
-import type { Offer, PassiveId, WeaponId, World } from "../types.ts";
+import type { MythicId, Offer, PassiveId, WeaponId, World } from "../types.ts";
 
 export type SlotKind = "weapon" | "passive";
 
@@ -10,8 +10,11 @@ export const SLOTS: Record<SlotKind | "mythic", number> = {
   mythic: MYTHIC_SLOTS,
 };
 
+/** The run's Mythics in the order of their slots, without the empty ones. */
+export const ownedMythics = ({ mythics }: Pick<World, "mythics">): MythicId[] => mythics.filter((id) => id !== null);
+
 export function slotsUsed(world: World, kind: SlotKind | "mythic"): number {
-  if (kind === "mythic") return world.mythics.length;
+  if (kind === "mythic") return ownedMythics(world).length;
   if (kind === "weapon") return world.weapons.length;
   return Object.values(world.passives).filter((level) => level > 0).length;
 }
