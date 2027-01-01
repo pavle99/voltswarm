@@ -288,8 +288,7 @@
 }
 
 /* The tool does nothing to these. */
-#ui .vs-banishing .vs-card:is(.vs-card-evolution, .vs-card-amplify),
-#ui .vs-locking .vs-card-evolution {
+#ui .vs-levelup-wrap .vs-card.vs-off {
   border-style: solid;
   opacity: 0.45;
   cursor: default;

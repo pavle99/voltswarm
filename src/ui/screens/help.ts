@@ -52,7 +52,7 @@ const MAP_THINGS: readonly (readonly [name: string, text: string])[] = [
   ["Reactors", "wake at 1:30 and charge as enemies die near them. Touch a full one, then get clear of the blast."],
   [
     "Shrines",
-    "trade health for the Mythic they name. The first adds it to the three that levels bring. After that one of yours goes for it, and the label says which.",
+    "trade health for the Mythic they name. It goes into the fourth slot, which is only for shrines. A later shrine replaces that one, never a Mythic you chose at a level.",
   ],
 ];
 
@@ -70,7 +70,7 @@ export function helpPanel(back: HTMLElement): HTMLElement {
     el(
       "p",
       "vs-muted",
-      "Move and let your weapons fire. Take gems to level up and pick upgrades. A level 5 weapon with its matching passive can evolve. With Open level-ups yourself on in the settings, level-ups wait, caches don't: press E or click the badge to choose, and Later or Esc keeps the rest.",
+      "Move and let your weapons fire. Take gems to level up and pick upgrades. A level 5 weapon with its matching passive can evolve. With everything built, some level-ups are an Overdrive: reroll, banish and lock work there too, and a card locked there waits for the next Overdrive. With Open level-ups yourself on in the settings, level-ups wait, caches don't: press E or click the badge to choose, and Later or Esc keeps the rest.",
     ),
     scroller(
       el(

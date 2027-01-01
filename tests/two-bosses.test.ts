@@ -207,7 +207,7 @@ describe("nothing of yours ignores either", () => {
     ...(["volley", "halo", "slipstream"] as MythicId[]).map((id): [string, (w: World) => void] => [
       id,
       (w) => {
-        grantMythic(w, id);
+        grantMythic(w, id, 0);
         w.mythicState.shards = [true, true, true];
       },
     ]),

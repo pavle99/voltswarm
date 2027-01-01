@@ -80,7 +80,7 @@ Esc, **Back** or a click outside the panel returns to the start screen.
 
 ## HUD
 
-XP along the top; the timer and boss bar top centre; kills and game speed top right, with the [damage panel](#damage-panel) under them; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Hover a weapon there (or Tab to it), in a run, on a card choice, at a chest or while paused (in a window at least 1360px wide; narrower, the pause screen's Weapons tab has the same), for its level or evolved form, damage, mods, and where its bonus damage came from: level-up cards, caches and automatic Amplifies (a run saved before 0.17 shows the part it can't tell apart as "earlier"). Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. The Mythic slot that only a [shrine](#map-events) can fill is red and comes last. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Stats from the choice of three](#choice-of-three) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship, with any [shield](#shield) after it. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
+XP along the top; the timer and boss bar top centre; kills and game speed top right, with the [damage panel](#damage-panel) under them; [waiting level-ups](#opening-level-ups-yourself) top left. A soft shade behind the timer and the kill count keeps them readable over the swarm and its damage numbers. Health and the ship ability sit under your ship. An arc around it shows Wisp's veil or Bastion's quake. Hover a weapon there (or Tab to it), in a run, on a card choice, at a chest or while paused (in a window at least 1360px wide; narrower, the pause screen's Weapons tab has the same), for its level or evolved form, damage, mods, and where its bonus damage came from: level-up cards, caches and automatic Amplifies (a run saved before 0.17 shows the part it can't tell apart as "earlier"). Bottom left shows your build as icons: weapons with a level bar (a blinking gold dot when ready to evolve, a star once evolved), then passives with their level (✓ when maxed) and Mythics. Faint outlines are the slots still empty. Every Mythic keeps its slot: three for the levels that bring one, then the [shrine's](#map-events), red while it is empty. Orange marks on a weapon are its mods. An Amplify given without stopping the game shows as a note just under your ship, for the same time at every game speed, and so does what a [cache](#the-game) gave without a screen. [Stats from the choice of three](#choice-of-three) get a row of their own once you have one, with how many of each. In the Workshop each rank can be refunded on its own, or all at once. Health is shown as current/max under your ship, with any [shield](#shield) after it. Hover any of them to see what it does and what each level gave, coloured by rarity. The HUD grows with the window, up to 4K.
 
 The pause screen is split into Weapons, Upgrades, Evolutions, Stats (with the run's seed, threat and modifiers) and Settings (click, or press 1 to 5).
 
@@ -88,9 +88,9 @@ A card for a new weapon or passive says which slot it would take. On level-up, �
 
 ### Damage panel
 
-Under the speed button: what the whole ship does a second right now, the run's total damage, and the six biggest sources with the same two numbers and a bar for their share, measured against the biggest. Everything that does damage counts, such as Mythics, Overload, the ship's trait and the Foundry's floor. Whatever is left goes into **Other**. Damage per second covers the last 5 seconds of game time, so the game speed doesn't change it, and it starts again from nothing when a saved run is continued. The numbers change four times a second, the order once.
+Under the speed button: the run's total damage, what the whole ship does a second right now, and the six biggest sources by total, with the same two numbers and a bar for their share, measured against the biggest. Everything that does damage counts, such as Mythics, Overload, the ship's trait and the Foundry's floor. Whatever is left goes into **Other**. Damage per second covers the last 5 seconds of game time, so the game speed doesn't change it, and it starts again from nothing when a saved run is continued. The numbers change four times a second, the order once.
 
-**T** or the settings switch it off and on, also while level-up cards are open. It is on to begin with. With the Tab card open it moves to the left side, under the badge for waiting level-ups. Beside four cards in a window under 1440px wide it drops the names.
+**T** or the settings switch it off and on, also while level-up cards are open. It is on to begin with. With the Tab card open it moves to the left side, under the XP bar, with the badge for waiting level-ups under it. Beside four cards in a window under 1440px wide it drops the names.
 
 A weapon's hover card has the same numbers for that weapon. The pause and end screens show the total and the run's average above the list of sources.
 
@@ -119,7 +119,7 @@ The veil and the quake show how far they are as an arc around the ship, and Bast
 - **Late-run enemies.** From 3:00, Spitters hang back near the edge of the screen and fire a shot after showing its path, so step aside. They never fire from off screen. From 4:00, Clusters break into three shards when destroyed. From 5:00, Heralds speed up everything inside their ring, so kill them first.
 - **Swarm events.** Four times a run, a banner and alarm announce a closing ring (leave through the gap), a swarm wall sweeping in from one side, or a dart rush. The seed decides which, and from where.
 - **XP gems.** Destroyed enemies drop gems that give XP. Past 200 on the floor, ones lying close together combine into a bigger one worth the same total. Small gems well beyond your pickup range are drawn dimmer, so they don't hide enemies and shots. Big ones and gems flying to you stay bright.
-- **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold ring, a health bar and a [type](#elite-types) of its own. An arrow in its type's colour points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside. Once there is too little left to upgrade, [Amplify](#amplify) makes up the number, most often for the weapon that has done the most damage. A cache with nothing but Amplify inside (or only Repair) doesn't stop the game: you get it at once, and it shows in the note under your ship.
+- **Elites and chests.** About once a minute an elite arrives: a bigger, far tougher enemy with a gold ring, a health bar and a [type](#elite-types) of its own. An arrow in its type's colour points to it when it's off screen. Destroy it and it leaves a cache that never disappears. Touch the cache to get free upgrades to what you already have, all Rare or better. A bronze cache holds one, silver two and gold three, marked with as many gems. A ready evolution is always inside and counts as one of them: you choose its form first, on a screen of its own, and then collect the rest. Once there is too little left to upgrade, [Amplify](#amplify) makes up the number, most often for the weapon that has done the most damage. A cache with nothing but Amplify inside (or only Repair) doesn't stop the game: you get it at once, and it shows in the note under your ship.
 - **Boss**: a telegraphed dash and a telegraphed ring of shots.
 - **Mini-boss**: [the Reaver](#the-reaver), about halfway through.
 - **Pickups**: walk over them to use them. One drops near you every 45 seconds (first at 0:20), and kills sometimes drop one, Bulwarks most often. They vanish after 30 seconds.
@@ -178,7 +178,7 @@ A few times a run something appears on the map. None of them is required: walk p
 | 3:50         | A split path                                       |
 | 7:45         | Shrine, if bought in the [Workshop](#between-runs) |
 
-- **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. The first one you take adds its Mythic to the three that levels bring, whenever you take it. From the second on, one of your Mythics goes for it. The label says which it is: "adds a Mythic", or the name of the one you give up. If your only Mythic was a Phoenix Core that just rose, the shrine waits until you have chosen its successor. It won't take your last hit point: with that much or less, nothing happens.
+- **Shrine.** Stand in the circle for 2 seconds to trade 40% of your max HP, taken from your current health, for the Mythic upgrade named on the label. Its Mythic goes into the fourth slot, which is only for shrines, whenever you take it. A later shrine replaces the Mythic in that slot and never touches one you chose at a level. The label says which it is: "adds a Mythic", or the name of the one you give up. If a Phoenix Core in the shrine's slot just rose, the shrine waits until you have chosen its successor. It won't take your last hit point: with that much or less, nothing happens.
 - **Hold zone.** Stay inside for 12 seconds. Extra enemies, tougher and quicker than usual, pour in, more of them the longer you hold, and the progress drains while you are outside. It pays out a cache.
 - **Split path.** Two beacons appear; stand in one for a second and the other vanishes. **Onslaught** throws 14 seconds of those enemies and Bulwarks at you, then leaves a rich cache: at least two upgrades. **Calm** repairs 20% of your max HP (with Famine it pulls in every gem instead).
 
@@ -250,7 +250,7 @@ Destroying the boss (both, at Threat 10) wins the run, and it is paid at once: C
 
 An endless run can be saved and continued like any other. Restarting it gives up what the endless part has earned, not the win.
 
-An endless run levels fast. **Pick level-ups for me in endless** in the settings takes those level-ups for you, so the game doesn't stop. It is off to begin with and does nothing before the win. It takes the rarest card, at random between equals. In a [choice of three](#choice-of-three) with a stat card, which has no rarity, every card has the same chance. [Weapon mods](#weapon-mods) and Mythics still open for you. With [level-ups opened by you](#opening-level-ups-yourself) as well, only those two wait, and normal level-ups behind a waiting Mythic wait with it. Level-ups already waiting when you switch it on, or when endless begins, are taken too. A note under your ship says what was picked.
+An endless run levels fast. **Pick level-ups for me in endless** in the settings takes those level-ups for you, so the game doesn't stop. It is off to begin with and does nothing before the win. It takes a card you locked first, and otherwise the rarest, at random between equals. In a [choice of three](#choice-of-three) with a stat card, which has no rarity, every card has the same chance. [Weapon mods](#weapon-mods) and Mythics still open for you. With [level-ups opened by you](#opening-level-ups-yourself) as well, only those two wait, and normal level-ups behind a waiting Mythic wait with it. Level-ups already waiting when you switch it on, or when endless begins, are taken too. A note under your ship says what was picked, and the levels it went through, such as `Lv 6 → 8`.
 
 ### Past level 5
 
@@ -259,7 +259,7 @@ Once nothing but [Amplify](#amplify) would be left to offer, every endless level
 - A weapon step adds 35% damage to that weapon.
 - A passive step is worth half a Common card. Plating, Overcharge, Targeting and Breaker have no limit; Fortune takes 10 steps, Capacitor 6, Thrusters, Magnet and Regenerator 4, and Splitter none.
 
-Reroll deals new cards. Banish and Lock are switched off, and with [level-ups opened by you](#opening-level-ups-yourself) the choices wait. Mod choices, Mythics and caches work as before.
+[Reroll, Banish and Lock](#choice-of-three) work as in the choice of three below, and with [level-ups opened by you](#opening-level-ups-yourself) the choices wait. Mod choices, Mythics and caches work as before.
 
 ### Choice of three
 
@@ -277,7 +277,13 @@ Late in a run, usually from about 7:00, nearly every level is an automatic [Ampl
 | Tractor  | utility   | +40% pickup radius                                                                  | 3       |
 | Charm    | utility   | +10 [Luck](#rarities)                                                               | 5       |
 
-The weapon on an Amplify card is drawn by how much damage each has done this run, and a banished weapon is never on one. Two stats are always of different roles. Reroll deals three new cards, mixed afresh. Banish and Lock are switched off here, and cards you had locked wait for the next normal level-up.
+The weapon on an Amplify card is drawn by how much damage each has done this run, and a banished weapon is never on one. Two stats are always of different roles.
+
+The screen is called Overdrive. Its buttons use the same charges as [everywhere else](#level-up-tools):
+
+- **Reroll** deals new cards, mixed afresh, in place of those that aren't locked.
+- **Banish** keeps a stat, a passive's further steps, or a weapon's further steps and Amplify out of the rest of the run. You keep what it already gave you. The last thing a choice could show can't be banished. With every weapon banished, a level that would have given an Amplify has a Repair card instead, and every third is still a choice.
+- **Lock** keeps a card for the next Overdrive, where its level is brought up to date. If it can't be taken any more by then, you get the lock back. Cards locked at a normal level-up wait for the next normal one.
 
 ## Evolutions
 
@@ -321,7 +327,7 @@ A weapon's hover card in the HUD says what it needs to evolve, and the pause scr
 
 ## Level-up tools
 
-Every run starts with one reroll, one banish and one lock; the Workshop sells more. A locked card stays through rerolls and later level-ups until you take it or unlock it. If your slots fill up and it no longer fits, it goes away and you get the lock back.
+Every run starts with one reroll, one banish and one lock; the Workshop sells more. A locked card stays through rerolls and later level-ups until you take it or unlock it. Unlock or banish it on the screen where you locked it and you get the lock back; once it has come to a later level-up, the lock is used. If your slots fill up and it no longer fits, it goes away and you get the lock back.
 
 ### Opening level-ups yourself
 
@@ -446,7 +452,7 @@ Goals are checked when a run finishes and appear on its summary. The two endless
 
 ## Mythic upgrades
 
-Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of three different Mythics instead of the usual cards. A run has room for four: one from each of those levels, and one that only a [shrine](#map-events) can bring. You are only shown ones you don't own, haven't banished and can still use. Reroll shows others and Banish swaps one card for another, but Mythics can't be locked; cards you had locked wait for the next normal level-up. [Luck](#rarities) can add a fourth card. When a Phoenix Core saves you, it burns out and you choose its replacement right away, whatever your level.
+Reaching levels 12, 24 and 36 (about 2:30, 5:15 and 7:15) brings a choice of three different Mythics instead of the usual cards. A run has room for four: one from each of those levels, and one that only a [shrine](#map-events) can bring. You are only shown ones you don't own, haven't banished and can still use. Reroll shows others and Banish swaps one card for another, but Mythics can't be locked; cards you had locked wait for the next normal level-up. [Luck](#rarities) can add a fourth card. A Mythic keeps its slot for the whole run. When a Phoenix Core saves you, it burns out and you choose its replacement right away, whatever your level; that one goes into the same slot.
 
 | Mythic         | What it does                                                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -9,6 +9,7 @@ import { EVOLUTION_PASSIVE, EVOLUTIONS, formsOf } from "../sim/upgrades/evolutio
 import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/passive-info.ts";
 import { RARITIES } from "../sim/upgrades/rarity.ts";
+import { ownedMythics } from "../sim/upgrades/slots.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { bonusSources } from "./bonus-sources.ts";
 import { el } from "./dom.ts";
@@ -270,6 +271,6 @@ export function weaponDetails(world: World): HTMLElement {
 
 /** Passives, Mythics and chosen upgrades, side by side. */
 export function upgradeDetails(world: World): HTMLElement {
-  const ids = [...ownedPassives(world), ...world.mythics, ...ownedBoons(world)];
+  const ids = [...ownedPassives(world), ...ownedMythics(world), ...ownedBoons(world)];
   return ids.length ? cardGrid(world, "vs-build-rest", ids) : el("p", "vs-muted", "No upgrades yet.");
 }

@@ -4,6 +4,8 @@ import { keepGoing } from "../../src/sim/meta/endless.ts";
 import type { Loadout } from "../../src/sim/meta/meta.ts";
 import { step } from "../../src/sim/step.ts";
 import type { DamageSource, EvolutionId, Input, ModifierId, World } from "../../src/sim/types.ts";
+import { cacheForms } from "../../src/sim/upgrades/cache.ts";
+import { slotsUsed } from "../../src/sim/upgrades/slots.ts";
 import { chooseUpgrade, claimChest, waitingCount } from "../../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../../src/sim/world.ts";
 import { type BotOptions, chooseCard, steer, THINK_EVERY } from "./bot.ts";
@@ -69,7 +71,7 @@ function resolve(world: World, spec: RunSpec, notes: Notes): void {
     const card = chooseCard(world, world.offers, spec);
     notes.lives.take(world, world.offers[card]);
     chooseUpgrade(world, card);
-  } else claimChest(world, chooseCard(world, world.reward, spec));
+  } else claimChest(world, chooseCard(world, cacheForms(world.reward), spec));
 }
 
 /** The setting, and the key once enough are waiting. */
@@ -104,7 +106,7 @@ function tick(world: World, spec: RunSpec, held: Input, pending: Pending, notes:
   input.dash = false;
   tallyHits(notes.elites, world);
   notes.lives.look(world);
-  if (world.mythics.length > 3) notes.fourthAt ??= world.time;
+  if (slotsUsed(world, "mythic") > 3) notes.fourthAt ??= world.time;
   world.events.clear();
   if (!Number.isFinite(world.player.hp) || !Number.isFinite(world.player.x)) throw new Error("player state is NaN");
   return input;
@@ -145,7 +147,7 @@ function reportOf(
     level: world.player.level,
     forms: world.weapons.flatMap((w) => (w.evolved ? [w.evolved] : [])),
     damage: world.damageBy,
-    mythics: world.mythics.length,
+    mythics: slotsUsed(world, "mythic"),
     fourthAt,
     elites,
     error,
@@ -162,7 +164,7 @@ function playOn(world: World, spec: RunSpec, notes: Notes, report: RunReport): R
   return {
     ...report,
     endless,
-    mythics: world.mythics.length,
+    mythics: slotsUsed(world, "mythic"),
     fourthAt,
     outcome: error ? "crash" : report.outcome,
     error,

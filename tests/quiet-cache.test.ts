@@ -4,7 +4,8 @@ import { expect, test } from "vitest";
 import { ACHIEVEMENTS } from "../src/sim/meta/achievements.ts";
 import { step } from "../src/sim/step.ts";
 import type { World } from "../src/sim/types.ts";
-import { chestReward, claimChest, waitingCount } from "../src/sim/upgrades/upgrades.ts";
+import { chestReward } from "../src/sim/upgrades/cache.ts";
+import { claimChest, waitingCount } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 import { finished } from "./build-world.ts";
 

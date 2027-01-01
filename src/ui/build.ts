@@ -6,6 +6,7 @@ import { BOON_INFO, type BoonId } from "../sim/upgrades/boon-info.ts";
 import { EVOLUTIONS } from "../sim/upgrades/evolutions.ts";
 import { MYTHIC_INFO } from "../sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../sim/upgrades/passive-info.ts";
+import { ownedMythics } from "../sim/upgrades/slots.ts";
 import { WEAPON_INFO } from "../sim/upgrades/weapon-info.ts";
 import { damageRows, damageTotal, sourceName } from "./damage-sources.ts";
 import { el, formatShort } from "./dom.ts";
@@ -65,7 +66,7 @@ export function buildList(world: BuildData): HTMLElement {
     "vs-build",
     ...world.weapons.map(weaponChip),
     ...ownedPassives(world).map((id) => levelChip("passive", id, PASSIVE_INFO[id], world.passives[id]!)),
-    ...world.mythics.map((id) => namedChip("vs-chip vs-mythic", id, MYTHIC_INFO[id].name)),
+    ...ownedMythics(world).map((id) => namedChip("vs-chip vs-mythic", id, MYTHIC_INFO[id].name)),
     ...ownedBoons(world).map((id) =>
       namedChip("vs-chip vs-boon", id, `${BOON_INFO[id].name} ×${world.boons.taken[id]}`),
     ),

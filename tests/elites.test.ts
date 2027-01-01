@@ -9,7 +9,8 @@ import { gainXp } from "../src/sim/loot/gems.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { step } from "../src/sim/step.ts";
 import type { EnemyKind, World } from "../src/sim/types.ts";
-import { chestReward, claimChest } from "../src/sim/upgrades/upgrades.ts";
+import { chestReward } from "../src/sim/upgrades/cache.ts";
+import { claimChest } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };
@@ -144,6 +145,6 @@ test("a ready evolution is always in the chest", () => {
   w.passives.capacitor = 1;
   expect(chestReward(w)[0].kind).toBe("evolution");
   openChest(w);
-  claimChest(w);
+  claimChest(w, 0);
   expect(w.weapons[0].evolved).toBe("stormweb");
 });

@@ -16,8 +16,9 @@ export const MAX_EMBERS = 220;
 /** How many different weapons and passives a run can own. */
 export const WEAPON_SLOTS = 3;
 export const PASSIVE_SLOTS = 5;
-/** And how many Mythics: one for each of the levels that bring one, and one only a shrine can fill. */
+/** And how many Mythics: one for each of the levels that bring one, then one only a shrine can fill. */
 export const MYTHIC_SLOTS = 4;
+export const SHRINE_SLOT = MYTHIC_SLOTS - 1;
 export const MAX_PICKUPS = 16;
 /** Seconds a pickup stays on the ground. */
 export const PICKUP_LIFE = 30;

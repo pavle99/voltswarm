@@ -18,6 +18,6 @@ export function refreshDamage(root: HTMLElement, world: World, rates: DamageWind
     const id = line.dataset.damage as WeaponId;
     const dealt = world.damageBy[id] ?? 0;
     const share = all > 0 ? Math.round((100 * dealt) / all) : 0;
-    line.textContent = `${formatShort(rates.dps(id))} DPS · ${formatShort(dealt)} total · ${share}% of all damage`;
+    line.textContent = `${formatShort(dealt)} total · ${share}% of all damage · ${formatShort(rates.dps(id))} DPS`;
   }
 }

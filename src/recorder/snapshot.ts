@@ -1,6 +1,8 @@
 /** The parts of a run that go into its record, as plain data. Reads only. */
 import type { BossKind } from "../sim/bosses/fight.ts";
+import { SHRINE_SLOT } from "../sim/constants.ts";
 import type { Offer, World } from "../sim/types.ts";
+import { ownedMythics } from "../sim/upgrades/slots.ts";
 
 const tenth = (n: number): number => Math.round(n * 10) / 10;
 
@@ -11,7 +13,8 @@ const damageBy = (world: World): Record<string, number> =>
 export const build = (world: World) => ({
   weapons: world.weapons.map((w) => ({ id: w.id, level: w.level, evolved: w.evolved, mods: w.mods })),
   passives: { ...world.passives },
-  mythics: [...world.mythics],
+  mythics: ownedMythics(world),
+  shrineMythic: world.mythics[SHRINE_SLOT] ?? undefined,
   boons: { ...world.boons.taken },
 });
 

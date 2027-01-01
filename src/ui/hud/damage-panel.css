@@ -1,4 +1,4 @@
-/* Damage per second and in total, under the kills and the speed button. */
+/* Damage in total and per second, under the kills and the speed button. */
 .vs-dps {
   position: absolute;
   top: calc(118 * var(--vs-u));
@@ -16,28 +16,33 @@
   contain: layout paint style;
 }
 
+/* The head's numbers stand over the columns they add up. */
 .vs-dps-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(46 * var(--vs-u));
   align-items: baseline;
-  gap: calc(5 * var(--vs-u));
+  column-gap: calc(6 * var(--vs-u));
+  text-align: right;
 }
 
 .vs-dps-head small {
   font-size: calc(10.5 * var(--vs-u));
   font-weight: 700;
+  line-height: calc(12 * var(--vs-u));
   letter-spacing: 0.1em;
+  /* The space after the last letter would push it off the column's edge. */
+  margin-right: -0.1em;
   text-transform: uppercase;
   color: var(--vs-dim);
 }
 
-.vs-dps-all {
+.vs-dps-sum {
   font-size: calc(22 * var(--vs-u));
   font-weight: 800;
-  line-height: calc(28 * var(--vs-u));
+  line-height: calc(26 * var(--vs-u));
 }
 
-.vs-dps-sum {
-  margin-left: auto;
+.vs-dps-all {
   font-size: calc(14 * var(--vs-u));
   font-weight: 700;
 }
@@ -82,24 +87,24 @@
 }
 
 /* By number, since the name can be gone. */
-.vs-dps-rate {
+.vs-dps-total {
   grid-column: 3;
 }
 
-.vs-dps-total {
+.vs-dps-rate {
   grid-column: 4;
 }
 
-.vs-dps-rate,
-.vs-dps-total {
+.vs-dps-total,
+.vs-dps-rate {
   text-align: right;
 }
 
-.vs-dps-rate {
+.vs-dps-total {
   font-weight: 700;
 }
 
-.vs-dps-total {
+.vs-dps-rate {
   color: var(--vs-dim);
 }
 
@@ -123,14 +128,28 @@
   display: none;
 }
 
+/* Only there to stack the two when they share a side. Otherwise each has its own place. */
+.vs-hud-left {
+  display: contents;
+}
+
 /*
  * The Tab card has the same corner, and is too tall to share it. Next to that card the panel would cover the boss
- * bar in a small window, so it goes to the other side, under the badge for waiting level-ups.
+ * bar in a small window, so it goes to the other side, right under the XP bar. The badge for waiting level-ups
+ * follows under it, so the panel stays put as they come and go.
  */
-#ui:has(> .vs-statcard:not([hidden])) .vs-dps {
-  top: calc(84 * var(--vs-u));
-  right: auto;
+#ui:has(> .vs-statcard:not([hidden])) .vs-hud-left:has(> .vs-dps:not([hidden])) {
+  position: absolute;
+  top: calc(36 * var(--vs-u));
   left: calc(8 * var(--vs-u));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6 * var(--vs-u));
+}
+
+#ui:has(> .vs-statcard:not([hidden])) .vs-hud-left:has(> .vs-dps:not([hidden])) > * {
+  position: static;
 }
 
 /* The debug panel starts there too. */

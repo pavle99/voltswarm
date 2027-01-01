@@ -3,7 +3,7 @@
  * past costs nothing. Everything random here comes from the 'site' stream.
  */
 import { clampToArena } from "./arena.ts";
-import { ARENA_HALF, BOSS_SECONDS, DT } from "./constants.ts";
+import { ARENA_HALF, BOSS_SECONDS, DT, SHRINE_SLOT } from "./constants.ts";
 import { airborne } from "./dash.ts";
 import { bossDue, crowdTime } from "./endless.ts";
 import { addEnemy, mirrorInside } from "./enemies/enemy-core.ts";
@@ -19,7 +19,7 @@ import { hpScale } from "./scaling.ts";
 import { pushOut } from "./terrain/cover.ts";
 import type { MythicId, Site, SiteKind, World } from "./types.ts";
 import { grantMythic } from "./upgrades/apply.ts";
-import { mythicToSwap, shrineAdds, shrineWaits, usefulMythics } from "./upgrades/mythic-offer.ts";
+import { shrineAdds, shrineWaits, usefulMythics } from "./upgrades/mythic-offer.ts";
 import { MYTHIC_INFO } from "./upgrades/mythics.ts";
 
 /** Seconds into the run, before jitter. All of them are over well ahead of the boss. */
@@ -96,14 +96,13 @@ const canPay = (world: World): boolean => world.player.hp > shrineCost(world);
 /** Whether standing in a shrine gets its Mythic. */
 export const canTakeShrine = (world: World): boolean => canPay(world) && !shrineWaits(world);
 
-/** What a shrine asks for, and whether its Mythic comes on top or in place of another. */
-function shrineTerms(world: World, { swap }: Site): string {
+/** What a shrine asks for, and whether its Mythic fills the shrine's slot or replaces the one in it. */
+function shrineTerms(world: World): string {
   const cost = `${shrineCost(world)} HP`;
   if (shrineWaits(world)) return "Choose your Phoenix's successor first";
   if (!canPay(world)) return `Needs more than ${cost}`;
   if (shrineAdds(world)) return `Costs ${cost}, adds a Mythic`;
-  // Not named yet only until the next tick, in a run saved when shrines had other rules.
-  return `Costs ${cost} and ${swap ? MYTHIC_INFO[swap].name : "a Mythic"}`;
+  return `Costs ${cost} and ${MYTHIC_INFO[world.mythics[SHRINE_SLOT]!].name}`;
 }
 
 /** Famine turns the calm beacon's heal into a pull on every gem. */
@@ -111,7 +110,7 @@ export function siteLabel(world: World, s: Site): { title: string; detail: strin
   switch (s.kind) {
     case "shrine": {
       const name = s.mythic ? MYTHIC_INFO[s.mythic].name : "";
-      return { title: `Shrine: ${name}`, detail: shrineTerms(world, s) };
+      return { title: `Shrine: ${name}`, detail: shrineTerms(world) };
     }
     case "zone":
       return { title: "Hold for a cache", detail: `${Math.ceil(s.need - s.progress)}s inside` };
@@ -141,7 +140,6 @@ export function addSite(world: World, kind: SiteKind, x: number, y: number): Sit
   s.timer = 0;
   s.budget = 0;
   s.mythic = null;
-  s.swap = null;
   s.dead = false;
   world.events.push("site", s.x, s.y, 0, kind);
   return s;
@@ -150,12 +148,6 @@ export function addSite(world: World, kind: SiteKind, x: number, y: number): Sit
 function freeMythic(world: World): MythicId | null {
   const left = usefulMythics(world);
   return left.length > 0 ? left[world.rng.site.int(left.length)] : null;
-}
-
-/** A shrine that can't add a Mythic names the one it takes in return, and sticks to it. */
-function nameSwap(world: World, s: Site): void {
-  if (shrineAdds(world) || shrineWaits(world)) s.swap = null;
-  else if (!s.swap || !world.mythics.includes(s.swap)) s.swap = mythicToSwap(world);
 }
 
 /** Somewhere near the edge of the view, mirrored back inside the arena. */
@@ -174,9 +166,7 @@ export function openShrine(world: World): void {
   const mythic = freeMythic(world);
   if (!mythic) return;
   const s = addSite(world, "shrine", at.x, at.y);
-  if (!s) return;
-  s.mythic = mythic;
-  nameSwap(world, s);
+  if (s) s.mythic = mythic;
 }
 
 export function openZone(world: World): void {
@@ -241,7 +231,7 @@ function grantShrine(world: World, s: Site): void {
   p.hp -= cost;
   rememberHit(world, cost, "shrine price");
   world.events.push("hurt", p.x, p.y, cost, "shrine price");
-  grantMythic(world, s.mythic!, s.swap);
+  grantMythic(world, s.mythic!, SHRINE_SLOT);
   s.dead = true;
 }
 
@@ -303,7 +293,6 @@ function restock(world: World, s: Site): boolean {
   if (s.kind !== "shrine") return true;
   if (!usefulMythics(world).includes(s.mythic!)) s.mythic = freeMythic(world);
   if (!s.mythic) s.dead = true;
-  nameSwap(world, s);
   return !s.dead;
 }
 

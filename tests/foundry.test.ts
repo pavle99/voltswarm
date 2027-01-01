@@ -239,7 +239,7 @@ test("the arms start with the player between two of them, and burn on touch", ()
 
 function play(w: World, ticks: number): void {
   for (let i = 0; i < ticks; i++) {
-    if (w.status === "chest") claimChest(w);
+    if (w.status === "chest") claimChest(w, 0);
     if (w.status === "levelup") chooseUpgrade(w, 0);
     w.events.clear();
     step(w, { x: Math.sin(w.tick / 90), y: Math.cos(w.tick / 90) });

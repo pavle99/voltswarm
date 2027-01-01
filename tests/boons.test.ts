@@ -7,14 +7,7 @@ import { computeStats } from "../src/sim/stats.ts";
 import type { ModifierId, World } from "../src/sim/types.ts";
 import { BOON_IDS, BOON_INFO, type BoonId } from "../src/sim/upgrades/boon-info.ts";
 import { boonOffers, choosingBoon } from "../src/sim/upgrades/boon-offer.ts";
-import {
-  banishOffer,
-  chooseUpgrade,
-  openLevelUp,
-  openPending,
-  rerollOffers,
-  toggleLock,
-} from "../src/sim/upgrades/upgrades.ts";
+import { chooseUpgrade, openLevelUp, openPending, rerollOffers, toggleLock } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
 import { finished } from "./build-world.ts";
 
@@ -173,16 +166,11 @@ test("an Amplify card gives what it says, once", () => {
   expect(card.description).toContain(`+${Math.round((weapon.boost - before) * 100)}%`);
 });
 
-test("reroll deals another mix; lock and banish do nothing", () => {
+test("reroll deals another mix", () => {
   const w = untilChoice(fullMods(maxed()));
   const before = w.offers;
   const ids = before.map((o) => o.id);
-  Object.assign(w, { rerolls: 1, banishes: 3, locks: 3 });
-  for (let i = 0; i < 3; i++) {
-    toggleLock(w, i);
-    banishOffer(w, i);
-  }
-  expect([w.offers, w.banishes, w.locks]).toStrictEqual([before, 3, 3]);
+  w.rerolls = 1;
   rerollOffers(w);
   expect(w.rerolls).toBe(0);
   // The screen only sees that the cards changed if the array is another one.

@@ -12,7 +12,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 export function button(className: string, onClick: () => void, ...children: (Node | string)[]): HTMLButtonElement {
   const b = el("button", className, ...children);
   b.type = "button";
-  b.addEventListener("click", onClick);
+  // Called with nothing, or a handler with an optional argument would take the event for it.
+  b.addEventListener("click", () => onClick());
   // A held Enter/Space must not click over and over, or click a freshly focused button.
   b.addEventListener("keydown", (e) => {
     if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
