@@ -230,7 +230,7 @@ export interface Site {
   timer: number;
   /** Fraction of the next pressure spawn. */
   budget: number;
-  /** What a shrine offers, and the owned one it takes for it once the slots are full. */
+  /** What a shrine offers, and the owned one it takes for it when it can't add one. */
   mythic: MythicId | null;
   swap: MythicId | null;
   dead: boolean;

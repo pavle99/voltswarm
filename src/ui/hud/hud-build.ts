@@ -2,6 +2,7 @@
 import { MOD_INFO } from "../../sim/mods/info.ts";
 import type { MythicId, PassiveId, WeaponId, WeaponState, World } from "../../sim/types.ts";
 import { BOON_INFO, type BoonId } from "../../sim/upgrades/boon-info.ts";
+import { shrineAdds } from "../../sim/upgrades/mythic-offer.ts";
 import { MYTHIC_INFO } from "../../sim/upgrades/mythics.ts";
 import { PASSIVE_INFO } from "../../sim/upgrades/passive-info.ts";
 import { SLOTS, slotsUsed } from "../../sim/upgrades/slots.ts";
@@ -94,6 +95,18 @@ function emptySlots(world: World, kind: keyof typeof SLOTS, className: string): 
   });
 }
 
+/** The Mythic slots still free. The one only a shrine can fill comes last, and says so. */
+function emptyMythicSlots(world: World): HTMLElement[] {
+  const slots = emptySlots(world, "mythic", "vs-hud-item");
+  const last = slots.at(-1);
+  if (!last || !shrineAdds(world)) return slots;
+  last.classList.add("vs-shrine-slot");
+  last.setAttribute("aria-label", "Empty Mythic slot for a shrine");
+  last.tabIndex = 0;
+  last.append(icon("shrine"), el("div", "vs-tip", "Only a shrine on the map can fill this Mythic slot."));
+  return slots;
+}
+
 /** The HUD's build as icons: weapons, passives and mythics, a row each, with their free slots, then endless upgrades. */
 export function hudBuild(world: World): HTMLElement[] {
   const weapons = el(
@@ -112,7 +125,7 @@ export function hudBuild(world: World): HTMLElement[] {
     "ul",
     "vs-hud-mythics",
     ...world.mythics.map((id) => hudMythic(world, id)),
-    ...emptySlots(world, "mythic", "vs-hud-item"),
+    ...emptyMythicSlots(world),
   );
   // These have no slots: the row only exists once endless has given one.
   const boons = ownedBoons(world).map((id) => hudBoon(world, id));

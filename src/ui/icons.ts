@@ -14,6 +14,7 @@ export type IconName =
   | BoonId
   | "copy"
   | "slot"
+  | "shrine"
   | "lock";
 
 // Passive "magnet" and pickup "magnet" share a name, and a drawing.
@@ -137,6 +138,8 @@ const ICONS: Record<IconName, string> = {
     '<path d="M12 21C6 17 3 13.500 3 9a4.500 4.500 0 0 1 9-1.500A4.500 4.500 0 0 1 21 9c0 4.500-3 8-9 12z"/><path d="M12 7.500 9.500 12l5 2-2.500 6"/>',
   famine: '<circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800M12 8v3M10.500 9.500h3"/>',
   copy: '<path d="M9 9h11v11H9zM15 5V4H4v11h1"/>',
+  shrine:
+    '<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="2"/><path d="M12 5v2M12 17v2M5 12h2M17 12h2"/>',
   slot: '<path d="M5 5h14v14H5zM12 8v8M8 12h8"/>',
 };
 

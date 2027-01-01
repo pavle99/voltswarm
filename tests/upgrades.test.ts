@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { damageEnemy } from "../src/sim/combat.ts";
-import { MYTHIC_SLOTS, PASSIVE_SLOTS, WEAPON_SLOTS } from "../src/sim/constants.ts";
+import { PASSIVE_SLOTS, WEAPON_SLOTS } from "../src/sim/constants.ts";
 import { gainXp } from "../src/sim/loot/gems.ts";
 import { step } from "../src/sim/step.ts";
 import type { PassiveId } from "../src/sim/types.ts";
@@ -57,7 +57,8 @@ test("everything that fits can be maxed, after which the levels left go by quiet
   const passives = Object.entries(w.passives) as [PassiveId, number][];
   expect(passives).toHaveLength(PASSIVE_SLOTS);
   expect(passives.every(([id, level]) => level === PASSIVE_INFO[id].maxLevel)).toBe(true);
-  expect(w.mythics).toHaveLength(MYTHIC_SLOTS);
+  // The fourth slot is for a shrine.
+  expect(w.mythics).toHaveLength(3);
   expect(w.amplified).not.toStrictEqual({});
   expect(w.player.maxHp).toBe(100 + 20 * (w.power.plating ?? 0));
 });

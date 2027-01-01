@@ -61,5 +61,20 @@ export function mythicOffers(world: World): Offer[] {
   return drawMythics(world, CHOICES + extra);
 }
 
-/** The Mythic a shrine takes in exchange once the slots are full. */
+/** Slots that are spoken for: by the levels still to bring a Mythic, waiting ones too, and by a risen Phoenix's successor. */
+function slotsReserved(world: World): number {
+  const reached = world.player.level - world.pendingLevels;
+  return MYTHIC_LEVELS.filter((level) => level > reached).length + (world.rebirth ? 1 : 0);
+}
+
+/**
+ * Whether a shrine adds its Mythic instead of swapping one out. A level's or a Phoenix's choice fills the very
+ * slot it had reserved, so only a shrine ever uses this one up.
+ */
+export const shrineAdds = (world: World): boolean => slotsUsed(world, "mythic") + slotsReserved(world) < MYTHIC_SLOTS;
+
+/** Nothing to add to and nothing to swap: the only Mythic was a Phoenix, and its successor isn't chosen yet. */
+export const shrineWaits = (world: World): boolean => !shrineAdds(world) && world.mythics.length === 0;
+
+/** The Mythic a shrine takes in exchange when it can't add one. */
 export const mythicToSwap = (world: World): MythicId => world.mythics[world.rng.site.int(world.mythics.length)];
