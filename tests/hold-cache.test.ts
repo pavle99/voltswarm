@@ -33,7 +33,7 @@ function shelve(world: World): Offer[] {
 /** A cache holding exactly these, touched and collected. */
 function cache(world: World, ...reward: Offer[]): void {
   Object.assign(world, { status: "chest", pendingChests: 1, chestSizes: [1], reward });
-  claimChest(world);
+  claimChest(world, 0);
 }
 
 const others = (cards: readonly Offer[], at: number): Offer[] => cards.filter((_, i) => i !== at);

@@ -1,5 +1,6 @@
 /** Records what was offered and picked, by standing between the UI and what it calls. */
 import type { Offer } from "../sim/types.ts";
+import { cacheForms } from "../sim/upgrades/cache.ts";
 import { waitingCount } from "../sim/upgrades/upgrades.ts";
 import type { UiCallbacks } from "../ui/types.ts";
 import type { RunRecorder, Watched } from "./recorder.ts";
@@ -24,9 +25,11 @@ export function recordChoices(inner: UiCallbacks, game: Watched, recorder: RunRe
       recorder.observe(game);
       const { reward, status } = game.world;
       if (status === "chest") {
-        // Everything inside is granted, except the evolution passed over.
-        const evolution = reward[pick ?? 0]?.kind === "evolution" ? reward[pick ?? 0].id : undefined;
-        recorder.log("cache", { offers: offerList(reward), evolution, seconds: recorder.decided() });
+        // Everything shown is granted, unless it is the forms of an evolution: then the one picked is.
+        const forms = cacheForms(reward);
+        const evolution = pick === undefined ? undefined : forms[pick]?.id;
+        const offers = offerList(forms.length > 0 ? forms : reward);
+        if (forms.length === 0 || evolution) recorder.log("cache", { offers, evolution, seconds: recorder.decided() });
       }
       inner.onClaim(pick);
     },

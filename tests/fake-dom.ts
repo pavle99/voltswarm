@@ -106,7 +106,18 @@ export class FakeNode {
     for (const listener of this.listeners.get("click") ?? []) listener({ target: this });
   }
 
-  focus(): void {}
+  static focused: FakeNode | null = null;
+
+  focus(): void {
+    FakeNode.focused = this;
+  }
+
+  remove(): void {
+    const siblings = this.parent!.children;
+    siblings.splice(siblings.indexOf(this), 1);
+    this.parent = null;
+  }
+
   scrollIntoView(): void {}
 }
 

@@ -17,6 +17,7 @@ import {
 } from "../src/sim/meta/meta.ts";
 import { START_WEAPONS } from "../src/sim/meta/start-weapons.ts";
 import { step } from "../src/sim/step.ts";
+import type { WeaponId } from "../src/sim/types.ts";
 import { unlocked as inCards } from "../src/sim/upgrades/slots.ts";
 import { banishOffer, chooseUpgrade, openLevelUp, rerollOffers, toggleLock } from "../src/sim/upgrades/upgrades.ts";
 import { createWorld } from "../src/sim/world.ts";
@@ -177,6 +178,24 @@ test("a locked card survives rerolls and picking another card", () => {
   expect(new Set(w.offers.map((o) => o.id)).size).toBe(w.offers.length);
   toggleLock(w, 1);
   expect(w.locks, "a held card gives nothing back").toBe(0);
+});
+
+test("banishing a locked card gives the lock back only on the screen where it was locked", () => {
+  const w = createWorld("lock-banish");
+  Object.assign(w, { pendingLevels: 2, locks: 1, banishes: 3 });
+  openLevelUp(w);
+  toggleLock(w, 1);
+  banishOffer(w, 1);
+  expect([w.locks, w.banishes]).toStrictEqual([1, 2]);
+  expect(w.offers[1].locked).toBe(undefined);
+
+  toggleLock(w, 1);
+  const { id } = w.offers[1];
+  chooseUpgrade(w, 0);
+  expect(w.offers[1]).toMatchObject({ id, locked: "held" });
+  banishOffer(w, 1);
+  expect([w.locks, w.banishes], "it was used").toStrictEqual([0, 1]);
+  expect(w.banished.has(id as WeaponId)).toBe(true);
 });
 
 test("a locked third card is still third at the next level-up", () => {

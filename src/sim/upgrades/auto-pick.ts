@@ -29,10 +29,13 @@ export const takenForYou = (offers: readonly Offer[]): boolean =>
 const RANKS = Object.keys(RARITIES);
 
 /**
- * The rarest card, at random between equals. Stat cards are all Common, so beside Amplify cards they would
- * never be taken: with one on the table every card has the same chance.
+ * A locked card comes before any other: the player asked for it. Then the rarest card, at random between equals.
+ * Stat cards are all Common, so beside Amplify cards they would never be taken: with one on the table every card
+ * has the same chance.
  */
-export function pickCard(offers: readonly Offer[], rng: Rng): Offer {
+export function pickCard(table: readonly Offer[], rng: Rng): Offer {
+  const locked = table.filter((o) => o.locked);
+  const offers = locked.length > 0 ? locked : table;
   const rank = (o: Offer): number => (offers.some((c) => c.kind === "boon") ? 0 : RANKS.indexOf(o.rarity));
   const best = Math.min(...offers.map(rank));
   const from = offers.filter((o) => rank(o) === best);

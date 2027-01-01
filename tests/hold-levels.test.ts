@@ -157,8 +157,11 @@ test("banishing until nothing is left still leaves a screen that can be finished
   const world = levelTo(holding(), 3);
   world.banishes = 100;
   open(world);
-  for (let i = 0; i < 60 && world.offers.some(canBanish); i++) {
-    banishOffer(world, world.offers.findIndex(canBanish));
+  for (let i = 0; i < 60 && world.offers.some((o) => canBanish(world, o)); i++) {
+    banishOffer(
+      world,
+      world.offers.findIndex((o) => canBanish(world, o)),
+    );
     reopen(world);
     expect(world.offers.length).toBeGreaterThan(0);
   }

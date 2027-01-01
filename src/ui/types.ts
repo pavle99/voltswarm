@@ -22,8 +22,8 @@ export interface UiCallbacks {
   /** From pause or summary back to the start screen. */
   onMenu(): void;
   onChoose(index: number): void;
-  /** Takes what the open chest holds. */
-  onClaim(pick: number): void;
+  /** Takes what the open chest holds, or the form at `pick` if it shows an evolution. */
+  onClaim(pick?: number): void;
   onReroll(): void;
   onBanish(index: number): void;
   onLock(index: number): void;
@@ -95,7 +95,7 @@ export interface Ui {
   showPause(settings: Settings, world: World): void;
   /** charges is read again after a lock, so pass the live object. */
   showLevelUp(offers: Offer[], charges: Charges): void;
-  /** The upgrades a chest holds, all of them granted on collecting. */
+  /** The forms of an evolution to choose from if the chest holds one, and then the upgrades it gives. */
   showChest(reward: Offer[]): void;
   /** world.status is 'won' or 'lost'. */
   showSummary(world: World, result: RunResult): void;

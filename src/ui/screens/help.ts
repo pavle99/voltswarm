@@ -70,7 +70,7 @@ export function helpPanel(back: HTMLElement): HTMLElement {
     el(
       "p",
       "vs-muted",
-      "Move and let your weapons fire. Take gems to level up and pick upgrades. A level 5 weapon with its matching passive can evolve. With Open level-ups yourself on in the settings, level-ups wait, caches don't: press E or click the badge to choose, and Later or Esc keeps the rest.",
+      "Move and let your weapons fire. Take gems to level up and pick upgrades. A level 5 weapon with its matching passive can evolve. With everything built, some level-ups are an Overdrive: reroll, banish and lock work there too, and a card locked there waits for the next Overdrive. With Open level-ups yourself on in the settings, level-ups wait, caches don't: press E or click the badge to choose, and Later or Esc keeps the rest.",
     ),
     scroller(
       el(

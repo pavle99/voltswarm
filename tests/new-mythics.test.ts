@@ -354,7 +354,7 @@ test("Orbit loses the extra blades when Twin Core is swapped out", () => {
 function playMinute(w: World): void {
   for (let i = 0; i < 3600; i++) {
     if (w.status === "levelup") chooseUpgrade(w, 0);
-    if (w.status === "chest") claimChest(w);
+    if (w.status === "chest") claimChest(w, 0);
     run(w, 1, { x: Math.sin(i / 90), y: Math.cos(i / 90), dash: i % 200 === 0 });
   }
 }
