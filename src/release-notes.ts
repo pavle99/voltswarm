@@ -16,6 +16,15 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.25.0",
+    date: "2027-01-01",
+    title: "See your damage",
+    added: [
+      "A damage panel under the game speed: damage per second and in total, for your ship and its six biggest sources. T or the settings switch it off.",
+      "A weapon's hover card shows the same numbers for that weapon, and the pause and end screens show the run's total and average.",
+    ],
+  },
+  {
     version: "0.24.0",
     date: "2027-01-01",
     title: "Threat follows you into endless",
