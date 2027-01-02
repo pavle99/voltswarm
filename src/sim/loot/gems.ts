@@ -3,7 +3,7 @@ import { ENDLESS_LEVEL_XP } from "../endless.ts";
 import { gemMultiplier, luckOf } from "../luck.ts";
 import { canOweMod, isModLevel } from "../mods/choice.ts";
 import { mythicGem } from "../mythics/triggers.ts";
-import { chargeGem } from "../passives/charge.ts";
+import { addCharge } from "../passives/charge.ts";
 import { repair } from "../repair.ts";
 import { computeStats } from "../stats.ts";
 import { pushOut } from "../terrain/cover.ts";
@@ -117,7 +117,7 @@ export function updateGems(world: World): void {
       world.events.push("pickup", g.x, g.y, g.value);
       gainXp(world, g.value);
       mythicGem(world, g.value);
-      chargeGem(world, g.value);
+      addCharge(world, g.value);
       gems.release(i);
       continue;
     }

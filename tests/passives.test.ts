@@ -9,7 +9,7 @@ import { applyPickup } from "../src/sim/loot/pickups.ts";
 import type { ShipId } from "../src/sim/meta/meta.ts";
 import { restoreRun, serializeRun } from "../src/sim/meta/save.ts";
 import { isCracked, momentumDamage } from "../src/sim/passives/bonus.ts";
-import { chargeGem, chargeNeeded } from "../src/sim/passives/charge.ts";
+import { addCharge, chargeNeeded } from "../src/sim/passives/charge.ts";
 import { CRACK, MOMENTUM, SHOCKWAVE } from "../src/sim/passives/tuning.ts";
 import { computeStats } from "../src/sim/stats.ts";
 import type { Enemy, PassiveId, World } from "../src/sim/types.ts";
@@ -41,17 +41,22 @@ function crit(w: World, e: Enemy): void {
   w.stats.critChance = 0;
 }
 
-test("momentum builds while moving and drains quickly while standing", () => {
+test("momentum builds while moving and drains while standing", () => {
   const w = owning("thrusters");
-  run(w, 90, east);
+  run(w, 60, east);
   expect(w.passiveState.momentum).toBeCloseTo(0.5, 1);
   run(w, 120, east);
   expect(w.passiveState.momentum).toBe(1);
-  expect(hit(w, dummy(w, 2000, 0))).toBeCloseTo(100 * (1 + MOMENTUM.damage * 3));
+  expect(hit(w, dummy(w, 2000, 0))).toBeCloseTo(100 * (1 + (MOMENTUM.idle + MOMENTUM.damage) * 3));
   run(w, Math.round(MOMENTUM.drain * 30));
   expect(w.passiveState.momentum).toBeCloseTo(0.5, 1);
-  run(w, 60);
-  expect(momentumDamage(w)).toBe(0);
+  run(w, Math.round(MOMENTUM.drain * 60));
+  expect(momentumDamage(w)).toBeCloseTo(MOMENTUM.idle * 3);
+});
+
+test("Thrusters add damage to a ship that never moved", () => {
+  const w = owning("thrusters");
+  expect(hit(w, dummy(w, 2000, 0))).toBeCloseTo(100 * (1 + MOMENTUM.idle * 3));
 });
 
 test("pushing into the edge of the arena is not moving", () => {
@@ -59,7 +64,7 @@ test("pushing into the edge of the arena is not moving", () => {
   w.player.x = 1e9;
   run(w, 1, east);
   w.passiveState.momentum = 1;
-  run(w, 60, east);
+  run(w, Math.round(MOMENTUM.drain * 60) + 1, east);
   expect(w.passiveState.momentum).toBe(0);
 });
 
@@ -83,7 +88,7 @@ test.each(["spark", "wisp", "bastion"] as const)("the %s ability keeps the momen
 });
 
 /** Enough gems for one pulse, waiting to go. */
-const fill = (w: World): void => chargeGem(w, chargeNeeded(w));
+const fill = (w: World): void => addCharge(w, chargeNeeded(w));
 
 test("a full charge waits for something in reach, then damages and shoves it", () => {
   const w = owning("magnet");
@@ -98,14 +103,23 @@ test("a full charge waits for something in reach, then damages and shoves it", (
   expect(near.x).toBeGreaterThan(100);
   expect(lost(far)).toBe(0);
   expect(w.damageBy.magnet).toBeGreaterThan(0);
-  expect(w.passiveState.charge).toBeCloseTo(0);
+  expect(w.passiveState.charge).toBeLessThan(chargeNeeded(w) / 50);
 });
 
 test("collected gems fill the charge by their value", () => {
   const w = owning("magnet");
   dropGem(w, 0, 0, 2);
   run(w, 1);
-  expect(w.passiveState.charge).toBe(2);
+  expect(w.passiveState.charge).toBeCloseTo(2 + chargeNeeded(w) / SHOCKWAVE.seconds / 60);
+});
+
+test("the charge also fills by itself, for a ship that collects nothing", () => {
+  const w = owning("magnet");
+  const near = dummy(w, 100, 0);
+  run(w, SHOCKWAVE.seconds * 60 - 2);
+  expect(lost(near)).toBe(0);
+  run(w, 4);
+  expect(lost(near)).toBeGreaterThan(0);
 });
 
 test("a Magnet pickup over a floor full of gems gives only a few pulses", () => {

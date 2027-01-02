@@ -11,9 +11,9 @@ export function updateMomentum(world: World, moving: boolean): void {
   state.momentum = Math.min(1, Math.max(0, state.momentum + change));
 }
 
-/** Damage momentum adds right now, as a share. */
+/** Damage Thrusters add right now, as a share: part of it always, the rest with momentum. */
 export const momentumDamage = (world: World): number =>
-  MOMENTUM.damage * (world.power.thrusters ?? 0) * world.passiveState.momentum;
+  (MOMENTUM.idle + MOMENTUM.damage * world.passiveState.momentum) * (world.power.thrusters ?? 0);
 
 export const isCracked = (world: World, e: Enemy): boolean => e.crackedUntil > world.tick;
 

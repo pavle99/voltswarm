@@ -1,10 +1,11 @@
 /** Numbers for what Thrusters, Magnet and Breaker do beyond their plain stat. Per summed level. */
 export const MOMENTUM = {
-  /** Damage at full momentum. */
-  damage: 0.1,
+  /** Damage the engines always add, and what full momentum adds on top. */
+  idle: 0.06,
+  damage: 0.06,
   /** Seconds of moving to fill it, and of standing to lose it all. */
-  build: 3,
-  drain: 0.75,
+  build: 2,
+  drain: 3,
 } as const;
 
 /** Share of max HP Regenerator repairs a second, per summed level. */
@@ -20,13 +21,15 @@ export const CRACK = {
 } as const;
 
 export const SHOCKWAVE = {
-  radius: 190,
+  radius: 240,
   /** Before time and difficulty scaling. */
-  damage: 24,
+  damage: 45,
   knockback: 60,
   /** Share of a level's XP that fills one charge, and the least it takes. */
-  share: 1 / 4,
+  share: 1 / 6,
   least: 6,
+  /** Seconds a charge takes to fill with no gems at all. */
+  seconds: 7,
   /** Seconds between two pulses, and how many charges can wait, so a Magnet pickup gives only a few. */
   gap: 1,
   banked: 2,

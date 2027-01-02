@@ -73,7 +73,8 @@ const hullGain = (world: World, hp: number): string =>
 function passiveGain(world: World, id: PassiveId, power: number, levels: number): string {
   const percent = (n: number) => `+${Math.round(n)}%`;
   const text: Record<PassiveId, () => string> = {
-    thrusters: () => `${percent(8 * power)} move speed · ${percent(100 * MOMENTUM.damage * power)} momentum damage`,
+    thrusters: () =>
+      `${percent(8 * power)} move speed · ${percent(100 * MOMENTUM.idle * power)} damage, ${percent(100 * (MOMENTUM.idle + MOMENTUM.damage) * power)} moving`,
     plating: () => hullGain(world, 20 * power),
     magnet: () => `${percent(40 * power)} pickup radius · ${Math.round(SHOCKWAVE.damage * power)} shockwave damage`,
     capacitor: () => `${percent(100 * (1 - 0.92 ** power))} faster recharge`,

@@ -319,17 +319,22 @@ function formRank(world: World, id: EvolutionId, options: BotOptions): number {
   return id === liked ? 1000 : 900;
 }
 
-function weaponRank(world: World, offer: Offer, main: WeaponId): number {
+/** The other weapons with a wanted form, and their passives, come before the rest. */
+const wanted = (options: BotOptions): WeaponId[] => options.evolve.map((id) => EVOLUTIONS[id].weapon);
+
+function weaponRank(world: World, offer: Offer, main: WeaponId, options: BotOptions): number {
   if (offer.id === main) return 200;
+  if (wanted(options).includes(offer.id as WeaponId)) return 190;
   // A second weapon early, then finish what we have.
   if (!offer.isNew) return 60;
   return world.weapons.length < WEAPON_SLOTS ? 70 : 10;
 }
 
-function passiveRank(offer: Offer, main: WeaponId): number {
+function passiveRank(offer: Offer, main: WeaponId, options: BotOptions): number {
   const id = offer.id as PassiveId;
   // The first level of a main weapon's matching passive unlocks its evolution.
   if (offer.isNew && id === EVOLUTION_PASSIVE[main]) return 180;
+  if (offer.isNew && wanted(options).some((w) => id === EVOLUTION_PASSIVE[w])) return 170;
   return PASSIVES[id];
 }
 
@@ -386,9 +391,9 @@ function rank(world: World, offer: Offer, options: BotOptions): number {
     case "mythic":
       return mythicRank(world, offer.id as MythicId, options);
     case "weapon":
-      return weaponRank(world, offer, main);
+      return weaponRank(world, offer, main, options);
     case "passive":
-      return passiveRank(offer, main);
+      return passiveRank(offer, main, options);
     case "amplify":
       return amplifyRank(offer, main);
     case "mod":
