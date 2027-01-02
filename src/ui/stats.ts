@@ -19,8 +19,8 @@ function passiveRows(world: World): [string, string][] {
   const rows: [string, string][] = [];
   if (power.thrusters)
     rows.push([
-      "Momentum damage",
-      `+${percent(momentumDamage(world))} of +${percent(MOMENTUM.damage * power.thrusters)}`,
+      "Thrusters damage",
+      `+${percent(momentumDamage(world))} of +${percent((MOMENTUM.idle + MOMENTUM.damage) * power.thrusters)}`,
     ]);
   if (power.magnet)
     rows.push(["Shockwave charge", percent(Math.min(1, world.passiveState.charge / chargeNeeded(world)))]);

@@ -2,6 +2,7 @@
 import type { GameEvent } from "../../sim/events.ts";
 import type { EvolutionId, World } from "../../sim/types.ts";
 import { ploughRadius } from "../../sim/weapons/harpoon-hits.ts";
+import { DRAGNET } from "../../sim/weapons/harpoon.ts";
 import { MAX_HOOKS, type Hook } from "../../sim/weapons/hook-state.ts";
 import { HEAD_LENGTH, LINK_LENGTH } from "../art/harpoon-textures.ts";
 import { BASE } from "../art/metrics.ts";
@@ -26,6 +27,8 @@ const LINK_SPACING = 14;
 const SHIP_EDGE = 16;
 /** Impacts from this size on are the Impaler's. */
 const HEAVY_IMPACT = 50;
+/** How much of its light a widened sweep keeps. */
+const WIDE_LIGHT = 0.65;
 
 /** How large the head is, by form. */
 const HEAD_SCALE: Partial<Record<EvolutionId, number>> = { dragnet: 0.55, impaler: 0.95, wrecker: 0.9 };
@@ -38,6 +41,10 @@ function formScale(world: World): number {
   return (form && HEAD_SCALE[form]) ?? PLAIN_HEAD;
 }
 
+/** What the form adds to the radius its hooks sweep. */
+const formWide = (world: World): number =>
+  world.weapons.some((w) => w.id === "harpoon" && w.evolved === "dragnet") ? DRAGNET.wide : 0;
+
 /** One hook as drawn this frame. */
 interface Pose {
   /** The ship. */
@@ -49,9 +56,11 @@ interface Pose {
   /** Direction and distance from the ship to it. */
   angle: number;
   distance: number;
+  /** From `formWide`. */
+  wide: number;
 }
 
-const pose: Pose = { sx: 0, sy: 0, x: 0, y: 0, angle: 0, distance: 0 };
+const pose: Pose = { sx: 0, sy: 0, x: 0, y: 0, angle: 0, distance: 0, wide: 0 };
 
 function takePose(world: World, h: Hook, alpha: number): void {
   const p = world.player;
@@ -99,7 +108,7 @@ function drawCable(scene: Scene, h: Hook, x: number, y: number, scale: number): 
 }
 
 /** A fading band along the arc it has just swept, as wide as what it hits. */
-function drawSmear(scene: Scene, h: Hook, width: number): void {
+function drawSmear(scene: Scene, h: Hook, width: number, light: number): void {
   const { fx, atlas } = scene;
   const { sx, sy, angle, distance } = pose;
   let ax = pose.x;
@@ -109,7 +118,7 @@ function drawSmear(scene: Scene, h: Hook, width: number): void {
     const bx = sx + Math.cos(a) * distance;
     const by = sy + Math.sin(a) * distance;
     const k = 1 - i / (SMEARS + 1);
-    fx.segment(atlas.line, ax, ay, bx, by, width * (0.35 + 0.5 * k), COLD_COLOR, 0.17 * k);
+    fx.segment(atlas.line, ax, ay, bx, by, width * (0.35 + 0.5 * k), COLD_COLOR, 0.17 * light * k);
     ax = bx;
     ay = by;
   }
@@ -131,10 +140,12 @@ function drawCharge(scene: Scene, h: Hook, x: number, y: number, scale: number):
 
 /** A faint glow over all it hits, with the smear behind. */
 function drawSweep(scene: Scene, h: Hook): void {
-  const width = ploughRadius(h.size);
+  const width = ploughRadius(h.size) + pose.wide;
+  // A wider band is fainter, so that several at once don't wash out the crowd.
+  const light = pose.wide > 0 ? WIDE_LIGHT : 1;
   const glow = (width * 1.2) / BASE.glow;
-  scene.fx.push(scene.atlas.glow, pose.x, pose.y, glow, glow, 0, COLD_COLOR, 0.16);
-  drawSmear(scene, h, width);
+  scene.fx.push(scene.atlas.glow, pose.x, pose.y, glow, glow, 0, COLD_COLOR, 0.16 * light);
+  drawSmear(scene, h, width, light);
 }
 
 /** In flight it points where it goes, which after a second throw is not away from the ship. */
@@ -166,6 +177,7 @@ export function drawHarpoons(scene: Scene, world: World, alpha: number): void {
   const { items, count } = world.hooks;
   const scale = formScale(world);
   const towed = world.weapons.some((w) => w.id === "harpoon" && w.evolved === "wrecker");
+  pose.wide = formWide(world);
   for (let i = 0; i < count; i++) {
     const h = items[i];
     takePose(world, h, alpha);

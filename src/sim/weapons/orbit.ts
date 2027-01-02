@@ -15,7 +15,7 @@ export function orbitStats(level: number) {
 }
 
 /** Maelstrom: the blades' radius swings by `swing` around `radius`, neighbours in opposite directions. */
-export const MAELSTROM = { damage: 62, blades: 6, radius: 160, swing: 95, breathe: 2.6, rehit: 0.35, size: 28 };
+export const MAELSTROM = { damage: 68, blades: 6, radius: 160, swing: 95, breathe: 2.6, rehit: 0.35, size: 28 };
 /** Grinder: small, very fast blades hugging the ship. They hit hard and often, and destroy enemy shots. */
 export const GRINDER = { damage: 80, blades: 7, radius: 72, rehit: 0.15, size: 32, spin: 9 };
 /** How far Maelstrom drags what it cuts along its spin. */

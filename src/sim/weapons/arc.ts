@@ -93,13 +93,13 @@ function updateWeb(world: World, weapon: WeaponState): void {
  * with a few weak sparks to its neighbours.
  */
 export const STORM = {
-  damage: 30,
+  damage: 36,
   cooldown: 0.34,
   range: 420,
   ramp: 0.1,
   maxRamp: 10,
   splash: 20,
-  splashDamage: 80,
+  splashDamage: 100,
 };
 
 /** More health wins; among equals the lower rank does. */

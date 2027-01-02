@@ -9,6 +9,7 @@ import { haloPlaces, shardAngle } from "../src/sim/mythics/halo.ts";
 import { tearRift } from "../src/sim/mythics/slipstream.ts";
 import { strength } from "../src/sim/mythics/strength.ts";
 import { ENTANGLE, HALO, HORIZON, REDLINE, RIFT, SIEGE, VOLLEY } from "../src/sim/mythics/tuning.ts";
+import { MOMENTUM } from "../src/sim/passives/tuning.ts";
 import { computeStats } from "../src/sim/stats.ts";
 import type { World, WeaponId } from "../src/sim/types.ts";
 import { grantMythic } from "../src/sim/upgrades/apply.ts";
@@ -155,7 +156,8 @@ test("Thrusters make rifts burn harder", () => {
     run(w, 1);
     return lost(e);
   };
-  expect(burnt(5) / burnt(0)).toBeCloseTo(1 + 0.08 * 5);
+  // The speed feeds the rift, and the engines' own damage counts for it like for any hit.
+  expect(burnt(5) / burnt(0)).toBeCloseTo((1 + 0.08 * 5) * (1 + MOMENTUM.idle * 5));
 });
 
 test("only so many rifts stay open, and the oldest goes first", () => {

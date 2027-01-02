@@ -2,10 +2,10 @@
 import { CRACK, MOMENTUM, REGENERATOR } from "./tuning.ts";
 
 export const thrustersText = (m: number): string =>
-  `+${Math.round(8 * m)}% move speed. Keep moving to build up +${Math.round(100 * MOMENTUM.damage * m)}% damage.`;
+  `+${Math.round(8 * m)}% move speed, +${Math.round(100 * MOMENTUM.idle * m)}% damage. Keep moving for +${Math.round(100 * (MOMENTUM.idle + MOMENTUM.damage) * m)}%.`;
 
 export const magnetText = (m: number): string =>
-  `+${Math.round(40 * m)}% pickup radius. Gems charge a shockwave around the ship.`;
+  `+${Math.round(40 * m)}% pickup radius. A shockwave charges up, faster with gems.`;
 
 export const breakerText = (m: number): string =>
   `+${Math.round(30 * m)}% critical damage. Crits crack enemies: they take +${Math.round(100 * CRACK.damage * m)}% damage.`;

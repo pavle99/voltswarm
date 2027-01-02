@@ -1,10 +1,10 @@
-/** Magnet's charge: collected gems fill it, and full it sends a shockwave out from the ship. */
+/** Magnet's charge: time and collected gems fill it, and full it sends a shockwave out from the ship. */
 import { damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { MAX_ENEMY_RADIUS } from "../enemies/enemy-core.ts";
 import { strength } from "../mythics/strength.ts";
 import type { Enemy, World } from "../types.ts";
-import { chargeNeeded } from "./charge.ts";
+import { addCharge, chargeNeeded } from "./charge.ts";
 import { SHOCKWAVE } from "./tuning.ts";
 
 /** Every enemy in reach, and the bosses, which are too big for the grid query's margin. */
@@ -34,10 +34,13 @@ function pulse(world: World, targets: readonly Enemy[]): void {
 
 /** Needs this tick's enemy grid. A full charge waits until something is in reach. */
 export function updateShockwave(world: World): void {
+  if (!world.power.magnet) return;
   const state = world.passiveState;
   if (state.wait > 0) state.wait -= DT;
   const need = chargeNeeded(world);
-  if (!world.power.magnet || state.wait > 0 || state.charge < need) return;
+  // It also fills by itself: a ship that stands still collects few gems.
+  addCharge(world, (need * DT) / SHOCKWAVE.seconds);
+  if (state.wait > 0 || state.charge < need) return;
   const targets = inReach(world);
   if (targets.length === 0) return;
   state.charge -= need;

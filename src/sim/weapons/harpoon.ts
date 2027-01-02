@@ -4,7 +4,7 @@ import { cooldown, damageEnemy } from "../combat.ts";
 import { DT } from "../constants.ts";
 import { anchored } from "../enemies/enemy-core.ts";
 import type { Enemy, World, WeaponState } from "../types.ts";
-import { catchOf, claim, daze, findCatches, nextTarget, plough, splash, type Search } from "./harpoon-hits.ts";
+import { catchOf, claim, daze, findCatches, GAP, nextTarget, plough, splash, type Search } from "./harpoon-hits.ts";
 import { age, approach, bite, carry, enter, FLY_SECONDS, home, measure, reelIn, takeAt } from "./harpoon-line.ts";
 import { keepOff, swingOn } from "./harpoon-swing.ts";
 import { MAX_HOOKS, type Hook } from "./hook-state.ts";
@@ -48,11 +48,22 @@ export function harpoonStats(level: number) {
     length: 165 + 7 * (level - 1),
     spin: 5.4,
     pace: 0.5,
+    wide: 0,
   };
 }
 
 /** Dragnet, the crowd path: a ring of hooks, evenly spread, on a longer cable. */
-export const DRAGNET = { damage: 24, hold: 3, cooldown: 3.1, hooks: 4, reach: 400, length: 215, spin: 4.6, pace: 0.5 };
+export const DRAGNET = {
+  damage: 40,
+  hold: 3,
+  cooldown: 3.1,
+  hooks: 5,
+  reach: 400,
+  length: 215,
+  spin: 4.6,
+  pace: 0.5,
+  wide: 40,
+};
 
 /**
  * Impaler, the focus path: stays stuck and drives a charge down the cable every `pace`. `splash` of it reaches
@@ -68,6 +79,7 @@ export const IMPALER = {
   length: 170,
   spin: 5,
   pace: 0.45,
+  wide: 0,
   splash: 0.3,
   around: 105,
   side: 0.25,
@@ -205,14 +217,14 @@ function swingBare(world: World, h: Hook, shot: Shot): void {
   h.target = -1;
   h.size = 0;
   swingOn(world, h, shot.stats.length, shot.stats.spin);
-  const struck = plough(world, h, shot.damage);
+  const struck = plough(world, h, shot.damage, GAP, shot.stats.wide);
   if (struck && h.clock <= 0) recatch(world, h, struck);
 }
 
 function swingCatch(world: World, h: Hook, e: Enemy, shot: Shot): void {
   swingOn(world, h, shot.stats.length, shot.stats.spin);
   carry(world, h, e);
-  plough(world, h, shot.damage);
+  plough(world, h, shot.damage, GAP, shot.stats.wide);
   if (charged(world, h, shot.stats.pace)) damageEnemy(world, e, shot.damage * h.share, "harpoon");
 }
 
@@ -234,7 +246,7 @@ function fling(world: World, h: Hook, shot: Shot): void {
   h.y = clampToArena(h.y + h.vy * DT, h.size);
   keepOff(world, h);
   carry(world, h, e);
-  plough(world, h, shot.damage * FLING_PLOUGH);
+  plough(world, h, shot.damage * FLING_PLOUGH, GAP, shot.stats.wide);
   if (h.clock > 0) return;
   bite(world, h, e.radius);
   damageEnemy(world, e, shot.damage * h.share * FLING_HIT, "harpoon");

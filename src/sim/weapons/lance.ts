@@ -60,9 +60,9 @@ function scorchSpokes(world: World, weapon: WeaponState, from: number, beams: nu
 }
 
 /** Daybreak: one full turn takes `ticks`; the cooldown runs from the start of a sweep. */
-export const DAYBREAK = { damage: 66, width: 22, cooldown: 1.9, ticks: 48 };
+export const DAYBREAK = { damage: 50, width: 22, cooldown: 1.9, ticks: 48 };
 /** The sweeping beam burns out with range: full damage up to `core`, `edge` of it from `far` on. */
-export const DAYBREAK_FADE = { core: 170, far: 400, edge: 0.25 };
+export const DAYBREAK_FADE = { core: 170, far: 400, edge: 0.2 };
 /** Radians the beam turns per tick. */
 export const DAYBREAK_TURN = (Math.PI * 2) / DAYBREAK.ticks;
 /** Ticks of a sweep between two spokes Afterglow leaves burning. */
