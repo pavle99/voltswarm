@@ -80,6 +80,7 @@ export class Game {
     renderer.setOptions(settings);
     this.ui.setFlashing(settings.flash);
     this.ui.setDamagePanel(settings.damage);
+    this.ui.setBuildIcons(settings.buildIcons);
     this.ui.setSpeed(this.speed);
     // Before creditPast, which can save a profile.
     this.ui.setSeenVersion(loadSeenVersion());
@@ -306,6 +307,7 @@ export class Game {
     this.renderer.setOptions(this.settings);
     this.ui.setFlashing(this.settings.flash);
     this.ui.setDamagePanel(this.settings.damage);
+    this.ui.setBuildIcons(this.settings.buildIcons);
     // At once, so the HUD behind the pause menu follows.
     this.world.queue.hold = this.settings.holdLevels;
     this.world.queue.pick = this.settings.pickLevels;
@@ -313,7 +315,9 @@ export class Game {
     else if (this.screen === "paused") this.ui.showPause(this.settings, this.world);
   }
 
-  toggle(key: "shake" | "flash" | "numbers" | "bars" | "damage" | "slowOnLow" | "holdLevels" | "pickLevels"): void {
+  toggle(
+    key: "shake" | "flash" | "numbers" | "bars" | "damage" | "buildIcons" | "slowOnLow" | "holdLevels" | "pickLevels",
+  ): void {
     this.settings[key] = !this.settings[key];
     this.applySettings();
   }

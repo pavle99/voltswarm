@@ -168,6 +168,7 @@ export function createUi(root: HTMLElement, callbacks: UiCallbacks): Ui {
     setSpeed: hud.setSpeed,
     setFlashing: hud.setFlashing,
     setDamagePanel: hud.setDamagePanel,
+    setBuildIcons: hud.setBuildIcons,
 
     setDebug(text) {
       if (text === debugText) return;
