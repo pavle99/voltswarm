@@ -39,14 +39,25 @@ function fight(w: World): World {
   return w;
 }
 
-/** Takes a boss down as its own guard allows at most. */
-function destroy(w: World, boss: Boss): void {
+function kill(w: World, boss: Boss): void {
   while (!boss.dead) {
     boss.fight.guard.shield = 0;
     boss.fight.guard.room = 1e9;
     damageEnemy(w, boss, 1e9, "arc");
   }
+}
+
+/** Takes a boss down as its own guard allows at most. */
+function destroy(w: World, boss: Boss): void {
+  kill(w, boss);
   step(w, still);
+}
+
+/** A boss may fall inside cover, which the cache is then pushed out of. */
+function expectCacheAt(w: World, index: number, boss: { x: number; y: number }): void {
+  const chest = w.chests.items[index];
+  expect(chest.rich).toBe(true);
+  expect(Math.hypot(chest.x - boss.x, chest.y - boss.y)).toBeLessThan(60);
 }
 
 const kinds = (w: World): string[] => w.bosses.map((b) => b.fight.kind);
@@ -82,28 +93,41 @@ test("each has more health than alone, and takes longer to bring down, but less 
   expect(paired.fight.guard.stretch).toBeCloseTo(1.2);
 });
 
-test("nothing is paid until both are down, and then once: health, two rich caches, the points and the wait", () => {
+test("each leaves a rich cache where it falls, and the rest is paid once, when both are down", () => {
   const w = fight(endless());
   const [first, second] = w.bosses;
   w.player.hp = 5;
   const due = w.endless!.nextBoss;
   destroy(w, first);
-  expect([w.player.hp, w.chests.count, w.endless!.bosses, w.endless!.nextBoss]).toEqual([5, 0, 0, due]);
+  // Where it fell: the pool gives its place to the next enemy.
+  const fell = { x: first.x, y: first.y };
+  expect([w.player.hp, w.chests.count, w.endless!.bosses, w.endless!.nextBoss]).toEqual([5, 1, 0, due]);
   expect(w.bossSpawned).toBe(true);
+  expectCacheAt(w, 0, fell);
   for (let i = 0; i < 300; i++) step(w, still);
   const before = settleEndless(emptyProfile(), w).score;
   destroy(w, second);
   expect(w.status).toBe("playing");
   expect(w.player.hp).toBe(w.player.maxHp);
   expect(w.chests.count).toBe(2);
-  const [a, b] = w.chests.items;
-  expect([a.rich, b.rich]).toEqual([true, true]);
-  expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(60);
+  expectCacheAt(w, 0, fell);
+  expectCacheAt(w, 1, second);
   expect(w.endless!.bosses).toBe(2);
   expect(w.endless!.nextBoss).toBeGreaterThan(w.time + 45);
   expect(settleEndless(emptyProfile(), w).score - before).toBeGreaterThanOrEqual(10_000);
   for (let i = 0; i < 60; i++) step(w, still);
   expect([w.chests.count, w.endless!.bosses]).toEqual([2, 2]);
+});
+
+test("two that fall in the same tick leave a cache each, at their own places", () => {
+  const w = fight(endless());
+  const [first, second] = w.bosses;
+  kill(w, first);
+  kill(w, second);
+  step(w, still);
+  expect([w.bosses.length, w.chests.count, w.endless!.bosses]).toEqual([0, 2, 2]);
+  expectCacheAt(w, 0, first);
+  expectCacheAt(w, 1, second);
 });
 
 test("the swarm is as thin as for one boss, and waits longer than for one before it thickens", () => {
