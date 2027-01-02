@@ -16,6 +16,19 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.28.3",
+    date: "2027-01-02",
+    title: "Every boss drops its own chest",
+    added: [
+      "A setting to hide the build icons in the bottom left corner, also on G.",
+      "A setting to turn off the drop to 1× at low health. The drop when the Reaver or a boss arrives stays.",
+    ],
+    changed: ["The Foundry pays ×1.35 instead of ×1.15."],
+    fixed: [
+      "With two bosses in endless, each one drops its chest where it falls, right away. Both used to land where the last one died.",
+    ],
+  },
+  {
     version: "0.28.2",
     date: "2027-01-02",
     title: "More weapons worth taking",
