@@ -1,5 +1,5 @@
 import { BOSS_SECONDS, SCAR_MOST, SCAR_STEP } from "../constants.ts";
-import type { World } from "../types.ts";
+import type { StageId, World } from "../types.ts";
 import type { ModifierId, ModifierPick, Rules } from "./rules.ts";
 import { THREAT_MULTIPLIERS } from "./threat.ts";
 
@@ -29,7 +29,11 @@ const hardened = (health: number, factor: number): ModifierRank => ({
 const swarm = (more: number, factor: number): ModifierRank => ({
   description: `${Math.round(100 * (more - 1))}% more enemies.`,
   factor,
-  apply: (r) => void (r.spawnRate *= more),
+  apply: (r) => {
+    r.spawnRate *= more;
+    // Each of the extra enemies' share of XP and kill points; see Rules.crowd.
+    r.crowd *= more;
+  },
 });
 
 const frenzy = (speed: number, damage: number, factor: number): ModifierRank => ({
@@ -52,12 +56,12 @@ export const MODIFIERS: Record<ModifierId, ModifierInfo> = {
     ranks: one("The whole game runs 30% faster.", 1.35, (r) => void (r.timeScale *= 1.3)),
   },
   hardened: { name: "Hardened", ranks: [hardened(1.5, 1.25), hardened(2, 1.5), hardened(2.5, 1.75)] },
-  swarm: { name: "Swarm", ranks: [swarm(1.5, 1.1), swarm(2, 1.2)] },
+  swarm: { name: "Swarm", ranks: [swarm(1.5, 1.2), swarm(2, 1.4)] },
   frenzy: { name: "Frenzy", ranks: [frenzy(1.25, 1.25, 1.35), frenzy(1.35, 1.45, 1.65), frenzy(1.45, 1.65, 2.25)] },
   fragile: { name: "Fragile", ranks: one("Your max health is halved.", 1.5, (r) => void (r.playerHp *= 0.5)) },
   famine: {
     name: "Famine",
-    ranks: one("No repair pickups, and other pickups are half as common.", 1.4, (r) => {
+    ranks: one("No repair pickups, and other pickups are half as common.", 1.5, (r) => {
       r.pickupRate *= 0.5;
       r.healDrops = false;
     }),
@@ -128,6 +132,7 @@ export function rulesFor(modifiers: readonly ModifierPick[]): Rules {
     enemySpeed: 1,
     enemyDamage: 1,
     spawnRate: 1,
+    crowd: 1,
     playerHp: 1,
     pickupRate: 1,
     healDrops: true,
@@ -144,8 +149,14 @@ export function rulesFor(modifiers: readonly ModifierPick[]): Rules {
   return rules;
 }
 
-export function scoreMultiplier(modifiers: readonly ModifierPick[], threat = 0): number {
-  return modifiers.reduce((product, pick) => product * modifierInfo(pick).factor, THREAT_MULTIPLIERS[threat]);
+/** What a stage pays over The Grid for being harder. The daily run is always The Grid. */
+export const STAGE_MULTIPLIERS: Record<StageId, number> = { grid: 1, rift: 1.2, foundry: 1.15 };
+
+export function scoreMultiplier(modifiers: readonly ModifierPick[], threat = 0, stage: StageId = "grid"): number {
+  return modifiers.reduce(
+    (product, pick) => product * modifierInfo(pick).factor,
+    THREAT_MULTIPLIERS[threat] * STAGE_MULTIPLIERS[stage],
+  );
 }
 
 /** The most a lost run is paid at, so dying quickly with everything on is never the best way to earn. */
@@ -153,16 +164,17 @@ export const LOSS_CAP = 3;
 
 /** The multiplier a run is paid at, as it stands: a lost one is held to the cap. */
 export function runMultiplier(world: World): number {
-  const full = scoreMultiplier(world.modifiers, world.loadout.threat);
+  const full = scoreMultiplier(world.modifiers, world.loadout.threat, world.loadout.stage);
   // An endless run has been won already.
   return world.status === "lost" && !world.endless ? Math.min(full, LOSS_CAP) : full;
 }
 
 /**
  * Points for what was done so far, before the win and the multiplier. More enemies from a modifier mean more
- * kills, so each is worth that much less: Swarm pays through its bonus alone. `share` is how much less.
+ * kills, so each is worth that much less, as its XP is: Swarm pays through its bonus alone. `share` is how much
+ * less.
  */
-export const basePoints = (world: World, share = rulesFor(world.modifiers).spawnRate): number =>
+export const basePoints = (world: World, share = world.rules.crowd): number =>
   (world.kills * 10) / share + world.player.level * 100 + Math.floor(world.time) * 5;
 
 const WIN_POINTS = 20000;

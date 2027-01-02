@@ -168,6 +168,9 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
   const selectedModifiers = (): ModifierPick[] =>
     MODIFIER_IDS.filter((id) => chosen.has(id)).map((id) => pickOf(id, chosen.get(id)));
 
+  const pickedMultiplier = (): number =>
+    scoreMultiplier(selectedModifiers(), pickedThreat(state.profile!), state.profile!.stage);
+
   /** Starts a run with what Run setup holds. */
   function startButton(label: string, className: string): { b: HTMLButtonElement; begin: () => void } {
     let begin = (): void => {};
@@ -180,10 +183,10 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
   /** The score multiplier of the current picks. */
   function totalOutput(): { output: HTMLOutputElement; refresh: () => void } {
     const output = el("output", "vs-total");
-    const threat = pickedThreat(state.profile!);
     const refresh = (): void => {
-      output.textContent = formatMultiplier(scoreMultiplier(selectedModifiers(), threat));
-      output.classList.toggle("vs-boosted", chosen.size > 0 || threat > 0);
+      const total = pickedMultiplier();
+      output.textContent = formatMultiplier(total);
+      output.classList.toggle("vs-boosted", total > 1);
     };
     refresh();
     return { output, refresh };
@@ -289,7 +292,7 @@ export function createMenu(screen: Screen, toggles: Toggles, callbacks: UiCallba
     const limit = el("p", "vs-muted vs-hint", `A lost run is paid at ${formatMultiplier(LOSS_CAP)} at most.`);
     const refresh = (): void => {
       total.refresh();
-      limit.hidden = scoreMultiplier(selectedModifiers(), pickedThreat(state.profile!)) <= LOSS_CAP;
+      limit.hidden = pickedMultiplier() <= LOSS_CAP;
     };
     refresh();
 

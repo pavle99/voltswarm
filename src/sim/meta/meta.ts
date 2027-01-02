@@ -440,7 +440,7 @@ export function settleRun(p: Profile, world: World): RunResult {
     const { stage, threat } = world.loadout;
     // A daily is always level 0, so it opens level 1 like any first win.
     threats[stage] = Math.max(threats[stage], Math.min(threat + 1, MAX_THREAT));
-    const multiplier = scoreMultiplier(world.modifiers, threat);
+    const multiplier = scoreMultiplier(world.modifiers, threat, stage);
     if (multiplier > records.topMultiplier) {
       records.topMultiplier = multiplier;
       beaten.push("topMultiplier");

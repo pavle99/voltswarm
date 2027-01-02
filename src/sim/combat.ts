@@ -43,7 +43,7 @@ function kill(world: World, e: Enemy): void {
   world.kills++;
   mythicKill(world, e);
   world.events.push("kill", e.x, e.y, 0, e.kind);
-  if (e.xp > 0) dropGem(world, e.x, e.y, e.xp);
+  if (e.xp > 0) dropGem(world, e.x, e.y, e.xp / world.rules.crowd);
   maybeDrop(world, e);
   leaveBlast(world, e);
   if (e.elite) {

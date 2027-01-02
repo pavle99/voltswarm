@@ -25,6 +25,11 @@ export interface Rules {
   enemySpeed: number;
   enemyDamage: number;
   spawnRate: number;
+  /**
+   * How many times as many enemies the modifiers bring; each is worth that much less XP and score. The extra
+   * ones of Threat levels are not in it: they count in full.
+   */
+  crowd: number;
   playerHp: number;
   pickupRate: number;
   healDrops: boolean;
