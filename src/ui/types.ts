@@ -46,6 +46,7 @@ export interface UiCallbacks {
   onToggleNumbers(): void;
   onToggleBars(): void;
   onToggleDamage(): void;
+  onToggleSlowOnLow(): void;
   onToggleHold(): void;
   onTogglePick(): void;
   onVolume(kind: VolumeKind, value: number): void;

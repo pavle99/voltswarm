@@ -19,7 +19,7 @@ function update(game: Game, meter: Meter): void {
   step(game.world, controls);
   meter.sim(performance.now() - t0);
   const hurt = game.beats.health.low(game.world, lastHit);
-  if (hurt || (!fighting && bossFight(game.world))) game.slowDown();
+  if ((hurt && game.settings.slowOnLow) || (!fighting && bossFight(game.world))) game.slowDown();
 }
 
 function drawScene(game: Game, alpha: number, frameDt: number): void {

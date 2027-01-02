@@ -313,7 +313,7 @@ export class Game {
     else if (this.screen === "paused") this.ui.showPause(this.settings, this.world);
   }
 
-  toggle(key: "shake" | "flash" | "numbers" | "bars" | "damage" | "holdLevels" | "pickLevels"): void {
+  toggle(key: "shake" | "flash" | "numbers" | "bars" | "damage" | "slowOnLow" | "holdLevels" | "pickLevels"): void {
     this.settings[key] = !this.settings[key];
     this.applySettings();
   }

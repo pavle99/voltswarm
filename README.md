@@ -405,11 +405,11 @@ A run gets in when it pays: quitting, restarting or using F4 or F6 keeps it out.
 
 ## Settings
 
-Screen shake, flashing, damage numbers, the [damage panel](#damage-panel), health bars, [Open level-ups yourself](#opening-level-ups-yourself), [Pick level-ups for me in endless](#endless), mute, the two volumes, game speed and whether the stats card is open are saved in the browser and restored on the next visit.
+Screen shake, flashing, damage numbers, the [damage panel](#damage-panel), health bars, Slow down at low health, [Open level-ups yourself](#opening-level-ups-yourself), [Pick level-ups for me in endless](#endless), mute, the two volumes, game speed and whether the stats card is open are saved in the browser and restored on the next visit.
 
 **Game speed** drops to 1× by itself the moment the Reaver or a boss arrives, in endless too, and the HUD button swells pink. Speed up again whenever you like: it is left alone until the next arrival, and it stays at 1× until you change it. The speed you chose stays saved, so the next run starts at it. A run continued in the middle of such a fight starts at 1×.
 
-It drops the same way when a hit leaves you under half your max health, once: speed up again and it is left alone until your health has been back above three quarters. A hit taken like that at 1× counts too. Only a hit sets it off, not a shrine's price, a bigger max health or continuing a run.
+It drops the same way when a hit leaves you under half your max health, once: speed up again and it is left alone until your health has been back above three quarters. A hit taken like that at 1× counts too. Only a hit sets it off, not a shrine's price, a bigger max health or continuing a run. **Slow down at low health** in the settings is on to begin with. Off, only this drop stops happening: the one for the Reaver and the bosses stays.
 
 ## Daily run
 

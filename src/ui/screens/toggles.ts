@@ -60,6 +60,7 @@ export function createToggles(callbacks: UiCallbacks) {
       const numbers = toggle("Damage numbers", () => callbacks.onToggleNumbers(), "N");
       const bars = toggle("Health bars", () => callbacks.onToggleBars(), "H");
       const damage = toggle("Damage panel", () => callbacks.onToggleDamage(), "T");
+      const slow = toggle("Slow down at low health", () => callbacks.onToggleSlowOnLow());
       const hold = toggle("Open level-ups yourself", () => callbacks.onToggleHold());
       const pick = toggle("Pick level-ups for me in endless", () => callbacks.onTogglePick());
       const music = volumeSlider("Music", "music");
@@ -73,6 +74,7 @@ export function createToggles(callbacks: UiCallbacks) {
         shake.set(s.shake);
         flash.set(s.flash);
         sound.set(!s.muted);
+        slow.set(s.slowOnLow);
         hold.set(s.holdLevels);
         pick.set(s.pickLevels);
       };
@@ -81,7 +83,7 @@ export function createToggles(callbacks: UiCallbacks) {
         "div",
         "vs-section",
         el("div", "vs-row", numbers.b, damage.b, bars.b, shake.b, flash.b, sound.b),
-        el("div", "vs-row", hold.b, pick.b),
+        el("div", "vs-row", slow.b, hold.b, pick.b),
         el("div", "vs-row", music.label, effects.label),
       );
     },
