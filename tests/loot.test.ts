@@ -88,7 +88,7 @@ test("XP in fractions levels up like whole XP", () => {
 test.each([
   ["grid", 1],
   ["rift", 1.2],
-  ["foundry", 1.15],
+  ["foundry", 1.35],
 ] as const)("%s multiplies the score by %f, next to Threat and modifiers", (stage, pays) => {
   expect(scoreMultiplier(["famine"], 2, stage)).toBeCloseTo(1.5 * 1.5 * pays);
   const world = createWorld("stage", [], { ...defaultLoadout(), stage });
