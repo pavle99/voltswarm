@@ -16,6 +16,14 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.28.4",
+    date: "2027-01-02",
+    title: "Wake burns while you stand still",
+    changed: [
+      "Wake works while you stand still: after half a second the fire runs out from your ship and circles it, burning whatever presses against you. All its evolutions do the same.",
+    ],
+  },
+  {
     version: "0.28.3",
     date: "2027-01-02",
     title: "Every boss drops its own chest",
