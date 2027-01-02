@@ -16,6 +16,16 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.28.1",
+    date: "2027-01-02",
+    title: "Harder choices pay more",
+    changed: [
+      "Swarm's extra enemies share their XP, so it no longer makes endless last longer. It now pays ×1.2 or ×1.4.",
+      "Famine pays ×1.5 instead of ×1.4.",
+      "The Rift pays ×1.2 and The Foundry ×1.15 on top of everything else, in score and Charge. Run setup shows it.",
+    ],
+  },
+  {
     version: "0.28.0",
     date: "2027-01-01",
     title: "Better caches at high Threat",

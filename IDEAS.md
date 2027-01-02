@@ -6,11 +6,8 @@ Things that could be added later. None of them is agreed on as it stands, and no
 
 Found in the last balance check (a bot with a person's reactions, a maxed Workshop, 96 games each). Small things, each worth a look in played runs first.
 
-- **Swarm makes endless easier.** The extra enemies bring extra XP, so a run with Swarm II lasted 22 minutes in endless instead of 13 at Threat 5. Giving those enemies less XP would make it a real challenge, and it could then pay more.
-- **Famine could pay more.** It costs the bot as many wins as Fragile and Frenzy II, for a smaller bonus (×1.4).
 - **Short Draft may be too easy.** The bot does no worse with two cards, but it is a poor judge of card choices.
 - **Wisp is the weakest ship** at Threat 8 and 10.
-- **The Rift and The Foundry are harder than The Grid** for the same pay: at Threat 8 the bot wins about 39% and 45% there, and 64% on The Grid.
 
 ## Life steal from damage
 
