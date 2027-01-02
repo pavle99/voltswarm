@@ -176,33 +176,29 @@ export function updateBosses(world: World): void {
   }
 }
 
-/** Takes the fallen off the list. Returns the last of them once none is left, else null. */
-function lastDown(world: World): Boss | null {
+/** Takes the fallen off the list and returns them. Any still standing is enraged. */
+function takeFallen(world: World): Boss[] {
   const fallen = world.bosses.filter((b) => b.dead);
-  if (fallen.length === 0) return null;
+  if (fallen.length === 0) return fallen;
   world.bosses = world.bosses.filter((b) => !b.dead);
-  if (world.bosses.length === 0) return fallen[0];
   for (const boss of world.bosses) world.events.push("bossRage", boss.x, boss.y);
-  return null;
+  return fallen;
 }
 
-/** How far apart the two caches of a pair lie: one can be picked up without the other. */
-const CACHE_GAP = 110;
-
-/** A rich cache for every boss of the fight that `down` ended, and the wait for the next one. */
-function payEndless(world: World, down: Boss): void {
-  const fallen = down.fight.paired ? 2 : 1;
-  for (let i = 0; i < fallen; i++) dropChest(world, down.x + (i - (fallen - 1) / 2) * CACHE_GAP, down.y, true);
-  endlessBossDown(world, fallen);
+/** A rich cache where each one fell, at once. The rest of the pay, and the wait, come once the fight is over. */
+function payEndless(world: World, fallen: Boss[]): void {
+  for (const boss of fallen) dropChest(world, boss.x, boss.y, true);
+  if (world.bosses.length === 0) endlessBossDown(world, fallen[0].fight.paired ? 2 : 1);
 }
 
 /** Destroying every boss wins. Any still standing when the clock runs out loses. In endless neither ends the run. */
 export function checkRunEnd(world: World): void {
   if (world.status !== "playing") return;
-  const down = lastDown(world);
+  const fallen = takeFallen(world);
+  const beaten = fallen.length > 0 && world.bosses.length === 0;
   if (world.endless) {
-    if (down) payEndless(world, down);
-  } else if (down) {
+    if (fallen.length > 0) payEndless(world, fallen);
+  } else if (beaten) {
     world.status = "won";
     world.events.push("win", world.player.x, world.player.y);
   } else if (world.time >= overloadAt(world) && !world.godMode) {

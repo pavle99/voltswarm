@@ -9,7 +9,9 @@ test("stored settings survive a round trip", () => {
     numbers: false,
     bars: false,
     damage: false,
+    buildIcons: false,
     muted: true,
+    slowOnLow: false,
     stats: true,
     speed: 3,
     music: 0.35,
@@ -28,6 +30,16 @@ test("nothing or nonsense stored gives the defaults", () => {
 test("settings from before the damage panel keep what they had, with the panel on", () => {
   const { damage: _, ...old } = { ...DEFAULT_SETTINGS, numbers: false, stats: true, speed: 3 };
   expect(parseSettings(old)).toStrictEqual({ ...old, damage: true });
+});
+
+test("settings from before the low health switch load with the slow-down on", () => {
+  const { slowOnLow: _, ...old } = { ...DEFAULT_SETTINGS, damage: false, speed: 3 };
+  expect(parseSettings(old)).toStrictEqual({ ...old, slowOnLow: true });
+});
+
+test("settings from before the build icons switch load with the icons shown", () => {
+  const { buildIcons: _, ...old } = { ...DEFAULT_SETTINGS, slowOnLow: false, speed: 3 };
+  expect(parseSettings(old)).toStrictEqual({ ...old, buildIcons: true });
 });
 
 test("a junk field falls back alone", () => {

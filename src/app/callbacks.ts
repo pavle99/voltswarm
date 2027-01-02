@@ -100,6 +100,8 @@ const settingCallbacks = (game: Game): SettingCallbacks => ({
   onToggleNumbers: () => game.toggle("numbers"),
   onToggleBars: () => game.toggle("bars"),
   onToggleDamage: () => game.toggle("damage"),
+  onToggleBuild: () => game.toggle("buildIcons"),
+  onToggleSlowOnLow: () => game.toggle("slowOnLow"),
   onToggleHold: () => game.toggle("holdLevels"),
   onTogglePick: () => game.toggle("pickLevels"),
   onVolume: (kind, value) => {

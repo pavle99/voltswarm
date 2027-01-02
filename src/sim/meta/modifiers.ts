@@ -150,7 +150,7 @@ export function rulesFor(modifiers: readonly ModifierPick[]): Rules {
 }
 
 /** What a stage pays over The Grid for being harder. The daily run is always The Grid. */
-export const STAGE_MULTIPLIERS: Record<StageId, number> = { grid: 1, rift: 1.2, foundry: 1.15 };
+export const STAGE_MULTIPLIERS: Record<StageId, number> = { grid: 1, rift: 1.2, foundry: 1.35 };
 
 export function scoreMultiplier(modifiers: readonly ModifierPick[], threat = 0, stage: StageId = "grid"): number {
   return modifiers.reduce(

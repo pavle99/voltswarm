@@ -46,6 +46,8 @@ export interface UiCallbacks {
   onToggleNumbers(): void;
   onToggleBars(): void;
   onToggleDamage(): void;
+  onToggleBuild(): void;
+  onToggleSlowOnLow(): void;
   onToggleHold(): void;
   onTogglePick(): void;
   onVolume(kind: VolumeKind, value: number): void;
@@ -90,6 +92,8 @@ export interface Ui {
   setFlashing(on: boolean): void;
   /** Whether the HUD has the damage panel. */
   setDamagePanel(on: boolean): void;
+  /** Whether the HUD shows the build's icons. */
+  setBuildIcons(on: boolean): void;
   /** Redraws the start screen or Workshop after the profile changed. */
   setProfile(profile: Profile): void;
   /** Calling again refreshes toggle labels. */

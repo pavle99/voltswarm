@@ -9,6 +9,10 @@ export interface Settings {
   muted: boolean;
   /** The damage panel in the HUD. */
   damage: boolean;
+  /** The speed drops to 1× when a hit leaves the player low. */
+  slowOnLow: boolean;
+  /** The build's icons in the HUD. */
+  buildIcons: boolean;
   /** The Tab stats card. */
   stats: boolean;
   /** Level-ups wait until the player opens them. */
@@ -21,7 +25,18 @@ export interface Settings {
   sfx: number;
 }
 
-type Flag = "shake" | "flash" | "numbers" | "bars" | "damage" | "muted" | "stats" | "holdLevels" | "pickLevels";
+type Flag =
+  | "shake"
+  | "flash"
+  | "numbers"
+  | "bars"
+  | "damage"
+  | "buildIcons"
+  | "muted"
+  | "slowOnLow"
+  | "stats"
+  | "holdLevels"
+  | "pickLevels";
 
 export type VolumeKind = "music" | "sfx";
 
@@ -31,7 +46,9 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   numbers: true,
   bars: true,
   damage: true,
+  buildIcons: true,
   muted: false,
+  slowOnLow: true,
   stats: false,
   holdLevels: false,
   pickLevels: false,
@@ -59,7 +76,9 @@ export function parseSettings(data: unknown): Settings {
     numbers: flag("numbers"),
     bars: flag("bars"),
     damage: flag("damage"),
+    buildIcons: flag("buildIcons"),
     muted: flag("muted"),
+    slowOnLow: flag("slowOnLow"),
     stats: flag("stats"),
     holdLevels: flag("holdLevels"),
     pickLevels: flag("pickLevels"),

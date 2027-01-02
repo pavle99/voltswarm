@@ -290,5 +290,8 @@ export function createHud(onCycleSpeed: () => void, onOpenWaiting: () => void) {
 
   const setFlashing = (on: boolean): void => waiting.setFlashing(on);
   const setDamagePanel = (on: boolean): void => damage.setOn(on);
-  return { root, update, setSpeed, setFlashing, setDamagePanel };
+  const setBuildIcons = (on: boolean): void => {
+    build.hidden = !on;
+  };
+  return { root, update, setSpeed, setFlashing, setDamagePanel, setBuildIcons };
 }
