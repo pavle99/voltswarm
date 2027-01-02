@@ -27,6 +27,23 @@ function timingLines(runs: readonly RunReport[]): string[] {
   return lines;
 }
 
+/** What each form did a second in endless, averaged over the runs that ended with it. */
+function weaponLine(played: readonly NonNullable<RunReport["endless"]>[]): string {
+  const forms = new Map<string, { rate: number; share: number; runs: number }>();
+  for (const { seconds, damage } of played)
+    for (const { form, damage: dealt, share } of damage) {
+      const f = forms.get(form) ?? { rate: 0, share: 0, runs: 0 };
+      f.rate += dealt / Math.max(seconds, 1);
+      f.share += share;
+      f.runs++;
+      forms.set(form, f);
+    }
+  const rows = [...forms]
+    .toSorted((a, b) => b[1].runs - a[1].runs)
+    .map(([form, f]) => `${form} ${Math.round(f.rate / f.runs)} (${percent(f.share, f.runs)}, ${f.runs} runs)`);
+  return `Endless damage a second by weapon, and share of all: ${rows.join(", ")}`;
+}
+
 function endlessLines(runs: readonly RunReport[]): string[] {
   const played = runs.flatMap((r) => (r.endless ? [r.endless] : []));
   if (played.length === 0) return [];
@@ -39,6 +56,7 @@ function endlessLines(runs: readonly RunReport[]): string[] {
       played.map((e) => e.lives),
       total / 60,
     ),
+    weaponLine(played),
   ];
 }
 

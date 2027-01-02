@@ -43,6 +43,8 @@ const HELP = `Plays whole runs without graphics and summarises them.
   --upgrades        max out the Workshop
   --mastery         every weapon at full mastery; without it only the weapons of third forms in --evolve are
   --endless         carry on after a win, and report how long that lasts
+  --stand           with --endless, the ship stands still from the win on
+  --plain A,B       weapons to leave unevolved: ${START_WEAPONS.join(", ")}
   --pick-levels     with --endless, the game takes endless level-ups at random, as its setting does
   --events          go for shrines, zones and the split
   --open-at N       play with "Open level-ups yourself" on, and open them once N are waiting
@@ -133,6 +135,8 @@ function parse(args: string[]): Parsed | null {
       events: { type: "boolean", default: false },
       endless: { type: "boolean", default: false },
       "pick-levels": { type: "boolean", default: false },
+      stand: { type: "boolean" },
+      plain: { type: "string" },
       "open-at": { type: "string" },
       reaction: { type: "string", default: "0" },
       save: { type: "string" },
@@ -145,6 +149,7 @@ function parse(args: string[]): Parsed | null {
   const evolve = list(values.evolve).map((v) => oneOf("evolve", v, Object.keys(EVOLUTIONS) as EvolutionId[]));
   const mythics = list(values.mythics).map((v) => oneOf("mythics", v, MYTHIC_IDS));
   const loadout = loadoutFrom(values, evolve);
+  const plain = list(values.plain ?? "").map((v) => oneOf("plain", v, START_WEAPONS));
   const modifiers = list(values.modifiers).map((v) => oneOf("modifiers", v, MODIFIER_PICKS));
   const openAt = values["open-at"] === undefined ? undefined : whole("open-at", values["open-at"], 1, 1000);
   const reaction = seconds("reaction", values.reaction, 2);
@@ -156,6 +161,8 @@ function parse(args: string[]): Parsed | null {
     mythics,
     events: values.events,
     endless: values.endless,
+    stand: values.stand,
+    plain,
     pick: values["pick-levels"],
     openAt,
     reaction,

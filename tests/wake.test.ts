@@ -9,7 +9,7 @@ import { step } from "../src/sim/step.ts";
 import type { Enemy, EnemyKind, EvolutionId, World } from "../src/sim/types.ts";
 import { evolutionOffers, evolve, PATHS } from "../src/sim/upgrades/evolutions.ts";
 import { updateWeapons } from "../src/sim/weapons/update.ts";
-import { AFTERBURNER, LIVEWIRE, wakeStats } from "../src/sim/weapons/wake.ts";
+import { AFTERBURNER, LIVEWIRE, RING, SETTLE, wakeStats } from "../src/sim/weapons/wake.ts";
 import { createWorld } from "../src/sim/world.ts";
 
 const still = { x: 0, y: 0 };
@@ -43,14 +43,84 @@ const trail = (w: World, ticks = 60) => run(w, ticks, right);
 
 const lost = (e: Enemy) => Math.round(e.maxHp - e.hp);
 
-test("only moving lays a trail, and it burns out", () => {
+const embersOf = (w: World) => w.embers.items.slice(0, w.embers.count);
+
+test("flying lays a trail behind the ship, and it burns out", () => {
   const w = armed(1);
-  run(w, 60);
-  expect(w.embers.count).toBe(0);
   run(w, 30, right);
   expect(w.embers.count).toBeGreaterThan(3);
-  run(w, Math.ceil(wakeStats(1).life / DT) + 1);
+  expect(embersOf(w).every((m) => m.y === 0 && m.x <= w.player.x)).toBe(true);
+  expect(embersOf(w).every((m) => m.life <= wakeStats(1).life)).toBe(true);
+});
+
+test("the fire of a standing ship runs out from it and circles it, one lap at a time", () => {
+  const w = armed(5, "livewire");
+  run(w, SETTLE);
   expect(w.embers.count).toBe(0);
+  run(w, 600);
+  const ring = embersOf(w);
+  expect(ring.every((m) => Math.hypot(m.x, m.y) < RING + 1)).toBe(true);
+  // All round it: no stretch of the circle is left unlit.
+  const angles = ring.map((m) => Math.atan2(m.y, m.x)).toSorted((a, b) => a - b);
+  const gaps = angles.map((a, i) => (i ? a - angles[i - 1] : a + 2 * Math.PI - angles[angles.length - 1]));
+  expect(Math.max(...gaps)).toBeLessThan(0.5);
+  // Old laps don't pile up under the new one, long as Livewire burns.
+  expect(w.embers.count).toBeLessThan((2 * Math.PI * RING) / 18 + 6);
+});
+
+test("the circle burns what presses against a standing ship, in every form", () => {
+  for (const path of [undefined, ...PATHS.wake]) {
+    const w = armed(path ? 5 : 1, path);
+    const pressed = [0, 2, 4].map((a) => dummy(w, Math.cos(a) * 30, Math.sin(a) * 30, "drifter"));
+    for (const e of pressed) e.radius = 10;
+    run(w, 240);
+    expect(pressed.every((e) => lost(e) > 0)).toBe(true);
+  }
+});
+
+test("a short stop while steering lays nothing of its own", () => {
+  const w = armed(5);
+  run(w, 30, right);
+  const laid = w.embers.count;
+  run(w, SETTLE);
+  expect(w.embers.count).toBe(laid);
+  run(w, 30, right);
+  expect(embersOf(w).every((m) => m.y === 0)).toBe(true);
+});
+
+test("stopping and flying on leaves no long line and no gap", () => {
+  const w = armed(5, "livewire");
+  const longest = () => Math.max(...embersOf(w).map((m) => Math.hypot(m.x - m.fromX, m.y - m.fromY)));
+  run(w, 40, right);
+  const stop = w.player.x;
+  run(w, 100);
+  run(w, 40, right);
+  expect(longest()).toBeLessThan(25);
+  // The trail picks up again from where the ship stood.
+  expect(embersOf(w).some((m) => m.fromX === stop && m.fromY === 0 && m.x > stop && m.y === 0)).toBe(true);
+});
+
+test("a blink from the circle starts the fire anew at the ship", () => {
+  const w = armed(5, "livewire");
+  w.loadout.ship = "wisp";
+  run(w, 100);
+  step(w, { x: 0, y: 0, dash: true });
+  const at = w.player.x;
+  expect(at).toBeGreaterThan(100);
+  run(w, 100);
+  expect(embersOf(w).every((m) => Math.hypot(m.x - m.fromX, m.y - m.fromY) < 25)).toBe(true);
+  expect(embersOf(w).some((m) => Math.hypot(m.x - at, m.y) < RING + 1)).toBe(true);
+});
+
+test("a run saved in the circle resumes exactly", () => {
+  const w = armed(5, "livewire");
+  w.stats = computeStats(w);
+  run(w, 70);
+  expect(w.embers.count).toBeGreaterThan(0);
+  const copy = restoreRun(serializeRun(w))!;
+  run(w, 90);
+  run(copy, 90);
+  expect(serializeRun(copy)).toBe(serializeRun(w));
 });
 
 test("the trail burns what stands on it once per interval, and nothing beside it", () => {

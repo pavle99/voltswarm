@@ -115,7 +115,7 @@ A decoy is a see-through copy of the ship inside a ring that runs out. For 2.5 s
 
 ## The game
 
-- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave while moving, with sparks that jump from it to nearby enemies; standing still lays nothing. Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. A run starts with Arc. Orbit, Pulse, Lance, Wake, Mines, Drones and Harpoon can each be a starting weapon once you have taken that weapon to level 5 in a run. Lance only comes up in cards after a win with a modifier on, so that comes first.
+- **Weapons** (5 levels): Arc, chain lightning. Orbit, circling blades. Pulse, expanding shockwave. Wake, a burning trail you leave behind, with sparks that jump from it to nearby enemies. Stand still for half a second and the fire runs out from you and circles round, so what presses against you burns too (Afterburner splashes the rest less there). Mines, dropped behind you, crawl towards enemies once armed and blow up. Drones fly out, ram enemies of their own choosing and come back. Harpoon hooks the toughest enemy in reach and swings it through the others; the bigger the catch, the harder it hits. A run starts with Arc. Orbit, Pulse, Lance, Wake, Mines, Drones and Harpoon can each be a starting weapon once you have taken that weapon to level 5 in a run. Lance only comes up in cards after a win with a modifier on, so that comes first.
 - **Slots.** A run holds at most 3 weapons and 5 passives. Evolutions take no slot. Mythics have four slots of their own, one of them only for a shrine (see [Mythic upgrades](#mythic-upgrades)). Once the slots are full, only upgrades to what you own come up, so a weapon whose passive no longer fits can't evolve.
 - **Passives**: Thrusters (speed and momentum), Plating (max HP), Magnet (pickup radius and a shockwave), Capacitor (cooldown), Overcharge (damage), Fortune (Luck), Regenerator (repairs 0.2% of max HP a second per level, see [Steady repair](#steady-repair); not offered where a run allows no repair), Splitter (extra jump, blade, ring, beam, spark, mine, drone and harpoon, and a 10% wider Wake), Breaker and Targeting (see [Critical hits](#critical-hits)). Numbers below are per level, and a rarer card counts for more.
   - Thrusters: +8% move speed and +6% damage. Keep moving and over 2 seconds momentum builds the damage up to +12%; standing still, it drains back to +6% over 3 seconds. A dash, blink or leap keeps it. The engine trail grows wider and whiter with it.
@@ -323,7 +323,7 @@ The third rank of a weapon's [mastery](#weapon-mastery) adds a third path: a dif
 | Orbit   | **Boomerang**: blades fly out to a target and swing back, cutting both ways                                                                                         |
 | Pulse   | **Aftershock**: rings start where you were a moment ago and where strong enemies die                                                                                |
 | Lance   | **Prism**: the beam bounces from enemy to enemy, lighter with every bounce                                                                                          |
-| Wake    | **Snare**: close a loop with your trail and everything inside it detonates                                                                                          |
+| Wake    | **Snare**: close a loop with your trail and everything inside it detonates. Standing still, the circle goes off by itself, but holds far less than a big loop       |
 | Mines   | **Tripwire**: mines are linked by live wires that burn whatever crosses them                                                                                        |
 | Drones  | **Aegis**: escorts stay close, ram what comes near and catch enemy shots                                                                                            |
 | Harpoon | **Wrecking Ball**: the hooked enemy is towed behind you, smashing all it swings into                                                                                |
@@ -585,7 +585,7 @@ Swarm's extra enemies don't pay on their own: with it on, each enemy is worth as
 
 ## Simulated runs
 
-`pnpm sim` plays whole runs without graphics, several at once, and reports the win rate, average health, when runs ended, how many got a fourth Mythic, damage by weapon and how each evolution fared.
+`pnpm sim` plays whole runs without graphics, several at once, and reports the win rate, average health, when runs ended, how many got a fourth Mythic, damage by weapon (with `--endless`, also each weapon's damage a second there) and how each evolution fared.
 
 ```sh
 pnpm sim                                     # 30 runs, Spark with Arc on the Grid
@@ -594,6 +594,8 @@ pnpm sim --weapon arc --evolve faraday       # a third form, which gives Arc its
 pnpm sim --upgrades --mastery                # every weapon at full mastery
 pnpm sim --stage rift --threat 2 --upgrades  # harder stage, maxed Workshop
 pnpm sim --threat 7 --reaction 0.25          # a bot that reacts as late as a person
+pnpm sim --endless --stand                   # stand still in endless, from the win on
+pnpm sim --plain wake                        # leave a weapon unevolved
 pnpm sim --open-at 5                         # let level-ups wait, and open them five at a time
 pnpm sim --help                              # every option
 ```

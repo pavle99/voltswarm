@@ -333,6 +333,9 @@ export interface WeaponState {
   trailX?: number;
   trailY?: number;
   turn?: number;
+  /** Wake: ticks the ship has stood still, and how far the fire has run round it since it left the ship. */
+  rest?: number;
+  ran?: number;
   /** The mods it has taken, in the order they came. */
   mods?: ModId[];
 }
