@@ -16,6 +16,17 @@ export interface Release {
 /** Newest first. */
 export const RELEASES: readonly [Release, ...Release[]] = [
   {
+    version: "0.28.2",
+    date: "2027-01-02",
+    title: "More weapons worth taking",
+    changed: [
+      "Thunderhead, Nova, Maelstrom, Wolfpack and Dragnet are stronger, and Dragnet's hooks sweep a wider area.",
+      "Daybreak hits about a quarter less hard.",
+      "Thrusters add damage even when you stand still, and more while you move.",
+      "Magnet's shockwave charges by itself, reaches further and hits about twice as hard.",
+    ],
+  },
+  {
     version: "0.28.1",
     date: "2027-01-02",
     title: "Harder choices pay more",

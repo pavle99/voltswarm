@@ -9,6 +9,10 @@ Found in the last balance check (a bot with a person's reactions, a maxed Worksh
 - **Short Draft may be too easy.** The bot does no worse with two cards, but it is a poor judge of card choices.
 - **Wisp is the weakest ship** at Threat 8 and 10.
 
+## Weapon links
+
+Certain pairs of evolved weapons get a shared effect, for example lightning that sets off mines. It gives a reason to try other combinations: the last 11 long runs on record all ended with Arc, Pulse and Lance. A card would say which of your weapons it links with. Worth building once played runs show that the weapons are close enough in strength (0.28.2).
+
 ## Life steal from damage
 
 Damage dealt repairs the ship, as a stat, a card or a weapon mod. Left out so far: late in a run either kind below would heal nonstop, so it needs a cap or a low rate, and a rule for Famine (`src/sim/meta/modifiers.ts`).
