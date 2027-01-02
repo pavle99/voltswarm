@@ -542,7 +542,7 @@ A weapon already unlocked as a start counts as taken to level 5. Arc starts unlo
 
 Pick both in **Run setup**. **The Rift**, the second stage, opens once you win a run. **The Foundry**, the third, opens once you win a run on The Rift. Both bring their own boss, so the boss picker is only there for The Grid, and only below Threat 10, where [both arrive](#two-bosses).
 
-Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one on that stage. It also opens the other stages up to one level below the level won, so a win at Threat 5 on The Grid opens Threat 4 on The Rift and The Foundry. Those levels don't open a stage that is still locked, and only real wins count for goals. Each level raises the score multiplier, and so Charge, as the table shows. A win also adds 20,000 points before the multiplier, plus 10,000 for each Threat level. The daily run is always The Grid at Threat 0.
+Threat levels make a stage harder, and each one adds to all the levels below it. Level 0 is the plain game. Winning at a level opens the next one on that stage. It also opens the other stages up to one level below the level won, so a win at Threat 5 on The Grid opens Threat 4 on The Rift and The Foundry. Those levels don't open a stage that is still locked, and only real wins count for goals. Each level raises the score multiplier, and so Charge, as the table shows. The stage raises it too, on top: The Rift by ×1.2 and The Foundry by ×1.15, since they are harder than The Grid. Bounties are the same on every stage. A win also adds 20,000 points before the multiplier, plus 10,000 for each Threat level. The daily run is always The Grid at Threat 0.
 
 From Threat 6 caches get better too, every one of them: elites', hold zones', Onslaught's and the bosses', in endless as well. Each Rare inside has a chance to be an Epic instead: 20% at Threat 6, 40% at 7, 60% at 8, 80% at 9, and at Threat 10 nothing below Epic is left. Legendary odds don't change, and Run setup shows the chance.
 
@@ -563,7 +563,7 @@ Levels 1 to 5 put most of their difficulty in the second half: what one adds is 
 
 ## Modifiers
 
-Pick any in **Run setup**. Each multiplies the score multiplier shown in the run summary, on top of the threat level and each other. A run that is lost is paid at ×3 at most, and the summary says when that limited it. Only the daily run's best score is saved.
+Pick any in **Run setup**. Each multiplies the score multiplier shown in Run setup and the run summary, on top of the threat level, the [stage](#stages-and-threat-levels) and each other. A run that is lost is paid at ×3 at most, and the summary says when that limited it. Only the daily run's best score is saved.
 
 Hardened, Swarm and Frenzy have ranks: switch the modifier on, then pick **I**, **II** or **III** under its card. Clicking the card again switches it off. A ranked modifier counts as one modifier for goals.
 
@@ -571,17 +571,17 @@ Hardened, Swarm and Frenzy have ranks: switch the modifier on, then pick **I**, 
 | ----------- | ---------------------------------------------------------------------------------------------- | --------------------- |
 | Overclock   | the whole game runs 30% faster                                                                 | ×1.35                 |
 | Hardened    | enemies have 50%, 100% or 150% more health (boss half of that)                                 | ×1.25 / ×1.5 / ×1.75  |
-| Swarm       | 50% or 100% more enemies                                                                       | ×1.1 / ×1.2           |
+| Swarm       | 50% or 100% more enemies                                                                       | ×1.2 / ×1.4           |
 | Frenzy      | enemies 25%, 35% or 45% faster and 25%, 45% or 65% harder-hitting (boss: damage only)          | ×1.35 / ×1.65 / ×2.25 |
 | Fragile     | half max HP                                                                                    | ×1.5                  |
-| Famine      | no Repair, half as many pickups                                                                | ×1.4                  |
+| Famine      | no Repair, half as many pickups                                                                | ×1.5                  |
 | Scarred     | every hit that costs health takes 2% of max HP for the rest of the run, down to half           | ×1.25                 |
 | Shielded    | enemies ignore the first hit they take (bosses and the Reaver don't)                           | ×1.5                  |
 | Short Draft | two cards instead of three: level-ups, Mythics, weapon mods and Overdrive                      | ×1.3                  |
 | Early Boss  | the boss comes at 7:00 and the arena overloads at 8:00; enemies and map events keep pace       | ×1.35                 |
 | Blackout    | enemies fade out away from the ship; bosses, shots, warnings, pickups and arrows stay in sight | ×1.2                  |
 
-Swarm's extra enemies don't pay on their own: with it on, each kill is worth as much less as there are more of them (two thirds at I, half at II), so what it pays is its bonus. The kill count you see is the true one.
+Swarm's extra enemies don't pay on their own: with it on, each enemy is worth as much less XP and score as there are more of them (two thirds at I, half at II), so what it pays is its bonus, and you level about as fast as without it. Only Swarm's share counts: the extra enemies that Threat levels bring are worth the full amount. The kill count you see is the true one.
 
 ## Simulated runs
 

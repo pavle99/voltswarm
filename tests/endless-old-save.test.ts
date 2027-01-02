@@ -39,6 +39,6 @@ test("an endless Swarm run saved by an older version pays what it did there", ()
 test("an endless Swarm run started now counts its kills by what Swarm adds", () => {
   const result = settleEndless(emptyProfile(), minuteOn(restoreRun(serializeRun(endless()))!));
 
-  expect(result.score).toBe(Math.round(((3000 * 10) / 1.5 + 60 * 5) * 1.1 * THREAT_MULTIPLIERS[5]));
+  expect(result.score).toBe(Math.round(((3000 * 10) / 1.5 + 60 * 5) * 1.2 * THREAT_MULTIPLIERS[5]));
   expect(result.earned).toBeGreaterThan(0);
 });

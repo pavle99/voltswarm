@@ -99,7 +99,7 @@ function endlessScore(world: World): number {
   const { points, bosses, sharedKills } = world.endless;
   // A run from before keeps the old rule to its end: its `points` were counted by it.
   const added = basePoints(world, sharedKills ? undefined : 1) - points + bosses * BOSS_POINTS;
-  let multiplier = scoreMultiplier(world.modifiers, world.loadout.threat);
+  let multiplier = scoreMultiplier(world.modifiers, world.loadout.threat, world.loadout.stage);
   if (!sharedKills && world.modifiers.includes("swarm")) multiplier *= OLD_SWARM_BONUS / modifierInfo("swarm").factor;
   return Math.round(Math.max(0, added) * multiplier);
 }

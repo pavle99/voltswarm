@@ -25,7 +25,7 @@ import {
   type ShipId,
   type UpgradeId,
 } from "../sim/meta/meta.ts";
-import { winPoints } from "../sim/meta/modifiers.ts";
+import { STAGE_MULTIPLIERS, winPoints } from "../sim/meta/modifiers.ts";
 import { START_WEAPONS, startUnlock, type StartWeapon } from "../sim/meta/start-weapons.ts";
 import { cacheEpicChance, MAX_THREAT, THREAT_MULTIPLIERS, THREATS } from "../sim/meta/threat.ts";
 import { TRAITS } from "../sim/traits/traits.ts";
@@ -216,6 +216,13 @@ export function threatPicker(profile: Profile, onEquip: (equip: Equip) => void):
   return el("div", "vs-threat", levels, threatDetail(profile, level));
 }
 
+/** A stage that pays more than The Grid says so on its card. */
+function stageDescription(id: StageId): string {
+  const { description } = STAGES[id];
+  const pays = STAGE_MULTIPLIERS[id];
+  return pays > 1 ? `${description} ${formatMultiplier(pays)} score and Charge.` : description;
+}
+
 export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void): HTMLElement {
   return el(
     "div",
@@ -225,7 +232,7 @@ export function loadoutPicker(profile: Profile, onEquip: (equip: Equip) => void)
       STAGE_IDS,
       profile.stage,
       (id) => canUseStage(profile, id),
-      (id) => ({ ...STAGES[id], how: id === "grid" ? "" : UNLOCKS[id].how }),
+      (id) => ({ ...STAGES[id], description: stageDescription(id), how: id === "grid" ? "" : UNLOCKS[id].how }),
       (stage) => onEquip({ stage }),
     ),
     choices(

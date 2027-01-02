@@ -15,7 +15,7 @@ import type { UiCallbacks } from "../types.ts";
 
 /** Says so when a lost run was paid at less than its picks were worth. */
 function limitNote(world: World): HTMLElement[] {
-  const full = scoreMultiplier(world.modifiers, world.loadout.threat);
+  const full = scoreMultiplier(world.modifiers, world.loadout.threat, world.loadout.stage);
   if (runMultiplier(world) >= full) return [];
   const text = `Multiplier limited from ${formatMultiplier(full)}, since the run was lost.`;
   return [el("p", "vs-muted vs-hint", text)];
