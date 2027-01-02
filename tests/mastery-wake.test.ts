@@ -8,6 +8,7 @@ import { step } from "../src/sim/step.ts";
 import type { World } from "../src/sim/types.ts";
 import { REKINDLE, rekindle } from "../src/sim/weapons/rekindle.ts";
 import { inLoop, SNARE } from "../src/sim/weapons/snare.ts";
+import { SETTLE } from "../src/sim/weapons/wake.ts";
 import { dummy, emptyWorld, lost, seen } from "./mythic-world.ts";
 
 function armed(mods: ModId[] = []): World {
@@ -177,4 +178,18 @@ test("inside and outside a loop", () => {
   const square = [0, 0, 10, 0, 10, 10, 0, 10];
   expect(inLoop(square, 5, 5)).toBe(true);
   expect(inLoop(square, 15, 5)).toBe(false);
+});
+
+test("the circle round a standing ship goes off as a loop, lap after lap", () => {
+  const w = armed();
+  const pressed = dummy(w, 30, 0);
+  expect(walk(w, 600, () => ({ x: 0, y: 0 }))).toBeGreaterThanOrEqual(4);
+  expect(lost(pressed)).toBeGreaterThanOrEqual(4 * SNARE.blast);
+});
+
+test("stopping and flying on closes no loop between the trail and the circle", () => {
+  const w = armed();
+  // Out, stand long enough for the fire to leave the ship but not to come round, and on.
+  expect(legs(w, [1, 0, 70], [0, 0, SETTLE + 20], [1, 0, 60])).toBe(0);
+  expect(legs(w, [0, 0, SETTLE + 20], [0, -1, 60])).toBe(0);
 });

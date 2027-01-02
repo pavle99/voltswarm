@@ -23,12 +23,22 @@ export interface RunSpec extends BotOptions {
   reaction?: number;
   /** Carry on into endless after a win, until the run is lost. */
   endless?: boolean;
+  /** In endless the ship stays where it is, as a player who lets the swarm come does. */
+  stand?: boolean;
   /** Endless level-ups are taken by the game at random, as the setting does, and not by the bot. */
   pick?: boolean;
 }
 
 /** won; died before the boss; died to it; ran out of time; or the sim broke. */
 export type Outcome = "won" | "died" | "boss" | "timeout" | "crash";
+
+/** What a weapon the run ended with did in endless, under its form. */
+export interface WeaponDamage {
+  form: string;
+  damage: number;
+  /** Its share of all damage done in endless. */
+  share: number;
+}
 
 export interface RunReport {
   seed: string;
@@ -51,7 +61,7 @@ export interface RunReport {
   /** What elites did to the player, by phase of the run. */
   elites: EliteTally;
   /** How long a won run lasted in endless and the levels it gained there, if it was played on. */
-  endless?: { seconds: number; levels: number; lives: Lifetimes };
+  endless?: { seconds: number; levels: number; lives: Lifetimes; damage: WeaponDamage[] };
   error?: string;
 }
 
@@ -103,13 +113,17 @@ interface Notes {
 /** The bot's moves on their way to the ship, oldest first. */
 type Pending = { due: number; input: Input }[];
 
+const standing = (world: World, spec: RunSpec): boolean => spec.stand === true && world.endless !== null;
+
+const move = (world: World, spec: RunSpec): Input => (standing(world, spec) ? { x: 0, y: 0 } : steer(world, spec));
+
 /** Advances one tick, and returns the input held after it. */
 function tick(world: World, spec: RunSpec, held: Input, pending: Pending, notes: Notes): Input {
   let input = held;
   if (world.tick % THINK_EVERY === 0) {
     // A person's delay covers more of the game when Overclock runs it faster.
     const due = world.tick + Math.round(((spec.reaction ?? 0) * world.rules.timeScale) / DT);
-    pending.push({ due, input: steer(world, spec) });
+    pending.push({ due, input: move(world, spec) });
   }
   while (pending.length && pending[0].due <= world.tick) input = pending.shift()!.input;
   ask(world, spec, input);
@@ -181,12 +195,29 @@ function reportOf(
   };
 }
 
+function weaponDamage(world: World, before: World["damageBy"]): WeaponDamage[] {
+  const since = (source: DamageSource): number => (world.damageBy[source] ?? 0) - (before[source] ?? 0);
+  const total = (Object.keys(world.damageBy) as DamageSource[]).reduce((sum, source) => sum + since(source), 0);
+  return world.weapons.map(({ id, evolved }) => ({
+    form: evolved ?? id,
+    damage: since(id),
+    share: since(id) / Math.max(1, total),
+  }));
+}
+
 /** Goes on from a win the way the player would, until that is lost too. */
 function playOn(world: World, spec: RunSpec, notes: Notes, report: RunReport): RunReport {
   const level = world.player.level;
+  const dealt = { ...world.damageBy };
   if (!spec.endless || report.outcome !== "won" || !keepGoing(world)) return report;
   const error = drive(world, spec, notes);
-  const endless = { seconds: world.time - report.time, levels: world.player.level - level, lives: notes.lives.seen };
+  const seconds = world.time - report.time;
+  const endless = {
+    seconds,
+    levels: world.player.level - level,
+    lives: notes.lives.seen,
+    damage: weaponDamage(world, dealt),
+  };
   const { fourthAt } = notes;
   return {
     ...report,

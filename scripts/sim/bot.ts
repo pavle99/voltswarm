@@ -40,6 +40,8 @@ export interface BotOptions {
   events: boolean;
   /** Mythics to take whenever they come up. Others are picked at random per seed. */
   mythics?: readonly MythicId[];
+  /** Weapons to leave unevolved: their passive is only taken when nothing else is offered. */
+  plain?: readonly WeaponId[];
 }
 
 /** Ticks between decisions. */
@@ -332,6 +334,7 @@ function weaponRank(world: World, offer: Offer, main: WeaponId, options: BotOpti
 
 function passiveRank(offer: Offer, main: WeaponId, options: BotOptions): number {
   const id = offer.id as PassiveId;
+  if (options.plain?.some((w) => id === EVOLUTION_PASSIVE[w])) return -1;
   // The first level of a main weapon's matching passive unlocks its evolution.
   if (offer.isNew && id === EVOLUTION_PASSIVE[main]) return 180;
   if (offer.isNew && wanted(options).some((w) => id === EVOLUTION_PASSIVE[w])) return 170;

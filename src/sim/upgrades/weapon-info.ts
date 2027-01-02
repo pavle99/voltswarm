@@ -37,7 +37,7 @@ export const WEAPON_INFO: Record<WeaponId, Info> = {
     maxLevel: 5,
     describe: (l) =>
       l === 1
-        ? "You leave a burning trail while you move. Sparks jump from it to nearby enemies."
+        ? "You leave a burning trail, which circles you when you stop. Sparks jump from it to nearby enemies."
         : "The trail burns hotter, longer and wider, and throws another spark.",
   },
   mines: {
